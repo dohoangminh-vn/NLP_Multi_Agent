@@ -4,37 +4,81 @@ import json
 
 import pytest
 
-from src.rag.ingest import CHUNKS_PATH, YCCD_PATH, load_chunks
+from src.rag.ingest import CHUNKS_PATH, SGK_OBJECTIVES_PATH, TV2_CHUNKS_PATH, load_chunks, load_yccd
 from src.tools.ast_guard import ROOT
 
 pytestmark = pytest.mark.skipif(not CHUNKS_PATH.exists(), reason="Chưa chạy python -m src.rag.ingest")
+needs_tv2 = pytest.mark.skipif(not TV2_CHUNKS_PATH.exists(), reason="Chưa có corpus TV2 (data/processed/chunks.jsonl)")
+TYPES = {"ly_thuyet", "vi_du", "bai_tap", "yccd"}
 
 
-def test_chunks_have_metadata_and_clean_text():
-    chunks = load_chunks()
+def _rules_pages():
+    rules = json.loads((ROOT / "data" / "syllabus_rules.json").read_text(encoding="utf-8"))
+    return {l["bai"]: l["sgk_pages"] for l in rules["lessons"]}
+
+
+def test_sgk_pipeline_chunks_clean():
+    chunks = load_chunks(corpus="sgk")
     assert len(chunks) > 150
     assert {c.bai_so for c in chunks} == set(range(16, 30))
     for c in chunks:
-        assert c.doc_type == "sgk" and c.page_number > 0 and c.muc and c.loai_noi_dung in {"ly_thuyet", "vi_du", "bai_tap", "yccd"}
+        assert c.doc_type == "sgk" and c.page_number > 0 and c.muc and c.loai_noi_dung in TYPES
         assert "ﬂ" not in c.text and "ﬁ" not in c.text and "/dslash" not in c.text
     text = " ".join(c.text for c in chunks)
     assert "Lệnh range(n) trả lại vùng giá trị" in text and "float(" in text  # tiếng Việt + code đọc đúng
 
 
-def test_pages_within_lesson_range():
-    rules = json.loads((ROOT / "data" / "syllabus_rules.json").read_text(encoding="utf-8"))
-    rng = {l["bai"]: l["sgk_pages"] for l in rules["lessons"]}
-    for c in load_chunks():
+@needs_tv2
+def test_tv2_corpus_matches_tv2_verification_report():
+    """Corpus TV2 nạp đủ, khớp số liệu chính TV2 công bố trong index_verification.json."""
+    report = json.loads((ROOT / "data" / "processed" / "index_verification.json").read_text(encoding="utf-8"))
+    chunks = load_chunks(corpus="tv2")
+    assert len(chunks) == report["chunk_count"]
+    counts = {}
+    for c in chunks:
+        counts[c.doc_type] = counts.get(c.doc_type, 0) + 1
+        assert c.loai_noi_dung in TYPES and c.text and 16 <= c.bai_so <= 29
+        assert "ﬂ" not in c.text and "ﬁ" not in c.text
+    assert counts == report["counts_by_source"]
+    assert len({c.chunk_id for c in chunks}) == len(chunks)
+
+
+@needs_tv2
+def test_tv2_pdf_pages_converted_to_printed_pages():
+    """TV2 lưu TRANG PDF; nhánh khanh dùng TRANG IN (giống trích dẫn GV đối chiếu trên sách)."""
+    rng = _rules_pages()
+    for c in load_chunks(corpus="tv2"):
+        if c.doc_type == "sgk":
+            lo, hi = rng[c.bai_so]
+            assert lo <= c.page_number <= hi and c.pdf_page == c.page_number + 1
+        elif c.doc_type == "sbt":
+            assert c.pdf_page == c.page_number + 1 and 34 <= c.page_number <= 130
+        else:  # CT 2018: trang PDF 983 = trang in 45 (data/ct2018_lesson_mapping.json)
+            assert (c.pdf_page, c.page_number) == (983, 45) and c.yccd_ids
+
+
+def test_sgk_pipeline_pages_within_lesson_range():
+    rng = _rules_pages()
+    for c in load_chunks(corpus="sgk"):
         lo, hi = rng[c.bai_so]
         assert lo <= c.page_number <= hi
 
 
-def test_yccd_taxonomy_from_sgk():
-    data = json.loads(YCCD_PATH.read_text(encoding="utf-8"))
-    codes = [k for k in data if not k.startswith("_")]
-    assert {int(k.split(".")[1][1:]) for k in codes} == set(range(16, 30))
-    assert data["F10.B20.YC1"]["text"] == "Biết được ý nghĩa của vùng giá trị tạo bởi lệnh range()."
-    assert all("x" != v["text"][:1] for k, v in data.items() if not k.startswith("_"))
+def test_yccd_taxonomy_every_lesson():
+    for bai in range(16, 30):
+        items = load_yccd(bai)
+        assert items, f"Bài {bai} không có YCCĐ"
+        assert all(i["code"].startswith(f"F10.B{bai}.") and i["text"] for i in items)
+    # nguồn dự phòng trích từ SGK vẫn đúng nguyên văn
+    sgk = load_yccd(20, SGK_OBJECTIVES_PATH)
+    assert sgk[0]["text"] == "Biết được ý nghĩa của vùng giá trị tạo bởi lệnh range()."
+
+
+@needs_tv2
+def test_yccd_taxonomy_is_tv2_tt32_with_keywords():
+    items = load_yccd(20)
+    assert [i["code"] for i in items] == ["F10.B20.YC1", "F10.B20.YC2"]
+    assert all(i["keywords"] for i in items)
 
 
 @pytest.fixture(scope="module")
@@ -75,3 +119,21 @@ def test_curriculum_retriever_grades_and_filters():
 def test_font_map_committed():
     m = json.loads((ROOT / "data" / "processed" / "font_maps" / "sgk-tin-hoc-10-kntt.json").read_text(encoding="utf-8"))
     assert m["ArialMT"]["55"] == "T"  # GID 55 = 'T' (Arial)
+
+
+@needs_tv2
+@pytest.mark.parametrize("bai", [17, 20, 22, 25, 28])
+def test_retriever_uses_all_tv2_sources(bai):
+    """Corpus TV2: giáo án nhận cả SGK (chính), bài tập SBT và YCCĐ CT 2018 của CHÍNH bài đó."""
+    from src.agents.retriever import CurriculumRetriever
+    from src.schemas import LessonRequest
+    from src.tools.ast_guard import SyllabusRules
+
+    r = CurriculumRetriever()
+    cs = r.retrieve(LessonRequest(target_bai=bai, topic_name=SyllabusRules.load().lesson(bai)["title"]))
+    assert all(c.bai_so <= bai for c in cs)
+    own = [c for c in cs if c.bai_so == bai]
+    assert sum("SGK" in c.doc_name for c in own) >= 3
+    sbt = [c for c in own if "SBT" in c.doc_name]
+    assert sbt and all(c.section_title.startswith("Bài tập") for c in sbt)  # đề bài, không phải đáp án
+    assert any("Chương trình GDPT 2018" in c.doc_name for c in own)

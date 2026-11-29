@@ -24,9 +24,11 @@ pytest -q
 multi-agent-cs-lesson-planner/
 ├── .github/workflows/ci.yml       # (TV1) pytest Schema, AST Guard... trên mọi PR
 ├── data/
-│   ├── raw_pdfs/                  # (TV2) PDF SGK Tin học 10 KNTT (bản *_unicode.pdf sinh tự động, không commit)
-│   ├── processed/                 # (TV2) sgk_chunks.jsonl, sgk/bai_XX.md, index/ (BM25 + vector), font_maps/
-│   ├── yccd_taxonomy.json         # (TV2 + TV3) YCCĐ theo Bài 16–29
+│   ├── raw_pdfs/                  # (TV2) SGK, SBT Tin học 10 KNTT, Thông tư 32/2018 + manifest.json
+│   ├── processed/                 # (TV2) chunks.jsonl (corpus 3 nguồn của TV2), sgk_chunks.jsonl, index/, font_maps/
+│   ├── review/                    # (TV2) bản SBT đã đối chiếu ảnh, layout SGK
+│   ├── ct2018_lesson_mapping.json # (TV2 + TV3) liên kết YCCĐ CT 2018 ↔ bài
+│   ├── yccd_taxonomy.json         # (TV2 + TV3) YCCĐ theo TT32 cho Bài 16–29 (có keywords, Bloom, năng lực)
 │   └── syllabus_rules.json        # (TV4) Quy ước 3 tầng (AST, Built-ins, Methods) Bài 16–29
 ├── src/
 │   ├── schemas.py                 # (TV1) Pydantic models chung
@@ -71,23 +73,25 @@ Ngoài cây trong kế hoạch, repo chỉ có thêm: file cấu hình (`require
 ## Ghi chú dữ liệu quan trọng
 
 * **PDF SGK bị lỗi lớp text.** Font Arial/Consolas nhúng thiếu `/ToUnicode`, nên mọi công cụ đọc PDF (kể cả Docling) đều ra chữ rác. Bước 1 của `src/rag/ingest.py` khôi phục bằng cách so khớp hình dạng glyph với font gốc rồi chèn ToUnicode. Bảng ánh xạ đã lưu sẵn ở `data/processed/font_maps/`, nên máy khác không cần cài font. Font còn dùng ký tự ghép `ﬂ`/`ﬁ`, đã được tách lại trong bước làm sạch (nếu không, `float()` sẽ thành `ﬂoat()`).
-* Số trang trong mọi metadata là **trang in** của SGK.
-* `data/yccd_taxonomy.json` trích nguyên văn mục "Sau bài này em sẽ" của SGK. Chưa có PDF Chương trình GDPT 2018 (TT32) để đối chiếu với YCCĐ chính thức.
+* **Corpus truy hồi mặc định là corpus của TV2** (`data/processed/chunks.jsonl`, lấy từ branch `viet`): 860 chunk gồm SGK 499, SBT 343, CT 2018 18. Đặt `RAG_CORPUS=sgk` để dùng corpus chỉ-SGK do `ingest.py` tự sinh (179 chunk).
+* **Quy ước trang:** dữ liệu TV2 lưu **trang PDF**; nhánh này quy đổi sang **trang in** khi nạp (SGK/SBT: PDF − 1; CT 2018: PDF 983 = trang in 45 theo `ct2018_lesson_mapping.json`), trang PDF gốc giữ ở `pdf_page`. Trích dẫn trên giáo án vì vậy khớp số trang giáo viên thấy trên sách. **TV1 + TV2 cần chốt một quy ước chung trong `src/schemas.py`.**
+* `data/yccd_taxonomy.json` là taxonomy YCCĐ theo TT32 của TV2 + TV3. `ingest.py` không ghi đè file này; mục "Sau bài này em sẽ" trích từ SGK được lưu riêng ở `data/processed/sgk_objectives.json` làm dự phòng.
+* Retriever lấy SGK của bài mục tiêu làm nguồn chính, cộng thêm tối đa 2 **đề bài tập SBT** và 1 đoạn **YCCĐ CT 2018** của chính bài đó (vẫn lọc cứng `bai_so <= k`).
 
 ## Trạng thái hiện tại (đã chạy kiểm chứng)
 
 * Toàn bộ `pytest` đều đạt, gồm: chạy offline trọn luồng cả 14 bài, HITL dừng/tiếp tục, vòng sửa lỗi, API SSE, xuất DOCX, B3/B4 trên đồ thị thật.
-* Truy hồi trên 45 truy vấn chuẩn ([eval/results/retrieval_metrics.json](eval/results/retrieval_metrics.json)):
+* Truy hồi trên 45 truy vấn chuẩn ([eval/results/retrieval_metrics.json](eval/results/retrieval_metrics.json)); nhãn đúng = trang in SGK chứa câu trả lời:
 
-| Cấu hình | Recall@5 | Hit@5 | MRR | Lọt bài sau |
-|---|---|---|---|---|
-| BM25 (không tách từ) | 0.902 | 0.978 | 0.857 | 0 |
-| BM25 + pyvi | 0.913 | 0.978 | 0.857 | 0 |
-| Dense (n-gram ký tự, *không phải mô hình nơ-ron*) | 0.869 | 0.933 | 0.848 | 0 |
-| Hybrid | 0.891 | 0.956 | 0.854 | 0 |
-| Hybrid + reranker từ vựng | 0.913 | 0.978 | 0.830 | 0 |
+| Cấu hình | Chỉ SGK (179 chunk): Recall@5 / Hit@5 / MRR | Corpus TV2 (860 chunk): Recall@5 / Hit@5 / MRR | Lọt bài sau |
+|---|---|---|---|
+| BM25 (không tách từ) | 0.902 / 0.978 / 0.857 | 0.872 / 0.956 / 0.878 | 0 |
+| BM25 + pyvi | 0.913 / 0.978 / 0.857 | 0.865 / 0.956 / 0.865 | 0 |
+| Dense (n-gram ký tự, *không phải mô hình nơ-ron*) | 0.869 / 0.933 / 0.848 | 0.850 / 0.933 / 0.856 | 0 |
+| Hybrid | 0.891 / 0.956 / 0.854 | 0.861 / 0.956 / 0.869 | 0 |
+| Hybrid + reranker từ vựng | 0.913 / 0.978 / 0.830 | 0.878 / 0.956 / 0.869 | 0 |
 
-  Chưa chạy dense/cross-encoder nơ-ron (`--neural`). Với bộ truy vấn hiện tại, hybrid **chưa vượt** BM25. Bộ truy vấn khá thiên về từ vựng, nên cần bổ sung câu hỏi diễn đạt khác hẳn SGK trước khi kết luận.
+  Trên corpus TV2, MRR tăng nhưng Recall@5 giảm nhẹ. Phần lớn mức giảm đến từ thước đo: nhãn đúng mới chỉ có trang SGK, nên chunk SBT cùng chủ đề lọt vào top-5 không được tính. Cần bổ sung nhãn SBT/CT 2018 vào `eval/retrieval_queries.json` trước khi kết luận. Chưa chạy dense/cross-encoder nơ-ron (`--neural`; TV2 dùng `bkai-foundation-models/vietnamese-bi-encoder`).
 
 ## Việc còn lại cần cả nhóm
 

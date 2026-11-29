@@ -14,17 +14,25 @@ Pipeline:
    "LUYỆN TẬP", "THỰC HÀNH"...), bọc khối code Python vào ```python```.
 4. Chunk theo mục (~900 kí tự) với metadata: doc_type, doc_name, chu_de, bai_so, ten_bai, muc,
    page_number (TRANG IN), loai_noi_dung.
-5. Trích "SAU BÀI NÀY EM SẼ" → data/yccd_taxonomy.json (mã F10.B{bài}.YC{i}).
+5. Trích "SAU BÀI NÀY EM SẼ" → data/processed/sgk_objectives.json (mã F10.B{bài}.YC{i}; dự phòng khi
+   data/yccd_taxonomy.json – taxonomy TT32 của TV2 – thiếu bài).
 6. Dựng index: tách từ tiếng Việt (pyvi) cho BM25 + vector (TF-IDF n-gram kí tự hoặc sentence-transformers)
    → data/processed/index/. `src/rag/hybrid_search.py` nạp index này để tìm kiếm.
 
-Đầu ra: data/processed/{sgk_chunks.jsonl, sgk/bai_XX.md, index/}, data/yccd_taxonomy.json
+Đầu ra: data/processed/{sgk_chunks.jsonl, sgk/bai_XX.md, sgk_objectives.json, index/}
+
+CORPUS TRUY HỒI (biến môi trường RAG_CORPUS):
+* `tv2` (mặc định khi có data/processed/chunks.jsonl): corpus 3 nguồn của TV2 – SGK + SBT + CT 2018 (TT32),
+  đọc qua `load_tv2_chunks()`; số trang PDF được quy đổi sang TRANG IN (SGK/SBT: PDF − 1; CT 2018: theo
+  data/ct2018_lesson_mapping.json), trang PDF gốc giữ ở `pdf_page`.
+* `sgk`: chunk SGK do pipeline ở trên tự sinh (data/processed/sgk_chunks.jsonl).
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import io
 import json
 import math
@@ -32,7 +40,7 @@ import re
 import unicodedata
 import zlib
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Protocol, Sequence, Tuple
 
@@ -48,7 +56,12 @@ OUT_DIR = ROOT / "data" / "processed"
 MAP_DIR = OUT_DIR / "font_maps"
 INDEX_DIR = OUT_DIR / "index"
 CHUNKS_PATH = OUT_DIR / "sgk_chunks.jsonl"
-YCCD_PATH = ROOT / "data" / "yccd_taxonomy.json"
+TV2_CHUNKS_PATH = OUT_DIR / "chunks.jsonl"  # corpus 3 nguồn của TV2 (branch viet)
+CT_MAPPING_PATH = ROOT / "data" / "ct2018_lesson_mapping.json"
+YCCD_PATH = ROOT / "data" / "yccd_taxonomy.json"  # taxonomy YCCĐ (TT32) của TV2 + TV3 – ingest KHÔNG ghi đè
+SGK_OBJECTIVES_PATH = OUT_DIR / "sgk_objectives.json"  # mục "Sau bài này em sẽ" trích từ SGK (dự phòng)
+# Trang in = trang PDF − offset (theo data/raw_pdfs/manifest.json của TV2)
+PDF_TO_PRINTED_OFFSET = {"sgk": 1, "sbt": 1}
 PAGE_OFFSET = 0  # chỉ số trang PDF (0-based) == số trang in của SGK này
 
 _FIXES = {"/dslash": "đ", "/Dslash": "Đ", "\u2012": "-", "\u2212": "-", "\u00a0": " ",
@@ -401,6 +414,8 @@ class Chunk:
     page_number: int
     loai_noi_dung: str
     text: str
+    pdf_page: int = 0  # trang PDF gốc (0 = trùng chỉ số trang của pipeline SGK)
+    yccd_ids: List[str] = field(default_factory=list)
 
     def to_citation(self) -> dict:
         return {"doc_name": self.doc_name, "bai_so": self.bai_so, "section_title": self.muc,
@@ -606,14 +621,16 @@ def ingest(engine: str = "pypdf", rules: Optional[SyllabusRules] = None) -> dict
     with open(CHUNKS_PATH, "w", encoding="utf-8") as f:
         for c in all_chunks:
             f.write(json.dumps(asdict(c), ensure_ascii=False) + "\n")
-    meta = build_index(all_chunks)
-    YCCD_PATH.write_text(
+    SGK_OBJECTIVES_PATH.write_text(
         json.dumps({"_meta": {"source": "Trích tự động từ mục 'Sau bài này em sẽ' của SGK (src/rag/ingest.py)",
-                              "note": "Cần đối chiếu YCCĐ Thông tư 32/2018 (Chủ đề F lớp 10) khi có PDF Chương trình."},
+                              "note": "Chỉ dùng dự phòng; YCCĐ chính thức theo TT32 ở data/yccd_taxonomy.json (TV2 + TV3)."},
                     **taxonomy}, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
-    return {"chunks": len(all_chunks), "yccd": len(taxonomy), "lessons": len(lessons), "index": meta}
+    corpus = default_corpus()
+    meta = build_index(load_chunks(corpus=corpus))
+    return {"sgk_chunks": len(all_chunks), "sgk_objectives": len(taxonomy), "lessons": len(lessons),
+            "corpus": corpus, "index": meta}
 
 
 # ----------------------------------------------------------------------------
@@ -622,12 +639,19 @@ def ingest(engine: str = "pypdf", rules: Optional[SyllabusRules] = None) -> dict
 
 
 def load_yccd(bai: int, path: Optional[Path | str] = None) -> List[dict]:
-    """Trả list {code, text} của Bài `bai`. Hỗ trợ 3 dạng file:
-    1) {"F10.B20.YC1": {"bai_so": 20, "text": "..."}}
-    2) [{"code": "...", "bai_so": 20, "text": "..."}]
-    3) {"20": [{"code": "...", "text": "..."}]}  hoặc {"lessons": [...]} với key 'yccd'
+    """Trả list {code, text, keywords} của Bài `bai`. Hỗ trợ các dạng file:
+    1) TV2: {"lessons": [{"bai_so": 20, "yccd_items": [{"yccd_id", "description", "keywords"}]}]}
+    2) {"F10.B20.YC1": {"bai_so": 20, "text": "..."}}  (vd data/processed/sgk_objectives.json)
+    3) [{"code": "...", "bai_so": 20, "text": "..."}]  ·  {"20": [{"code": "...", "text": "..."}]}
+    Mặc định đọc data/yccd_taxonomy.json; nếu thiếu bài đó thì dùng sgk_objectives.json.
     """
-    p = Path(path) if path is not None else YCCD_PATH
+    if path is None:
+        out = _load_yccd_file(bai, YCCD_PATH)
+        return out or _load_yccd_file(bai, SGK_OBJECTIVES_PATH)
+    return _load_yccd_file(bai, Path(path))
+
+
+def _load_yccd_file(bai: int, p: Path) -> List[dict]:
     if not p.exists():
         return []
     data = json.loads(p.read_text(encoding="utf-8"))
@@ -636,7 +660,9 @@ def load_yccd(bai: int, path: Optional[Path | str] = None) -> List[dict]:
     def norm(item, code=None):
         if isinstance(item, str):
             return {"code": code or "", "text": item}
-        return {"code": item.get("code", code or ""), "text": item.get("text") or item.get("description") or item.get("noi_dung", "")}
+        return {"code": item.get("code") or item.get("yccd_id") or code or "",
+                "text": item.get("text") or item.get("description") or item.get("noi_dung", ""),
+                "keywords": list(item.get("keywords") or [])}
 
     if isinstance(data, dict):
         data = {k: v for k, v in data.items() if not k.startswith("_")}
@@ -645,8 +671,9 @@ def load_yccd(bai: int, path: Optional[Path | str] = None) -> List[dict]:
     if isinstance(data, list):
         for it in data:
             if int(it.get("bai_so", it.get("bai", -1))) == bai:
-                if "yccd" in it:
-                    out.extend(norm(x) for x in it["yccd"])
+                items = it.get("yccd_items", it.get("yccd"))
+                if items is not None:
+                    out.extend(norm(x) for x in items)
                 else:
                     out.append(norm(it))
     elif isinstance(data, dict):
@@ -661,9 +688,54 @@ def load_yccd(bai: int, path: Optional[Path | str] = None) -> List[dict]:
     return out
 
 
-def load_chunks(path: Path = CHUNKS_PATH) -> List[Chunk]:
-    with open(path, encoding="utf-8") as f:
+def default_corpus() -> str:
+    """RAG_CORPUS=tv2|sgk; mặc định tv2 nếu đã có corpus của TV2."""
+    env = os.environ.get("RAG_CORPUS", "").strip().lower()
+    if env in ("tv2", "sgk"):
+        return env
+    return "tv2" if TV2_CHUNKS_PATH.exists() else "sgk"
+
+
+def load_chunks(path: Optional[Path] = None, corpus: Optional[str] = None) -> List[Chunk]:
+    if path is None and (corpus or default_corpus()) == "tv2":
+        return load_tv2_chunks()
+    with open(path or CHUNKS_PATH, encoding="utf-8") as f:
         return [Chunk(**json.loads(l)) for l in f if l.strip()]
+
+
+def _ct2018_printed_pages() -> Dict[int, int]:
+    try:
+        src = json.loads(CT_MAPPING_PATH.read_text(encoding="utf-8"))["source"]
+        return {int(src["pdf_page"]): int(src["printed_page"])}
+    except (FileNotFoundError, KeyError, ValueError, json.JSONDecodeError):
+        return {}
+
+
+def load_tv2_chunks(path: Path = TV2_CHUNKS_PATH) -> List[Chunk]:
+    """Đọc corpus TV2 ({chunk_id, content, metadata{...}}) → Chunk, quy đổi trang PDF → TRANG IN."""
+    ct_pages = _ct2018_printed_pages()
+    out: List[Chunk] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            m = r["metadata"]
+            doc_type = m["doc_type"]
+            pdf_page = int(m["page_number"])
+            if doc_type == "ct2018":
+                printed = ct_pages.get(pdf_page, pdf_page)
+            else:
+                printed = pdf_page - PDF_TO_PRINTED_OFFSET.get(doc_type, 0)
+            chuong = m.get("chuong", "")
+            out.append(Chunk(
+                chunk_id=r["chunk_id"], doc_type=doc_type, doc_name=m["doc_name"],
+                chu_de="F" if "Chủ đề F" in chuong or not chuong else chuong, bai_so=int(m["bai_so"]),
+                ten_bai=m.get("ten_bai", ""), muc=m.get("muc", ""), page_number=printed,
+                loai_noi_dung=m.get("loai_noi_dung", "ly_thuyet"), text=normalize_text(r["content"]),
+                pdf_page=pdf_page, yccd_ids=list(m.get("yccd_ids") or []),
+            ))
+    return out
 
 
 # ============================================================================
@@ -722,6 +794,7 @@ def load_index(chunks: Sequence[Chunk], tokenizer_name: str, out_dir: Path = IND
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Ingest SGK: sửa font PDF → chunk + metadata → YCCĐ → index BM25/Vector")
     ap.add_argument("--engine", choices=["pypdf", "docling"], default="pypdf")
+    ap.add_argument("--corpus", choices=["tv2", "sgk"], default=None, help="Corpus dựng index (mặc định RAG_CORPUS / tv2)")
     sub = ap.add_subparsers(dest="cmd")
     b = sub.add_parser("build-font-maps", help="Suy bảng glyph→Unicode từ font tham chiếu (chạy 1 lần, cần font MS)")
     b.add_argument("--pdf", default=str(SRC_PDF))
@@ -742,6 +815,8 @@ def main(argv=None) -> int:
         pdf = Path(args.pdf)
         print(fix_pdf(pdf, Path(args.out), json.loads((MAP_DIR / f"{pdf.stem}.json").read_text(encoding="utf-8"))))
     else:
+        if args.corpus:
+            os.environ["RAG_CORPUS"] = args.corpus
         print(ingest(args.engine))
     return 0
 

@@ -1,6 +1,6 @@
 {
  "outline": {
-  "objective_summary": "Bài 20 – Câu lệnh lặp for: Biết được ý nghĩa của vùng giá trị tạo bởi lệnh range(); Biết được chức năng của lệnh lặp for và cách dùng trong Python",
+  "objective_summary": "Bài 20 – Câu lệnh lặp for: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python; Viết và thực hiện được chương trình sử dụng câu lệnh lặp for (kết hợp rẽ nhánh if) giải các bài toán tính tổng, đếm hoặc kiểm tra",
   "activity_titles": [
    "Khởi động: Tình huống/bài toán gợi nhu cầu học câu lệnh lặp for",
    "Hình thành kiến thức: Tìm hiểu câu lệnh lặp for qua ví dụ SGK",

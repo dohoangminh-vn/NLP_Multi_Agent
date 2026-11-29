@@ -29,8 +29,11 @@ class GradeResult:
 
 class CurriculumRetriever:
     def __init__(self, searcher: Optional[HybridSearcher] = None, llm: Optional[LLMClient] = None,
-                 top_n: int = 8, per_query_k: int = 5, yccd_loader=load_yccd):
+                 top_n: int = 10, per_query_k: int = 5, yccd_loader=load_yccd,
+                 source_quota: Optional[Dict[str, int]] = None):
         self._searcher = searcher
+        # Hạn mức nguồn bổ trợ cho bài mục tiêu (corpus TV2): bài tập SBT + YCCĐ Chương trình 2018
+        self.source_quota = {"sbt": 2, "ct2018": 1} if source_quota is None else source_quota
         self.llm = llm
         self.top_n = top_n
         self.k = per_query_k
@@ -84,8 +87,13 @@ class CurriculumRetriever:
             missing.append("bài tập luyện tập/vận dụng")
         text = " ".join(h.chunk.text.lower() for h in own)
         for y in self.yccd_loader(req.target_bai):
-            words = [w for w in y["text"].lower().replace(".", " ").split() if len(w) > 3]
-            if words and sum(w in text for w in words) / len(words) < 0.5:
+            keywords = [k.lower() for k in y.get("keywords") or [] if k]
+            if keywords:  # taxonomy TV2 có từ khoá → đủ nếu ngữ cảnh chứa ít nhất 1 từ khoá
+                covered = any(k in text for k in keywords)
+            else:
+                words = [w for w in y["text"].lower().replace(".", " ").split() if len(w) > 3]
+                covered = not words or sum(w in text for w in words) / len(words) >= 0.5
+            if not covered:
                 missing.append(f"YCCĐ {y['code']}")
         return GradeResult(ok=not missing, missing=missing)
 
@@ -103,13 +111,17 @@ class CurriculumRetriever:
         store: Dict[str, SearchHit] = {}
         queries = self.base_queries(req)
         self._search_many(queries, req.target_bai, scores, store)
+        extra = self._source_hits(req, queries)
         rewrites, grade = 0, None
         while True:
             ranked = sorted(store.values(), key=lambda h: scores[h.chunk.chunk_id], reverse=True)
-            # ưu tiên chunk của bài mục tiêu, giữ tối đa 2 chunk kế thừa từ bài trước
-            own = [h for h in ranked if h.chunk.bai_so == req.target_bai]
+            # SGK của bài mục tiêu là chính; thêm nguồn bổ trợ (SBT, CT 2018) của CÙNG bài theo hạn mức;
+            # giữ tối đa 2 chunk kế thừa từ bài trước
+            extra_ids = {h.chunk.chunk_id for h in extra}
+            own = [h for h in ranked if h.chunk.bai_so == req.target_bai and h.chunk.chunk_id not in extra_ids
+                   and h.chunk.doc_type not in self.source_quota]
             prev = [h for h in ranked if h.chunk.bai_so < req.target_bai][:2]
-            top = (own[: self.top_n - len(prev)] + prev)[: self.top_n]
+            top = (own[: max(3, self.top_n - len(prev) - len(extra))] + extra + prev)[: self.top_n]
             grade = self.grade(req, top)
             if grade.ok or rewrites >= MAX_REWRITES:
                 break
@@ -120,6 +132,27 @@ class CurriculumRetriever:
         assert all(h.chunk.bai_so <= req.target_bai for h in top), "Lọt chunk vượt bài!"
         self.last_meta = {"rewrites": rewrites, "queries": queries, "grade_ok": grade.ok, "missing": grade.missing}
         return top
+
+    def _source_hits(self, req: LessonRequest, queries: List[str]) -> List[SearchHit]:
+        """Với mỗi nguồn bổ trợ có trong corpus, lấy chunk CỦA CHÍNH BÀI mục tiêu khớp truy vấn nhất."""
+        out: List[SearchHit] = []
+        have = {c.doc_type for c in self.searcher.chunks}
+        for doc_type, n in self.source_quota.items():
+            if n <= 0 or doc_type not in have:
+                continue
+            best: Dict[str, tuple] = {}
+            for q in queries:
+                for h in self.searcher.search(q, req.target_bai, k=10, doc_types=[doc_type]):
+                    if h.chunk.bai_so != req.target_bai:
+                        continue
+                    cid = h.chunk.chunk_id
+                    rr = 1.0 / (60 + h.rank)
+                    best[cid] = (best.get(cid, (0.0, h))[0] + rr, h)
+            # SBT: ưu tiên ĐỀ bài tập (dùng cho hoạt động Luyện tập) hơn phần đáp án
+            def is_answer(h):
+                return "answers" in h.chunk.chunk_id or h.chunk.muc.lower().startswith("đáp án")
+            out += [h for _, h in sorted(best.values(), key=lambda t: (not is_answer(t[1]), t[0]), reverse=True)[:n]]
+        return out
 
     def retrieve(self, request: LessonRequest) -> List[SourceCitation]:
         return [SourceCitation.model_validate(h.to_citation()) for h in self.retrieve_hits(request)]

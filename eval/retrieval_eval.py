@@ -153,14 +153,15 @@ def evaluate(searcher: HybridSearcher, queries, mode: str, rerank: bool, k: int 
     t0 = time.perf_counter()
     for q in queries:
         hits = searcher.search(q["query"], q["target_bai"], k=k, mode=mode, rerank=rerank)
-        ranked = [(h.chunk.bai_so, h.chunk.page_number) for h in hits]
-        gold = {(q["gold_bai"], p) for p in q["gold_pages"]}
+        # nhãn đúng là trang SGK → so khớp cả loại tài liệu (trang in SBT 101–130 trùng dải trang SGK)
+        ranked = [(h.chunk.doc_type, h.chunk.bai_so, h.chunk.page_number) for h in hits]
+        gold = {(q.get("gold_doc_type", "sgk"), q["gold_bai"], p) for p in q["gold_pages"]}
         r = recall_at_k(ranked, gold, k)
         rec.append(r)
         hit.append(1.0 if gold.intersection(ranked) else 0.0)
         rr.append(reciprocal_rank(ranked, gold))
-        leaks += sum(1 for b, _ in ranked if b > q["target_bai"])
-        per.append({"qid": q["qid"], "recall_at_5": r, "rr": rr[-1], "top": [f"B{b}-tr{p}" for b, p in ranked]})
+        leaks += sum(1 for _, b, _ in ranked if b > q["target_bai"])
+        per.append({"qid": q["qid"], "recall_at_5": r, "rr": rr[-1], "top": [f"{d}-B{b}-tr{p}" for d, b, p in ranked]})
     return {"recall_at_5": round(mean(rec), 4), "hit_at_5": round(mean(hit), 4), "mrr": round(mean(rr), 4),
             "leaks": leaks, "ms_per_query": round(1000 * (time.perf_counter() - t0) / len(queries), 2), "per_query": per}
 
@@ -170,31 +171,41 @@ def main(argv=None) -> int:
     ap.add_argument("--neural", action="store_true")
     ap.add_argument("--build-queries", action="store_true", help="Sinh lại eval/retrieval_queries.json từ QUERY_SPECS")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--corpus", choices=["sgk", "tv2", "both"], default="both",
+                    help="sgk = chỉ SGK (pipeline nhánh khanh) · tv2 = SGK + SBT + CT2018 (corpus TV2) · both = so sánh")
     args = ap.parse_args(argv)
     if args.build_queries:
         build_queries()
         return 0
     queries = json.loads(QUERIES.read_text(encoding="utf-8"))["queries"]
-    chunks = load_chunks()
-    plain = HybridSearcher(chunks, tokenizer=PlainTokenizer())
-    vn = HybridSearcher.build_default(neural=args.neural) if args.neural else HybridSearcher(chunks, tokenizer=VnTokenizer())
-    configs = {
-        "bm25_plain": (plain, "bm25", False),
-        "bm25_vnseg": (vn, "bm25", False),
-        "dense": (vn, "dense", False),
-        "hybrid": (vn, "hybrid", False),
-        "hybrid_rerank": (vn, "hybrid", True),
-    }
-    results = {name: evaluate(s, queries, mode, rr) for name, (s, mode, rr) in configs.items()}
-    meta = {"n_queries": len(queries), "n_chunks": len(chunks), "tokenizer": vn.tok.name,
-            "embedder": vn.embedder.name, "reranker": getattr(vn.reranker, "name", "none")}
-    summary = {k: {m: v[m] for m in ("recall_at_5", "hit_at_5", "mrr", "leaks", "ms_per_query")} for k, v in results.items()}
+    corpora = ["sgk", "tv2"] if args.corpus == "both" else [args.corpus]
+    payload = {"meta": {"n_queries": len(queries), "gold": "trang in SGK của bài gold (doc_type=sgk)"}, "corpora": {}}
+    for corpus in corpora:
+        chunks = load_chunks(corpus=corpus)
+        plain = HybridSearcher(chunks, tokenizer=PlainTokenizer())
+        vn = HybridSearcher.build_default(neural=args.neural) if args.neural else HybridSearcher(chunks, tokenizer=VnTokenizer())
+        configs = {
+            "bm25_plain": (plain, "bm25", False),
+            "bm25_vnseg": (vn, "bm25", False),
+            "dense": (vn, "dense", False),
+            "hybrid": (vn, "hybrid", False),
+            "hybrid_rerank": (vn, "hybrid", True),
+        }
+        results = {name: evaluate(s, queries, mode, rr) for name, (s, mode, rr) in configs.items()}
+        meta = {"n_chunks": len(chunks), "doc_types": sorted({c.doc_type for c in chunks}), "tokenizer": vn.tok.name,
+                "embedder": vn.embedder.name, "reranker": getattr(vn.reranker, "name", "none")}
+        summary = {k: {m: v[m] for m in ("recall_at_5", "hit_at_5", "mrr", "leaks", "ms_per_query")} for k, v in results.items()}
+        payload["corpora"][corpus] = {"meta": meta, "summary": summary, "details": results}
+        print(f"\n== corpus={corpus} " + json.dumps(meta, ensure_ascii=False))
+        print(f"{'Cấu hình':<15} {'Recall@5':>9} {'Hit@5':>7} {'MRR':>7} {'Leak':>5} {'ms/q':>7}")
+        for k, v in summary.items():
+            print(f"{k:<15} {v['recall_at_5']:>9.3f} {v['hit_at_5']:>7.3f} {v['mrr']:>7.3f} {v['leaks']:>5} {v['ms_per_query']:>7.1f}")
+    # giữ khoá "summary" ở mức trên = corpus mặc định của hệ thống (để verify_report_metrics đối soát)
+    main_corpus = "tv2" if "tv2" in payload["corpora"] else corpora[0]
+    payload["summary"] = payload["corpora"][main_corpus]["summary"]
+    payload["meta"]["summary_corpus"] = main_corpus
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(json.dumps({"meta": meta, "summary": summary, "details": results}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(meta, ensure_ascii=False))
-    print(f"{'Cấu hình':<15} {'Recall@5':>9} {'Hit@5':>7} {'MRR':>7} {'Leak':>5} {'ms/q':>7}")
-    for k, v in summary.items():
-        print(f"{k:<15} {v['recall_at_5']:>9.3f} {v['hit_at_5']:>7.3f} {v['mrr']:>7.3f} {v['leaks']:>5} {v['ms_per_query']:>7.1f}")
+    Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

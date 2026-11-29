@@ -275,7 +275,8 @@ class Evaluator:
         # ---- retrieval (theo trang SGK của bài mục tiêu) ----
         if out.retrieved_chunks:
             gold = set(self.gold_pages(case))
-            ranked = [c.page_number if c.bai_so == req.target_bai else None for c in out.retrieved_chunks]
+            ranked = [c.page_number if c.bai_so == req.target_bai and "SGK" in c.doc_name.upper() else None
+                      for c in out.retrieved_chunks]
             ev.recall_at_5 = recall_at_k(ranked, gold, 5)
             ev.mrr = reciprocal_rank(ranked, gold)
 

@@ -76,6 +76,34 @@ def _format_chunks(chunks: List[SourceCitation], limit: int = 9000) -> str:
     return "\n\n".join(out) or "(không có)"
 
 
+def assign_citations(chunks: List[SourceCitation]) -> Dict[str, List[SourceCitation]]:
+    """Chia chunk truy hồi cho 4 hoạt động theo tên mục (SGK: "SAU BÀI NÀY EM SẼ", "1. LỆNH FOR",
+    "Hoạt động 1…", "Ví dụ…", "THỰC HÀNH", "LUYỆN TẬP", "VẬN DỤNG"; SBT: "Bài tập 20.1"...).
+    Hoạt động nào chưa có nguồn thì lấy chunk còn lại để luôn có trích dẫn."""
+    def title(c):
+        return (c.section_title or "").strip().upper()
+
+    groups: Dict[str, List[SourceCitation]] = {a: [] for a in ACTIVITIES}
+    used = set()
+
+    def take(name, pred, n):
+        for c in chunks:
+            if len(groups[name]) >= n:
+                break
+            if id(c) not in used and pred(c):
+                groups[name].append(c)
+                used.add(id(c))
+
+    take("Vận dụng", lambda c: title(c).startswith("VẬN DỤNG"), 1)
+    take("Luyện tập", lambda c: title(c).startswith(("THỰC HÀNH", "LUYỆN TẬP", "BÀI TẬP")) or "SBT" in c.doc_name, 2)
+    take("Khởi động", lambda c: title(c).startswith(("SAU BÀI", "MỞ ĐẦU")), 1)
+    take("Hình thành kiến thức", lambda c: "SGK" in c.doc_name and not title(c).startswith(("VẬN DỤNG", "LUYỆN TẬP")), 3)
+    for name in ACTIVITIES:  # bảo đảm mỗi hoạt động có ít nhất 1 nguồn
+        if not groups[name]:
+            take(name, lambda c: True, 1)
+    return groups
+
+
 class DetailDesigner:
     def __init__(self, llm: Optional[LLMClient] = None, yccd_loader=load_yccd, max_json_retries: int = 1):
         self.llm = llm
@@ -133,12 +161,7 @@ class DetailDesigner:
 
     def offline_plan(self, req: LessonRequest, outline: Optional[LessonOutline], profile: dict, chunks: List[SourceCitation]) -> LessonPlan5512:
         own = [c for c in chunks if c.bai_so == req.target_bai] or list(chunks)
-        groups = {
-            "Khởi động": [c for c in own if c.section_title.startswith(("SAU BÀI", "Mở đầu", "1."))][:1],
-            "Hình thành kiến thức": [c for c in own if c.section_title[:1].isdigit()][:3],
-            "Luyện tập": [c for c in own if c.section_title.startswith(("THỰC HÀNH", "LUYỆN TẬP"))][:2],
-            "Vận dụng": [c for c in own if c.section_title.startswith("VẬN DỤNG")][:1],
-        }
+        groups = assign_citations(own)
         ol = outline or LessonOutline(activity_titles=ACTIVITIES, activity_minutes=[a["minutes"] for a in profile["activities"]])
         yccd = self.yccd_loader(req.target_bai)
         emphasis = profile.get("emphasis", "")
