@@ -2,7 +2,7 @@
 
 Hệ thống LangGraph gồm các bước: truy hồi SGK (Hybrid RAG) → phân tích lớp → khung 4 hoạt động → **giáo viên duyệt khung (HITL)** → sinh giáo án theo CV 5512 kèm 3 phiếu phân hóa → kiểm định (AST Guard, Sandbox, Critic), lặp tối đa 3 vòng → xuất file Word.
 
-Kế hoạch chi tiết: [ke_hoach_multi_agent_giao_vien.md](ke_hoach_multi_agent_giao_vien.md).
+Kế hoạch chi tiết: [ke_hoach_multi_agent_giao_vien.md](ke_hoach_multi_agent_giao_vien.md) · **Hướng dẫn sử dụng** (giáo viên + nhóm nghiên cứu): [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md).
 
 ## Chạy nhanh
 
@@ -65,6 +65,7 @@ multi-agent-cs-lesson-planner/
 │   ├── test_sandbox.py            # (TV4) Cô lập, timeout, UTF-8 I/O
 │   └── test_*.py                  # critic, rag, workflow, api, docx_exporter, eval, worksheet_bank
 ├── Dockerfile, docker-compose.yml # (TV5)
+├── HUONG_DAN_SU_DUNG.md           # Hướng dẫn sử dụng (giáo viên + nhóm nghiên cứu)
 └── README.md
 ```
 

@@ -685,8 +685,16 @@ function renderNodeSummary(run, node, s) {
   }
 }
 
+/** Tên ngắn của tài liệu nguồn: SGK, SBT hoặc CT 2018 (Thông tư 32). */
+function sourceShort(docName) {
+  const d = String(docName || '');
+  if (/SBT|bài tập/i.test(d)) return 'SBT';
+  if (/Chương trình|Thông tư|CT ?2018/i.test(d)) return 'CT 2018';
+  return 'SGK';
+}
+
 function citationShort(c) {
-  return 'Bài ' + textOrDash(c.bai_so) + ' · tr.' + textOrDash(c.page_number) + (c.section_title ? ' · ' + c.section_title : '');
+  return sourceShort(c.doc_name) + ' · Bài ' + textOrDash(c.bai_so) + ' · tr.' + textOrDash(c.page_number) + (c.section_title ? ' · ' + c.section_title : '');
 }
 
 function renderRetrieverSummary(s) {
@@ -1179,8 +1187,8 @@ function renderActivity(a, i) {
   const badges = cits.map((c, j) => {
     const btn = h('button', {
       type: 'button', class: 'citation-badge', 'aria-expanded': 'false',
-      title: 'Xem đoạn trích gốc trong SGK',
-    }, '📖 SGK, Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number));
+      title: 'Xem đoạn trích gốc trong tài liệu nguồn',
+    }, '📖 ' + sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number));
     btn.addEventListener('click', () => {
       badges.forEach((b) => b.setAttribute('aria-expanded', 'false'));
       if (openIdx === j) {
@@ -1211,7 +1219,7 @@ function renderActivity(a, i) {
       h('h4', { class: 'activity__title' }, 'Hoạt động ' + (i + 1) + ': ' + textOrDash(a.activity_name)),
       h('span', { class: 'badge badge--info' }, textOrDash(a.duration_minutes) + ' phút')),
     cits.length ? h('div', { class: 'citation-row' }, h('span', { class: 'citation-row__label' }, 'Nguồn:'), badges) :
-      h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn SGK', 'warn')),
+      h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn nguồn', 'warn')),
     detail,
     docField('a) Mục tiêu', a.goal),
     docField('b) Nội dung', a.content),
