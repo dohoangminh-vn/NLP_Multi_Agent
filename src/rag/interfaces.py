@@ -63,6 +63,15 @@ class EmbeddingProvider(Protocol):
 
 
 @runtime_checkable
+class PassageReranker(Protocol):
+    """Score query and passage pairs in the same order as the input passages."""
+
+    def score(self, query: str, passages: list[str]) -> list[float]:
+        """Return one relevance score for each passage."""
+        ...
+
+
+@runtime_checkable
 class BM25IndexRepository(Protocol):
     """Repository for building, persisting, and querying BM25 index with syllabus filters."""
 

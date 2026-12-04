@@ -1,10 +1,10 @@
 """Lesson-scope and fusion behavior at the hybrid retrieval boundary."""
 
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 from src.rag.exceptions import SyllabusScopeViolationError
-from src.rag.hybrid_search import HybridSearchService
+from src.rag.hybrid_search import CrossEncoderReranker, HybridSearchService
 from src.rag.indexing.bm25_repository import PersistentBM25Repository
 from src.rag.models import ChunkMetadata, DocumentChunk
 from src.rag.tokenizers.vietnamese_tokenizer import PyViVietnameseTokenizer
@@ -96,3 +96,84 @@ def test_hybrid_search_rejects_conflicting_chunks_and_bad_requests() -> None:
     for query, lesson, top_k in ((" ", 20, 5), ("if", 30, 5), ("if", 20, 0)):
         with pytest.raises(ValueError):
             service.search(query, lesson, top_k)
+
+
+def test_reranker_reorders_all_candidates_before_top_k() -> None:
+    prior = chunk(19, "Ví dụ câu lệnh if")
+    current = chunk(20, "Ví dụ vòng lặp for")
+    bm25 = Mock()
+    bm25.search.return_value = [(prior, 10.0), (current, 5.0)]
+    vector = Mock()
+    vector.similarity_search.return_value = [(prior, 0.9), (current, 0.8)]
+    embeddings = Mock()
+    embeddings.embed_query.return_value = [0.1]
+    reranker = Mock()
+    reranker.score.return_value = [0.1, 0.9]
+
+    hits = HybridSearchService(
+        bm25, vector, embeddings, reranker=reranker
+    ).search("vòng lặp for", 20, top_k=1)
+
+    reranker.score.assert_called_once_with(
+        "vòng lặp for", [prior.content, current.content]
+    )
+    assert hits == [(current, 0.9)]
+    bm25.search.assert_called_once_with("vòng lặp for", top_k=20, target_bai=20)
+    vector.similarity_search.assert_called_once_with([0.1], top_k=20, target_bai=20)
+
+
+def test_reranker_handles_empty_and_short_candidate_lists() -> None:
+    prior = chunk(19, "Ví dụ câu lệnh if")
+    bm25 = Mock()
+    vector = Mock()
+    embeddings = Mock()
+    embeddings.embed_query.return_value = [0.1]
+    reranker = Mock()
+    service = HybridSearchService(bm25, vector, embeddings, reranker=reranker)
+
+    bm25.search.return_value = []
+    vector.similarity_search.return_value = []
+    assert service.search("if", 20) == []
+    reranker.score.assert_not_called()
+
+    bm25.search.return_value = [(prior, 1.0)]
+    reranker.score.return_value = [0.7]
+    assert service.search("if", 20, top_k=5) == [(prior, 0.7)]
+    reranker.score.assert_called_once_with("if", [prior.content])
+
+
+def test_reranker_rejects_bad_scores_and_future_lesson() -> None:
+    prior = chunk(19, "if")
+    future = chunk(21, "while")
+    bm25 = Mock()
+    bm25.search.return_value = [(prior, 1.0)]
+    vector = Mock()
+    vector.similarity_search.return_value = []
+    embeddings = Mock()
+    embeddings.embed_query.return_value = [0.1]
+    reranker = Mock()
+    service = HybridSearchService(bm25, vector, embeddings, reranker=reranker)
+
+    for scores in ([], [float("nan")], [0.2, 0.3]):
+        reranker.score.return_value = scores
+        with pytest.raises(ValueError, match="Reranker"):
+            service.search("if", 20)
+
+    bm25.search.return_value = [(future, 1.0)]
+    reranker.reset_mock()
+    with pytest.raises(SyllabusScopeViolationError):
+        service.search("while", 20)
+    reranker.score.assert_not_called()
+
+
+def test_cross_encoder_adapter_scores_original_query_passage_pairs() -> None:
+    with patch("sentence_transformers.CrossEncoder") as model_type:
+        model_type.return_value.predict.return_value = [0.4, 0.8]
+        reranker = CrossEncoderReranker("example-model")
+        assert reranker.score("vòng lặp for", ["đoạn if", "đoạn for"]) == [0.4, 0.8]
+        assert reranker.score("vòng lặp for", []) == []
+
+    model_type.assert_called_once_with("example-model")
+    model_type.return_value.predict.assert_called_once_with(
+        [("vòng lặp for", "đoạn if"), ("vòng lặp for", "đoạn for")]
+    )

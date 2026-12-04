@@ -2,8 +2,30 @@
 
 from __future__ import annotations
 
-from src.rag.interfaces import BM25IndexRepository, EmbeddingProvider, VectorIndexRepository
+import math
+
+from src.rag.interfaces import (
+    BM25IndexRepository,
+    EmbeddingProvider,
+    PassageReranker,
+    VectorIndexRepository,
+)
 from src.rag.models import DocumentChunk
+
+
+class CrossEncoderReranker:
+    """Adapter for a sentence-transformers Cross-Encoder model."""
+
+    def __init__(self, model_name: str) -> None:
+        from sentence_transformers import CrossEncoder
+
+        self._model = CrossEncoder(model_name)
+
+    def score(self, query: str, passages: list[str]) -> list[float]:
+        if not passages:
+            return []
+        pairs = [(query, passage) for passage in passages]
+        return [float(score) for score in self._model.predict(pairs)]
 
 
 class HybridSearchService:
@@ -16,6 +38,7 @@ class HybridSearchService:
         embeddings: EmbeddingProvider,
         candidate_count: int = 20,
         rrf_constant: int = 60,
+        reranker: PassageReranker | None = None,
     ) -> None:
         if candidate_count < 1 or rrf_constant < 1:
             raise ValueError("candidate_count and rrf_constant must be positive")
@@ -24,6 +47,7 @@ class HybridSearchService:
         self._embeddings = embeddings
         self._candidate_count = candidate_count
         self._rrf_constant = rrf_constant
+        self._reranker = reranker
 
     def search(
         self, query: str, target_bai: int, top_k: int = 5
@@ -58,4 +82,19 @@ class HybridSearchService:
                 )
 
         ranked_ids = sorted(scores, key=lambda chunk_id: (-scores[chunk_id], chunk_id))
-        return [(chunks[chunk_id], scores[chunk_id]) for chunk_id in ranked_ids[:top_k]]
+        if self._reranker is None or not ranked_ids:
+            return [(chunks[chunk_id], scores[chunk_id]) for chunk_id in ranked_ids[:top_k]]
+
+        relevance_scores = self._reranker.score(
+            query, [chunks[chunk_id].content for chunk_id in ranked_ids]
+        )
+        if len(relevance_scores) != len(ranked_ids) or any(
+            not math.isfinite(score) for score in relevance_scores
+        ):
+            raise ValueError("Reranker must return one finite score per candidate")
+
+        reranked = sorted(
+            zip(ranked_ids, relevance_scores, strict=True),
+            key=lambda item: (-item[1], -scores[item[0]], item[0]),
+        )
+        return [(chunks[chunk_id], score) for chunk_id, score in reranked[:top_k]]
