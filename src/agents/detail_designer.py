@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import json
 import logging
+import unicodedata
 from src.agents.profiler import build_profile
 from src.utils.pedagogy_validator import PedagogyValidationError
 from src.utils.prompt_builder import build_detail_prompt, get, dump, TIERS, select_examples
@@ -27,6 +28,128 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def _citation_text_key(value):
+    """Normalize Unicode and whitespace, without paraphrasing source evidence."""
+    if not isinstance(value, str):
+        return ""
+    value = unicodedata.normalize("NFC", value).replace("\r\n", "\n").replace("\r", "\n")
+    return " ".join(value.split())
+
+
+def _citation_meta_key(value):
+    if not isinstance(value, str):
+        return ""
+    return " ".join(unicodedata.normalize("NFC", value).split()).casefold()
+
+
+def canonicalize_citations(plan, payload):
+    """Replace model-supplied citation metadata with a unique retrieved record.
+
+    The quoted text must be an exact contiguous excerpt after Unicode and
+    whitespace normalization. Metadata can disambiguate repeated quotations,
+    but it is never trusted as the source of truth.
+    """
+    if not isinstance(plan, dict):
+        return plan
+
+    sources = payload.get("retrieved_chunks") or []
+    activities = plan.get("activities")
+    if not isinstance(activities, list):
+        return plan
+
+    canonical = copy.deepcopy(plan)
+    for activity_index, activity in enumerate(canonical["activities"]):
+        if not isinstance(activity, dict):
+            continue
+        citations = activity.get("citations")
+        if not isinstance(citations, list):
+            continue
+
+        for citation_index, citation in enumerate(citations):
+            if not isinstance(citation, dict):
+                continue
+            quote_key = _citation_text_key(citation.get("quoted_text"))
+            if not quote_key:
+                continue
+
+            candidates = []
+            for source in sources:
+                if not isinstance(source, dict):
+                    continue
+                if not all(key in source for key in (
+                    "doc_name", "bai_so", "section_title", "page_number", "quoted_text"
+                )):
+                    continue
+                source_key = _citation_text_key(source.get("quoted_text"))
+                if source_key and (
+                    quote_key == source_key
+                    or f" {quote_key} " in f" {source_key} "
+                ):
+                    candidates.append(source)
+
+            # Prefer metadata only as a tie-breaker. A unique quote can repair
+            # fabricated/mistyped document, lesson, section, or page metadata.
+            if len(candidates) > 1:
+                doc_key = _citation_meta_key(citation.get("doc_name"))
+                same_doc = [
+                    source for source in candidates
+                    if _citation_meta_key(source.get("doc_name")) == doc_key
+                ]
+                if same_doc:
+                    candidates = same_doc
+
+            if len(candidates) > 1 and type(citation.get("bai_so")) is int:
+                same_lesson = [
+                    source for source in candidates
+                    if source.get("bai_so") == citation.get("bai_so")
+                ]
+                if same_lesson:
+                    candidates = same_lesson
+
+            if len(candidates) > 1 and type(citation.get("page_number")) is int:
+                same_page = [
+                    source for source in candidates
+                    if source.get("page_number") == citation.get("page_number")
+                ]
+                if same_page:
+                    candidates = same_page
+
+            if len(candidates) > 1:
+                section_key = _citation_meta_key(citation.get("section_title"))
+                same_section = [
+                    source for source in candidates
+                    if _citation_meta_key(source.get("section_title")) == section_key
+                ]
+                if same_section:
+                    candidates = same_section
+
+            if len(candidates) == 1:
+                source = candidates[0]
+                canonical["activities"][activity_index]["citations"][citation_index] = {
+                    key: source[key] for key in (
+                        "doc_name", "bai_so", "section_title", "page_number", "quoted_text"
+                    )
+                }
+            elif not candidates:
+                raise PedagogyValidationError(
+                    f"Trích dẫn hoạt động {activity_index + 1}, mục {citation_index + 1} "
+                    "không khớp nguyên văn với bất kỳ đoạn nguồn truy hồi nào. "
+                    "Không được diễn giải hoặc tự tạo trích dẫn."
+                )
+            else:
+                raise PedagogyValidationError(
+                    f"Trích dẫn hoạt động {activity_index + 1}, mục {citation_index + 1} "
+                    "khớp nhiều nguồn và không thể xác định duy nhất bằng metadata."
+                )
+
+    return canonical
+
+
+def _citation_retry_context(payload):
+    """Serialize the exact retrieved citation objects allowed for a retry."""
+    return json.dumps(payload.get("retrieved_chunks") or [], ensure_ascii=False, indent=2)
+
+
 def validate_plan(plan, payload):
     """Check raw JSON before schema coercion. No claim about semantic correctness."""
     outline = payload['approved_outline']
@@ -43,7 +166,75 @@ def validate_plan(plan, payload):
         require(all(nonempty(act.get(k)) for k in ACT_FIELDS), 'Thiếu nội dung hoặc bước tổ chức')
         citations = act['citations']
         require(isinstance(citations,list) and citations, 'Thiếu minh chứng hoạt động')
-        require(all(isinstance(c,dict) and c in payload['retrieved_chunks'] for c in citations), 'Trích dẫn không thuộc nguồn đã gửi')
+        # CITATION RETRY PATCH: strict metadata + exact contiguous quotation
+        source_fields = ("doc_name", "bai_so", "section_title", "page_number")
+        source_rows = payload.get("retrieved_chunks", [])
+        expected_keys = set(source_fields) | {"quoted_text"}
+
+        def norm_text(value):
+            if isinstance(value, str):
+                value = value.replace("\r\n", "\n").replace("\r", "\n")
+                return unicodedata.normalize("NFC", value)
+            return value
+
+        def is_grounded(citation):
+            if not isinstance(citation, dict):
+                return False
+
+            if set(citation) != expected_keys:
+                return False
+
+            if not isinstance(citation.get("doc_name"), str):
+                return False
+
+            if not citation["doc_name"].strip():
+                return False
+
+            if type(citation.get("bai_so")) is not int:
+                return False
+
+            if not isinstance(citation.get("section_title"), str):
+                return False
+
+            if type(citation.get("page_number")) is not int:
+                return False
+
+            if citation["page_number"] < 1:
+                return False
+
+            quote = citation.get("quoted_text")
+
+            if not isinstance(quote, str) or not quote.strip():
+                return False
+
+            quote = norm_text(quote)
+
+            for row in source_rows:
+                if not isinstance(row, dict):
+                    continue
+
+                metadata_matches = all(
+                    norm_text(citation.get(key)) == norm_text(row.get(key))
+                    for key in source_fields
+                )
+
+                source_quote = row.get("quoted_text")
+
+                if (
+                    metadata_matches
+                    and isinstance(source_quote, str)
+                    and quote in norm_text(source_quote)
+                ):
+                    return True
+
+            return False
+
+        if not all(is_grounded(c) for c in citations):
+            raise PedagogyValidationError(
+                "Invalid source citation: metadata must match a retrieved "
+                "chunk and quoted_text must be an exact contiguous excerpt."
+            )
+
     worksheets = plan['worksheets']
     require(isinstance(worksheets,list) and len(worksheets)==3, 'Cần đúng 3 phiếu')
     for i, w in enumerate(worksheets):
@@ -141,17 +332,41 @@ class DetailDesigner:
         if self.llm is None:
             LOG.warning('Detail Designer offline: draft demonstration only')
             return as_plan(validate_plan(offline_draft(payload),payload))
-        feedback=''
-        for _ in range(self.max_json_retries+1):
+        # CITATION RETRY PATCH: targeted validation feedback
+        feedback = ""
+
+        for attempt in range(self.max_json_retries + 1):
             try:
-                raw=self.llm.complete(system,user+feedback).text.strip()
-                if raw.startswith('```json') and raw.endswith('```'):
-                    raw=raw[7:-3].strip()
-                plan=json.loads(raw)
-                return as_plan(validate_plan(plan,payload))
-            except (ValueError,TypeError,AttributeError) as exc:
-                LOG.warning('Detail output invalid: %s',type(exc).__name__)
-                feedback='\nKết quả trước sai cấu trúc hoặc ràng buộc. Kiểm tra lại toàn bộ hợp đồng; chỉ trả JSON.'
+                raw = self.llm.complete(system, user + feedback).text.strip()
+
+                if raw.startswith("```json") and raw.endswith("```"):
+                    raw = raw[7:-3].strip()
+
+                plan = json.loads(raw)
+                plan = canonicalize_citations(plan, payload)
+                return as_plan(validate_plan(plan, payload))
+
+            except (ValueError, TypeError, AttributeError) as exc:
+                LOG.warning(
+                    "Detail output invalid: %s: %s",
+                    type(exc).__name__,
+                    exc
+                )
+
+                feedback = (
+                    "\nLỖI KIỂM ĐỊNH LẦN TRƯỚC: "
+                    + str(exc)
+                    + "\nHãy sửa đúng lỗi được nêu, giữ nguyên phần đã đúng "
+                    "và trả về toàn bộ JSON hợp lệ."
+                )
+                if any(token in str(exc).casefold() for token in ("trích dẫn", "citation", "source citation")):
+                    feedback += (
+                        "\nDANH SÁCH CITATION HỢP LỆ — chỉ sao chép nguyên văn "
+                        "object từ retrieved_chunks; không tự nhập lại metadata "
+                        "hoặc diễn giải quoted_text:\n"
+                        + _citation_retry_context(payload)
+                    )
+
         raise PedagogyValidationError('LLM không trả giáo án hợp lệ sau số lần thử cho phép')
 
     def offline_plan(self,req,outline,profile,chunks):

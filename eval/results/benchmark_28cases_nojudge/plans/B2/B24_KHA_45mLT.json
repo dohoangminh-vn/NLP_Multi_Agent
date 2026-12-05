@@ -1,0 +1,251 @@
+{
+ "case_id": "B24_KHA_45mLT",
+ "config": "B2",
+ "request": {
+  "target_bai": 24,
+  "topic_name": "Xâu kí tự",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu khái niệm xâu kí tự trong Python, cách truy cập từng kí tự thông qua chỉ số (bắt đầu từ 0), sử dụng hàm len() để tính độ dài xâu, biết cách duyệt qua từng kí tự của xâu (theo chỉ số và theo phần tử) bằng lệnh for, và sử dụng toán tử in để kiểm tra xâu con.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu, thực hành trên máy tính cá nhân), năng lực giao tiếp và hợp tác (thảo luận nhóm khi làm bài tập lập trình), năng lực giải quyết vấn đề và sáng tạo (giải quyết các nhiệm vụ lập trình xử lý xâu kí tự).",
+  "cs_competencies": "NLb (Thực hiện giải quyết vấn đề theo quy trình tin học), NLc (Sử dụng công cụ tin học để giải quyết bài toán thực tế).",
+  "qualities": "Chăm chỉ (tích cực thực hành lập trình), trung thực (trong báo cáo kết quả), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (1 học sinh/1 máy, học sinh có laptop riêng), máy chiếu/màn hình tương tác.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú và gợi mở kiến thức về xâu kí tự, cách truy cập từng kí tự của xâu.",
+    "content": "Giáo viên yêu cầu học sinh quan sát ví dụ về xâu kí tự và trả lời câu hỏi: Làm thế nào để biết độ dài của một xâu hoặc truy cập đến từng kí tự trong xâu đó?",
+    "expected_product": "Học sinh đưa ra ý kiến ban đầu về việc dùng hàm len() và chỉ số để truy cập xâu.",
+    "step1_transfer": "Giáo viên nêu vấn đề: Khi xử lý văn bản trong lập trình, ta thường xuyên phải làm việc với các dãy kí tự. Theo tài liệu [2], một xâu kí tự được hiểu là một dãy các kí tự. Tương tự danh sách, ta có thể truy cập từng kí tự của xâu thông qua chỉ số, chỉ số bắt đầu từ 0.",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi nhanh với bạn bên cạnh.",
+    "step3_report": "Học sinh đứng dậy trả lời, các học sinh khác nhận xét, bổ sung.",
+    "step4_conclude": "Giáo viên nhận định, dẫn dắt vào bài học mới: Bài 24 - Xâu kí tự.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "Ví dụ 1. Xâu kí tự và cách truy cập đến từng kí tự của xâu.",
+      "page_number": 119,
+      "quoted_text": "Một xâu kí tự được hiểu là một dãy các kí tự. Tương tự danh sách, ta có thể truy cập từng kí tự của xâu thông qua chỉ số, chỉ số bắt đầu từ 0."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Tìm hiểu cách truy cập kí tự, hàm len(), cách duyệt xâu kí tự và kiểm tra xâu con bằng toán tử in.",
+    "content": "Học sinh tìm hiểu SGK, quan sát ví dụ mã nguồn về xâu kí tự, lệnh len(), duyệt xâu bằng lệnh for và toán tử in.",
+    "expected_product": "Hiểu rõ cú pháp và ngữ nghĩa của len(s), truy cập s[i], vòng lặp duyệt xâu và toán tử in.",
+    "step1_transfer": "Giáo viên giao nhiệm vụ đọc SGK trang 119-121, tìm hiểu các nội dung: 1) Lệnh len() tính độ dài xâu; 2) Truy cập phần tử qua chỉ số bắt đầu từ 0; 3) Duyệt xâu bằng lệnh for; 4) Kiểm tra xâu con bằng toán tử in.",
+    "step2_execute": "Học sinh đọc tài liệu [2], [3], [4], [5] và thực thi nhanh các dòng lệnh trên Python ở máy cá nhân.",
+    "step3_report": "Đại diện học sinh trình bày kết quả chạy thử đoạn code trong SGK, giải thích tại sao len(s) trả về kết quả cụ thể.",
+    "step4_conclude": "Giáo viên chuẩn hoá kiến thức: xâu kí tự là dãy kí tự, chỉ số từ 0 đến len(s)-1, có thể duyệt theo chỉ số hoặc phần tử, dùng toán tử in để kiểm tra xâu con.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "Ví dụ 1. Xâu kí tự và cách truy cập đến từng kí tự của xâu.",
+      "page_number": 119,
+      "quoted_text": "Lệnh len() sẽ tính độ dài của xâu hay số lượng các kí tự có trong xâu. Có thể truy cập từng kí tự của xâu thông qua chỉ số. Chỉ số bắt đầu từ 0."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "Hoạt động 2 Tìm hiểu lệnh duyệt từng kí tự của xâu",
+      "page_number": 120,
+      "quoted_text": "Quan sát các lệnh sau để biết cách duyệt từng kí tự của xâu kí tự bằng lệnh for. Có hai cách duyệt, theo chỉ số và theo phần tử của xâu kí tự."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "THỰC HÀNH",
+      "page_number": 121,
+      "quoted_text": "Nhiệm vụ 2. Nhập một xâu kí tự S từ bàn phím rồi kiểm tra xem xâu S có chứa xâu con '10' không. Hướng dẫn. Cách 1. Nếu xâu S chứa xâu con '10' thì sẽ có chỉ số k mà S[k] = '1' và S[k+1] = '0'. Cách 2. Dùng toán tử in để kiểm tra xâu '10' có là xâu con của S."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành giải các bài tập lập trình cơ bản và đạt chuẩn về xâu kí tự trên phòng máy.",
+    "content": "Học sinh giải quyết các bài tập trong phiếu học tập Cơ bản và Đạt chuẩn trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python chạy đúng các test cases của phiếu Cơ bản và Đạt chuẩn.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập số 1 (Cơ bản) và Phiếu học tập số 2 (Đạt chuẩn). Học sinh làm việc độc lập trên laptop cá nhân.",
+    "step2_execute": "Học sinh viết code Python sử dụng input(), len(), vòng lặp for, câu lệnh điều kiện và toán tử in.",
+    "step3_report": "Học sinh trình bày code và kết quả chạy chương trình trên màn hình máy cá nhân.",
+    "step4_conclude": "Giáo viên nhận xét, sửa lỗi cú pháp hoặc logic phổ biến cho học sinh.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "THỰC HÀNH",
+      "page_number": 121,
+      "quoted_text": "S = input('Nhập xâu kí tự bất kì: ')\nkq = False"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Giải quyết bài toán nâng cao đòi hỏi tư duy phân tích, xử lý xâu kí tự và xử lý trường hợp biên.",
+    "content": "Học sinh giải quyết bài tập trong phiếu học tập Nâng cao (xen kẽ kí tự từ hai xâu).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh, xử lý chính xác các trường hợp xâu có độ dài khác nhau.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập số 3 (Nâng cao), dựa trên bài tập 24.11 SBT trang 51.",
+    "step2_execute": "Học sinh viết chương trình nhập hai xâu s1, s2 và trộn các kí tự theo yêu cầu đề bài.",
+    "step3_report": "Học sinh chia sẻ giải pháp thuật toán và đoạn code chạy thành công với các bạn.",
+    "step4_conclude": "Giáo viên tổng kết bài học, đánh giá tinh thần làm việc và biểu dương các học sinh hoàn thành tốt.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 24,
+      "section_title": "Bài tập 24.11",
+      "page_number": 51,
+      "quoted_text": "24.11. Cho trước hai xâu kí tự s1, s2. Viết đoạn chương trình in ra xâu kí tự bao gồm lần lượt các kí tự được lấy ra từ s1, s2. Nếu một trong hai xâu s1, s2 hết trước thì lấy tiếp từ xâu còn lại."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình nhập một xâu s và in ra độ dài cũng như kí tự đầu tiên của xâu đó.",
+    "starter_code": "s = input()\nprint(len(s))\nprint(s[___])",
+    "solution_code": "s = input()\nprint(len(s))\nprint(s[0])",
+    "test_cases": [
+     {
+      "stdin_data": "Tin học",
+      "expected_stdout": "7\nT",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Python",
+      "expected_stdout": "6\nP",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập một xâu kí tự S từ bàn phím, kiểm tra xem xâu S có chứa xâu con '10' hay không. Nếu có in ra 'Co', nếu không in ra 'Khong'.",
+    "starter_code": "# Nhập xâu S và kiểm tra xâu con '10'",
+    "solution_code": "s = input()\nif \"10\" in s:\n    print(\"Co\")\nelse:\n    print(\"Khong\")",
+    "test_cases": [
+     {
+      "stdin_data": "abc10xyz",
+      "expected_stdout": "Co",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "abcdef",
+      "expected_stdout": "Khong",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Cho hai xâu kí tự s1 và s2 được nhập trên hai dòng. Viết chương trình in ra xâu kết quả bao gồm lần lượt các kí tự được lấy ra từ s1, s2 (xen kẽ). Nếu một trong hai xâu hết trước thì lấy tiếp các kí tự còn lại của xâu kia.",
+    "starter_code": "# Nhập s1 và s2, sau đó trộn kí tự",
+    "solution_code": "s1 = input()\ns2 = input()\ni = 0\nj = 0\nres = \"\"\nwhile i < len(s1) and j < len(s2):\n    res = res + s1[i] + s2[j]\n    i = i + 1\n    j = j + 1\nwhile i < len(s1):\n    res = res + s1[i]\n    i = i + 1\nwhile j < len(s2):\n    res = res + s2[j]\n    j = j + 1\nprint(res)",
+    "test_cases": [
+     {
+      "stdin_data": "012\nabcde",
+      "expected_stdout": "0a1b2cde",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "a\n",
+      "expected_stdout": "a",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "THỰC HÀNH",
+   "page_number": 121,
+   "quoted_text": "```python\nS = input(\"Nhập xâu kí tự bất kì: \")\nkq = False\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "Ví dụ 1. Xâu kí tự và cách truy cập đến từng kí tự của xâu.",
+   "page_number": 119,
+   "quoted_text": "Lệnh len() sẽ tính độ dài của xâu hay số lượng các kí tự có trong xâu.\n\nCó thể truy cập từng kí tự của xâu thông qua chỉ số.\n\nChỉ số bắt đầu từ 0.\n\nMột xâu kí tự được hiểu là một dãy các kí tự. Tương tự danh sách, ta có thể truy cập từng kí tự của xâu thông qua chỉ số, chỉ số bắt đầu từ 0."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "Ví dụ 1. Xâu kí tự và cách truy cập đến từng kí tự của xâu.",
+   "page_number": 119,
+   "quoted_text": "```pycon\n>>> s = \"Thời khoá biểu\"\n>>> len(s)\n14\n>>> s[0]\n'T'\n>>> s[10]\n'b'\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "Hoạt động 2 Tìm hiểu lệnh duyệt từng kí tự của xâu",
+   "page_number": 120,
+   "quoted_text": "Quan sát các lệnh sau để biết cách duyệt từng kí tự của xâu kí tự bằng lệnh for.\n\nCó hai cách duyệt, theo chỉ số và theo phần tử của xâu kí tự."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "THỰC HÀNH",
+   "page_number": 121,
+   "quoted_text": "Nhiệm vụ 2. Nhập một xâu kí tự S từ bàn phím rồi kiểm tra xem xâu S có chứa xâu con \"10\" không.\n\nHướng dẫn. Cách 1. Nếu xâu S chứa xâu con \"10\" thì sẽ có chỉ số k mà S[k] = \"1\" và S[k+1] = \"0\". Cách 2. Dùng toán tử in để kiểm tra xâu \"10\" có là xâu con của S.\n\nCách 1: Duyệt kí tự của xâu theo chỉ số."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "Bài tập 24.10",
+   "page_number": 51,
+   "quoted_text": "24.10. Muốn biết biến s thuộc kiểu xâu kí tự hay không thì cần kiểm tra bằng lệnh gì?"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 24,
+   "section_title": "Bài tập 24.11",
+   "page_number": 51,
+   "quoted_text": "24.11. Cho trước hai xâu kí tự s1, s2. Viết đoạn chương trình in ra xâu kí tự bao gồm lần lượt các kí tự được lấy ra từ s1, s2. Nếu một trong hai xâu s1, s2 hết trước thì lấy tiếp từ xâu còn lại. Ví dụ nếu s1 = \"012\", s2 = \"abcde\" thì xâu kết quả sẽ là \"0a1b2cde\"."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 24,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các kiểu dữ liệu chuẩn"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 1. Quan sát các lệnh sau để tìm hiểu kiểu dữ liệu danh sách.",
+   "page_number": 111,
+   "quoted_text": "Trong đó các giá trị <vk> có thể có kiểu dữ liệu khác nhau (số nguyên, số thực, xâu kí tự,...). Ta có thể truy cập từng phần tử của danh sách thông qua chỉ số. Chỉ số bắt đầu từ 0.\n\nViệc chỉ số hoá từng phần tử của danh sách cho thấy, có thể dùng danh sách để biểu diễn dữ liệu tương tự như kiểu mảng trong nhiều ngôn ngữ lập trình bậc cao khác. Tuy nhiên, danh sách của Python có một khác biệt quan trọng, đó là nó có thể gồm các phần tử có kiểu dữ liệu khác nhau."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 115,
+   "quoted_text": "•  Biết cách duyệt danh sách bằng toán tử in.\n\n•  Biết và thực hiện được một số phương thức thường dùng với danh sách.\n\nTrong bài trước chúng ta đã biết cách dùng lệnh append để thêm phần tử vào cuối một danh sách. Vậy Python có lệnh nào dùng để:\n\n− Xoá nhanh một danh sách?\n\n− Chèn thêm phần tử vào đầu hay giữa danh sách?\n\n− Kiểm tra một phần tử có nằm trong một danh sách không?"
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

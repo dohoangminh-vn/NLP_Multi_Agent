@@ -1,0 +1,314 @@
+{
+ "case_id": "B20_KHA_90",
+ "config": "B3",
+ "request": {
+  "target_bai": 20,
+  "topic_name": "Câu lệnh lặp for",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "F10.B20.YC1: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.; F10.B20.YC2: Viết và thực hiện được chương trình sử dụng câu lệnh lặp for (kết hợp rẽ nhánh if) giải các bài toán tính tổng, đếm hoặc kiểm tra.",
+  "general_competencies": "Tự chủ và tự học, Giao tiếp và hợp tác, Giải quyết vấn đề và sáng tạo",
+  "cs_competencies": "NLa: Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông; NLb: Ứng xử phù hợp trong môi trường số; NLc: Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông; NLd: Ứng dụng công nghệ thông tin và truyền thông trong học và tự học",
+  "qualities": "Chăm chỉ, Trách nhiệm, Trung thực",
+  "teaching_materials": "Phòng máy 1 HS/1 máy, HS có laptop riêng, máy chiếu, Python 3.x, SGK Tin học 10 Kết nối tri thức với cuộc sống, SBT Tin học 10.",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Nêu tình huống và dự đoán kết quả – Câu lệnh lặp for",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú và nhận diện nhu cầu sử dụng cấu trúc lặp trong thực tế và lập trình.",
+    "content": "GV đặt vấn đề từ thực tế đời sống (như đếm, liệt kê) và dẫn dắt vào bài học.",
+    "expected_product": "HS nêu được ví dụ về công việc lặp đi lặp lại và nhận thức được sự cần thiết của cấu trúc lặp.",
+    "step1_transfer": "GV yêu cầu HS quan sát tình huống thực tế và đọc thông tin đầu bài.",
+    "step2_execute": "HS thảo luận nhóm đôi và ghi nhận ý kiến cá nhân.",
+    "step3_report": "Đại diện các nhóm trình bày ví dụ về công việc lặp đi lặp lại.",
+    "step4_conclude": "GV nhận định, kết luận về tính tất yếu của cấu trúc lặp và chuyển sang nội dung mới.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "SAU BÀI NÀY EM SẼ:",
+      "page_number": 105,
+      "quoted_text": "Em có thể đã gặp những trường hợp cần thực hiện một số công việc lặp đi lặp lại nhiều lần. Ví dụ, để kể tên tất cả các bạn trong lớp có 30 học sinh, em cần lần lượt đọc tên từng bạn; để đếm số lượng các số chia hết cho 3 trong khoảng từ 1 đến 50, em có thể kiểm tra lần lượt các số từ 1 đến 50 và ghi ra các số chia hết cho 3 (chẳng hạn, 3, 6, 9,...) rồi đếm các số đó. Ngôn ngữ lập trình bậc cao có các câu lệnh cho phép viết một cách ngắn gọn các bước cần thực hiện lặp đi lặp lại để tạo thành một cấu trúc lập trình được gọi là cấu trúc lặp."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Khám phá kiến thức qua ví dụ – Câu lệnh lặp for",
+    "duration_minutes": 27,
+    "goal": "Hiểu cấu trúc lặp với số lần biết trước for và hàm range() trong Python thông qua các ví dụ và bài tập thực hành trên máy.",
+    "content": "GV hướng dẫn cú pháp lệnh for và hàm range(), hướng dẫn HS chạy lệnh trực tiếp trên Python.",
+    "expected_product": "HS nắm vững cú pháp `for <i> in range(n):` và kết quả thực hiện các đoạn code tính tổng, đếm bội số.",
+    "step1_transfer": "GV giao nhiệm vụ thực hiện đoạn chương trình trên máy tính và giải thích ý nghĩa.",
+    "step2_execute": "HS khởi động IDLE Python, gõ lệnh và quan sát kết quả thực tế.",
+    "step3_report": "HS báo cáo kết quả giá trị tổng và giải thích ý nghĩa của hàm range(n).",
+    "step4_conclude": "GV chốt cú pháp chuẩn của lệnh lặp for và quy tắc vùng giá trị range().",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "Hoạt động 1 Làm quen với lệnh lặp for",
+      "page_number": 105,
+      "quoted_text": "Thực hiện đoạn chương trình sau trong chế độ gõ lệnh trực tiếp của Python để tính tổng 0 + 1 + ... + 9. Tổng này có giá trị bao nhiêu? Giải thích kết quả."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "Hoạt động 1 Làm quen với lệnh lặp for",
+      "page_number": 105,
+      "quoted_text": "```python\nfor <i> in range(n):\n    <khối lệnh>\n```"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "Ví dụ 2. Đếm số các số nguyên nhỏ hơn n (n = 20) và là bội của 3.",
+      "page_number": 106,
+      "quoted_text": "Điều kiện k là bội của 3 là k%3 = 0\n\nfor là lệnh lặp với số lần biết trước. Số lần lặp thường được xác định bởi vùng giá trị của lệnh range().\n\nVới giá trị n cho trước, so sánh giá trị S trong đoạn chương trình sau với tổng 1 + 2 + ... + n."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hiện nhiệm vụ phân hóa và kiểm tra kết quả – Câu lệnh lặp for",
+    "duration_minutes": 32,
+    "goal": "Giải quyết các bài tập phân hóa theo ba mức độ (Cơ bản, Đạt chuẩn, Nâng cao) để củng cố kỹ năng lập trình vòng lặp for.",
+    "content": "HS nhận phiếu học tập tương ứng với năng lực, sử dụng máy tính cá nhân để viết code, chạy thử và kiểm tra với test cases.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng trên IDLE cho từng phiếu học tập.",
+    "step1_transfer": "GV phân phát phiếu học tập Cơ bản, Đạt chuẩn, Nâng cao và yêu cầu HS làm bài trên máy.",
+    "step2_execute": "HS độc lập lập trình, kiểm tra lỗi và đối chiếu với các trường hợp mẫu.",
+    "step3_report": "HS trình bày đoạn code hoặc kết quả phân tích lỗi trước lớp, thảo luận nhóm.",
+    "step4_conclude": "GV nhận xét chung, chiếu mã nguồn chuẩn và lưu ý các lỗi thường gặp.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "Bài tập 20.3",
+      "page_number": 42,
+      "quoted_text": "20.3. Cho đoạn chương trình sau:\n```python\nsum=0\nfor i in range(1,11):\n    sum=sum+i*i\nprint(sum)\n```\na) Kết quả thực hiện các câu lệnh trên là gì? b) Nếu thay câu lệnh for i in range(1,11) bằng câu lệnh for i in range(11) thì kết quả thu được có thay đổi không? Vì sao?"
+     },
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "Bài tập 20.2",
+      "page_number": 42,
+      "quoted_text": "20.2. Kết quả thực hiện câu lệnh for dưới đây là gì?\n```python\nfor i in range(10):\n    print(i*i)\n```"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải quyết tình huống mới trong phạm vi bài – Câu lệnh lặp for",
+    "duration_minutes": 21,
+    "goal": "Vận dụng linh hoạt lệnh lặp for và cấu trúc rẽ nhánh if để giải quyết bài toán kiểm tra, tính toán nâng cao.",
+    "content": "GV giao bài toán tổng hợp liên quan đến việc tối ưu hóa và xử lý điều kiện biên với lệnh for.",
+    "expected_product": "Chương trình giải quyết trọn vẹn bài toán vận dụng, bao gồm cả xử lý dữ liệu biên.",
+    "step1_transfer": "GV giao nhiệm vụ vận dụng thực tế qua hệ thống học tập hoặc phiếu bài tập.",
+    "step2_execute": "HS tự giải quyết bài toán trên máy cá nhân, kiểm tra kỹ lưỡng các trường hợp biên.",
+    "step3_report": "Nộp sản phẩm mã nguồn và báo cáo kết quả kiểm thử qua hệ thống mạng nội bộ hoặc trình bày trực tiếp.",
+    "step4_conclude": "GV đánh giá tổng kết tiết học, biểu dương các HS hoàn thành tốt nhiệm vụ phân hóa.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 20,
+      "section_title": "LUYỆN TẬP",
+      "page_number": 107,
+      "quoted_text": "1.  Đoạn chương trình sau in ra kết quả gì?"
+     },
+     {
+      "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+      "bai_so": 20,
+      "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+      "page_number": 45,
+      "quoted_text": "các cấu trúc điều khiển"
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền giá trị bước nhảy vào chỗ trống ___ trong range() để chương trình in ra các số lẻ từ 1 đến n, mỗi số trên một dòng.\nĐầu vào: một số nguyên n (n ≥ 0).\nĐầu ra: các số lẻ 1, 3, 5, ... không vượt quá n (n = 0 thì không in gì).",
+    "starter_code": "n = int(input())\nfor i in range(1, n + 1, ___):\n    print(i)",
+    "solution_code": "n = int(input())\nfor i in range(1, n + 1, 2):\n    print(i)",
+    "test_cases": [
+     {
+      "stdin_data": "7",
+      "expected_stdout": "1\n3\n5\n7",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "8",
+      "expected_stdout": "1\n3\n5\n7",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "1",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập số nguyên n (n ≥ 0) và in ra n! = 1 × 2 × ... × n (quy ước 0! = 1), dùng lệnh for.\nĐầu vào: một số nguyên n.\nĐầu ra: giá trị n!.",
+    "starter_code": "n = int(input())\n# Viết tiếp chương trình",
+    "solution_code": "n = int(input())\ngt = 1\nfor i in range(1, n + 1):\n    gt = gt * i\nprint(gt)",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "120",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10",
+      "expected_stdout": "3628800",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "1",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "1",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Chương trình mẫu kiểm tra số nguyên tố bằng cách đếm các ước trong đoạn [2, n-1]. Nó chạy đúng với n = 7, n = 9 nhưng SAI với n = 0 và n = 1 (in \"Nguyên tố\"). Hãy chạy thử, phân tích nguyên nhân và sửa lại điều kiện để chương trình đúng với mọi n ≥ 0.\nĐầu vào: một số nguyên n (n ≥ 0).\nĐầu ra: Nguyên tố hoặc Không nguyên tố.",
+    "starter_code": "n = int(input())\ndem = 0\nfor i in range(2, n):\n    if n % i == 0:\n        dem = dem + 1\nif dem == 0:\n    print(\"Nguyên tố\")\nelse:\n    print(\"Không nguyên tố\")",
+    "solution_code": "n = int(input())\ndem = 0\nfor i in range(2, n):\n    if n % i == 0:\n        dem = dem + 1\nif n >= 2 and dem == 0:\n    print(\"Nguyên tố\")\nelse:\n    print(\"Không nguyên tố\")",
+    "test_cases": [
+     {
+      "stdin_data": "7",
+      "expected_stdout": "Nguyên tố",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "9",
+      "expected_stdout": "Không nguyên tố",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "Không nguyên tố",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "Không nguyên tố",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "2",
+      "expected_stdout": "Nguyên tố",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "LUYỆN TẬP",
+   "page_number": 107,
+   "quoted_text": "1.  Đoạn chương trình sau in ra kết quả gì?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "Ví dụ 2. Đếm số các số nguyên nhỏ hơn n (n = 20) và là bội của 3.",
+   "page_number": 106,
+   "quoted_text": "Điều kiện k là bội của 3 là k%3 = 0\n\nfor là lệnh lặp với số lần biết trước. Số lần lặp thường được xác định bởi vùng giá trị của lệnh range().\n\nVới giá trị n cho trước, so sánh giá trị S trong đoạn chương trình sau với tổng 1 + 2 + ... + n."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 105,
+   "quoted_text": "Em có thể đã gặp những trường hợp cần thực hiện một số công việc lặp đi lặp lại nhiều lần. Ví dụ, để kể tên tất cả các bạn trong lớp có 30 học sinh, em cần lần lượt đọc tên từng bạn; để đếm số lượng các số chia hết cho 3 trong khoảng từ 1 đến 50, em có thể kiểm tra lần lượt các số từ 1 đến 50 và ghi ra các số chia hết cho 3 (chẳng hạn, 3, 6, 9,...) rồi đếm các số đó. Ngôn ngữ lập trình bậc cao có các câu lệnh cho phép viết một cách ngắn gọn các bước cần thực hiện lặp đi lặp lại để tạo thành một cấu trúc lập trình được gọi là cấu trúc lặp."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "Hoạt động 1 Làm quen với lệnh lặp for",
+   "page_number": 105,
+   "quoted_text": "Thực hiện đoạn chương trình sau trong chế độ gõ lệnh trực tiếp của Python để tính tổng 0 + 1 + ... + 9. Tổng này có giá trị bao nhiêu? Giải thích kết quả."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "Hoạt động 1 Làm quen với lệnh lặp for",
+   "page_number": 105,
+   "quoted_text": "```python\nfor <i> in range(n):\n    <khối lệnh>\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "Bài tập 20.3",
+   "page_number": 42,
+   "quoted_text": "20.3. Cho đoạn chương trình sau:\n```python\nsum=0\nfor i in range(1,11):\n    sum=sum+i*i\nprint(sum)\n```\na) Kết quả thực hiện các câu lệnh trên là gì? b) Nếu thay câu lệnh for i in range(1,11) bằng câu lệnh for i in range(11) thì kết quả thu được có thay đổi không? Vì sao?"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 20,
+   "section_title": "Bài tập 20.2",
+   "page_number": 42,
+   "quoted_text": "20.2. Kết quả thực hiện câu lệnh for dưới đây là gì?\n```python\nfor i in range(10):\n    print(i*i)\n```"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 20,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các cấu trúc điều khiển"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+   "page_number": 102,
+   "quoted_text": "Cho trước số tự nhiên n (được gán hoặc nhập từ bàn phím). Đoạn chương trình như sau kiểm tra n > 0 thì thông báo \"n là số lớn hơn 0\"."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 86,
+   "quoted_text": "Các lệnh viết bằng ngôn ngữ máy ở dạng mã nhị phân hay hợp ngữ sử dụng một số từ viết tắt (thường là tiếng Anh) không thuận tiện cho việc viết hoặc hiểu chương trình. Khó khăn đó đã được giảm bớt khi lập trình bằng ngôn ngữ bậc cao với các câu lệnh được viết gần với ngôn ngữ tự nhiên. Tuy nhiên, để máy tính có thể hiểu và thực hiện, các chương trình đó cần được dịch sang ngôn ngữ máy nhờ một chương trình chuyên dụng được gọi là chương trình dịch."
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": false,
+   "ast_violations": [
+    "[LLM] Phiếu Cơ bản: Dùng `range(1, n + 1, 2)` (hàm range với 3 tham số / bước nhảy chưa được học trong Bài 20 SGK Tin học 10 Kết nối tri thức)."
+   ],
+   "sandbox_failures": [],
+   "faithfulness_score": 0.0,
+   "citation_precision": 0.75,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 0.875,
+   "total_minutes_checked": 90,
+   "revision_instructions": "REVISION MODE – chỉ sửa các mục dưới đây, GIỮ NGUYÊN phần đã đạt.\n\n[1] VƯỢT PHẠM VI CÚ PHÁP (bắt buộc sửa solution_code, và starter_code tương ứng):\n  - [LLM] Phiếu Cơ bản: Dùng `range(1, n + 1, 2)` (hàm range với 3 tham số / bước nhảy chưa được học trong Bài 20 SGK Tin học 10 Kết nối tri thức).\n\n[4] NHẬN XÉT SƯ PHẠM (LLM Critic):\n  - Bịa/ngoài nguồn: Phiếu Cơ bản sử dụng `range(1, n + 1, 2)` với hàm range 3 tham số. SGK Tin học 10 Kết nối tri thức Bài 20 chỉ giới thiệu cú pháp range(n) hoặc range(start, stop), chưa hề dạy hàm range 3 tham số (bước nhảy) trong phần nội dung chính của bài này.\n  - Bịa/ngoài nguồn: Hoạt động Luyện tập và các phiếu học tập đưa ra các bài toán phức tạp vượt quá mức độ thuần túy của Bài 20 trong nguồn.\n  - Thời lượng: Tổng thời gian các hoạt động (10 + 27 + 32 + 21 = 90 phút) khớp với yêu cầu 90 phút, tuy nhiên phân bổ thời gian cho hoạt động vận dụng (21 phút) và luyện tập (32 phút) hơi dài so với thời lượng tiết học thông thường.\n  - Phân hoá: Phiếu Cơ bản sử dụng range với 3 tham số (bước nhảy), điều này không phù hợp với chuẩn kiến thức cơ bản của Bài 20 KNTT vì vượt quá phạm vi SGK đề cập.\n  - Loại bỏ việc sử dụng hàm range 3 tham số (có bước nhảy) ở phiếu Cơ bản vì SGK Bài 20 Kết nối tri thức chưa hỗ trợ, chỉ dùng range(n) hoặc range(start, stop).\n  - Điều chỉnh lại nội dung bài tập cơ bản cho hoàn toàn bám sát phạm vi cú pháp cơ bản của bài học."
+  }
+ ],
+ "error": ""
+}

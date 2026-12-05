@@ -1,0 +1,251 @@
+{
+ "case_id": "B25_YEU_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 25,
+  "topic_name": "Một số lệnh làm việc với xâu kí tự",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và vận dụng được các phương thức xử lí xâu kí tự cơ bản trong Python như split(), join(), toán tử kiểm tra xâu con in và tìm kiếm vị trí xâu con; viết được chương trình xử lí văn bản đáp ứng yêu cầu từ cơ bản đến nâng cao.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động tìm hiểu các lệnh xử lí xâu), giao tiếp và hợp tác (thảo luận nhóm trong thực hành phòng máy), giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa, NLc, NLd",
+  "qualities": "Chăm chỉ, trung thực và có trách nhiệm khi thực hành trên phòng máy.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, Sách bài tập Tin học 10, phòng máy tính (2 học sinh/1 máy), máy chiếu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú và gợi mở vấn đề về sự cần thiết của các lệnh xử lí xâu kí tự trong Python.",
+    "content": "Học sinh quan sát tình huống thực tế và trả lời câu hỏi: Cho xâu kí tự 'gà,vịt,chó,lợn,ngựa,cá'. Em hãy trình bày cách làm để xoá các dấu ',' và thay thế bằng dấu ' ' trong xâu này.",
+    "expected_product": "Câu trả lời ban đầu của học sinh về việc tách xâu và nối xâu.",
+    "step1_transfer": "GV nêu câu hỏi khởi động từ tài liệu [5] và yêu cầu HS suy nghĩ cá nhân trong 2 phút.",
+    "step2_execute": "HS thảo luận nhóm đôi và đưa ra phương án giải quyết.",
+    "step3_report": "Đại diện các nhóm trình bày ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài học mới về các lệnh xử lí xâu kí tự split() và join().",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Hoạt động 2 Một số lệnh thường dùng với xâu kí tự",
+      "page_number": 124,
+      "quoted_text": "Quan sát các ví dụ sau để biết cách sử dụng một số lệnh thường dùng với xâu kí tự như: split(), join()."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Tìm hiểu và nắm vững cách sử dụng toán tử in, hàm/phương thức split(), join() và tìm kiếm xâu con.",
+    "content": "GV hướng dẫn các lệnh: kiểm tra xâu con bằng toán tử in [3], tách xâu bằng split() và nối xâu bằng join() [2], [5].",
+    "expected_product": "Ghi chép của HS và ví dụ mã nguồn Python chạy thử trên máy.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK trang 123-125, tìm hiểu các ví dụ về '010' in '001100' và cách dùng split(), join().",
+    "step2_execute": "HS thực hiện gõ và chạy các ví dụ trên máy tính (2 HS/1 máy).",
+    "step3_report": "HS giải thích kết quả hoạt động của các lệnh split() và join() trên màn hình.",
+    "step4_conclude": "GV chuẩn hóa kiến thức về cú pháp và ý nghĩa của các lệnh xử lí xâu kí tự.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Hoạt động 1 Một số lệnh tìm kiếm xâu con trong xâu kí tự",
+      "page_number": 123,
+      "quoted_text": "Quan sát các ví dụ sau để tìm hiểu cách kiểm tra xâu con và tìm kiếm vị trí xâu con trong xâu kí tự."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Ví dụ 3",
+      "page_number": 124,
+      "quoted_text": "\"010\" in \"001100\""
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Ví dụ 2. Lệnh join() nối danh sách gồm các từ thành một xâu",
+      "page_number": 125,
+      "quoted_text": "Python có các lệnh đặc biệt để xử lí xâu là split() dùng để tách xâu thành danh sách và lệnh join() dùng để nối danh sách các xâu thành một xâu."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành viết chương trình chuẩn hóa xâu kí tự sử dụng split() và join() theo SGK trang 126.",
+    "content": "Học sinh hoàn thành đoạn chương trình nhập đoạn văn bản, tách từ bằng split() và nối lại bằng khoảng trắng duy nhất dùng join() [4].",
+    "expected_product": "Mã nguồn Python chạy đúng trên phòng máy.",
+    "step1_transfer": "GV yêu cầu HS mở môi trường lập trình Python và gõ lại đoạn mã nguồn thực hành trang 126.",
+    "step2_execute": "HS độc lập gõ lệnh, chạy thử với các bộ dữ liệu khác nhau trên máy tính.",
+    "step3_report": "HS trình bày kết quả chạy chương trình trước lớp.",
+    "step4_conclude": "GV nhận xét, lưu ý những lỗi thường gặp khi sử dụng split() và join().",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "THỰC HÀNH",
+      "page_number": 126,
+      "quoted_text": "s = input(\"Nhập đoạn văn bản: \\n\")\nsline = s.split()\nskq = \" \".join(sline)\nprint(skq)"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức xử lí xâu vào giải quyết bài tập đếm số lần xuất hiện xâu con có chồng lấn (SBT 25.12).",
+    "content": "Viết chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn [6].",
+    "expected_product": "Đoạn chương trình Python hoàn chỉnh giải quyết bài toán đếm xâu con.",
+    "step1_transfer": "GV giao bài tập 25.12 (SBT tr.53) cho các nhóm học sinh.",
+    "step2_execute": "HS thảo luận và viết mã lệnh giải quyết bài toán trên máy tính.",
+    "step3_report": "Đại diện nhóm trình bày giải pháp và chạy thử nghiệm sản phẩm.",
+    "step4_conclude": "GV tổng kết bài học, đánh giá chung và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Bài tập 25.12",
+      "page_number": 53,
+      "quoted_text": "25.12. Cho trước xâu kí tự S và xâu substr. Viết đoạn chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn của các xâu con này."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ thích hợp vào chỗ trống (...) để hoàn thành chương trình nhập xâu và tách xâu thành danh sách các từ.\ns = input()\nsline = s.______()\nprint(sline)",
+    "starter_code": "s = input()\nsline = s.______()\nprint(sline)",
+    "solution_code": "s = input()\nsline = s.split()\nprint(sline)",
+    "test_cases": [
+     {
+      "stdin_data": "Tin hoc mien trung",
+      "expected_stdout": "['Tin', 'hoc', 'mien', 'trung']\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Python",
+      "expected_stdout": "['Python']\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một xâu kí tự, sử dụng lệnh split() và join() để chuẩn hóa xâu (loại bỏ các khoảng trắng thừa giữa các từ).",
+    "starter_code": "s = input()\nsline = s.split()\nskq = \" \".join(sline)\nprint(skq)",
+    "solution_code": "s = input()\nsline = s.split()\nskq = \" \".join(sline)\nprint(skq)",
+    "test_cases": [
+     {
+      "stdin_data": "   Tin    hoc   10   ",
+      "expected_stdout": "Tin hoc 10\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Python",
+      "expected_stdout": "Python\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Cho trước xâu kí tự S và xâu substr. Viết chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn của các xâu con (tham khảo SBT 25.12).",
+    "starter_code": "S = input()\nsubstr = input()\ncount = 0\ni = 0\nwhile i <= len(S) - len(substr):\n    if S[i:i+len(substr)] == substr:\n        count = count + 1\n    i = i + 1\nprint(count)",
+    "solution_code": "S = input()\nsubstr = input()\ncount = 0\ni = 0\nwhile i <= len(S) - len(substr):\n    if S[i:i+len(substr)] == substr:\n        count = count + 1\n    i = i + 1\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "1212133212143212\n121",
+      "expected_stdout": "4\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "aaaa\naa",
+      "expected_stdout": "3\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Hoạt động 2 Một số lệnh thường dùng với xâu kí tự",
+   "page_number": 124,
+   "quoted_text": "Quan sát các ví dụ sau để biết cách sử dụng một số lệnh thường dùng với xâu kí tự như: split(), join()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Hoạt động 1  Một số lệnh tìm kiếm xâu con trong xâu kí tự",
+   "page_number": 123,
+   "quoted_text": "Quan sát các ví dụ sau để tìm hiểu cách kiểm tra xâu con và tìm kiếm vị trí xâu con trong xâu kí tự."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Ví dụ 3",
+   "page_number": 124,
+   "quoted_text": "```pycon\n>>> \"010\" in \"001100\"\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "THỰC HÀNH",
+   "page_number": 126,
+   "quoted_text": "```python\ns = input(\"Nhập đoạn văn bản: \\n\")\nsline = s.split()\nskq = \" \".join(sline)\nprint(skq)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Ví dụ 2. Lệnh join() nối danh sách gồm các từ thành một xâu.",
+   "page_number": 125,
+   "quoted_text": "Python có các lệnh đặc biệt để xử lí xâu là split() dùng để tách xâu thành danh sách và lệnh join() dùng để nối danh sách các xâu thành một xâu.\n\nCho xâu kí tự: \"gà,vịt,chó,lợn,ngựa,cá\". Em hãy trình bày cách làm để xoá các dấu \",\" và thay thế bằng dấu \" \" trong xâu này."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Bài tập 25.12",
+   "page_number": 53,
+   "quoted_text": "25.12. Cho trước xâu kí tự S và xâu substr. Viết đoạn chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn của các xâu con này. Ví dụ nếu S = \"1212133212143212\", substr = \"121\" thì số lần lặp là 4."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Bài tập 25.9",
+   "page_number": 53,
+   "quoted_text": "25.9. Cho trước xâu kí tự S và xâu subs. Dùng các lệnh nào để biết được vị trí xuất hiện đầu tiên của xâu subs trong xâu S?"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 25,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các kiểu dữ liệu chuẩn"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Bài tập 23.5",
+   "page_number": 49,
+   "quoted_text": "23.5. Mã hoá. Để bảo mật nội dung một văn bản khỏi những người không có thẩm quyền tình cờ nhìn thấy người ta thường mã hoá văn bản đó theo một cách nào đó. Một trong những cách đơn giản nhất là \"tịnh tiến kí tự\": thay thế mỗi kí tự trong văn bản bằng kí tự đứng cách nó k đơn vị trong bảng mã ASCII. Ví dụ, nếu chọn cách mã hoá các kí tự bằng kí tự đứng cách nó 3 đơn vị trong bảng mã ASCII thì bản rõ LONG sẽ trở thành ORQJ. Trong lĩnh vực mã hoá, văn bản ban đầu được gọi là bản rõ, văn bản thu được sau khi mã hoá được gọi là bản mã, số tự nhiên k được gọi là khoá. Giả sử bản rõ là một danh sách, mỗi phần tử là một kí tự trong bảng chữ cái tiếng Anh in hoa và các dấu cách, dấu phẩy, dấu chấm, dấu hai chấm, dấu nháy. Viết chương trình nhập khoá k là số tự nhiên nhỏ hơn 5, thực hiện mã hoá danh sách đó bằng phương pháp tịnh tiến kí tự và in bản mã ra màn hình. Gợi ý: Sử dụng hàm chr(<n>) để xác định kí tự có thứ tự là n và hàm ord(<kí tự>) để nhận số thứ tự của <kí tự> trong bảng mã ASCII. Ví dụ chr(65) sẽ cho kí tự A, ord(C) sẽ cho giá trị là số nguyên 67. Lưu ý: Việc yêu cầu k < 5 chỉ nhằm mục đích tất cả các kí tự trong bản mã đều hiển thị được trên màn hình."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 87,
+   "quoted_text": "Python là ngôn ngữ lập trình bậc cao do Guido van Rossum, người Hà Lan tạo ra và ra mắt lần đầu năm 1991. Các câu lệnh của Python có cú pháp đơn giản. Môi trường lập trình Python dễ sử dụng, không phụ thuộc vào hệ điều hành, chạy trên nhiều loại máy tính, điện thoại thông minh, robot giáo dục,... Python có mã nguồn mở nên thu hút nhiều nhà khoa học cùng phát triển. Nhờ có các thư viện chương trình phong phú về trí tuệ nhân tạo, phân tích dữ liệu, kĩ thuật robot,... Python là ngôn ngữ lập trình được dùng phổ biến trong nghiên cứu và giáo dục."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

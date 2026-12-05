@@ -1,0 +1,166 @@
+{
+ "case_id": "B28_DT_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 28,
+  "topic_name": "Phạm vi của biến",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và phân biệt được phạm vi của biến (biến toàn cục, biến cục bộ); biết cách sử dụng từ khóa global để thay đổi giá trị biến toàn cục bên trong hàm.",
+  "general_competencies": "Năng lực tự chủ và tự học khi giải quyết các bài toán lập trình; năng lực giao tiếp và hợp tác trong các hoạt động nhóm.",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực và có trách nhiệm khi thực hiện các nhiệm vụ lập trình cá nhân và nhóm.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (1 HS/1 máy), máy chiếu, bảng phụ.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế học tập, dẫn dắt học sinh vào vấn đề biến toàn cục và biến cục bộ trong Python.",
+    "content": "GV đưa ra một đoạn chương trình ngắn có hiện tượng biến bên ngoài hàm và biến bên trong hàm trùng tên nhưng giá trị không thay đổi như mong muốn, yêu cầu HS dự đoán kết quả.",
+    "expected_product": "Câu trả lời dự đoán của học sinh và sự tò mò, muốn tìm hiểu về phạm vi của biến.",
+    "step1_transfer": "GV chiếu đoạn code ví dụ lên bảng và đặt câu hỏi: 'Theo các em, khi gọi hàm và in biến ra màn hình, giá trị của biến ở ngoài hàm có bị thay đổi theo không?'",
+    "step2_execute": "HS quan sát đoạn code, suy nghĩ cá nhân và thảo luận nhanh với bạn bên cạnh.",
+    "step3_report": "Đại diện 1-2 HS phát biểu ý kiến dự đoán của mình.",
+    "step4_conclude": "GV nhận xét câu trả lời, chưa chốt kết quả đúng mà dẫn dắt vào bài học mới: Bài 28 – Phạm vi của biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "1. Biến toàn cục và biến cục bộ",
+      "page_number": 133,
+      "quoted_text": "Trong Python, phạm vi của biến xác định nơi mà biến đó có thể được truy cập trong chương trình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu khái niệm biến cục bộ, biến toàn cục và cách dùng từ khóa global.",
+    "content": "Tìm hiểu lý thuyết về phạm vi biến, phân biệt biến cục bộ (được khai báo trong hàm) và biến toàn cục (được khai báo ngoài hàm), tìm hiểu từ khóa global.",
+    "expected_product": "Ghi chép của học sinh và hiểu rõ quy tắc tầm vực của biến trong Python.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK trang 133-135, tìm hiểu khái niệm biến cục bộ, biến toàn cục và ý nghĩa từ khóa global.",
+    "step2_execute": "HS đọc tài liệu, kết hợp xem các ví dụ do GV trình bày trên máy chiếu.",
+    "step3_report": "HS xung phong trình bày lại định nghĩa biến cục bộ và biến toàn cục, lấy ví dụ minh họa.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Biến khai báo trong hàm là biến cục bộ (chỉ dùng trong hàm); biến khai báo ngoài hàm là biến toàn cục (dùng được toàn chương trình); muốn sửa biến toàn cục trong hàm phải dùng từ khóa global.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "1. Biến toàn cục và biến cục bộ",
+      "page_number": 134,
+      "quoted_text": "Biến được khai báo bên trong một hàm chỉ có hiệu lực bên trong hàm đó và được gọi là biến cục bộ."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành giải quyết các bài tập điền khuyết và viết code cơ bản về phạm vi biến.",
+    "content": "Học sinh làm phiếu học tập Cơ bản và Đạt chuẩn tương ứng với tỉ lệ 30% và 50% của lớp.",
+    "expected_product": "Đoạn code hoàn chỉnh và kết quả chạy đúng trên máy tính.",
+    "step1_transfer": "GV yêu cầu HS mở máy tính, làm bài tập trên Phiếu học tập Cơ bản (điền khuyết) hoặc Đạt chuẩn tùy theo năng lực.",
+    "step2_execute": "HS thực hành gõ code, chạy thử nghiệm trên máy cá nhân.",
+    "step3_report": "HS gọi GV kiểm tra kết quả trên màn hình máy tính hoặc chiếu bài giải lên bảng.",
+    "step4_conclude": "GV nhận xét chung, sửa các lỗi cú pháp phổ biến mà học sinh hay mắc phải.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Luyện tập",
+      "page_number": 135,
+      "quoted_text": "Giải các bài tập vận dụng về phạm vi của biến."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Giải quyết bài toán nâng cao liên quan đến biến toàn cục, xử lý trường hợp biên (20% học sinh nâng cao và toàn lớp tham khảo).",
+    "content": "Học sinh giải quyết bài tập Nâng cao đòi hỏi tư duy phân tích, xử lý biến toàn cục có điều kiện biên.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán đếm hoặc cập nhật giá trị toàn cục qua hàm.",
+    "step1_transfer": "GV giao Phiếu học tập Nâng cao cho nhóm học sinh khá giỏi, yêu cầu viết chương trình cập nhật biến toàn cục xử lý trường hợp đặc biệt.",
+    "step2_execute": "HS độc lập hoặc thảo luận nhóm giải quyết bài toán, viết code và test các trường hợp biên.",
+    "step3_report": "Đại diện nhóm nâng cao trình bày thuật toán và code của mình trước lớp.",
+    "step4_conclude": "GV tổng kết bài học, tuyên dương các em hoàn thành tốt nhiệm vụ, dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Vận dụng",
+      "page_number": 135,
+      "quoted_text": "Viết chương trình sử dụng biến toàn cục và hàm để giải quyết bài toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ còn thiếu vào chỗ trống (...) để hoàn thành chương trình in ra giá trị của biến toàn cục x và biến cục bộ y.\nx = 10\ndef ham():\n    y = 5\n    print(x, y)\nham()",
+    "starter_code": "x = 10\ndef ham():\n    y = ___\n    print(x, y)\nham()",
+    "solution_code": "x = 10\ndef ham():\n    y = 5\n    print(x, y)\nham()",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "10 5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "10 5\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình có một hàm thay đổi giá trị của biến toàn cục count ban đầu bằng 0 lên thành 1 bằng cách sử dụng từ khóa global, sau đó in giá trị của count ra màn hình.",
+    "starter_code": "count = 0\ndef tang():\n    # Sử dụng từ khóa global để thay đổi biến count\n    ___\n    count = 1\ntang()\nprint(count)",
+    "solution_code": "count = 0\ndef tang():\n    global count\n    count = 1\ntang()\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên n từ bàn phím. Sử dụng biến toàn cục total = 100. Viết hàm trừ đi n từ total nếu n <= total, ngược lại nếu n > total thì giữ nguyên total và in ra thông báo lỗi 'Loi'. In ra giá trị cuối cùng của total.",
+    "starter_code": "total = 100\ndef xu_ly(n):\n    global total\n    if n <= total:\n        total = total - n\n    else:\n        print('Loi')\nn = int(input())\nxu_ly(n)\nprint(total)",
+    "solution_code": "total = 100\ndef xu_ly(n):\n    global total\n    if n <= total:\n        total = total - n\n    else:\n        print('Loi')\nn = int(input())\nxu_ly(n)\nprint(total)",
+    "test_cases": [
+     {
+      "stdin_data": "30\n",
+      "expected_stdout": "70\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "150\n",
+      "expected_stdout": "Loi\n100\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

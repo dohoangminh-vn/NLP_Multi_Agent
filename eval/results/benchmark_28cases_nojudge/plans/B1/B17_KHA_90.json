@@ -1,0 +1,166 @@
+{
+ "case_id": "B17_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 17,
+  "topic_name": "Biến và lệnh gán",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu khái niệm biến dùng để lưu trữ dữ liệu trong chương trình; biết cách đặt tên biến hợp lệ; hiểu và sử dụng thành thạo lệnh gán giá trị cho biến; vận dụng được phép gán đồng thời nhiều biến; viết được chương trình đơn giản tính toán sử dụng biến.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu SGK, thao tác trên máy cá nhân), năng lực giao tiếp và hợp tác (thảo luận nhóm trong hoạt động thực hành), năng lực giải quyết vấn đề và sáng tạo (giải quyết các bài toán lập trình bằng Python).",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (tích cực thực hành, hoàn thành đầy đủ nhiệm vụ), trung thực (thực hiện đúng code cá nhân, không sao chép), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), máy tính cá nhân của học sinh, phòng máy có cài đặt sẵn Python, máy chiếu, bảng.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế hứng thú, gợi mở vấn đề về sự cần thiết phải lưu trữ giá trị trong quá trình tính toán của chương trình máy tính.",
+    "content": "GV đặt vấn đề: Khi tính diện tích hình chữ nhật với chiều dài và chiều rộng thay đổi liên tục, làm thế nào để lưu trữ kết quả trung gian? GV dẫn dắt vào bài học mới.",
+    "expected_product": "HS nhận diện được nhu cầu cần một vùng nhớ có tên để lưu trữ dữ liệu (biến).",
+    "step1_transfer": "GV nêu tình huống thực tế: 'Nếu em cần tính chu vi và diện tích hình chữ nhật nhiều lần với các giá trị khác nhau, ta phải làm thế nào trong Python?'.",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi nhanh với bạn bên cạnh để tìm câu trả lời.",
+    "step3_report": "Đại diện 2-3 HS trình bày ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, ghi nhận ý kiến và dẫn dắt vào Bài 17: Biến và lệnh gán.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 17,
+      "section_title": "1. Biến là gì?",
+      "page_number": 85,
+      "quoted_text": "Trong Python, biến là tên của một vùng nhớ lưu trữ giá trị dữ liệu."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "HS nắm vững quy tắc đặt tên biến, ý nghĩa và cú pháp lệnh gán, cách gán giá trị và gán đồng thời nhiều biến.",
+    "content": "GV hướng dẫn nội dung: 1. Khái niệm biến và quy tắc đặt tên biến; 2. Lệnh gán; 3. Gán đồng thời.",
+    "expected_product": "Vở ghi và kết quả chạy thử các ví dụ về biến, lệnh gán trên máy tính cá nhân của HS.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK mục 1 và mục 2 (trang 85, 86), tìm hiểu về quy tắc đặt tên biến và lệnh gán trong Python.",
+    "step2_execute": "HS đọc SGK, gõ thử các lệnh gán cơ bản như `x = 5`, `y = 10`, `tong = x + y`, `print(tong)` vào Python.",
+    "step3_report": "HS lên bảng hoặc chia sẻ màn hình trình bày kết quả, giải thích ý nghĩa của các lệnh gán.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Biến bắt đầu bằng chữ cái hoặc dấu gạch dưới, không chứa kí tự đặc biệt (trừ `_`), phân biệt chữ hoa chữ thường. Lệnh gán dùng dấu `=`.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 17,
+      "section_title": "2. Lệnh gán",
+      "page_number": 86,
+      "quoted_text": "Lệnh gán trong Python có dạng: <tên biến> = <giá trị hoặc biểu thức>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "HS củng cố kiến thức thông qua việc giải quyết các bài tập phân theo 3 mức độ: Cơ bản, Đạt chuẩn, Nâng cao.",
+    "content": "HS làm việc độc lập trên máy tính cá nhân, hoàn thành các Phiếu học tập tương ứng với tỉ lệ 15% (Cơ bản), 45% (Đạt chuẩn), 40% (Nâng cao).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng yêu cầu của Phiếu học tập.",
+    "step1_transfer": "GV phân phối Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) phù hợp với năng lực học sinh. Yêu cầu viết code hoàn toàn bằng các cấu trúc đã học (không import, chỉ dùng print, input, lệnh gán, toán học).",
+    "step2_execute": "HS tự chạy máy, gõ code, kiểm tra và sửa lỗi (debugging).",
+    "step3_report": "HS nộp file code hoặc trình bày đoạn code giải quyết bài toán trên máy.",
+    "step4_conclude": "GV nhận xét chung, chiếu đoạn code chuẩn xác lên màn hình để học sinh đối chiếu.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 17,
+      "section_title": "Luyện tập",
+      "page_number": 87,
+      "quoted_text": "Thực hành viết các câu lệnh gán và tính toán giá trị biểu thức sử dụng biến."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức về biến và lệnh gán để giải quyết một bài toán tính toán thực tế đơn giản.",
+    "content": "Viết chương trình nhập vào số lượng và đơn giá của một mặt hàng (sử dụng input() không prompt), tính tổng số tiền phải trả và in ra kết quả.",
+    "expected_product": "Đoạn code Python chạy đúng cho bài toán thực tế.",
+    "step1_transfer": "GV giao bài toán vận dụng: Viết chương trình tính tiền mua hàng dựa trên input số lượng và đơn giá.",
+    "step2_execute": "HS viết code độc lập trên máy cá nhân.",
+    "step3_report": "Một số HS chia sẻ kết quả chạy chương trình với dữ liệu tự nhập.",
+    "step4_conclude": "GV tổng kết bài học, dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 17,
+      "section_title": "Vận dụng",
+      "page_number": 87,
+      "quoted_text": "Viết chương trình giải quyết các bài toán thực tế sử dụng biến và lệnh gán."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (___) để hoàn thành chương trình gán hai số nguyên, tính tổng và in ra kết quả màn hình.",
+    "starter_code": "a = int(___()) \nb = int(___()) \ntong = a + ___ \nprint(___)",
+    "solution_code": "a = int(input())\nb = int(input())\ntong = a + b\nprint(tong)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n5",
+      "expected_stdout": "8",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n0",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào chiều dài và chiều rộng của hình chữ nhật (hai số nguyên trên hai dòng), tính và in ra chu vi, diện tích (mỗi giá trị trên một dòng).",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "dai = int(input())\nrong = int(input())\nchu_vi = (dai + rong) * 2\ndien_tich = dai * rong\nprint(chu_vi)\nprint(dien_tich)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n5",
+      "expected_stdout": "18\n20",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10\n10",
+      "expected_stdout": "40\n100",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình đổi biến đồng thời (gán đồng thời tuple): Nhập vào 2 số nguyên a và b trên 2 dòng, hoán đổi giá trị của a và b sử dụng phép gán đồng thời, sau đó in ra a và b trên hai dòng mới.",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "a = int(input())\nb = int(input())\na, b = b, a\nprint(a)\nprint(b)",
+    "test_cases": [
+     {
+      "stdin_data": "10\n20",
+      "expected_stdout": "20\n10",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-5\n0",
+      "expected_stdout": "0\n-5",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

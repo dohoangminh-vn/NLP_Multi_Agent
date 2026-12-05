@@ -41,3 +41,29 @@ def test_bridge_preserves_metrics():
             return {'critic_report':{'is_passed':False,'faithfulness_score':.9,'revision_instructions':'text'},'iteration':1}
     c=C(); out=CriticBridge(c)({}); assert out['iteration']==1 and out['critic_report']['faithfulness_score']==.9
     assert len(json.loads(out['critic_report']['revision_instructions'])['targets'])==3
+
+
+def test_wrap_full_critic_allows_injected_revision_without_critic_llm():
+    from src.utils.tv3_bridge import wrap_full_critic
+
+    class OfflineCritic:
+        llm = None
+        config = NS(use_ast=True, use_sandbox=True)
+
+        def __init__(self):
+            self.history = []
+
+        def __call__(self, state):
+            self.history.append(result())
+            return {"critic_report": {"is_passed": False, "revision_instructions": "free text"}}
+
+    critic = OfflineCritic()
+    wrapped = wrap_full_critic(critic, critic.config, allow_revision=True)
+    out = wrapped({})
+    revision = json.loads(out["critic_report"]["revision_instructions"])
+    assert revision["targets"] == [
+        "worksheets.1.starter_code",
+        "worksheets.1.solution_code",
+        "worksheets.2.solution_code",
+    ]
+

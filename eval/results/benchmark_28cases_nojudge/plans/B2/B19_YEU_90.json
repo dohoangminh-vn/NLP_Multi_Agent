@@ -1,0 +1,237 @@
+{
+ "case_id": "B19_YEU_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 19,
+  "topic_name": "Câu lệnh rẽ nhánh if",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết và trình bày được các phép toán với kiểu dữ liệu lôgic; sử dụng được câu lệnh rẽ nhánh if (dạng thiếu và đủ) trong lập trình Python để giải quyết các bài toán có điều kiện.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự đọc tài liệu, nghiên cứu cú pháp lệnh if), năng lực giao tiếp và hợp tác (làm việc nhóm 2 học sinh/máy tính), năng lực giải quyết vấn đề và sáng tạo (viết chương trình xử lý tình huống thực tế có điều kiện).",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (kiên trì viết và sửa lỗi cú pháp Python), trung thực (trong tự đánh giá và báo cáo kết quả), trách nhiệm (hợp tác tốt với bạn chung máy tính).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, Sách bài tập Tin học 10, phòng máy tính (2 học sinh/1 máy), phần mềm Python 3.x.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, gợi mở vấn đề rẽ nhánh phụ thuộc vào điều kiện trong cuộc sống và trong lập trình.",
+    "content": "GV chiếu ví dụ thực tế: 'Trong cuộc sống, chúng ta vẫn thường gặp các tình huống một việc được thực hiện hay không phụ thuộc vào một điều kiện. Ví dụ, em dự định, nếu ngày mai trời không mưa em sẽ đi chơi cùng bạn, ngược lại nếu trời mưa em sẽ ở nhà làm bài tập.' Yêu cầu HS nhận diện tình huống có điều kiện.",
+    "expected_product": "HS nhận diện được cấu trúc rẽ nhánh trong thực tế và nhu cầu cần biểu diễn cấu trúc này trong lập trình.",
+    "step1_transfer": "GV nêu tình huống thực tế từ tài liệu, đặt câu hỏi gợi mở về cách biểu diễn điều kiện 'nếu - thì'.",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi nhanh với bạn cùng bàn.",
+    "step3_report": "Đại diện 1-2 HS phát biểu ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài mới: Để máy tính thực hiện các công việc có điều kiện như vậy, Python cung cấp cấu trúc lệnh rẽ nhánh if.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 19,
+      "section_title": "SAU BÀI NÀY EM SẼ",
+      "page_number": 101,
+      "quoted_text": "Trong cuộc sống, chúng ta vẫn thường gặp các tình huống một việc được thực hiện hay không phụ thuộc vào một điều kiện. Ví dụ, em dự định, nếu ngày mai trời không mưa em sẽ đi chơi cùng bạn, ngược lại nếu trời mưa em sẽ ở nhà làm bài tập."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 30,
+    "goal": "Hiểu cú pháp, quy tắc viết câu lệnh điều kiện if trong Python, cách dùng phép toán lôgic và lệnh input() để nhập dữ liệu.",
+    "content": "GV hướng dẫn học sinh tìm hiểu cấu trúc lệnh điều kiện if dạng thiếu và dạng đủ. Chú ý: Các khối lệnh trong Python đều cần viết sau dấu ':' và lùi vào, thẳng hàng. Giới thiệu cách dùng input() để nhập dữ liệu từ bàn phím và các phép toán lôgic and, or, not.",
+    "expected_product": "HS nắm vững cú pháp câu lệnh if, quy tắc thụt lề khối lệnh và cách sử dụng các phép toán lôgic.",
+    "step1_transfer": "GV phân tích cú pháp lệnh if, yêu cầu HS quan sát Hình 19.3 trong SGK và lưu ý về việc lùi dòng sau dấu ':'.",
+    "step2_execute": "HS đọc SGK, quan sát ví dụ, thử gõ một đoạn lệnh đơn giản có if trên Python ở máy tính cá nhân (2 HS/máy).",
+    "step3_report": "HS trả lời câu hỏi: 'Sau <điều kiện> lệnh if có kí tự gì?' và trình bày nhận xét về cấu trúc lệnh if.",
+    "step4_conclude": "GV chuẩn hóa kiến thức về cú pháp lệnh if, quy tắc thụt lề khối lệnh trong Python và các phép toán lôgic.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 19,
+      "section_title": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+      "page_number": 103,
+      "quoted_text": "Chú ý. Các khối lệnh trong Python đều cần viết sau dấu \":\" và lùi vào, thẳng hàng. Đây là điểm khác biệt của Python với các ngôn ngữ lập trình khác. Câu lệnh điều kiện thể hiện cấu trúc rẽ nhánh trong Python."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành viết chương trình cơ bản và đạt chuẩn sử dụng câu lệnh rẽ nhánh if trên máy tính.",
+    "content": "GV giao các bài tập phân hóa theo phiếu học tập Cơ bản và Đạt chuẩn. HS thực hành trực tiếp trên phòng máy (2 HS/máy). Bài toán: Viết chương trình kiểm tra số nguyên n là chẵn hay lẻ, hoặc giải phương trình bậc nhất ax + b = c.",
+    "expected_product": "Mã nguồn Python chạy đúng, giải quyết được yêu cầu của bài tập kiểm tra số chẵn lẻ hoặc phương trình bậc nhất.",
+    "step1_transfer": "GV giao nhiệm vụ chi tiết từ Phiếu học tập Cơ bản và Đạt chuẩn cho từng nhóm 2 HS.",
+    "step2_execute": "HS thảo luận nhóm đôi, viết code vào máy tính, chạy thử nghiệm với các bộ dữ liệu khác nhau.",
+    "step3_report": "Các nhóm trình bày kết quả, đại diện nhóm chạy thử chương trình trước lớp.",
+    "step4_conclude": "GV nhận xét, sửa lỗi cú pháp phổ biến (lỗi thiếu dấu ':', lỗi thụt lề sai) và biểu dương các nhóm hoàn thành tốt.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 19,
+      "section_title": "Bài tập 19.5",
+      "page_number": 40,
+      "quoted_text": "19.5. Em hãy viết câu lệnh điều kiện để in ra các thông báo tương ứng tuỳ theo giá trị của số nguyên n là số chẵn hay số lẻ."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 20,
+    "goal": "Giải quyết bài toán thực tế nâng cao sử dụng câu lệnh rẽ nhánh if và xử lý trường hợp biên.",
+    "content": "GV giao bài toán nâng cao (Phiếu học tập Nâng cao): Giải phương trình bậc nhất tổng quát ax + b = c với các hệ số thực nhập từ bàn phím, xét đầy đủ các trường hợp vô nghiệm, vô số nghiệm, có nghiệm duy nhất.",
+    "expected_product": "Chương trình Python hoàn chỉnh xử lý đầy đủ các trường hợp biên của phương trình bậc nhất.",
+    "step1_transfer": "GV giao bài toán tổng quát từ SBT (Bài 19.10), yêu cầu phân tích các trường hợp biên của hệ số a, b, c.",
+    "step2_execute": "HS làm việc nhóm đôi, thiết kế thuật toán rẽ nhánh lồng nhau hoặc dùng tổ hợp điều kiện lôgic và viết code.",
+    "step3_report": "Nhóm xung phong trình bày giải pháp và chạy test các trường hợp biên trước lớp.",
+    "step4_conclude": "GV tổng kết bài học, đánh giá tư duy lập trình và kỹ năng xử lý tình huống có điều kiện của học sinh.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 19,
+      "section_title": "Bài tập 19.10",
+      "page_number": 41,
+      "quoted_text": "19.10. Em hãy viết chương trình giải phương trình bậc nhất dạng tổng quát ax + b = c, các hệ số a, b, c là các số thực được nhập vào từ bàn phím."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình nhập vào một số nguyên n và in ra màn hình thông báo n là số chẵn hay số lẻ:",
+    "starter_code": "n = int(input())\nif ___:\n    print(\"So chan\")\nelse:\n    print(\"So le\")",
+    "solution_code": "n = int(input())\nif n % 2 == 0:\n    print(\"So chan\")\nelse:\n    print(\"So le\")",
+    "test_cases": [
+     {
+      "stdin_data": "4",
+      "expected_stdout": "So chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7",
+      "expected_stdout": "So le\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào số nguyên n từ bàn phím. Nếu n lớn hơn 0 và chia hết cho 3, hãy in ra 'Dat chuan'. Ngược lại in ra 'Khong'.",
+    "starter_code": "# Viết code của bạn ở đây\n",
+    "solution_code": "n = int(input())\nif n > 0 and n % 3 == 0:\n    print(\"Dat chuan\")\nelse:\n    print(\"Khong\")",
+    "test_cases": [
+     {
+      "stdin_data": "9",
+      "expected_stdout": "Dat chuan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "4",
+      "expected_stdout": "Khong\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình giải phương trình bậc nhất ax + b = c với a, b, c là các số thực được nhập từ bàn phím. Xử lý các trường hợp: vô số nghiệm ('Vo so nghiem'), vô nghiệm ('Vo nghiem'), có nghiệm duy nhất ('Nghiem: ...').",
+    "starter_code": "# Viết code giải phương trình bậc nhất ax + b = c\n",
+    "solution_code": "a = float(input())\nb = float(input())\nc = float(input())\nd = c - b\nif a == 0:\n    if d == 0:\n        print(\"Vo so nghiem\")\n    else:\n        print(\"Vo nghiem\")\nelse:\n    x = d / a\n    print(\"Nghiem: \", x)",
+    "test_cases": [
+     {
+      "stdin_data": "0\n5\n5",
+      "expected_stdout": "Vo so nghiem\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "2\n1\n5",
+      "expected_stdout": "Nghiem:  2.0\n",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+   "page_number": 103,
+   "quoted_text": "Hình 19.3\n\nChú ý. Các khối lệnh trong Python đều cần viết sau dấu \":\" và lùi vào, thẳng hàng.\n\nĐây là điểm khác biệt của Python với các ngôn ngữ lập trình khác.\n\nCâu lệnh điều kiện if thể hiện cấu trúc rẽ nhánh trong Python. Khối lệnh rẽ nhánh của if được viết sau dấu \":\", cần viết lùi vào và thẳng hàng.\n\nĐoạn chương trình sau thực hiện công việc gì?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 101,
+   "quoted_text": "•  Biết và trình bày được các phép toán với kiểu dữ liệu lôgic.\n\n•  Sử dụng được lệnh rẽ nhánh if trong lập trình.\n\nTrong cuộc sống, chúng ta vẫn thường gặp các tình huống một việc được thực hiện hay không phụ thuộc vào một điều kiện. Ví dụ, em dự định, nếu ngày mai trời không mưa em sẽ đi chơi cùng bạn, ngược lại nếu trời mưa em sẽ ở nhà làm bài tập.\n\nSai<Điều kiện>\n\nĐúng"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+   "page_number": 102,
+   "quoted_text": "Em có nhận xét gì về cấu trúc lệnh if? Sau <điều kiện> lệnh if có kí tự gì?\n\nLệnh print() được viết như thế nào?\n\nĐể xử lí các tình huống rẽ nhánh, giống như các ngôn ngữ lập trình khác, Python cũng có các câu lệnh để mô tả cấu trúc rẽ nhánh:\n\nSai<Điều kiện>\n\nĐúng\n\nCâu lệnh điều kiện dạng thiếu:\n\nKhối lệnh"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 101,
+   "quoted_text": "Các tình huống như vậy trong lập trình được gọi là rẽ nhánh. Em hãy điền thông tin ở tình huống trên vào vị trí <Điều kiện> và lệnh tương ứng trong sơ đồ cấu trúc rẽ nhánh ở Hình 19.1.\n\nLệnh 2Lệnh 1\n\nHình 19.1"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Hoạt động 1, các phương án B, C, D là biểu thức lôgic.",
+   "page_number": 101,
+   "quoted_text": "Chú ý: Với xâu kí tự cũng có đầy đủ các phép so sánh (sẽ học sau).\n\nCác phép toán trên kiểu dữ liệu lôgic bao gồm phép and (và), or (hoặc) và not (phủ định). Bảng các phép toán lôgic như sau:"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Bài tập 19.10",
+   "page_number": 41,
+   "quoted_text": "19.10. Em hãy viết chương trình giải phương trình bậc nhất dạng tổng quát ax + b = c, các hệ số a, b, c là các số thực được nhập vào từ bàn phím."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 19,
+   "section_title": "Bài tập 19.5",
+   "page_number": 40,
+   "quoted_text": "19.5. Em hãy viết câu lệnh điều kiện để in ra các thông báo tương ứng tuỳ theo giá trị của số nguyên n là số chẵn hay số lẻ."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 19,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các toán tử"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 86,
+   "quoted_text": "Các lệnh viết bằng ngôn ngữ máy ở dạng mã nhị phân hay hợp ngữ sử dụng một số từ viết tắt (thường là tiếng Anh) không thuận tiện cho việc viết hoặc hiểu chương trình. Khó khăn đó đã được giảm bớt khi lập trình bằng ngôn ngữ bậc cao với các câu lệnh được viết gần với ngôn ngữ tự nhiên. Tuy nhiên, để máy tính có thể hiểu và thực hiện, các chương trình đó cần được dịch sang ngôn ngữ máy nhờ một chương trình chuyên dụng được gọi là chương trình dịch."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 97,
+   "quoted_text": "•  Biết và thực hiện được một số lệnh vào, ra đơn giản.\n\n•  Thực hiện được một số chuyển đổi dữ liệu giữa các kiểu dữ liệu cơ bản.\n\nĐể tương tác với người sử dụng trong khi thực hiện chương trình, các ngôn ngữ lập trình có các câu lệnh để đưa dữ liệu ra màn hình hay nhập dữ liệu vào từ bàn phím. Em đã biết Python có lệnh print() dùng để đưa dữ liệu ra màn hình. Để nhập dữ liệu từ bàn phím khi thực hiện chương trình, Python sử dụng câu lệnh input()."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

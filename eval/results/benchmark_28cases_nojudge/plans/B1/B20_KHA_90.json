@@ -1,0 +1,166 @@
+{
+ "case_id": "B20_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 20,
+  "topic_name": "Câu lệnh lặp for",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được câu lệnh lặp với số lần biết trước `for` trong Python; biết cách dùng hàm `range()` kết hợp với vòng lặp `for`; viết được chương trình giải quyết các bài toán tính toán đơn giản có sử dụng cấu trúc lặp `for`.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động nghiên cứu SGK và thực hành trên máy tính cá nhân), năng lực giao tiếp và hợp tác (thảo luận nhóm trong các hoạt động luyện tập và vận dụng).",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (tích cực thực hành lập trình), trung thực (thực hiện đúng nhiệm vụ cá nhân và nhóm), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức với cuộc sống), máy tính cá nhân của giáo viên và học sinh (đã cài đặt sẵn Python), phòng máy có kết nối mạng, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, gợi mở vấn đề lặp đi lặp lại trong thực tế và trong lập trình, dẫn dắt vào bài lệnh lặp for.",
+    "content": "Học sinh quan sát câu hỏi của giáo viên: Nếu muốn in ra màn hình dòng chữ 'Chao lop 10' 100 lần, ta phải viết lệnh print 100 lần hay có cách nào ngắn gọn hơn không? Từ đó dẫn dắt vào bài mới.",
+    "expected_product": "Câu trả lời định hướng của học sinh nhận ra cần có cấu trúc lặp để tiết kiệm công sức viết mã lệnh.",
+    "step1_transfer": "Giáo viên nêu vấn đề thực tế: 'Để tính tổng từ 1 đến 10 hoặc in ra một chuỗi thông báo nhiều lần, nếu dùng câu lệnh tuần tự thì chương trình rất dài. Python hỗ trợ cấu trúc nào để thực hiện việc này?'",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi với bạn bên cạnh trong 2 phút.",
+    "step3_report": "Đại diện một số học sinh phát biểu ý kiến dự đoán về câu lệnh lặp.",
+    "step4_conclude": "Giáo viên nhận xét, ghi nhận ý kiến và dẫn dắt vào Bài 20: Câu lệnh lặp for.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "1. Câu lệnh lặp for",
+      "page_number": 97,
+      "quoted_text": "Trong lập trình, có rất nhiều công việc phải lặp đi lặp lại nhiều lần. Để hỗ trợ các cấu trúc lặp với số lần biết trước, Python cung cấp câu lệnh for."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 30,
+    "goal": "Tìm hiểu cú pháp, hoạt động của câu lệnh lặp `for` và hàm `range()` trong Python.",
+    "content": "Giáo viên giới thiệu cú pháp `for <biến> in range(<giới_hạn>):`, cách hoạt động của hàm `range(start, stop, step)` và ví dụ minh họa trong SGK.",
+    "expected_product": "Ghi chép và hiểu được cú pháp, ngữ nghĩa của câu lệnh `for` và hàm `range()`.",
+    "step1_transfer": "Giáo viên yêu cầu học sinh đọc SGK mục 1 trang 97-98, tìm hiểu cú pháp lệnh `for` và hàm `range()`.",
+    "step2_execute": "Học sinh đọc tài liệu, gõ thử các ví dụ cơ bản vào máy tính cá nhân để quan sát kết quả.",
+    "step3_report": "Học sinh giải thích lại ý nghĩa của lệnh `for i in range(1, 6): print(i)`.",
+    "step4_conclude": "Giáo viên chuẩn hóa kiến thức về cú pháp lệnh `for`, khối lệnh bên trong và hàm `range()`.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "1. Câu lệnh lặp for",
+      "page_number": 98,
+      "quoted_text": "Cú pháp: for <biến> in range(<giới_hạn>): \n    <khối lệnh>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 35,
+    "goal": "Thực hành giải các bài tập cơ bản và đạt chuẩn sử dụng câu lệnh lặp `for` trên máy tính cá nhân.",
+    "content": "Học sinh hoàn thành các phiếu học tập phân hóa Cơ bản và Đạt chuẩn (viết code tính tổng, in dãy số).",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập Cơ bản và Đạt chuẩn.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập Cơ bản và Đạt chuẩn cho học sinh thực hiện trên máy tính 1 HS/1 máy.",
+    "step2_execute": "Học sinh độc lập viết mã nguồn Python, chạy thử nghiệm với các test case.",
+    "step3_report": "Học sinh nộp lại đoạn code hoặc trình bày kết quả chạy chương trình qua màn hình.",
+    "step4_conclude": "Giáo viên nhận xét, sửa lỗi phổ biến (sai cú pháp thụt lề, sai tham số hàm range).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Luyện tập",
+      "page_number": 99,
+      "quoted_text": "Viết chương trình tính tổng các số tự nhiên từ 1 đến n."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Giải quyết bài toán thực tế nâng cao đòi hỏi tư duy thuật toán với vòng lặp `for` và trường hợp biên.",
+    "content": "Học sinh làm Phiếu học tập Nâng cao: Viết chương trình kiểm tra và xử lý các bài toán có điều kiện phức tạp với vòng lặp.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán nâng cao kèm theo kiểm thử trường hợp biên.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập Nâng cao cho nhóm học sinh có năng lực tốt.",
+    "step2_execute": "Học sinh thảo luận, lập trình giải quyết bài toán và kiểm tra các trường hợp biên.",
+    "step3_report": "Học sinh đại diện trình bày giải pháp và đoạn code trước lớp.",
+    "step4_conclude": "Giáo viên tổng kết bài học, đánh giá chung và dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Vận dụng",
+      "page_number": 100,
+      "quoted_text": "Sử dụng câu lệnh lặp for để giải quyết các bài toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (___) để hoàn thành chương trình in ra các số từ 1 đến 5 sử dụng vòng lặp for.\n\nfor i in ___(1, 6):\n    print(___)",
+    "starter_code": "for i in ___:\n    print(___)",
+    "solution_code": "for i in range(1, 6):\n    print(i)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n2\n3\n4\n5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n2\n3\n4\n5\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên dương n từ bàn phím, sử dụng vòng lặp for để tính tổng S = 1 + 2 + ... + n và in kết quả ra màn hình.",
+    "starter_code": "# Nhập n và tính tổng bằng for\n",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số nguyên dương n từ bàn phím, sử dụng vòng lặp for để tính tổng tất cả các số chẵn từ 1 đến n. Xử lý trường hợp biên khi n = 1 (không có số chẵn nào thì in ra 0).",
+    "starter_code": "# Nhập n và tính tổng các số chẵn từ 1 đến n\n",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "6\n",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

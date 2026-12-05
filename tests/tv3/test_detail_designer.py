@@ -41,7 +41,7 @@ def test_fenced():
     lambda p:p['activities'][0].update(activity_name='Sai'),
     lambda p:p['activities'][0].update(step1_transfer=' '),
     lambda p:p['activities'][0].update(citations=[]),
-    lambda p:p['activities'][0]['citations'][0].update(page_number=99),
+    lambda p:p['activities'][0]['citations'][0].update(quoted_text='Nội dung diễn giải không có trong nguồn'),
     lambda p:p['activities'].pop(),
     lambda p:p['worksheets'][0].update(tier='Nâng cao'),
     lambda p:p['worksheets'][0].update(bloom_level='Vận dụng'),

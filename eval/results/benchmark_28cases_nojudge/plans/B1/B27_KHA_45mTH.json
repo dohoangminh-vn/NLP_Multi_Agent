@@ -1,0 +1,166 @@
+{
+ "case_id": "B27_KHA_45mTH",
+ "config": "B1",
+ "request": {
+  "target_bai": 27,
+  "topic_name": "Tham số của hàm",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu khái niệm tham số, đối số của hàm; biết cách khai báo hàm có tham số và gọi hàm truyền đối số; phân biệt được tham số hình thức và đối số thực tế.",
+  "general_competencies": "Năng lực tự chủ và tự học khi thao tác trên máy tính cá nhân; năng lực giao tiếp và hợp tác khi thảo luận nhóm giải quyết bài tập lập trình.",
+  "cs_competencies": "NLc: Giải quyết vấn đề bằng công nghệ thông tin; NLd: Sử dụng các công cụ số và lập trình Python cơ bản.",
+  "qualities": "Chăm chỉ rèn luyện tư duy lập trình, cẩn thận khi truyền tham số cho hàm, trung thực trong kiểm tra đánh giá.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy thực hành (1 học sinh/1 máy, học sinh có laptop riêng), máy chiếu, hệ thống quản lý học tập/Python IDLE.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú và gợi mở vấn đề về việc hàm cần nhận dữ liệu đầu vào khác nhau để xử lý linh hoạt.",
+    "content": "Giáo viên yêu cầu học sinh nhớ lại cách viết hàm tính tổng cố định ở bài trước, sau đó đặt vấn đề: 'Làm thế nào để một hàm có thể tính tổng của bất kỳ hai số nào mà người dùng nhập vào mà không cần viết lại mã lệnh tính toán?'.",
+    "expected_product": "Học sinh nhận diện được sự hạn chế của hàm không có tham số và định hướng sang nội dung bài học mới.",
+    "step1_transfer": "GV giao nhiệm vụ: Quan sát câu hỏi khởi động, suy nghĩ cá nhân trong 2 phút về cách truyền dữ liệu vào hàm.",
+    "step2_execute": "HS suy nghĩ, thảo luận nhanh với bạn bên cạnh trên laptop cá nhân.",
+    "step3_report": "Đại diện 1-2 học sinh trả lời, các em khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận định câu trả lời, dẫn dắt vào Bài 27: Tham số của hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "1. Tham số của hàm",
+      "page_number": 136,
+      "quoted_text": "Trong Python, hàm có thể nhận các giá trị đầu vào thông qua các tham số để xử lý và trả về kết quả."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu cú pháp khai báo hàm có tham số, cách truyền đối số và sử dụng lệnh return.",
+    "content": "GV hướng dẫn nội dung SGK, phân tích cú pháp định nghĩa hàm `def ten_ham(tham_so1, tham_so2):`, cách gọi hàm `ten_ham(doi_so1, doi_so2)` và thực hành trực tiếp trên Python.",
+    "expected_product": "Học sinh nắm vững cấu trúc hàm có tham số và cách gọi hàm truyền đối số đúng vị trí.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK trang 136-137, gõ lại ví dụ mẫu về hàm tính tổng hai số có tham số trên Python IDLE cá nhân.",
+    "step2_execute": "HS mở môi trường Python trên laptop cá nhân, thực hiện gõ và chạy thử đoạn mã mẫu của GV.",
+    "step3_report": "HS trình bày kết quả chạy thử mã lệnh, giải thích ý nghĩa của các tham số trong hàm.",
+    "step4_conclude": "GV chốt kiến thức trọng tâm về tham số, đối số và lưu ý về phạm vi biến trong hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "2. Khai báo hàm có tham số",
+      "page_number": 137,
+      "quoted_text": "Tham số được đặt trong dấu ngoặc đơn sau tên hàm. Khi gọi hàm, các giá trị cụ thể được truyền vào gọi là đối số."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức cơ bản và đạt chuẩn để giải quyết các bài tập điền khuyết và viết hàm đơn giản.",
+    "content": "Học sinh làm việc trên máy tính cá nhân, giải các phiếu học tập từ mức Cơ bản đến Đạt chuẩn được phân công theo tỉ lệ 15% / 45%.",
+    "expected_product": "Hoàn thành các đoạn mã Python có sử dụng tham số của hàm và chạy đúng test cases.",
+    "step1_transfer": "GV cung cấp nội dung Phiếu học tập Cơ bản và Đạt chuẩn qua hệ thống lớp học hoặc file đề bài.",
+    "step2_execute": "HS độc lập làm bài trên laptop, viết mã nguồn Python cho từng phiếu học tập và kiểm tra kết quả.",
+    "step3_report": "Nhiều HS nộp bài trực tuyến hoặc chiếu màn hình chia sẻ kết quả code chạy thành công.",
+    "step4_conclude": "GV tổng kết các lỗi phổ biến (quên truyền đối số, sai thứ tự tham số) và tuyên dương các em làm tốt.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "Luyện tập",
+      "page_number": 138,
+      "quoted_text": "Viết hàm nhận vào các tham số và thực hiện tính toán theo yêu cầu bài toán."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Giải quyết bài toán nâng cao đòi hỏi tư duy phân tích, xử lý trường hợp biên (chiếm 40% học sinh nâng cao).",
+    "content": "Học sinh giải quyết Phiếu học tập Nâng cao: viết hàm xử lý danh sách hoặc số học có điều kiện phức tạp và trường hợp biên.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh, tối ưu, chạy chính xác với mọi test case kể cả trường hợp biên.",
+    "step1_transfer": "GV giao nhiệm vụ phiếu học tập Nâng cao cho nhóm học sinh khá giỏi.",
+    "step2_execute": "HS tập trung viết code, kiểm tra tính đúng đắn với các trường hợp dữ liệu đặc biệt (số âm, số 0, danh sách rỗng).",
+    "step3_report": "HS trình bày giải pháp code và giải thích cách xử lý trường hợp biên.",
+    "step4_conclude": "GV nhận xét chung, đánh giá cao tư duy sáng tạo và kết thúc bài học.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "Vận dụng",
+      "page_number": 139,
+      "quoted_text": "Vận dụng linh hoạt các kiến thức về hàm, tham số, lệnh rẽ nhánh và vòng lặp để giải quyết bài toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (___) để hoàn thành hàm tính tích hai số nguyên được nhập từ bàn phím.\n\n```python\ndef tinh_tich(a, b):\n    return ___\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))\n```",
+    "starter_code": "def tinh_tich(a, b):\n    return ___\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))",
+    "solution_code": "def tinh_tich(a, b):\n    return a * b\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))",
+    "test_cases": [
+     {
+      "stdin_data": "3\n4\n",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n5\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết hàm `tim_max(a, b, c)` nhận vào 3 số nguyên và trả về giá trị lớn nhất trong ba số đó. Đọc 3 số từ bàn phím và in ra kết quả.",
+    "starter_code": "# Viết hàm tim_max(a, b, c) ở đây\n\n# Đọc dữ liệu và gọi hàm",
+    "solution_code": "def tim_max(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n\nx = int(input())\ny = int(input())\nz = int(input())\nprint(tim_max(x, y, z))",
+    "test_cases": [
+     {
+      "stdin_data": "5\n9\n2\n",
+      "expected_stdout": "9\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3\n-1\n-5\n",
+      "expected_stdout": "-1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết hàm `dem_so_chan(lst)` nhận vào một danh sách các số nguyên và trả về số lượng các số chẵn có trong danh sách đó. Đọc số lượng phần tử và các phần tử từ bàn phím, đưa vào danh sách rồi gọi hàm và in kết quả.",
+    "starter_code": "# Viết hàm dem_so_chan(lst) ở đây\n\n# Đọc dữ liệu, tạo danh sách và gọi hàm",
+    "solution_code": "def dem_so_chan(lst):\n    dem = 0\n    for x in lst:\n        if x % 2 == 0:\n            dem = dem + 1\n    return dem\n\nn = int(input())\nd = []\nfor i in range(n):\n    d.append(int(input()))\nprint(dem_so_chan(d))",
+    "test_cases": [
+     {
+      "stdin_data": "4\n1\n2\n3\n4\n",
+      "expected_stdout": "2\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

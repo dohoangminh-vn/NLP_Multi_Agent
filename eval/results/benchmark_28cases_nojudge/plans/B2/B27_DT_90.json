@@ -1,0 +1,251 @@
+{
+ "case_id": "B27_DT_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 27,
+  "topic_name": "Tham số của hàm",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết cách thiết lập các tham số của hàm, hiểu cách truyền giá trị thông qua đối số hàm; viết được chương trình có sử dụng chương trình con phân biệt rõ tham số và đối số.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động tìm hiểu cấu trúc hàm trong Python), năng lực giao tiếp và hợp tác (thảo luận nhóm phân biệt tham số và đối số), năng lực giải quyết vấn đề và sáng tạo (viết chương trình giải quyết bài toán với hàm).",
+  "cs_competencies": "NLb (Thực hiện giải quyết vấn đề với sự trợ giúp của máy tính), NLc (Giải quyết vấn đề với máy tính và lập trình).",
+  "qualities": "Chăm chỉ (kiên trì viết và sửa lỗi chương trình Python), trung thực (trong báo cáo kết quả thực hành), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, Sách bài tập Tin học 10, phòng máy tính (1 HS/1 máy), máy chiếu, hệ thống câu hỏi và phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, kích thích tư duy về sự khác nhau giữa tham số và đối số trong hàm.",
+    "content": "Học sinh quan sát các lệnh và thảo luận về sự khác nhau giữa tham số (parameter) và đối số (argument) khi gọi hàm f().",
+    "expected_product": "Câu trả lời ban đầu của học sinh về khái niệm tham số và đối số.",
+    "step1_transfer": "GV yêu cầu HS quan sát nội dung SGK và đặt câu hỏi: 'Quan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument).'",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi cặp đôi theo bàn để tìm câu trả lời dựa trên trải nghiệm và kiến thức chuẩn bị trước.",
+    "step3_report": "Đại diện một số HS trình bày ý kiến trước lớp, các nhóm khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài mới: Để hiểu rõ hơn về cách thiết lập tham số và truyền đối số cho hàm, chúng ta sang Bài 27.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "SAU BÀI NÀY EM SẼ",
+      "page_number": 131,
+      "quoted_text": "Quan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu định nghĩa tham số, đối số, cách truyền giá trị thông qua đối số, và viết hàm kiểm tra số nguyên tố.",
+    "content": "Tìm hiểu khái niệm tham số, đối số, các lỗi thường gặp khi gọi hàm chưa có giá trị, và ví dụ về hàm prime.",
+    "expected_product": "Ghi chép và đoạn mã chương trình định nghĩa và gọi hàm có tham số.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK phần tham số, đối số, và đoạn code ví dụ hàm prime(n).",
+    "step2_execute": "HS đọc tài liệu [3], [4], [6], phân tích nội dung: tham số định nghĩa khi khai báo hàm, đối số là giá trị truyền vào khi gọi hàm.",
+    "step3_report": "HS phát biểu định nghĩa tham số, đối số và giải thích tại sao gọi hàm f(a, b, c) khi a, b, c chưa có giá trị thì bị lỗi.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Tham số được định nghĩa khi khai báo hàm và dùng như biến; đối số là giá trị truyền vào; số lượng giá trị truyền vào bằng số tham số.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Giải thích",
+      "page_number": 132,
+      "quoted_text": "Tham số của hàm được định nghĩa khi khai báo hàm và được dùng như biến trong định nghĩa hàm. Đối số là giá trị được truyền vào khi gọi hàm."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Ví dụ 1",
+      "page_number": 132,
+      "quoted_text": "def prime(n):\n    C = 0\n    k = 1\n    while k < n:\n        if n%k == 0:\n            C = C + 1\n        k = k + 1"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 25,
+    "goal": "Luyện tập củng cố kiến thức về tham số, đối số qua hệ thống bài tập trắc nghiệm và lập trình ngắn trên máy.",
+    "content": "Giải quyết các câu hỏi trắc nghiệm SBT và bài tập viết chương trình sử dụng hàm theo phân hóa Cơ bản, Đạt chuẩn, Nâng cao.",
+    "expected_product": "Bài làm đúng trên Phiếu học tập và mã nguồn Python chạy thành công trên máy tính.",
+    "step1_transfer": "GV phân công nhiệm vụ theo 3 nhóm đối tượng: Cơ bản (30%), Đạt chuẩn (50%), Nâng cao (20%) ứng với các phiếu học tập.",
+    "step2_execute": "HS làm việc độc lập trên máy tính, viết code, kiểm tra test cases và sửa lỗi.",
+    "step3_report": "HS nộp sản phẩm code, đại diện các nhóm trình bày lời giải cho bài tập được giao.",
+    "step4_conclude": "GV đánh giá, tổng kết các lỗi phổ biến (quên truyền đối số, sai tên tham số) và tuyên dương HS làm tốt.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Bài tập 27.2",
+      "page_number": 55,
+      "quoted_text": "27.2. Khi gọi hàm, dữ liệu được truyền vào hàm được gọi là gì?\nA. Tham số. B. Hiệu số. C. Đối số. D. Hàm số."
+     },
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Bài tập 27.1",
+      "page_number": 55,
+      "quoted_text": "27.1. Hàm tự định nghĩa trong Python có thể có bao nhiêu tham số?\nA. 0. B. 1. C. 2. D. Không hạn chế."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 20,
+    "goal": "Vận dụng kiến thức hàm và tham số để giải quyết bài toán thực tế (ví dụ in các số nguyên tố trong khoảng từ m đến n).",
+    "content": "Giải bài toán từ Ví dụ 2 SGK: Viết chương trình sử dụng hàm prime để in ra các số nguyên tố trong khoảng từ m đến n (1 < m < n).",
+    "expected_product": "Chương trình Python hoàn chỉnh giải quyết bài toán tìm số nguyên tố trong khoảng m đến n.",
+    "step1_transfer": "GV yêu cầu HS nghiên cứu Ví dụ 2 trang 133 SGK và viết chương trình hoàn chỉnh nhận vào hai số m, n từ bàn phím.",
+    "step2_execute": "HS lập trình trên máy tính, áp dụng hàm prime(k) đã học để kiểm tra từng số từ m đến n.",
+    "step3_report": "HS trình bày kết quả chạy chương trình với các bộ dữ liệu khác nhau.",
+    "step4_conclude": "GV nhận xét chung, đánh giá năng lực vận dụng CNTT giải quyết bài toán thực tế của học sinh.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Ví dụ 2. Chương trình sử dụng chương trình con",
+      "page_number": 133,
+      "quoted_text": "1. Sử dụng hàm prime, em hãy viết chương trình in ra các số nguyên tố trong khoảng từ m đến n, với m, n là hai số tự nhiên và 1< m < n."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành hàm tính tổng hai số a và b, sau đó gọi hàm với các giá trị nhập từ bàn phím.",
+    "starter_code": "def tinh_tong(a, b):\n    return ___\n\nx = int(input())\ny = int(input())\nprint(___(x, y))",
+    "solution_code": "def tinh_tong(a, b):\n    return a + b\n\nx = int(input())\ny = int(input())\nprint(tinh_tong(x, y))",
+    "test_cases": [
+     {
+      "stdin_data": "3\n5\n",
+      "expected_stdout": "8\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-2\n10\n",
+      "expected_stdout": "8\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình định nghĩa hàm kiem_tra_chan_le(n) nhận vào một số nguyên n, trả về 'Chan' nếu n chẵn và 'Le' nếu n lẻ. Đọc vào một số nguyên từ bàn phím và gọi hàm in kết quả.",
+    "starter_code": "def kiem_tra_chan_le(n):\n    # Viết mã tại đây\n    pass\n\nn = int(input())\nprint(kiem_tra_chan_le(n))",
+    "solution_code": "def kiem_tra_chan_le(n):\n    if n % 2 == 0:\n        return 'Chan'\n    else:\n        return 'Le'\n\nn = int(input())\nprint(kiem_tra_chan_le(n))",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào hai số tự nhiên m và n (1 < m < n). Sử dụng hàm prime(k) kiểm tra số nguyên tố để in ra tất cả các số nguyên tố trong khoảng từ m đến n (mỗi số trên một dòng).",
+    "starter_code": "def prime(n):\n    C = 0\n    k = 1\n    while k < n:\n        if n % k == 0:\n            C = C + 1\n        k = k + 1\n    if C == 1:\n        return True\n    return False\n\nm = int(input())\nn = int(input())\n# Viết tiếp phần duyệt từ m đến n và gọi hàm prime",
+    "solution_code": "def prime(n):\n    C = 0\n    k = 1\n    while k < n:\n        if n % k == 0:\n            C = C + 1\n        k = k + 1\n    if C == 1:\n        return True\n    return False\n\nm = int(input())\nn = int(input())\ni = m\nwhile i <= n:\n    if prime(i):\n        print(i)\n    i = i + 1",
+    "test_cases": [
+     {
+      "stdin_data": "10\n20\n",
+      "expected_stdout": "11\n13\n17\n19\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "2\n5\n",
+      "expected_stdout": "2\n3\n5\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 131,
+   "quoted_text": "•  Biết cách thiết lập các tham số của hàm. Hiểu được cách truyền giá trị thông qua đối số hàm.\n\n•   Biết viết chương trình có sử dụng chương trình con.\n\nQuan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument).\n\nTham số Đối số"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Ví dụ 2. Chương trình sử dụng chương trình con.",
+   "page_number": 133,
+   "quoted_text": "1. Sử dụng hàm prime, em hãy viết chương trình in ra các số nguyên tố trong khoảng từ m đến n, với m, n là hai số tự nhiên và 1< m < n.\n\n2. Em hãy nêu một công việc/bài toán nào đó mà có thể sử dụng hàm để giải."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Giải thích:",
+   "page_number": 132,
+   "quoted_text": "– Dòng 10: Hàm f() được gọi với ba biến a, b, c không xác định giá trị nên lời gọi hàm f(a, b, c) báo lỗi do không xác định được giá trị của a, b, c.\n\nTham số của hàm được định nghĩa khi khai báo hàm và được dùng như biến trong định nghĩa hàm. Đối số là giá trị được truyền vào khi gọi hàm.\n\nKhi gọi hàm, các tham số (parameter) sẽ được truyền bằng giá trị thông qua đối số (argument) của hàm, số lượng giá trị được truyền vào hàm bằng với số tham số trong khai báo của hàm."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Ví dụ 1. Việc kiểm tra một số có là số nguyên tố được lặp đi lặp lại từ 1 đến n và do",
+   "page_number": 132,
+   "quoted_text": "```python\ndef prime(n):\n    C = 0\n    k = 1\n    while k < n:\n        if n%k == 0:\n            C = C + 1\n        k = k + 1\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "THỰC HÀNH",
+   "page_number": 135,
+   "quoted_text": "Hướng dẫn. Gọi S là xâu kết quả sau khi gộp hai xâu s1 và s2, chương trình có thể như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Hoạt động 1 Phân biệt tham số và đối số",
+   "page_number": 131,
+   "quoted_text": "Hàm f() có ba tham số a, b, c.\nHàm f() được gọi với ba giá trị cụ thể.\nHàm f() được gọi với ba biến đã có giá trị.\n\nLời gọi hàm bị lỗi nếu các tham số được truyền vào chưa có giá trị."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Bài tập 27.2",
+   "page_number": 55,
+   "quoted_text": "27.2. Khi gọi hàm, dữ liệu được truyền vào hàm được gọi là gì?\nA. Tham số. B. Hiệu số. C. Đối số. D. Hàm số."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Bài tập 27.1",
+   "page_number": 55,
+   "quoted_text": "27.1. Hàm tự định nghĩa trong Python có thể có bao nhiêu tham số?\nA. 0. B. 1. C. 2. D. Không hạn chế."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 27,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình con biểu diễn một thuật toán đơn giản và viết được chương trình có sử dụng chương trình con này."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 26,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình con biểu diễn một thuật toán đơn giản và viết được chương trình có sử dụng chương trình con này."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

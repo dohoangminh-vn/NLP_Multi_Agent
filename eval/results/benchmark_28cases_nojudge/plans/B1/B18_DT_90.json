@@ -1,0 +1,166 @@
+{
+ "case_id": "B18_DT_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 18,
+  "topic_name": "Các lệnh vào ra đơn giản",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng thành thạo hàm input() để nhập dữ liệu từ bàn phím và hàm print() để xuất dữ liệu ra màn hình trong Python; biết cách định dạng đầu ra cơ bản với các tham số sep và end.",
+  "general_competencies": "Năng lực tự chủ và tự học khi thực hành trên máy tính; năng lực giao tiếp và hợp tác trong các hoạt động nhóm thảo luận giải quyết bài toán lập trình.",
+  "cs_competencies": "NLa Giải quyết vấn đề bằng máy tính; NLc Sử dụng công nghệ thông tin và truyền thông trong học tập; NLd Giao tiếp qua môi trường số.",
+  "qualities": "Chăm chỉ rèn luyện kỹ năng viết mã nguồn sạch; trung thực trong kiểm tra, đánh giá kết quả học tập; trách nhiệm khi sử dụng thiết bị phòng máy.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), máy chiếu, phòng máy tính đảm bảo 1 HS/1 máy có cài sẵn Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế hứng thú, kết nối kiến thức thực tế về việc nhập/xuất dữ liệu với chương trình Python.",
+    "content": "Giáo viên đặt vấn đề: 'Khi chơi game hoặc dùng máy ATM, làm thế nào máy tính nhận được số tiền ta nhập vào và in ra biên lai? Trong Python, lệnh nào làm nhiệm vụ đó?'",
+    "expected_product": "Học sinh nêu được ý kiến ban đầu về việc nhập dữ liệu từ bàn phím và in kết quả ra màn hình.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV chiếu tình huống thực tế yêu cầu người dùng nhập tên và chào lời chào, đặt câu hỏi gợi mở.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh suy nghĩ cá nhân, trao đổi nhanh với bạn bên cạnh (2 phút).",
+    "step3_report": "Báo cáo, thảo luận: Đại diện một số học sinh phát biểu ý kiến trước lớp.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét, dẫn dắt vào bài mới: Bài 18 – Các lệnh vào ra đơn giản.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Lệnh vào ra đơn giản",
+      "page_number": 95,
+      "quoted_text": "Để chương trình có thể trao đổi thông tin với người dùng, Python cung cấp các lệnh vào/ra đơn giản..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Nắm vững cú pháp và cách sử dụng hàm input(), print() cùng các tham số sep, end.",
+    "content": "Tìm hiểu chi tiết hàm input() nhận dữ liệu kiểu chuỗi, hàm int(), float() để ép kiểu; tìm hiểu hàm print() in giá trị và cách dùng sep, end.",
+    "expected_product": "Ghi chép và nắm vững cú pháp: input(), print(*objects, sep=' ', end='\\n'), int(), float(), str().",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS đọc SGK mục 1, 2 (trang 95-97) và thử nghiệm nhanh các lệnh input() và print() trên Python IDLE.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc tài liệu, làm việc trên máy tính cá nhân, gõ các lệnh mẫu và quan sát kết quả.",
+    "step3_report": "Báo cáo, thảo luận: HS trình bày công dụng của hàm input() và print(), giải thích tại sao cần ép kiểu khi tính toán.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hóa kiến thức, chốt cú pháp cốt lõi và lưu ý khi sử dụng hàm input() không dùng prompt (theo yêu cầu bài học).",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "2. Sử dụng hàm input() và print()",
+      "page_number": 96,
+      "quoted_text": "Hàm input() luôn trả về một giá trị kiểu str. Nếu muốn tính toán, ta cần chuyển đổi kiểu dữ liệu..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành giải các bài tập lập trình phân hóa theo ba mức độ: Cơ bản, Đạt chuẩn, Nâng cao.",
+    "content": "Học sinh thực hiện hoàn thành các Phiếu học tập tương ứng với năng lực (Cơ bản 30%, Đạt chuẩn 50%, Nâng cao 20%) trên máy tính.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và chạy đúng các test cases của phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phân phát Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) cho từng nhóm đối tượng học sinh.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS độc lập viết code Python vào môi trường lập trình và kiểm tra kết quả.",
+    "step3_report": "Báo cáo, thảo luận: HS nộp bài qua hệ thống hoặc gọi báo cáo kết quả chạy chương trình trên màn hình.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét chung, chiếu đoạn code mẫu tối ưu và sửa các lỗi phổ biến.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Luyện tập",
+      "page_number": 98,
+      "quoted_text": "Viết chương trình nhập tên và tuổi, sau đó in ra lời chào kèm theo tuổi..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng linh hoạt lệnh vào ra giải quyết bài toán tính tiền mua hàng thực tế.",
+    "content": "Viết chương trình nhập đơn giá và số lượng của một mặt hàng, tính tổng tiền và in ra hóa đơn đơn giản.",
+    "expected_product": "Chương trình Python hoàn chỉnh tính tổng tiền thanh toán.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao bài toán thực tế: Nhập đơn giá (số nguyên) và số lượng (số nguyên), tính thành tiền và in ra màn hình.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS vận dụng kiến thức hàm input() và print() để lập trình giải quyết bài toán.",
+    "step3_report": "Báo cáo, thảo luận: Trình bày sản phẩm trước lớp, nhận xét chéo giữa các nhóm.",
+    "step4_conclude": "Kết luận, nhận định: GV biểu dương tinh thần học tập, tổng kết toàn bài và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Vận dụng",
+      "page_number": 98,
+      "quoted_text": "Giải quyết các bài toán thực tế yêu cầu nhập dữ liệu, tính toán và xuất kết quả định dạng..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành chương trình nhập vào tên của bạn và in ra lời chào 'Chao ban ...'. Lưu ý dùng hàm input() không có prompt và print().",
+    "starter_code": "ten = ___()\nprint('Chao ban', ___)",
+    "solution_code": "ten = input()\nprint('Chao ban', ten)",
+    "test_cases": [
+     {
+      "stdin_data": "An\n",
+      "expected_stdout": "Chao ban An\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Binh\n",
+      "expected_stdout": "Chao ban Binh\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào hai số nguyên từ bàn phím (mỗi số một dòng), tính tổng và in ra tổng của hai số đó. Dùng input() không có prompt.",
+    "starter_code": "# Viết mã lệnh ở đây\n",
+    "solution_code": "a = int(input())\nb = int(input())\nprint(a + b)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10\n",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3\n7\n",
+      "expected_stdout": "4\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào 3 số thực lần lượt là a, b, c trên 3 dòng. Tính và in ra giá trị biểu thức: T = a + b - c, kết quả in ra đúng định dạng sử dụng tham số sep hoặc in các giá trị cách nhau bởi dấu phẩy.",
+    "starter_code": "# Viết mã lệnh ở đây\n",
+    "solution_code": "a = float(input())\nb = float(input())\nc = float(input())\nt = a + b - c\nprint(t)",
+    "test_cases": [
+     {
+      "stdin_data": "5.5\n4.5\n2.0\n",
+      "expected_stdout": "8.0\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0.0\n0.0\n0.0\n",
+      "expected_stdout": "0.0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

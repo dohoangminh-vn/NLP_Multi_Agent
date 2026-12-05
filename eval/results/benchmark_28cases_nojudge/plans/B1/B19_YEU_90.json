@@ -1,0 +1,166 @@
+{
+ "case_id": "B19_YEU_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 19,
+  "topic_name": "Câu lệnh rẽ nhánh if",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được câu lệnh rẽ nhánh dạng thiếu và dạng đủ (if, if-else) trong Python để giải quyết các bài toán có điều kiện. Biết kết hợp các phép so sánh và logic trong điều kiện.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu, hoàn thành phiếu học tập trên máy tính), năng lực giao tiếp và hợp tác (trao đổi, thảo luận nhóm đôi tại phòng máy).",
+  "cs_competencies": "NLa, NLc, NLe (Sử dụng máy tính và các phần mềm lập trình Python giải quyết bài toán theo điều kiện logic).",
+  "qualities": "Chăm chỉ (tích cực thực hành lập trình), trung thực (trong báo cáo kết quả), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy tính, máy chiếu, phòng máy thực hành (2 HS/1 máy), phần mềm Python IDLE/Thonny.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, gợi mở về nhu cầu cần cấu trúc rẽ nhánh trong lập trình khi gặp các tình huống có điều kiện.",
+    "content": "Giáo viên đặt vấn đề: 'Khi đi đường, gặp đèn giao thông đỏ thì dừng, xanh thì đi. Trong lập trình, làm thế nào để máy tính đưa ra quyết định tương tự?'.",
+    "expected_product": "Học sinh nhận diện được sự cần thiết của việc ra quyết định dựa trên điều kiện trong đời sống cũng như trong lập trình.",
+    "step1_transfer": "Giáo viên đặt câu hỏi gợi mở tình huống thực tế có rẽ nhánh.",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi nhanh với bạn cùng bàn.",
+    "step3_report": "Một số học sinh phát biểu ý kiến cá nhân.",
+    "step4_conclude": "Giáo viên nhận xét, dẫn dắt vào bài học mới: Bài 19 – Câu lệnh rẽ nhánh if.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "1. Rẽ nhánh",
+      "page_number": 95,
+      "quoted_text": "Trong cuộc sống hằng ngày, nhiều hoạt động phụ thuộc vào điều kiện. Ví dụ: 'Nếu trời mưa thì em mang ô'."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu cú pháp và cách hoạt động của câu lệnh rẽ nhánh dạng thiếu (if) và dạng đủ (if-else) trong Python.",
+    "content": "Tìm hiểu cấu trúc rẽ nhánh dạng thiếu và dạng đủ; quan sát ví dụ mẫu trong SGK và viết chương trình đơn giản trên Python.",
+    "expected_product": "Ghi chép được cú pháp câu lệnh if, if-else và hiểu luồng thực thi của chương trình.",
+    "step1_transfer": "Giáo viên yêu cầu HS đọc SGK mục 1, 2 trang 95-97 về cấu trúc câu lệnh if và if-else.",
+    "step2_execute": "Học sinh đọc tài liệu, tìm hiểu cú pháp, gõ thử ví dụ mẫu vào Python.",
+    "step3_report": "Học sinh trình bày cú pháp và giải thích ý nghĩa các thành phần (if, else, điều kiện, khối lệnh).",
+    "step4_conclude": "Giáo viên chuẩn hoá kiến thức, nhấn mạnh quy tắc thụt lề (indentation) trong Python.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "2. Câu lệnh rẽ nhánh if",
+      "page_number": 96,
+      "quoted_text": "Cấu trúc rẽ nhánh dạng thiếu: if <điều kiện>: <khối lệnh> . Cấu trúc rẽ nhánh dạng đủ: if <điều kiện>: <khối lệnh 1> else: <khối lệnh 2>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Vận dụng trực tiếp cấu trúc if, if-else để giải quyết các bài tập ngắn trên máy tính theo các mức độ phân hóa.",
+    "content": "Học sinh thực hiện các Phiếu học tập số 1 (Cơ bản), số 2 (Đạt chuẩn) tại phòng máy dựa trên phân hóa năng lực.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập theo nhóm đôi (2 HS/1 máy), phân loại theo đối tượng Cơ bản và Đạt chuẩn.",
+    "step2_execute": "Học sinh thảo luận, viết code, chạy thử và kiểm tra các test case trên Python.",
+    "step3_report": "Đại diện các nhóm trình bày kết quả, chiếu code mẫu chạy thực tế.",
+    "step4_conclude": "Giáo viên tổng kết các lỗi phổ biến (lỗi thụt lề, thiếu dấu hai chấm `:`).",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "Luyện tập",
+      "page_number": 98,
+      "quoted_text": "Viết chương trình nhập vào số nguyên n và kiểm tra số đó là chẵn hay lẻ."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng linh hoạt câu lệnh rẽ nhánh để giải quyết bài toán thực tế phức tạp hơn (có trường hợp biên).",
+    "content": "Giải quyết bài toán nâng cao trong Phiếu học tập số 3 (hoặc bài toán thực tế tương đương).",
+    "expected_product": "Chương trình hoàn chỉnh giải quyết bài toán vận dụng, xử lý tốt các trường hợp biên.",
+    "step1_transfer": "Giáo viên giao nhiệm vụ vận dụng cao cho học sinh khá/giỏi và khuyến khích các nhóm khác thử sức.",
+    "step2_execute": "Học sinh làm việc trên máy tính, phân tích điều kiện và viết code.",
+    "step3_report": "Học sinh chia sẻ giải pháp và cách xử lý trường hợp biên.",
+    "step4_conclude": "Giáo viên nhận xét, biểu dương tinh thần học tập và giao nhiệm vụ về nhà.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "Vận dụng",
+      "page_number": 98,
+      "quoted_text": "Giải quyết các bài toán thực tế đòi hỏi cấu trúc rẽ nhánh."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành chương trình nhập vào một số nguyên x, nếu x lớn hơn 0 thì in ra 'So duong'.\n\nx = int(input())\nif ___:\n    print('So duong')",
+    "starter_code": "x = int(input())\n# Điền điều kiện thích hợp vào ô trống\nif ___:\n    print('So duong')",
+    "solution_code": "x = int(input())\nif x > 0:\n    print('So duong')",
+    "test_cases": [
+     {
+      "stdin_data": "5\n",
+      "expected_stdout": "So duong\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3\n",
+      "expected_stdout": "",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên n, kiểm tra xem n là số chẵn hay số lẻ. Nếu n chia hết cho 2 in ra 'Chan', ngược lại in ra 'Le'.",
+    "starter_code": "n = int(input())\n# Viết câu lệnh rẽ nhánh if - else kiểm tra chẵn lẻ",
+    "solution_code": "n = int(input())\nif n % 2 == 0:\n    print('Chan')\nelse:\n    print('Le')",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7\n",
+      "expected_stdout": "Le\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào điểm số trung bình (dtb) của học sinh (số thực từ 0 đến 10). Phân loại: nếu dtb >= 8.0 in 'Gioi', nếu 6.5 <= dtb < 8.0 in 'Kha', nếu 5.0 <= dtb < 6.5 in 'Trung binh', ngược lại in 'Yeu'. Xử lý đúng các trường hợp biên.",
+    "starter_code": "dtb = float(input())\n# Viết chương trình phân loại học lực sử dụng rẽ nhánh",
+    "solution_code": "dtb = float(input())\nif dtb >= 8.0:\n    print('Gioi')\nelse:\n    if dtb >= 6.5:\n        print('Kha')\n    else:\n        if dtb >= 5.0:\n            print('Trung binh')\n        else:\n            print('Yeu')",
+    "test_cases": [
+     {
+      "stdin_data": "8.0\n",
+      "expected_stdout": "Gioi\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "4.9\n",
+      "expected_stdout": "Yeu\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

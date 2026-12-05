@@ -79,19 +79,60 @@ def structured_feedback(result):
 
 
 class CriticBridge:
-    """Opt-in wrapper for sequential driver. Preserve report metrics and history."""
-    def __init__(self, critic):
-        self.critic=critic
+    """Adapt full Critic results to the workflow's authorized revision contract."""
+    def __init__(self, critic, allow_revision=True):
+        self.critic = critic
+        self.allow_revision = bool(allow_revision)
 
-    def __call__(self,state):
-        history=getattr(self.critic,'history',None)
-        before=len(history) if history is not None else 0
-        update=dict(self.critic(state))
-        history=getattr(self.critic,'history',None)
-        if history is None or len(history)!=before+1:
+    @property
+    def history(self):
+        # Keep a live reference: CriticAgent appends a result on every call.
+        return getattr(self.critic, "history", None)
+
+    def __call__(self, state):
+        history = self.history
+        before = len(history) if history is not None else 0
+        update = dict(self.critic(state))
+        history = self.history
+        if history is None or len(history) != before + 1:
             return update
-        raw=structured_feedback(history[-1])
-        if raw is not None:
-            rep=update['critic_report']
-            update['critic_report'] = {**rep,'revision_instructions':raw} if isinstance(rep,Mapping) else rep.model_copy(update={'revision_instructions':raw})
+
+        # Offline Critic can still detect AST/Sandbox defects, but it cannot
+        # execute an LLM-backed revision. Leave the report fail-closed so the
+        # workflow exports with warnings instead of routing into a crashing Designer.
+        raw = structured_feedback(history[-1]) if self.allow_revision else None
+        if raw is None:
+            return update
+
+        report = update.get("critic_report")
+        if isinstance(report, Mapping):
+            update["critic_report"] = {**report, "revision_instructions": raw}
+        elif callable(getattr(report, "model_copy", None)):
+            update["critic_report"] = report.model_copy(update={"revision_instructions": raw})
+        else:
+            # Unknown report types are left untouched; fail closed.
+            return update
         return update
+
+
+def wrap_full_critic(critic, config, *, allow_revision=None):
+    """Enable structured B4 repair when the selected Designer can revise.
+
+    B3's LLM-only ablation is deliberately returned unchanged. The caller may
+    explicitly state Designer capability: Critic LLM availability alone is not
+    sufficient because deterministic/injected Designers can revise without an LLM.
+    """
+    if isinstance(critic, CriticBridge):
+        if allow_revision is not None:
+            critic.allow_revision = bool(allow_revision)
+        return critic
+    if (
+        getattr(config, "use_ast", False)
+        and getattr(config, "use_sandbox", False)
+    ):
+        if allow_revision is None:
+            # Backward-compatible default for callers outside build_graph.
+            has_llm_attribute = hasattr(critic, "llm")
+            allow_revision = (getattr(critic, "llm", None) is not None) if has_llm_attribute else True
+        return CriticBridge(critic, allow_revision=bool(allow_revision))
+    return critic

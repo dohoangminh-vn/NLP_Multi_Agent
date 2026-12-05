@@ -1,0 +1,166 @@
+{
+ "case_id": "B18_KHA_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 18,
+  "topic_name": "Các lệnh vào ra đơn giản",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được lệnh nhập dữ liệu input() và lệnh xuất dữ liệu print() trong Python; biết cách chuyển đổi kiểu dữ liệu cơ bản từ chuỗi sang số nguyên (int) hoặc số thực (float) để thực hiện tính toán.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động tìm hiểu các lệnh vào ra cơ bản trong Python); Năng lực giao tiếp và hợp tác (trao đổi, thảo luận nhóm khi giải quyết bài tập lập trình).",
+  "cs_competencies": "NLc (Giải quyết vấn đề bằng sự trợ giúp của máy tính), NLd (Ứng dụng công nghệ thông tin và truyền thông trong học tập).",
+  "qualities": "Chăm chỉ (tích cực thực hành lập trình), Trung thực (tự làm bài tập, không sao chép), Trách nhiệm (tuân thủ quy định phòng máy 1 HS/1 máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), Máy tính cá nhân của học sinh, Phòng máy trang bị máy tính kết nối mạng, Hệ thống phần mềm lập trình Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về sự cần thiết của việc giao tiếp giữa người dùng và chương trình máy tính thông qua nhập/xuất dữ liệu.",
+    "content": "GV đặt câu hỏi: 'Khi sử dụng một máy tính bỏ túi hoặc chương trình máy tính, làm thế nào để chúng ta nhập số liệu vào và nhận lại kết quả hiển thị trên màn hình?'. HS thảo luận nhanh.",
+    "expected_product": "Câu trả lời của HS nhận diện được vai trò của việc nhập dữ liệu từ bàn phím và xuất kết quả ra màn hình.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV nêu câu hỏi khởi động, yêu cầu cá nhân HS suy nghĩ trong 2 phút.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS suy nghĩ, trao đổi nhanh với bạn bên cạnh trên laptop cá nhân.",
+    "step3_report": "Báo cáo, thảo luận: GV mời 2 HS trình bày ý kiến trước lớp, các HS khác bổ sung.",
+    "step4_conclude": "Kết luận, nhận định: GV tổng kết, dẫn dắt vào bài mới: 'Để chương trình có thể nhận dữ liệu từ người dùng và hiển thị kết quả, chúng ta sử dụng các lệnh vào ra đơn giản trong Python'.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Nhập dữ liệu vào từ bàn phím",
+      "page_number": 93,
+      "quoted_text": "Để chương trình có thể nhận dữ liệu từ người dùng, Python cung cấp hàm input()."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Nắm vững cú pháp và cách sử dụng hàm input() để nhập dữ liệu, hàm print() để xuất dữ liệu và cách chuyển đổi kiểu dữ liệu int(), float().",
+    "content": "Tìm hiểu cú pháp hàm input(), print(), cách chuyển đổi kiểu dữ liệu giữa chuỗi (str) và số (int, float) thông qua ví dụ SGK.",
+    "expected_product": "Ghi chép và hiểu rõ cú pháp lệnh input(), print() và các hàm chuyển đổi kiểu dữ liệu.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS đọc SGK mục 1, 2 trang 93-95, tìm hiểu cú pháp lệnh input(), print() và thử nghiệm ngay trên Python ở máy cá nhân.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc tài liệu, gõ các lệnh thử nghiệm trên môi trường lập trình Python.",
+    "step3_report": "Báo cáo, thảo luận: Đại diện HS giải thích cách dùng input() luôn trả về kiểu str và cách dùng int(input()) để nhập số nguyên.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hoá kiến thức: hàm input() nhận dữ liệu kiểu str; muốn tính toán phải chuyển kiểu bằng int() hoặc float(); hàm print() dùng để hiển thị dữ liệu ra màn hình.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "2. Xuất dữ liệu ra màn hình",
+      "page_number": 94,
+      "quoted_text": "Hàm print() dùng để hiển thị dữ liệu ra màn hình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành viết chương trình ngắn sử dụng đúng lệnh input(), print() và chuyển đổi kiểu dữ liệu.",
+    "content": "Giải quyết các bài tập theo phiếu học tập phân hóa (Cơ bản, Đạt chuẩn, Nâng cao) trực tiếp trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và chạy đúng các test cases theo yêu cầu của phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phân phát 3 mức độ phiếu học tập (Cơ bản: 15%, Đạt chuẩn: 45%, Nâng cao: 40%). HS chọn phiếu tương ứng với năng lực.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS làm việc độc lập trên laptop cá nhân, viết code và kiểm tra với test cases.",
+    "step3_report": "Báo cáo, thảo luận: HS nộp đoạn code hoặc chia sẻ kết quả chạy chương trình trên màn hình khi được gọi.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét chung, chiếu code mẫu chuẩn xác và lưu ý các lỗi thường gặp khi thiếu hàm chuyển đổi kiểu dữ liệu.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Luyện tập",
+      "page_number": 96,
+      "quoted_text": "Viết chương trình nhập vào bán kính hình tròn và tính diện tích."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng kiến thức lệnh vào ra để giải quyết bài toán thực tế tính tiền mua hàng.",
+    "content": "Viết chương trình nhập số lượng và đơn giá của một mặt hàng, tính tổng tiền phải trả và in kết quả ra màn hình.",
+    "expected_product": "Chương trình Python hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao bài toán thực tế: 'Nhập số lượng bút (số nguyên) và đơn giá (số thực), tính tổng tiền và in ra màn hình'.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS viết chương trình trên laptop, tự kiểm tra với dữ liệu tự chọn.",
+    "step3_report": "Báo cáo, thảo luận: 1 HS trình bày bài làm trên máy chiếu, cả lớp nhận xét.",
+    "step4_conclude": "Kết luận, nhận định: GV biểu dương các em hoàn thành tốt, tổng kết bài học và dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Vận dụng",
+      "page_number": 96,
+      "quoted_text": "Giải quyết các bài toán thực tế bằng chương trình máy tính có sử dụng lệnh vào ra."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ thích hợp vào chỗ trống (___) để hoàn thành chương trình nhập tên của bạn và in ra lời chào.\n\nname = ___(____)\nprint('Xin chao', name)",
+    "starter_code": "name = input()\nprint('Xin chao', name)",
+    "solution_code": "name = input()\nprint('Xin chao', name)",
+    "test_cases": [
+     {
+      "stdin_data": "An",
+      "expected_stdout": "Xin chao An\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Nguyen Van Binh",
+      "expected_stdout": "Xin chao Nguyen Van Binh\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào số nguyên $a$ và số nguyên $b$. Tính và in ra tổng của hai số đó trên màn hình.",
+    "starter_code": "# Viết code của bạn ở đây\n",
+    "solution_code": "a = int(input())\nb = int(input())\nprint(a + b)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3\n3",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số lượng hàng hóa (số nguyên) và đơn giá (số thực). Tính tổng tiền phải trả (tổng tiền = số lượng * đơn giá) và in ra màn hình. Xử lý trường hợp số lượng bằng 0 hoặc số âm.",
+    "starter_code": "# Viết code của bạn ở đây\n",
+    "solution_code": "sl = int(input())\ndg = float(input())\ntong = sl * dg\nprint(tong)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n15.5",
+      "expected_stdout": "46.5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n20.0",
+      "expected_stdout": "0.0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

@@ -1,0 +1,263 @@
+{
+ "case_id": "B16_DT_45mLT",
+ "config": "B4",
+ "request": {
+  "target_bai": 16,
+  "topic_name": "Ngôn ngữ lập trình bậc cao và Python",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "F10.B16.YC1: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.; F10.B16.YC2: Phân biệt và sử dụng được chế độ gõ lệnh trực tiếp và chế độ soạn thảo trong môi trường lập trình Python.",
+  "general_competencies": "Tự chủ và tự học, Giao tiếp và hợp tác, Giải quyết vấn đề và sáng tạo",
+  "cs_competencies": "NLa: Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông; NLc: Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông",
+  "qualities": "Chăm chỉ, Trách nhiệm, Trung thực",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức với cuộc sống), phòng máy tính cài đặt Python (1 HS/1 máy), máy chiếu, phiếu học tập phân hóa.",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Nêu tình huống và dự đoán kết quả – Ngôn ngữ lập trình bậc cao và Python",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi nhắc kiến thức về ngôn ngữ giao tiếp với máy tính và dẫn dắt vào bài học mới về ngôn ngữ lập trình bậc cao và Python.",
+    "content": "Học sinh quan sát các đoạn chương trình ví dụ trong sách hoặc trên máy chiếu, trả lời câu hỏi về tính dễ hiểu của ngôn ngữ lập trình bậc cao so với ngôn ngữ máy.",
+    "expected_product": "Câu trả lời miệng của học sinh về ưu điểm của ngôn ngữ lập trình bậc cao.",
+    "step1_transfer": "GV chiếu hình ảnh ví dụ trong SGK, đặt câu hỏi: 'Em hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?'",
+    "step2_execute": "HS quan sát, suy nghĩ cá nhân và thảo luận nhanh với bạn bên cạnh.",
+    "step3_report": "HS đại diện phát biểu ý kiến, các nhóm khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận định, chuẩn hóa kiến thức và dẫn dắt vào bài học: tìm hiểu về ngôn ngữ lập trình bậc cao và môi trường Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "SAU BÀI NÀY EM SẼ:",
+      "page_number": 86,
+      "quoted_text": "•  Biết khái niệm ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình bậc cao Python.\n\n•  Phân biệt được chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong môi trường lập trình Python.\n\n•  Biết cách tạo và thực hiện một chương trình Python.\n\nEm hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Khám phá kiến thức qua ví dụ – Ngôn ngữ lập trình bậc cao và Python",
+    "duration_minutes": 20,
+    "goal": "Hiểu khái niệm ngôn ngữ lập trình bậc cao, ưu điểm của Python và phân biệt được chế độ gõ lệnh trực tiếp với chế độ soạn thảo trong Python.",
+    "content": "GV hướng dẫn học sinh tìm hiểu nội dung SGK về ngôn ngữ lập trình bậc cao, cách khởi động Python, quan sát dấu nhắc lệnh và thực hiện lệnh đơn giản cũng như tạo tệp chương trình mới.",
+    "expected_product": "Ghi chép của HS và thao tác thực hành thành công trên môi trường Python tại máy tính cá nhân.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK phần ngôn ngữ bậc cao và làm quen với môi trường lập trình Python, giới thiệu dấu nhắc lệnh `>>>` và cách chuyển sang chế độ soạn thảo.",
+    "step2_execute": "HS đọc tài liệu, thực hành khởi động Python trên máy tính cá nhân, gõ thử câu lệnh đơn giản như `print(\"Xin chào!\")` theo hướng dẫn.",
+    "step3_report": "HS báo cáo kết quả quan sát màn hình làm việc của Python, phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo.",
+    "step4_conclude": "GV chuẩn hóa kiến thức về ngôn ngữ lập trình bậc cao, ưu điểm của Python và hai chế độ làm việc cốt lõi trong Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Hoạt động 2   Làm quen với môi trường lập trình Python",
+      "page_number": 87,
+      "quoted_text": "1. Tìm hiểu cách viết và thực hiện các lệnh trong môi trường lập trình Python.\n\n2. Phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình của Python.\n\nSau khi khởi động, màn hình làm việc của Python có dạng tương tự như sau:\n\nĐây là nơi nhập lệnh. Sau khi nhập xong, nhấn phím Enter để thực hiện lệnh.\n\nĐây là dấu nhắc của Python"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "THỰC HÀNH",
+      "page_number": 89,
+      "quoted_text": "```python\n# Chương trình đầu tiên\nprint(\"Xin chào!\")\n```"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hiện nhiệm vụ phân hóa và kiểm tra kết quả – Ngôn ngữ lập trình bậc cao và Python",
+    "duration_minutes": 12,
+    "goal": "Củng cố và vận dụng linh hoạt kiến thức về ngôn ngữ lập trình bậc cao, lệnh `print()` và thao tác trên môi trường Python qua phiếu học tập phân hóa.",
+    "content": "Học sinh nhận phiếu học tập phù hợp với trình độ (Cơ bản, Đạt chuẩn, Nâng cao), thực hiện viết và chạy các câu lệnh Python trên máy tính.",
+    "expected_product": "Sản phẩm lập trình trên Python tương ứng với từng phiếu học tập và kết quả kiểm tra test case.",
+    "step1_transfer": "GV phát phiếu học tập theo 3 nhóm (Cơ bản, Đạt chuẩn, Nâng cao) và yêu cầu HS thực hiện trên máy tính cá nhân.",
+    "step2_execute": "HS làm việc độc lập với phiếu học tập được giao, viết code vào IDE Python và kiểm tra kết quả.",
+    "step3_report": "HS trình bày kết quả, giải thích cách thực hiện hoặc cách sửa lỗi trên bảng hoặc qua màn hình máy tính.",
+    "step4_conclude": "GV nhận xét chung, đánh giá mức độ hoàn thành nhiệm vụ và lưu ý các lỗi phổ biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Ví dụ 3. Lệnh print().",
+      "page_number": 89,
+      "quoted_text": "```python\nprint(v1, v2,..., vn)\n```"
+     },
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Bài tập 16.8",
+      "page_number": 35,
+      "quoted_text": "16.8. Em hãy cho biết kết quả thực hiện câu lệnh sau:\n```pycon\n>>> print(3.4 + 4, \"3.4 + 4\", 15, \"Mùa Xuân\")\n```"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải quyết tình huống mới trong phạm vi bài – Ngôn ngữ lập trình bậc cao và Python",
+    "duration_minutes": 8,
+    "goal": "Vận dụng kiến thức về môi trường Python và lệnh `print()` để giải quyết bài toán thực tế nhỏ.",
+    "content": "Học sinh viết chương trình in ra thông tin giới thiệu bản thân hoặc kết quả tính toán đơn giản bằng Python và lưu tệp chương trình đúng quy cách.",
+    "expected_product": "Tệp mã nguồn Python hoàn chỉnh và kết quả chạy đúng yêu cầu.",
+    "step1_transfer": "GV nêu tình huống vận dụng: Em hãy viết một chương trình Python bằng chế độ soạn thảo để in ra thông tin họ tên, lớp và lời chào làm quen tới các bạn.",
+    "step2_execute": "HS tự thao tác trên máy tính, sử dụng chế độ soạn thảo (Script Mode), lưu tệp với tên phù hợp và chạy chương trình.",
+    "step3_report": "Một số HS chia sẻ kết quả chạy chương trình trên màn hình máy chiếu.",
+    "step4_conclude": "GV tổng kết bài học, dặn dò HS ôn tập và chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "SAU BÀI NÀY EM SẼ:",
+      "page_number": 86,
+      "quoted_text": "•  Biết khái niệm ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình bậc cao Python.\n\n•  Phân biệt được chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong môi trường lập trình Python.\n\n•  Biết cách tạo và thực hiện một chương trình Python.\n\nEm hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?"
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền các giá trị hoặc từ khóa còn thiếu vào chỗ trống ___ để hoàn thành lệnh in ra kết quả phép tính và chuỗi ký tự theo mẫu.\nĐầu vào: Không có.\nĐầu ra: In ra kết quả câu lệnh print() kết hợp số và chuỗi.\nTiêu chí thành công: Hoàn thành đúng cú pháp lệnh print() của Python.",
+    "starter_code": "print(3.4 + 4, \"3.4 + 4\", ___ , \"Mùa Xuân\")",
+    "solution_code": "print(3.4 + 4, \"3.4 + 4\", 15, \"Mùa Xuân\")",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "7.4 3.4 + 4 15 Mùa Xuân",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "7.4 3.4 + 4 15 Mùa Xuân",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Sử dụng chế độ soạn thảo của Python, hãy viết chương trình sử dụng lệnh print() để in ra thông tin chào mừng gồm tên môn học, năm học và tên của em.\nĐầu vào: Không có.\nĐầu ra: In ra 2 dòng:\n- Dòng 1: Tin hoc 10 - Ket noi tri thuoc\n- Dòng 2: Xin chao em!\nTiêu chí thành công: Chương trình chạy không lỗi, đúng định dạng đầu ra.",
+    "starter_code": "# Viết chương trình của em ở đây\nprint(\"Tin hoc 10 - Ket noi tri thuc\")\nprint(\"Xin chao em!\")",
+    "solution_code": "print(\"Tin hoc 10 - Ket noi tri thuc\")\nprint(\"Xin chao em!\")",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "Tin hoc 10 - Ket noi tri thuc\nXin chao em!",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "Tin hoc 10 - Ket noi tri thuc\nXin chao em!",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Phân tích tình huống: Khi cần tính toán nhanh một biểu thức số học nhỏ (ví dụ 25 * 4), chế độ nào của Python (gõ lệnh trực tiếp hay soạn thảo) là phù hợp nhất và tại sao? Hãy viết một đoạn lệnh ngắn kiểm tra giá trị này bằng Python.\nĐầu vào: Không có.\nĐầu ra: Kết quả của biểu thức 25 * 4.\nTiêu chí thành công: Giải thích hợp lý và viết đúng lệnh in kết quả.",
+    "starter_code": "# Viết lệnh in kết quả 25 * 4\nprint(...)",
+    "solution_code": "print(25 * 4)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "100",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "100",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 86,
+   "quoted_text": "•  Biết khái niệm ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình bậc cao Python.\n\n•  Phân biệt được chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong môi trường lập trình Python.\n\n•  Biết cách tạo và thực hiện một chương trình Python.\n\nEm hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "THỰC HÀNH",
+   "page_number": 90,
+   "quoted_text": "```pycon\n>>> quit()\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "a) Chế độ gõ lệnh trực tiếp",
+   "page_number": 87,
+   "quoted_text": "```pycon\n>>> <lệnh Python>\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Ví dụ 3. Lệnh print().",
+   "page_number": 89,
+   "quoted_text": "```python\nprint(v1, v2,..., vn)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 2   Làm quen với môi trường lập trình Python",
+   "page_number": 87,
+   "quoted_text": "1. Tìm hiểu cách viết và thực hiện các lệnh trong môi trường lập trình Python.\n\n2. Phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình của Python.\n\nSau khi khởi động, màn hình làm việc của Python có dạng tương tự như sau:\n\nĐây là nơi nhập lệnh. Sau khi nhập xong, nhấn phím Enter để thực hiện lệnh.\n\nĐây là dấu nhắc của Python"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 86,
+   "quoted_text": "1. Ngôn ngữ lập trình là gì? Có những loại ngôn ngữ lập trình nào?\n\n2. Hãy kể tên một số ngôn ngữ lập trình bậc cao mà em biết."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Ví dụ 3. Lệnh print().",
+   "page_number": 89,
+   "quoted_text": "2.  Lệnh sau sẽ in ra kết quả gì?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "THỰC HÀNH",
+   "page_number": 89,
+   "quoted_text": "```python\n# Chương trình đầu tiên\nprint(\"Xin chào!\")\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Bài tập 16.1",
+   "page_number": 34,
+   "quoted_text": "16.1. Ngôn ngữ lập trình là gì?\nA. Là ngôn ngữ máy tính.\nB. Là ngôn ngữ biểu diễn thuật toán dưới dạng dễ hiểu.\nC. Là ngôn ngữ dùng để viết các chương trình máy tính.\nD. Là ngôn ngữ dùng để thực hiện các giao tiếp giữa người và máy tính."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Bài tập 16.8",
+   "page_number": 35,
+   "quoted_text": "16.8. Em hãy cho biết kết quả thực hiện câu lệnh sau:\n```pycon\n>>> print(3.4 + 4, \"3.4 + 4\", 15, \"Mùa Xuân\")\n```"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 45,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

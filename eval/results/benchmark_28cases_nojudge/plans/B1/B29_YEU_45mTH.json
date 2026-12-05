@@ -1,0 +1,166 @@
+{
+ "case_id": "B29_YEU_45mTH",
+ "config": "B1",
+ "request": {
+  "target_bai": 29,
+  "topic_name": "Nhận biết lỗi chương trình",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu được các loại lỗi cơ bản trong chương trình Python (lỗi cú pháp, lỗi ngoại lệ/runtime, lỗi ngữ nghĩa/logic); biết cách sử dụng thông báo lỗi (traceback) để nhận biết, định vị và sửa lỗi.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự tìm lỗi và sửa lỗi code của bản thân); Năng lực giao tiếp và hợp tác (trao đổi, thảo luận nhóm khi thực hành sửa lỗi trên phòng máy).",
+  "cs_competencies": "NLa (Giải quyết vấn đề với sự trợ giúp của máy tính), NLc (Giải quyết vấn đề bằng lập trình: nhận diện và khắc phục lỗi cú pháp, ngoại lệ và logic trong chương trình Python).",
+  "qualities": "Chăm chỉ, kiên trì, cẩn thận và có trách nhiệm khi lập trình và gỡ lỗi chương trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy tính, phòng máy (2 HS/1 máy), máy chiếu, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về việc chương trình máy tính thường phát sinh lỗi khi viết code và cần phải nhận biết, sửa chữa.",
+    "content": "Giáo viên đưa ra một đoạn code Python đơn giản bị thiếu dấu hai chấm hoặc sai tên hàm, yêu cầu học sinh quan sát và dự đoán điều gì xảy ra khi chạy.",
+    "expected_product": "Học sinh nhận ra chương trình bị dừng đột ngột hoặc hiển thị thông báo lỗi màu đỏ (traceback).",
+    "step1_transfer": "GV chiếu đoạn code Python bị lỗi cú pháp nhỏ và đặt câu hỏi: 'Theo các em, khi chạy đoạn chương trình này, máy tính sẽ phản ứng như thế nào và vì sao?'",
+    "step2_execute": "HS quan sát đoạn code, suy nghĩ cá nhân và trao đổi cặp đôi với bạn cùng bàn.",
+    "step3_report": "Đại diện 1-2 học sinh trình bày dự đoán trước lớp.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài mới: 'Trong quá trình lập trình, việc gặp lỗi là không thể tránh khỏi. Bài 29 sẽ giúp chúng ta nhận biết các loại lỗi chương trình và cách khắc phục.'",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "1. Các loại lỗi chương trình",
+      "page_number": 139,
+      "quoted_text": "Khi viết chương trình, việc gõ nhầm, viết sai quy tắc hoặc tư duy logic chưa chính xác là rất phổ biến, dẫn đến chương trình không chạy được hoặc chạy ra kết quả sai."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Phân biệt được ba loại lỗi chương trình: Lỗi cú pháp (Syntax error), Lỗi ngoại lệ (Runtime error) và Lỗi ngữ nghĩa (Semantic/Logic error).",
+    "content": "GV trình bày lý thuyết kết hợp ví dụ minh họa qua bảng/máy chiếu về 3 loại lỗi chính và cách đọc thông báo lỗi traceback.",
+    "expected_product": "Ghi chép và hiểu đặc điểm nhận dạng của lỗi cú pháp, lỗi ngoại lệ, lỗi logic.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK trang 139-141, tìm hiểu 3 loại lỗi và cách Python thông báo lỗi.",
+    "step2_execute": "HS đọc tài liệu, kết hợp lắng nghe GV giảng giải và quan sát ví dụ mẫu trên bảng.",
+    "step3_report": "HS xung phong nêu định nghĩa và ví dụ cho từng loại lỗi.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Có 3 loại lỗi (Cú pháp - báo ngay khi dịch; Ngoại lệ - báo khi chạy; Ngữ nghĩa - chạy xong nhưng kết quả sai).",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "1. Các loại lỗi chương trình",
+      "page_number": 139,
+      "quoted_text": "Lỗi cú pháp (Syntax error) xảy ra khi viết sai quy tắc ngôn ngữ. Lỗi thực thi/ngoại lệ (Runtime error) xảy ra trong lúc chạy chương trình. Lỗi logic (Semantic error) xảy ra khi thuật toán sai."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 20,
+    "goal": "Thực hành nhận biết và sửa các loại lỗi trên phòng máy (chế độ 45m_practice, 2 HS/1 máy) theo các mức độ phân hóa.",
+    "content": "Học sinh làm việc trên máy tính theo nhóm 2 HS, giải quyết các phiếu học tập Cơ bản, Đạt chuẩn hoặc Nâng cao tùy theo năng lực.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh, chạy đúng không báo lỗi và cho kết quả chính xác theo test cases.",
+    "step1_transfer": "GV phổ biến nội dung thực hành, phân phối các Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) cho các nhóm học sinh tương ứng.",
+    "step2_execute": "2 HS/1 máy thảo luận, viết code, chạy thử (Ctrl+B / F5), đọc thông báo lỗi (traceback) để sửa lỗi vào file Python.",
+    "step3_report": "Các nhóm nộp sản phẩm hoặc gọi GV kiểm tra trực tiếp trên máy.",
+    "step4_conclude": "GV tổng kết chung, chiếu code mẫu đúng và giải thích các điểm hay mắc lỗi của học sinh.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "2. Thực hành nhận biết và sửa lỗi",
+      "page_number": 141,
+      "quoted_text": "Thực hành đọc thông báo lỗi trên môi trường lập trình Python để tìm dòng lệnh bị lỗi và tiến hành sửa chữa."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 5,
+    "goal": "Vận dụng kiến thức nhận biết lỗi vào việc rà soát code của bạn hoặc các bài toán thực tế nhỏ.",
+    "content": "GV đưa ra một đoạn code bị trộn lẫn cả 3 lỗi (cú pháp, ngoại lệ, logic) yêu cầu học sinh về nhà hoặc nhóm hoàn thiện nốt.",
+    "expected_product": "Bản báo cáo ngắn gọn cách tìm và sửa lỗi trong đoạn code vận dụng.",
+    "step1_transfer": "GV giao bài tập vận dụng cuối trang 142 SGK cho học sinh tự nghiên cứu ngoài giờ.",
+    "step2_execute": "HS tiếp nhận nhiệm vụ, ghi chép yêu cầu.",
+    "step3_report": "Học sinh nộp lại kết quả vào buổi học tiếp theo.",
+    "step4_conclude": "GV đánh giá cao tinh thần học tập và dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "Vận dụng",
+      "page_number": 142,
+      "quoted_text": "Viết chương trình có chủ ý tạo lỗi và trao đổi với bạn để tìm và sửa lỗi đó."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ còn thiếu vào chỗ trống (...) để hoàn thành chương trình tính tổng từ 1 đến n nhưng đang bị lỗi cú pháp thiếu dấu hai chấm và sai lệnh in kết quả.",
+    "starter_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1)\n    s = s + i\nprint(s)",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n",
+      "expected_stdout": "6\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Nhập vào 2 số nguyên a và b. Chương trình dưới đây có thể gặp lỗi ngoại lệ (ZeroDivisionError) khi b = 0. Hãy sửa lại chương trình dùng cấu trúc điều kiện để thông báo lỗi chia cho 0 hoặc thực hiện phép chia an toàn.",
+    "starter_code": "a = int(input())\nb = int(input())\nkq = a / b\nprint(kq)",
+    "solution_code": "a = int(input())\nb = int(input())\nif b == 0:\n    print(\"Loi chia cho 0\")\nelse:\n    kq = a / b\n    print(kq)",
+    "test_cases": [
+     {
+      "stdin_data": "10\n2\n",
+      "expected_stdout": "5.0\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "5\n0\n",
+      "expected_stdout": "Loi chia cho 0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào một danh sách các số nguyên cách nhau bởi dấu cách (hoặc nhiều dòng), tìm giá trị nhỏ nhất trong danh sách. Xử lý trường hợp danh sách rỗng (nhập chuỗi trống) để tránh lỗi.",
+    "starter_code": "s = input()\nif s == \"\":\n    print(\"Danh sach rong\")\nelse:\n    lst = [int(x) for x in s.split()]\n    m = lst[0]\n    for x in lst:\n        if x < m:\n            m = x\n    print(m)",
+    "solution_code": "s = input()\nif s == \"\":\n    print(\"Danh sach rong\")\nelse:\n    lst = [int(x) for x in s.split()]\n    m = lst[0]\n    for x in lst:\n        if x < m:\n            m = x\n    print(m)",
+    "test_cases": [
+     {
+      "stdin_data": "4 2 9 1 5\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "\n",
+      "expected_stdout": "Danh sach rong\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}
