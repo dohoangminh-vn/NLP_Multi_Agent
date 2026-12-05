@@ -53,14 +53,14 @@ def test_unicode_textbook_lesson_boundaries_and_figure_16_1():
     pages = PdfReader(RAW / spec["filename"]).pages
     lessons = read_json(DATA / "yccd_taxonomy.json")["lessons"]
     assert spec["page_range"] == {
-        "start_page": lessons[0]["sgk_page_start"],
-        "end_page": lessons[-1]["sgk_page_end"],
+        "start_page": lessons[0]["sgk_page_start"] + 1,
+        "end_page": lessons[-1]["sgk_page_end"] + 1,
     }
     for lesson in lessons:
-        first = pages[lesson["sgk_page_start"] - 1].extract_text()
+        first = pages[lesson["sgk_page_start"]].extract_text()
         assert re.search(rf"BÀI\s+{lesson['bai_so']}\b", first)
         assert "/uni" not in first and "%LӃW" not in first
-    page = pages[lessons[0]["sgk_page_start"] - 1].extract_text()
+    page = pages[lessons[0]["sgk_page_start"]].extract_text()
     assert "NGÔN NGỮ LẬP TRÌNH BẬC CAO VÀ PYTHON" in " ".join(page.split())
     assert page.rstrip().endswith("\n86")
     reference = (DATA / "review" / "sgk_b16_hinh_16_1.py").read_text(encoding="utf-8")

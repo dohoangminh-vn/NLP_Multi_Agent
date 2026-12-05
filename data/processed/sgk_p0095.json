@@ -4,6 +4,6 @@
   "page_number": 95,
   "bai_so": 17,
   "ten_bai": "Biến và lệnh gán",
-  "has_tables": false,
+  "has_tables": true,
   "has_code_blocks": true
 }

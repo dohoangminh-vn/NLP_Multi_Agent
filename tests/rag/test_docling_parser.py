@@ -115,7 +115,7 @@ def test_docling_parser_with_mock_docling() -> None:
     assert len(pages) == 1
     page = pages[0]
     assert isinstance(page, ParsedPage)
-    assert page.page_number == 106
+    assert page.page_number == 105
     assert page.doc_type == "sgk"
     assert page.bai_so == 20
     assert page.has_code_blocks is True
@@ -162,8 +162,8 @@ def test_real_sgk_smoke_parse_lesson_20(tmp_path: Path) -> None:
     pages = parser.parse_document(pdf_path, start_page=106, end_page=107)
 
     assert len(pages) == 2
-    assert pages[0].page_number == 106
-    assert pages[1].page_number == 107
+    assert pages[0].page_number == 105
+    assert pages[1].page_number == 106
     assert pages[0].doc_type == "sgk"
 
     # Verify export to output_dir

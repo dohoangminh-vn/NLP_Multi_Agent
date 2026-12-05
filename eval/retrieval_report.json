@@ -1,7 +1,7 @@
 {
   "query_count": 42,
   "corpus_chunks": 860,
-  "corpus_sha256": "07f5e690c426d6cdcfa0514d029c10f7dd49ff3a50d9fd79398885facee9032e",
+  "corpus_sha256": "099a15aecd39fe1596d7ae47ef0c5d8f495ca6eb409fefcba82c42037244f684",
   "embedding_model": "bkai-foundation-models/vietnamese-bi-encoder",
   "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
   "recall_depth": 5,

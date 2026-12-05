@@ -53,6 +53,7 @@ class RAGConfig(BaseSettings):
     default_chunk_size: int = 500
     default_chunk_overlap: int = 50
     parser_batch_pages: int = Field(default=6, ge=1)
+    sgk_printed_page_offset: int = Field(default=1, ge=0)
     textbook_layout_file: Path = Field(
         default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "review" / "sgk_layout.json"
     )

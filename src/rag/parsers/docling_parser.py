@@ -145,6 +145,13 @@ class DoclingDocumentParser:
                     page.bai_so, page.ten_bai = lesson.bai_so, lesson.ten_bai
         return pages
 
+    def _source_page_number(self, doc_type: DocType, pdf_page: int) -> int:
+        """Map PDF page positions to the page number printed in the SGK."""
+        page_number = pdf_page - self.config.sgk_printed_page_offset if doc_type == "sgk" else pdf_page
+        if page_number < 1:
+            raise ParsingError(f"PDF page {pdf_page} has no valid printed page number")
+        return page_number
+
     def _parse_with_docling(
         self,
         file_path: Path,
@@ -181,7 +188,7 @@ class DoclingDocumentParser:
                 ParsedPage(
                     doc_type=doc_type,
                     doc_name=doc_name,
-                    page_number=pno,
+                    page_number=self._source_page_number(doc_type, pno),
                     markdown_content=res.cleaned_markdown or f"# Trang {pno}\n\n(Nội dung trang {pno})",
                     bai_so=res.detected_bai_so,
                     ten_bai=res.detected_ten_bai,
@@ -212,7 +219,7 @@ class DoclingDocumentParser:
                 ParsedPage(
                     doc_type=doc_type,
                     doc_name=doc_name,
-                    page_number=pno,
+                    page_number=self._source_page_number(doc_type, pno),
                     markdown_content=res.cleaned_markdown or f"# Trang {pno}\n\n(Nội dung trang {pno})",
                     bai_so=res.detected_bai_so,
                     ten_bai=res.detected_ten_bai,

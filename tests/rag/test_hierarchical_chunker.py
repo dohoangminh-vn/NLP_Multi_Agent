@@ -213,7 +213,7 @@ def test_export_chunks_to_jsonl(tmp_path: Path, chunker: HierarchicalCurriculumC
 
 
 def test_real_docling_parsed_pages_end_to_end_smoke() -> None:
-    """Smoke test: Parse real SGK pages 106-107 and chunk with HierarchicalCurriculumChunker."""
+    """Parse PDF pages 106-107 and cite their printed SGK pages 105-106."""
     pdf_path = PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf"
     assert pdf_path.is_file()
 
@@ -228,10 +228,10 @@ def test_real_docling_parsed_pages_end_to_end_smoke() -> None:
     for chunk in chunks:
         assert isinstance(chunk, DocumentChunk)
         assert chunk.metadata.bai_so == 20
-        assert chunk.metadata.page_number in (106, 107)
+        assert chunk.metadata.page_number in (105, 106)
         assert len(chunk.content) > 0
         assert len(chunk.metadata.yccd_ids) > 0
         # Check source citation conversion works
         citation = chunk.to_source_citation()
         assert citation.bai_so == 20
-        assert citation.page_number in (106, 107)
+        assert citation.page_number in (105, 106)
