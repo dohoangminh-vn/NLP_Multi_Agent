@@ -1,0 +1,166 @@
+{
+ "case_id": "B21_DT_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 21,
+  "topic_name": "Câu lệnh lặp while",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và nhớ cú pháp, hoạt động của câu lệnh lặp với điều kiện while trong Python; phân biệt được khi nào dùng vòng lặp while (số lần lặp chưa biết trước) và vòng lặp for; viết được chương trình giải quyết các bài toán thực tế bằng vòng lặp while.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu sách giáo khoa và thực hành trên máy tính), năng lực giao tiếp và hợp tác (thảo luận nhóm trong các hoạt động luyện tập và vận dụng), năng lực giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (tích cực thực hành, hoàn thành các phiếu học tập), trung thực (trong báo cáo kết quả và tự đánh giá), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Bộ Kết nối tri thức với cuộc sống, máy chiếu, phòng máy tính (đảm bảo 1 học sinh/1 máy có cài đặt Python).",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Dẫn dắt học sinh vào bài học mới thông qua một tình huống thực tế cần lặp lại công việc với số lần chưa biết trước, không dùng hiệu quả câu lệnh for.",
+    "content": "Giáo viên đưa ra bài toán: Yêu cầu người dùng nhập vào một số mật khẩu cho đến khi nhập đúng số '1234' thì dừng lại và thông báo đăng nhập thành công. Hỏi dùng vòng lặp for có thuận lợi không và làm thế nào để giải quyết?",
+    "expected_product": "Học sinh nhận thấy vòng lặp for cần biết trước số lần lặp, trong khi bài toán này số lần nhập là vô định tuỳ thuộc người dùng, từ đó nảy sinh nhu cầu về một cấu trúc lặp mới.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV chiếu tình huống trên bảng, yêu cầu HS thảo luận cặp đôi trong 3 phút để tìm hướng giải quyết.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS thảo luận nhóm đôi, suy nghĩ và đưa ra ý kiến.",
+    "step3_report": "Báo cáo, thảo luận: Đại diện một số nhóm phát biểu ý kiến, các nhóm khác nhận xét, bổ sung.",
+    "step4_conclude": "Kết luận, nhận định: GV ghi nhận ý kiến, đặt vấn đề vào bài học: Để giải quyết các bài toán lặp với số lần chưa biết trước, Python cung cấp câu lệnh lặp while. Chúng ta cùng tìm hiểu Bài 21.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "1. Câu lệnh lặp while",
+      "page_number": 105,
+      "quoted_text": "Trong Python, ngoài câu lệnh lặp for, còn có câu lệnh lặp while dùng để lặp lại một khối lệnh cho đến khi một điều kiện nào đó không còn đúng nữa."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu cú pháp và sơ đồ khối của câu lệnh while; phân biệt vòng lặp xác định (for) và không xác định (while).",
+    "content": "Tìm hiểu cú pháp: while <điều kiện>:, khối lệnh bên dưới; sơ đồ khối hoạt động của while và ví dụ minh hoạ trong SGK.",
+    "expected_product": "Ghi chép được cú pháp, hiểu cách kiểm tra điều kiện trước mỗi lần lặp và thực thi khối lệnh.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS đọc SGK mục 1, 2 (trang 105, 106) tìm hiểu cú pháp lệnh while và các ví dụ.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc sách, ghi nhớ cú pháp và gõ thử ví dụ đơn giản trên máy tính.",
+    "step3_report": "Báo cáo, thảo luận: HS lên bảng viết cú pháp, giải thích sơ đồ khối và trả lời câu hỏi của GV.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hoá kiến thức về cú pháp: \nwhile <điều kiện>:\n    <khối lệnh>\nLưu ý: Điều kiện phải thay đổi giá trị trong quá trình lặp để tránh lặp vô hạn.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "1. Câu lệnh lặp while",
+      "page_number": 105,
+      "quoted_text": "Cú pháp:\nwhile <điều kiện>:\n    <khối lệnh>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành giải các bài tập cơ bản và đạt chuẩn sử dụng câu lệnh while trên phòng máy.",
+    "content": "Học sinh làm việc cá nhân hoặc theo phân loại nhóm (Cơ bản, Đạt chuẩn) giải quyết các Phiếu học tập tương ứng trên máy tính.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và chạy đúng cho các bài tập trong phiếu học tập Cơ bản và Đạt chuẩn.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phân phát phiếu học tập (hoặc chiếu lên màn hình) theo các mức độ Cơ bản và Đạt chuẩn tương ứng với tỉ lệ 30% và 50% học sinh.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS làm việc trên máy tính, viết code, kiểm tra và chạy thử.",
+    "step3_report": "Báo cáo, thảo luận: HS nộp bài qua hệ thống mạng nội bộ hoặc giơ tay báo cáo kết quả; gọi HS lên chạy thử chương trình.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét chung, sửa các lỗi phổ biến (như quên cập nhật biến điều kiện dẫn đến lặp vô hạn).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "Luyện tập",
+      "page_number": 107,
+      "quoted_text": "Viết chương trình sử dụng lệnh while tính tổng các số từ 1 đến n."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng vòng lặp while vào giải quyết bài toán thực tế nâng cao, xử lý trường hợp biên và dữ liệu phức tạp hơn.",
+    "content": "Giải quyết Phiếu học tập Nâng cao (20% học sinh) và khuyến khích các em còn lại tìm hiểu thêm bài toán kiểm tra mật khẩu hoặc trò chơi đoán số.",
+    "expected_product": "Chương trình Python hoàn chỉnh cho phiếu nâng cao, xử lý chính xác các trường hợp biên.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao phiếu học tập Nâng cao cho nhóm học sinh khá giỏi, yêu cầu viết chương trình xử lý tình huống thực tế.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh tư duy, phân tích bài toán, lập trình và kiểm thử với các trường hợp đặc biệt.",
+    "step3_report": "Báo cáo, thảo luận: HS trình bày giải pháp và đoạn code của mình trước lớp.",
+    "step4_conclude": "Kết luận, nhận định: GV biểu dương các em hoàn thành tốt, tổng kết bài học và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "Vận dụng",
+      "page_number": 108,
+      "quoted_text": "Giải quyết các bài toán thực tế đòi hỏi cấu trúc lặp với điều kiện chưa biết trước số lần lặp."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (___) để hoàn thành chương trình in ra các số từ 1 đến 5 sử dụng vòng lặp while.",
+    "starter_code": "i = 1\nwhile i <= 5:\n    print(i)\n    ___",
+    "solution_code": "i = 1\nwhile i <= 5:\n    print(i)\n    i = i + 1",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n2\n3\n4\n5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "1\n2\n3\n4\n5\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào các số nguyên từ bàn phím liên tục cho đến khi người dùng nhập số 0 thì dừng lại. Sau đó in ra tổng của các số đã nhập (không tính số 0).",
+    "starter_code": "# Nhập số và tính tổng dùng while\n",
+    "solution_code": "s = 0\nn = int(input())\nwhile n != 0:\n    s = s + n\n    n = int(input())\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10\n-3\n0\n",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình mô phỏng việc đoán một số bí mật (giả sử số bí mật cố định là 42). Chương trình liên tục yêu cầu người dùng nhập vào một số nguyên. Nếu số nhập vào nhỏ hơn 42, in ra 'Qua nho'. Nếu lớn hơn 42, in ra 'Qua lon'. Nếu đúng bằng 42, in ra 'Chinh xac' và kết thúc vòng lặp. Xử lý trường hợp người dùng nhập ngay số 42 lần đầu tiên (trường hợp biên).",
+    "starter_code": "# Trò chơi đoán số\n",
+    "solution_code": "secret = 42\nx = int(input())\nwhile x != secret:\n    if x < secret:\n        print('Qua nho')\n    else:\n        print('Qua lon')\n    x = int(input())\nprint('Chinh xac')",
+    "test_cases": [
+     {
+      "stdin_data": "10\n50\n42\n",
+      "expected_stdout": "Qua nho\nQua lon\nChinh xac\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "42\n",
+      "expected_stdout": "Chinh xac\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

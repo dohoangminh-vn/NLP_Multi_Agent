@@ -1,0 +1,166 @@
+{
+ "case_id": "B16_DT_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 16,
+  "topic_name": "Ngôn ngữ lập trình bậc cao và Python",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết vì sao cần có ngôn ngữ lập trình bậc cao; nêu được một số đặc điểm chính của ngôn ngữ Python; phân biệt được chương trình viết bằng ngôn ngữ bậc cao và chương trình máy tính; biết cách khởi động và sử dụng chế độ gõ lệnh trực tiếp của Python.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu SGK, tìm hiểu Python), năng lực giao tiếp và hợp tác (thảo luận nhóm khi thực hành trên phòng máy), năng lực giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLb (Ứng dụng công nghệ thông tin và truyền thông trong học tập và đời sống), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (tích cực thực hành, rèn luyện kỹ năng), trách nhiệm (tuân thủ nội quy phòng máy), trung thực trong học tập.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), Máy tính, máy chiếu, phòng máy tính (1 HS/1 máy đã cài đặt sẵn Python).",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về sự cần thiết của ngôn ngữ lập trình bậc cao so với ngôn ngữ máy.",
+    "content": "GV chiếu hình ảnh hoặc đặt câu hỏi: 'Máy tính chỉ hiểu ngôn ngữ máy (dãy bit 0 và 1). Tại sao con người không dùng dãy 0 và 1 để viết chương trình mà lại cần ngôn ngữ lập trình bậc cao?'",
+    "expected_product": "HS đưa ra ý kiến ban đầu: Ngôn ngữ máy quá phức tạp, khó nhớ với con người; ngôn ngữ bậc cao gần với ngôn ngữ tự nhiên hơn.",
+    "step1_transfer": "GV nêu vấn đề, yêu cầu HS suy nghĩ cá nhân trong 2 phút.",
+    "step2_execute": "HS quan sát, suy nghĩ và thảo luận nhanh.",
+    "step3_report": "GV mời 2-3 HS trả lời, các HS khác bổ sung.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài học mới: Bài 16 - Ngôn ngữ lập trình bậc cao và Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "1. Ngôn ngữ lập trình bậc cao",
+      "page_number": 83,
+      "quoted_text": "Máy tính chỉ có thể trực tiếp hiểu và thực hiện các chương trình viết bằng ngôn ngữ máy... Do vậy, cần có các ngôn ngữ lập trình bậc cao gần với ngôn ngữ tự nhiên hơn."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 20,
+    "goal": "Hiểu khái niệm ngôn ngữ lập trình bậc cao, ưu điểm của Python, cách sử dụng chế độ gõ lệnh trực tiếp trong Python.",
+    "content": "Đọc SGK mục 1 và 2 (trang 83-85), tìm hiểu về ngôn ngữ lập trình bậc cao, đặc điểm của Python và cách thực hiện các phép tính đơn giản trên Python.",
+    "expected_product": "Ghi nhận kiến thức vào vở: Ngôn ngữ bậc cao gần với ngôn ngữ tự nhiên, có công cụ biên dịch/thông dịch; Python là ngôn ngữ dễ học, cú pháp sáng sủa; cách mở Python và dùng print() tính toán.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK và trả lời câu hỏi: 1. Ngôn ngữ bậc cao là gì? 2. Python có đặc điểm gì nổi bật? 3. Cách gõ lệnh trực tiếp trong Python?",
+    "step2_execute": "HS đọc SGK, ghi chép nội dung trọng tâm và thử nghiệm mở Python trên máy tính cá nhân.",
+    "step3_report": "Đại diện HS trình bày câu trả lời, các nhóm nhận xét, bổ sung.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, nhấn mạnh cú pháp cơ bản và cách dùng Python làm máy tính điện tử.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "2. Ngôn ngữ Python",
+      "page_number": 84,
+      "quoted_text": "Python là ngôn ngữ lập trình bậc cao, có cú pháp đơn giản, dễ đọc, rất thích hợp cho người mới bắt đầu học lập trình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 12,
+    "goal": "Thực hành trực tiếp trên máy tính với môi trường lập trình Python, sử dụng lệnh print để in ra màn hình kết quả các phép tính số học.",
+    "content": "HS làm việc trên phòng máy, thực hiện các yêu cầu trong phiếu học tập tương ứng với các mức độ Cơ bản, Đạt chuẩn, Nâng cao.",
+    "expected_product": "Mã nguồn và kết quả chạy đúng trên màn hình Python tương ứng với từng phiếu học tập.",
+    "step1_transfer": "GV phân công phiếu học tập theo tỉ lệ 30% Cơ bản, 50% Đạt chuẩn, 20% Nâng cao cho các nhóm/HS trong phòng máy.",
+    "step2_execute": "HS khởi động Python, gõ mã lệnh theo yêu cầu của phiếu học tập và kiểm tra kết quả.",
+    "step3_report": "HS gọi GV kiểm tra kết quả trên màn hình hoặc chia sẻ đoạn code.",
+    "step4_conclude": "GV nhận xét chung, sửa các lỗi cú pháp phổ biến (như sai dấu ngoặc, thiếu tên hàm print).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "Thực hành",
+      "page_number": 86,
+      "quoted_text": "Sử dụng chế độ gõ lệnh trực tiếp của Python để thực hiện các phép tính số học và in kết quả ra màn hình bằng lệnh print."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 8,
+    "goal": "Vận dụng kiến thức về Python để giải quyết một bài toán tính toán thực tế đơn giản bằng lệnh print.",
+    "content": "Giải bài toán: Tính tổng số tiền mua sách khi biết số lượng và đơn giá của các cuốn sách, sử dụng lệnh print để hiển thị kết quả bằng Python.",
+    "expected_product": "Đoạn code Python tính toán chính xác giá trị biểu thức số học và hiển thị qua lệnh print.",
+    "step1_transfer": "GV giao bài tập vận dụng thực tế cho toàn lớp: Tính tổng tiền mua 3 quyển vở (giá 7500 đ/quyển) và 2 cái bút (giá 5000 đ/cái). Viết lệnh print thực hiện việc này.",
+    "step2_execute": "HS viết lệnh trên Python, kiểm tra kết quả hiển thị.",
+    "step3_report": "1-2 HS trình bày kết quả thực hiện trên máy chiếu của phòng học.",
+    "step4_conclude": "GV tổng kết tiết học, dặn dò HS ôn bài và chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "Vận dụng",
+      "page_number": 86,
+      "quoted_text": "Sử dụng Python để giải các bài toán tính toán trong thực tế đời sống hàng ngày."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành câu lệnh in ra màn hình kết quả của phép tính 10 cộng 5 trong Python:\nprint(10 ___ 5)",
+    "starter_code": "# Điền dấu phép tính thích hợp vào trong hàm print\nprint(10 ... 5)",
+    "solution_code": "print(10 + 5)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "15\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình Python sử dụng lệnh print để tính và in ra giá trị của biểu thức: (20 + 5) * 2 - 10 / 2",
+    "starter_code": "# Viết câu lệnh print tính giá trị biểu thức (20 + 5) * 2 - 10 / 2\n",
+    "solution_code": "print((20 + 5) * 2 - 10 / 2)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "45.0\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "45.0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Sử dụng lệnh print trong Python để tính giá trị biểu thức kết hợp nhiều phép toán (chia lấy phần nguyên //, chia lấy phần dư %, lũy thừa **): Tính 2 lũy thừa 3 cộng 15 chia lấy phần nguyên cho 4.",
+    "starter_code": "# Viết câu lệnh tính 2**3 + 15 // 4 bằng lệnh print\n",
+    "solution_code": "print(2 ** 3 + 15 // 4)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "11\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "11\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

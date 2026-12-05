@@ -1,0 +1,166 @@
+{
+ "case_id": "B26_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 26,
+  "topic_name": "Hàm trong Python",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu khái niệm và vai trò của hàm trong Python; biết cách định nghĩa hàm với `def`, sử dụng tham số, gọi hàm và lệnh `return` để trả về kết quả; áp dụng được vào các bài toán thực tế.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự thao tác trên máy cá nhân); năng lực giao tiếp và hợp tác (thảo luận cặp đôi khi giải quyết bài tập lập trình); năng lực giải quyết vấn đề và sáng tạo (thiết kế hàm giải quyết bài toán).",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ (thực hành lập trình cẩn thận), trung thực (tự làm bài, không sao chép), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức; máy tính cá nhân của học sinh; phòng máy trang bị 1 HS/1 máy; máy chiếu/màn hình tương tác cho giáo viên.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, kích thích tư duy về sự cần thiết của việc chia nhỏ chương trình thành các hàm.",
+    "content": "Học sinh quan sát yêu cầu tính tổng các phần tử của 3 danh sách khác nhau. Nhận xét về sự lặp lại của đoạn code và suy nghĩ cách giải quyết tối ưu hơn.",
+    "expected_product": "Câu trả lời của học sinh nhận diện được việc lặp lại mã lệnh và nhu cầu tạo ra các khối lệnh tái sử dụng (hàm).",
+    "step1_transfer": "Giáo viên đưa ra bài toán tính tổng ba danh sách A, B, C bằng vòng lặp `for` lặp lại 3 lần. Đặt câu hỏi: 'Nếu phải làm thế cho 100 danh sách thì sao? Có cách nào viết một lần mà dùng lại nhiều lần không?'",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi nhanh với bàn bên cạnh trong 2 phút.",
+    "step3_report": "Học sinh đại diện phát biểu ý kiến, đề xuất ý tưởng gom đoạn code tính tổng lại thành một khối lệnh gọi chung.",
+    "step4_conclude": "Giáo viên nhận xét, dẫn dắt vào bài mới: Để làm được điều đó trong Python, chúng ta sử dụng hàm (function). Bài 26: Hàm trong Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "1. Hàm trong Python",
+      "page_number": 133,
+      "quoted_text": "Trong Python, ngoài các hàm được định nghĩa sẵn như print(), len(),... chúng ta có thể tự định nghĩa các hàm của riêng mình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 30,
+    "goal": "Hiểu cú pháp khai báo hàm (`def`), tham số, lời gọi hàm, biến cục bộ/toàn cục và lệnh `return`.",
+    "content": "Tìm hiểu cú pháp định nghĩa hàm, tham số truyền vào, cách trả về giá trị qua lệnh `return`, và thực hành viết hàm đơn giản trên máy cá nhân.",
+    "expected_product": "Vở ghi chép cú pháp hàm và đoạn code Python định nghĩa, gọi hàm thành công trên máy.",
+    "step1_transfer": "Giáo viên yêu cầu HS đọc SGK mục 1, 2, 3 (trang 133 - 136) tìm hiểu cú pháp từ khóa `def`, tên hàm, danh sách tham số, phần thân hàm và lệnh `return`.",
+    "step2_execute": "Học sinh đọc tài liệu, tự gõ thử đoạn code mẫu định nghĩa hàm tính tổng hai số vào máy tính cá nhân và chạy thử.",
+    "step3_report": "Học sinh trình bày cú pháp tổng quát của hàm và giải thích ý nghĩa của từ khóa `return`.",
+    "step4_conclude": "Giáo viên chuẩn hóa kiến thức: Cú pháp `def ten_ham(tham_so):`, khối lệnh thụt lề, lệnh `return` kết thúc hàm và trả về giá trị.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "2. Định nghĩa và gọi hàm",
+      "page_number": 134,
+      "quoted_text": "Để định nghĩa hàm, ta dùng từ khóa def, tiếp theo là tên hàm và cặp ngoặc tròn (...) chứa danh sách tham số (nếu có)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành viết các hàm cơ bản và đạt chuẩn theo phân hóa năng lực.",
+    "content": "Học sinh làm việc trên máy tính cá nhân, giải quyết các bài tập từ Phiếu học tập Cơ bản và Đạt chuẩn (được phân hóa 15% - 45%).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng các test cases của Phiếu học tập Cơ bản và Đạt chuẩn.",
+    "step1_transfer": "Giáo viên phát đề bài các phiếu học tập (Cơ bản: điền khuyết; Đạt chuẩn: viết hàm xử lý danh sách/chuỗi).",
+    "step2_execute": "Học sinh tự chọn mức độ phù hợp (Cơ bản hoặc Đạt chuẩn) để viết code trên máy cá nhân, kiểm tra kết quả.",
+    "step3_report": "Học sinh xung phong chia sẻ màn hình (hoặc đọc code), giải thích cách gọi hàm và kết quả trả về.",
+    "step4_conclude": "Giáo viên nhận xét bài làm của học sinh, lưu ý các lỗi cú pháp thường gặp khi quên thụt lề hoặc quên `return`.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "3. Thực hành viết hàm",
+      "page_number": 136,
+      "quoted_text": "Học sinh viết các hàm thực hiện một số công việc tính toán đơn giản và gọi hàm để kiểm tra kết quả."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 20,
+    "goal": "Vận dụng kiến thức về hàm để giải quyết bài toán tổng hợp, phân tích tình huống thực tế (dành cho nhóm nâng cao 40%).",
+    "content": "Học sinh giải quyết bài toán nâng cao đòi hỏi tư duy phân tích, xử lý chuỗi/danh sách kết hợp hàm.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán nâng cao, chạy đúng với các trường hợp biên.",
+    "step1_transfer": "Giáo viên giao nhiệm vụ trong Phiếu học tập Nâng cao: Viết chương trình chuẩn hóa họ tên sử dụng hàm.",
+    "step2_execute": "Học sinh tập trung lập trình cá nhân trên máy, kiểm tra các trường hợp biên (chuỗi khoảng trắng thừa, viết hoa sai quy cách).",
+    "step3_report": "Học sinh trình bày giải pháp code và cách xử lý trường hợp biên trước lớp.",
+    "step4_conclude": "Giáo viên tổng kết bài học, đánh giá mức độ đạt được của lớp, dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "Vận dụng",
+      "page_number": 137,
+      "quoted_text": "Giải quyết các bài toán thực tế bằng cách chia nhỏ thành các hàm."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình định nghĩa hàm tính bình phương của một số và gọi hàm in kết quả.",
+    "starter_code": "def binh_phương(x):\n    return ___\n\nprint(binh_phuong(___))",
+    "solution_code": "def binh_phuong(x):\n    return x * x\n\nprint(binh_phuong(int(input())))",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "25",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3",
+      "expected_stdout": "9",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết hàm `tinh_tong_chan(lst)` nhận vào một danh sách số nguyên và trả về tổng các số chẵn trong danh sách đó. Nhập danh sách các số cách nhau bởi khoảng trắng.",
+    "starter_code": "def tinh_tong_chan(lst):\n    # Viết code của bạn ở đây\n    pass\n\ns = input().split()\nlst = []\nfor x in s:\n    lst.append(int(x))\nprint(tinh_tong_chan(lst))",
+    "solution_code": "def tinh_tong_chan(lst):\n    tong = 0\n    for x in lst:\n        if x % 2 == 0:\n            tong = tong + x\n    return tong\n\ns = input().split()\nlst = []\nfor x in s:\n    lst.append(int(x))\nprint(tinh_tong_chan(lst))",
+    "test_cases": [
+     {
+      "stdin_data": "1 2 3 4 5 6",
+      "expected_stdout": "12",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1 3 5",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết hàm `dem_tu(cau)` nhận vào một chuỗi (câu) và trả về số lượng từ trong câu đó. Xử lý trường hợp chuỗi rỗng hoặc có nhiều khoảng trắng thừa giữa các từ.",
+    "starter_code": "def dem_tu(cau):\n    # Viết code của bạn ở đây\n    pass\n\ncau = input()\nprint(dem_tu(cau))",
+    "solution_code": "def dem_tu(cau):\n    s = cau.split()\n    dem = 0\n    for tu in s:\n        dem = dem + 1\n    return dem\n\ncau = input()\nprint(dem_tu(cau))",
+    "test_cases": [
+     {
+      "stdin_data": "   Tin   hoc   10   ",
+      "expected_stdout": "3",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

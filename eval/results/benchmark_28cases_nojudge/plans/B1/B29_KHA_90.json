@@ -1,0 +1,166 @@
+{
+ "case_id": "B29_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 29,
+  "topic_name": "Nhận biết lỗi chương trình",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Nhận biết được các loại lỗi trong chương trình Python (lỗi cú pháp, lỗi thực thi, lỗi ngữ nghĩa); biết cách sử dụng các công cụ và kỹ thuật đơn giản để phát hiện, gỡ lỗi (debugging) chương trình.",
+  "general_competencies": "Năng lực tự chủ và tự học khi tự tay gỡ lỗi chương trình trên máy tính; năng lực giao tiếp và hợp tác khi thảo luận nhóm tìm nguyên nhân lỗi.",
+  "cs_competencies": "NLa, NLb, NLc, NLd",
+  "qualities": "Chăm chỉ, cẩn thận, trung thực và có trách nhiệm khi viết mã nguồn và kiểm thử chương trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (1 HS/1 máy, HS mang laptop riêng), máy chiếu, bảng, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, kết nối kiến thức thực tế về việc chương trình báo lỗi khi chạy.",
+    "content": "Giáo viên đưa ra một đoạn code Python có lỗi cú pháp hoặc lỗi thực thi đơn giản, yêu cầu học sinh quan sát thông báo lỗi trên màn hình.",
+    "expected_product": "Học sinh nhận diện được thông báo lỗi xuất hiện khi thực thi chương trình.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV chiếu một đoạn chương trình có lỗi sai dấu ngoặc hoặc chia cho 0, yêu cầu HS quan sát thông báo khi chạy.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh quan sát, suy nghĩ cá nhân về nguyên nhân gây ra thông báo lỗi.",
+    "step3_report": "Báo cáo, thảo luận: Học sinh đứng lên trình bày ý kiến, nêu hiện tượng khi gặp lỗi.",
+    "step4_conclude": "Kết luận, nhận định: GV dẫn dắt vào bài học mới - Bài 29: Nhận biết lỗi chương trình.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "1. Các loại lỗi trong chương trình",
+      "page_number": 135,
+      "quoted_text": "Khi viết chương trình, việc gõ nhầm hoặc tư duy logic sai dẫn đến chương trình không thực hiện đúng yêu cầu là điều rất thường xuyên xảy ra."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu rõ các loại lỗi: lỗi cú pháp (Syntax error), lỗi thực thi (Runtime error), lỗi ngữ nghĩa (Semantic error) và cách nhận biết chúng.",
+    "content": "Tìm hiểu lý thuyết về 3 loại lỗi và cách Python thông báo lỗi, cùng phương pháp gỡ lỗi cơ bản.",
+    "expected_product": "Ghi chép và phân biệt được 3 loại lỗi cơ bản trong Python.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phân tích khái niệm và ví dụ về lỗi cú pháp, lỗi thực thi và lỗi ngữ nghĩa.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc SGK, thảo luận nhóm đôi để lấy ví dụ cho từng loại lỗi.",
+    "step3_report": "Báo cáo, thảo luận: Các nhóm đại diện trình bày ví dụ và giải thích loại lỗi tương ứng.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hoá kiến thức về 3 loại lỗi và cách đọc thông báo traceback.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "2. Phân loại lỗi và cách nhận biết",
+      "page_number": 136,
+      "quoted_text": "Lỗi cú pháp được phát hiện ngay khi dịch chương trình. Lỗi thực thi xảy ra khi chương trình đang chạy. Lỗi ngữ nghĩa khó phát hiện nhất vì chương trình vẫn chạy bình thường nhưng cho kết quả sai."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành sửa lỗi cho các đoạn code có sẵn dựa theo phân hóa (Cơ bản, Đạt chuẩn, Nâng cao).",
+    "content": "Học sinh thực hiện các Phiếu học tập tương ứng với tỉ lệ Cơ bản 15%, Đạt chuẩn 45%, Nâng cao 40% trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh chạy đúng yêu cầu của Phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS nhận đề bài theo các mức độ Cơ bản, Đạt chuẩn, Nâng cao và tiến hành sửa lỗi trên môi trường Python.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh tự thực hành trên máy tính cá nhân/phòng máy, tự kiểm tra test case.",
+    "step3_report": "Báo cáo, thảo luận: Học sinh chia sẻ cách tìm và sửa lỗi của mình với bạn bên cạnh hoặc toàn lớp.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét chung, biểu dương các em tìm ra lỗi tinh tế và xử lý tốt các trường hợp biên.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "3. Thực hành gỡ lỗi",
+      "page_number": 138,
+      "quoted_text": "Thực hành phát hiện lỗi và sửa lỗi trong các chương trình đơn giản."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kỹ năng gỡ lỗi vào giải quyết bài toán thực tế có chứa lỗi ẩn (ngữ nghĩa hoặc thực thi).",
+    "content": "Giải quyết bài toán kiểm tra tính hợp lệ và tính toán cơ bản trên chuỗi/số có cài cắm lỗi logic.",
+    "expected_product": "Đoạn code hoàn chỉnh, chạy không báo lỗi và cho kết quả chính xác mọi test case.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: Giao bài toán vận dụng cao cho học sinh tự phát hiện lỗi ngầm và hoàn thiện code.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh viết code, chạy thử và kiểm tra với các dữ liệu khác nhau.",
+    "step3_report": "Báo cáo, thảo luận: Nộp bài qua hệ thống hoặc trình bày giải pháp trước lớp.",
+    "step4_conclude": "Kết luận, nhận định: GV tổng kết bài học, nhấn mạnh tầm quan trọng của việc kiểm thử chương trình (testing) và gỡ lỗi (debugging).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "Vận dụng",
+      "page_number": 139,
+      "quoted_text": "Viết chương trình giải quyết bài toán thực tế và kiểm tra lại kết quả."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thiện chương trình nhập vào một số nguyên n và in ra thông báo số đó là chẵn hay lẻ, biết rằng chương trình đang bị thiếu từ khóa và sai tên hàm in.",
+    "starter_code": "n = int(input())\nif n % 2 == 0:\n    ___(\"Chan\")\nelse:\n    print(\"Le\")",
+    "solution_code": "n = int(input())\nif n % 2 == 0:\n    print(\"Chan\")\nelse:\n    print(\"Le\")",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "5\n",
+      "expected_stdout": "Le\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Đoạn code sau đây dùng để tính tổng các số từ 1 đến n (nhập từ bàn phím). Tuy nhiên chương trình đang bị lỗi sai phạm vi vòng lặp (thiếu mất giá trị n) hoặc lỗi cộng dồn. Hãy sửa lại cho đúng.",
+    "starter_code": "n = int(input())\ns = 0\nfor i in range(1, n):\n    s = s + i\nprint(s)",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết hoàn chỉnh chương trình nhập một số nguyên dương n. Chương trình cần phát hiện và xử lý lỗi thực thi khi người dùng nhập số âm hoặc số 0 (in ra 'Loi' nếu n <= 0), ngược lại tính tích các số từ 1 đến n và in ra kết quả. Xử lý đúng các trường hợp biên.",
+    "starter_code": "n = int(input())\nif n <= 0:\n    print(\"Loi\")\nelse:\n    p = 1\n    for i in range(1, n + 1):\n        p = p * i\n    print(p)",
+    "solution_code": "n = int(input())\nif n <= 0:\n    print(\"Loi\")\nelse:\n    p = 1\n    for i in range(1, n + 1):\n        p = p * i\n    print(p)",
+    "test_cases": [
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "Loi\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "24\n",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

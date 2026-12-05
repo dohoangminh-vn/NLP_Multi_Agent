@@ -1,0 +1,161 @@
+{
+ "case_id": "B23_YEU_45mTH",
+ "config": "B1",
+ "request": {
+  "target_bai": 23,
+  "topic_name": "Một số lệnh làm việc với dữ liệu danh sách",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được các lệnh và phương thức làm việc với danh sách (list) trong Python bao gồm: thêm phần tử bằng .append(), .insert(); xóa phần tử bằng .remove(), lệnh del; kiểm tra sự tồn tại bằng toán tử in/not in; duyệt danh sách và thao tác với các phần tử.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự thực hành trên máy tính), năng lực giao tiếp và hợp tác (trao đổi nhóm đôi khi giải quyết bài tập phòng máy), năng lực giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính - lập trình Python xử lý danh sách).",
+  "qualities": "Chăm chỉ (kiên trì thực hành viết code), trung thực (trong báo cáo kết quả), trách nhiệm (tuân thủ quy định phòng máy 2 HS/1 máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy tính, máy chiếu, phòng máy tính (2 HS/1 máy), hệ thống lập trình Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế hứng thú, gợi mở vấn đề về nhu cầu thêm, bớt, quản lý nhiều dữ liệu trong danh sách.",
+    "content": "Giáo viên yêu cầu học sinh nhớ lại cách khởi tạo danh sách và truy cập phần tử, sau đó đặt vấn đề: 'Nếu danh sách lớp có thêm bạn mới chuyển đến, hoặc có bạn chuyển đi, hoặc cần kiểm tra xem một tên có trong danh sách hay không thì ta dùng lệnh gì trong Python?'.",
+    "expected_product": "Học sinh nhận thấy giới hạn của việc gán lại tĩnh và nêu nhu cầu cần các phương thức thay đổi danh sách.",
+    "step1_transfer": "GV nêu tình huống thực tế và đặt câu hỏi gợi mở, yêu cầu học sinh thảo luận cặp đôi trong 2 phút.",
+    "step2_execute": "Học sinh suy nghĩ, thảo luận cùng bạn chung máy.",
+    "step3_report": "Đại diện một số nhóm phát biểu ý kiến.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào Bài 23: Một số lệnh làm việc với dữ liệu danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách",
+      "page_number": 115,
+      "quoted_text": "Khi làm việc với danh sách, ta thường cần bổ sung thêm các phần tử..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Trang bị kiến thức về các phương thức: .append(), .insert(), .remove(), lệnh del và toán tử in, not in.",
+    "content": "GV giới thiệu cú pháp và cách hoạt động của: \n- Thêm phần tử: list.append(x), list.insert(i, x).\n- Xóa phần tử: list.remove(x), del list[i].\n- Kiểm tra thuộc tính: x in list, x not in list.\nHS quan sát ví dụ trên bảng và thực hành gõ lại nhanh trên Python Shell.",
+    "expected_product": "Học sinh ghi chép và nắm vững cú pháp các lệnh làm việc với danh sách.",
+    "step1_transfer": "GV trình bày từng mục kiến thức, minh họa bằng ví dụ code trực quan.",
+    "step2_execute": "HS lắng nghe, ghi bài và gõ thử các lệnh mẫu trên máy tính.",
+    "step3_report": "HS trả lời các câu hỏi ngắn của GV khi kiểm tra nhanh cú pháp.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, lưu ý các lỗi thường gặp (như chỉ số vượt quá giới hạn khi dùng insert/del).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách & 2. Xóa phần tử khỏi danh sách",
+      "page_number": 115,
+      "quoted_text": "Phương thức append() thêm x vào cuối danh sách. Phương thức insert() chèn x vào vị trí i..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Học sinh thực hành giải quyết các bài tập phân hóa theo tỉ lệ 50% Cơ bản, 40% Đạt chuẩn, 10% Nâng cao tương ứng với các Phiếu học tập.",
+    "content": "GV giao nhiệm vụ cho từng nhóm 2 HS làm việc trên máy tính dựa trên Phiếu học tập đã phân hóa (Cơ bản, Đạt chuẩn, Nâng cao).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh chạy đúng các test case của phiếu học tập.",
+    "step1_transfer": "GV phân phối Phiếu học tập tương ứng với trình độ của học sinh trong phòng máy.",
+    "step2_execute": "HS làm việc cá nhân/cặp đôi trên máy tính, viết và chạy chương trình Python.",
+    "step3_report": "HS nộp bài qua hệ thống hoặc gọi GV kiểm tra trực tiếp trên máy.",
+    "step4_conclude": "GV nhận xét chung, chiếu đoạn code mẫu chuẩn xác để cả lớp đối chiếu.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "Luyện tập",
+      "page_number": 117,
+      "quoted_text": "Viết chương trình thực hiện các thao tác với danh sách..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng linh hoạt các lệnh làm việc với danh sách để giải quyết bài toán thực tế quản lý dữ liệu.",
+    "content": "Bài toán: Nhập một danh sách số nguyên từ bàn phím (mỗi số trên một dòng hoặc nhập đến khi kết thúc, hoặc nhập số lượng trước). Yêu cầu thêm, xóa và kiểm tra số trong danh sách.",
+    "expected_product": "Chương trình Python hoàn chỉnh đáp ứng yêu cầu bài toán thực tế.",
+    "step1_transfer": "GV giao bài toán vận dụng qua bảng phụ/máy chiếu.",
+    "step2_execute": "HS thảo luận nhóm đôi, lập thuật toán và viết code trên máy.",
+    "step3_report": "Đại diện nhóm trình bày giải pháp và kết quả chạy thử.",
+    "step4_conclude": "GV tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "Vận dụng",
+      "page_number": 117,
+      "quoted_text": "Viết chương trình quản lý danh sách..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình tạo danh sách ban đầu gồm 3 số [1, 2, 3], dùng phương thức .append() để thêm số 4 vào cuối danh sách và in ra danh sách đó.",
+    "starter_code": "a = [1, 2, 3]\na._________(4)\nprint(a)",
+    "solution_code": "a = [1, 2, 3]\na.append(4)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "[1, 2, 3, 4]\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên x. Cho sẵn danh sách a = [10, 20, 30, 40]. Nếu x có trong danh sách a thì xóa x ra khỏi danh sách bằng phương thức .remove(), nếu không có thì thêm x vào cuối danh sách bằng .append(). In ra danh sách a sau khi xử lý.",
+    "starter_code": "a = [10, 20, 30, 40]\nx = int(input())\n# Viết code của bạn ở đây\n",
+    "solution_code": "a = [10, 20, 30, 40]\nx = int(input())\nif x in a:\n    a.remove(x)\nelse:\n    a.append(x)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "20",
+      "expected_stdout": "[10, 30, 40]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "50",
+      "expected_stdout": "[10, 20, 30, 40, 50]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập số lượng phần tử n, tiếp theo nhập n số nguyên để tạo một danh sách. Sau đó nhập một số k. Chương trình dùng phương thức .insert() để chèn số k vào vị trí đầu tiên (chỉ số 0) của danh sách, đồng thời nếu số k xuất hiện trong danh sách cũ thì xóa lần xuất hiện đầu tiên của nó bằng .remove() (chỉ xóa phần tử trùng nếu có, lưu ý xử lý trường hợp biên k không có trong danh sách). In danh sách cuối cùng.",
+    "starter_code": "n = int(input())\na = []\nfor i in range(n):\n    x = int(input())\n    a.append(x)\nk = int(input())\n# Viết code của bạn ở đây\n",
+    "solution_code": "n = int(input())\na = []\nfor i in range(n):\n    x = int(input())\n    a.append(x)\nk = int(input())\nif k in a:\n    a.remove(k)\na.insert(0, k)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n5\n10\n5\n5",
+      "expected_stdout": "[5, 10, 5]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "2\n1\n2\n9",
+      "expected_stdout": "[9, 1, 2]\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

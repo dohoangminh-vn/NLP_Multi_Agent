@@ -1,0 +1,256 @@
+{
+ "case_id": "B17_KHA_90",
+ "config": "B3",
+ "request": {
+  "target_bai": 17,
+  "topic_name": "Biến và lệnh gán",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "F10.B17.YC1: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.; F10.B17.YC2: Viết và thực hiện được biểu thức số học với các toán tử cơ bản để tính toán giá trị và gán cho biến.",
+  "general_competencies": "Tự chủ và tự học, Giao tiếp và hợp tác, Giải quyết vấn đề và sáng tạo",
+  "cs_competencies": "NLa: Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông; NLb: Ứng xử phù hợp trong môi trường số; NLc: Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông; NLd: Ứng dụng công nghệ thông tin và truyền thông trong học và tự học",
+  "qualities": "Chăm chỉ, Trách nhiệm, Trung thực",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức với cuộc sống), phòng máy tính có cài đặt môi trường lập trình Python (mỗi học sinh 1 máy hoặc sử dụng laptop cá nhân), máy chiếu/màn hình tương tác.",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Nêu tình huống và dự đoán kết quả – Biến và lệnh gán",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế học tập, khơi gợi nhu cầu sử dụng biến và lệnh gán thông qua tình huống thực tế và câu hỏi dự đoán.",
+    "content": "Giáo viên nêu câu hỏi tình huống về việc lưu trữ và tính toán giá trị trong lập trình. Học sinh quan sát, thảo luận cặp đôi và đưa ra dự đoán kết quả của các lệnh gán đơn giản.",
+    "expected_product": "Câu trả lời miệng hoặc phiếu cá nhân ghi dự đoán kết quả của học sinh về tên biến hợp lệ và lệnh gán.",
+    "step1_transfer": "GV đặt vấn đề: 'Làm thế nào để máy tính nhớ được một giá trị (ví dụ điểm số, số tiền) và thay đổi nó trong quá trình chạy chương trình?'. GV chiếu ví dụ về quy tắc đặt tên biến và lệnh gán.",
+    "step2_execute": "HS hoạt động cá nhân, suy nghĩ và trao đổi với bạn bên cạnh trong 3 phút để phân biệt tên biến hợp lệ và dự đoán kết quả lệnh gán.",
+    "step3_report": "GV gọi 2-3 HS đại diện các nhóm trình bày ý kiến, các nhóm khác nhận xét và bổ sung.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, dẫn dắt vào bài mới về khái niệm biến, quy tắc đặt tên biến và lệnh gán trong Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 17,
+      "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+      "page_number": 93,
+      "quoted_text": "•  Quy tắc đặt tên biến:\n\n– Chỉ gồm các chữ cái tiếng Anh, các chữ số từ 0 đến 9 và kí tự gạch dưới \"_\".\n\n– Không bắt đầu bằng chữ số.\n\n– Phân biệt chữ hoa và chữ thường.\n\n1.  Các tên biến nào dưới đây là hợp lệ trong Python?\n\nA. _name  B. 12abc  C. My country   D. m123&b   E. xyzABC\n\n2. Sau các lệnh dưới đây, các biến x, y nhận giá trị bao nhiêu?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Khám phá kiến thức qua ví dụ – Biến và lệnh gán",
+    "duration_minutes": 27,
+    "goal": "Hiểu khái niệm biến, cú pháp lệnh gán, quy tắc đặt tên biến và cách viết biểu thức số học với các toán tử cơ bản.",
+    "content": "GV hướng dẫn học sinh tìm hiểu lý thuyết trong SGK, kết hợp chiếu cú pháp lệnh gán và ví dụ tính toán với số và xâu kí tự. HS ghi bài và thực hành gõ lệnh mẫu trên Python.",
+    "expected_product": "Ghi chép của học sinh và đoạn code ví dụ chạy thành công trên Python về lệnh gán và biểu thức số học.",
+    "step1_transfer": "GV trình bày khái niệm biến là vùng nhớ lưu trữ giá trị, giới thiệu cú pháp `<biến> = <giá trị>` và các quy tắc đặt tên biến. GV hướng dẫn cách thực hiện các phép toán và biểu thức số học.",
+    "step2_execute": "HS quan sát SGK trang 91-94, thực hiện gõ các dòng lệnh mẫu: x = 2, y = 5, tính giá trị biểu thức (x + y)*(x**2 + y**2 - 1) trên IDLE hoặc môi trường Python của máy cá nhân.",
+    "step3_report": "GV mời HS chia sẻ kết quả chạy chương trình trên máy của mình; thảo luận về các lỗi thường gặp (như dùng tên biến bắt đầu bằng số hoặc ký tự đặc biệt).",
+    "step4_conclude": "GV tổng kết kiến thức cốt lõi: biến là tên vùng nhớ, lệnh gán dùng dấu `=`, quy tắc đặt tên biến khắt khe, và Python hỗ trợ đầy đủ các biểu thức số học.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 17,
+      "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+      "page_number": 93,
+      "quoted_text": "• Biến là tên của một vùng nhớ dùng để lưu trữ giá trị (dữ liệu) và giá trị đó có thể được thay đổi khi thực hiện chương trình.\n\n•  Cú pháp lệnh gán:"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 17,
+      "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+      "page_number": 91,
+      "quoted_text": "```python\n<biến> = <giá trị>\n```"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hiện nhiệm vụ phân hóa và kiểm tra kết quả – Biến và lệnh gán",
+    "duration_minutes": 32,
+    "goal": "Vận dụng kiến thức về biến, lệnh gán và biểu thức số học để giải quyết các bài tập lập trình theo ba mức độ phân hóa trên phòng máy.",
+    "content": "Học sinh nhận phiếu học tập tương ứng với các mức độ Cơ bản, Đạt chuẩn, Nâng cao; thực hành viết mã nguồn Python, kiểm tra kết quả trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy (stdout) đúng với yêu cầu của phiếu học tập.",
+    "step1_transfer": "GV phân phối phiếu học tập (Phiếu 1: Cơ bản; Phiếu 2: Đạt chuẩn; Phiếu 3: Nâng cao) dựa trên năng lực của học sinh. GV yêu cầu HS làm việc trên máy tính 1 HS/1 máy.",
+    "step2_execute": "HS độc lập soạn thảo chương trình theo yêu cầu của phiếu, tự kiểm tra bằng test case và tinh chỉnh mã nguồn.",
+    "step3_report": "GV gọi đại diện các nhóm/mức độ báo cáo kết quả, chiếu màn hình bài làm của học sinh để lớp cùng quan sát và thảo luận.",
+    "step4_conclude": "GV nhận xét chung, đánh giá mức độ hoàn thành, biểu dương các bài làm sáng tạo và chốt đáp án chuẩn.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 17,
+      "section_title": "THỰC HÀNH",
+      "page_number": 95,
+      "quoted_text": "Tạo và làm việc với biến, tính toán với các kiểu dữ liệu cơ bản trong Python.\n\nNhiệm vụ 1. Thực hiện các phép tính sau trong môi trường lập trình Python, so sánh kết quả với việc tính biểu thức toán học.\n\na) (1 + 2 + 3 + ... + 10)³.\n\nb) 1/2 + 1/3 + 1/4 + 1/5.\n\nc) Thực hiện lệnh gán x = 2, y = 5 rồi tính giá trị biểu thức (x + y)(x² + y² – 1).\n\nd) Thực hiện gán a = 2, b = 3, c = 4 rồi tính giá trị biểu thức (a + b + c)(a + b – c)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải quyết tình huống mới trong phạm vi bài – Biến và lệnh gán",
+    "duration_minutes": 21,
+    "goal": "Vận dụng linh hoạt lệnh gán và biểu thức số học vào việc giải quyết bài toán thực tế đổi đơn vị thời gian (giây sang ngày, giờ, phút, giây).",
+    "content": "Học sinh giải quyết bài toán thực tế (Bài tập 17.12 SBT): viết chương trình đổi một số giây cho trước sang ngày, giờ, phút, giây bằng cách sử dụng phép chia lấy phần nguyên và phần dư với các biến.",
+    "expected_product": "Đoạn code Python hoàn chỉnh giải quyết bài toán đổi số giây sang ngày, giờ, phút, giây và in ra màn hình.",
+    "step1_transfer": "GV giao nhiệm vụ vận dụng thực tế: Viết chương trình Python đổi số giây ss = 684500 sang số ngày, giờ, phút, giây.",
+    "step2_execute": "HS sử dụng máy tính cá nhân để phân tích toán học, thiết kế các biến lưu trữ (`ss`, `ngay`, `gio`, `phut`, `giay`), viết code và chạy thử với các bộ dữ liệu khác nhau.",
+    "step3_report": "GV chọn 2 học sinh có cách đặt tên biến rõ ràng và tối ưu lên trình bày giải pháp trước lớp.",
+    "step4_conclude": "GV nhận xét, nhấn mạnh ý nghĩa của việc sử dụng biến để mô hình hóa bài toán thực tế và dặn dò chuẩn bị bài học tiếp theo.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 17,
+      "section_title": "Bài tập 17.12",
+      "page_number": 37,
+      "quoted_text": "17.12. Viết chương trình thực hiện việc đổi số giây ss cho trước (ví dụ ss= 684 500) sang số ngày, giờ, phút, giây, in kết quả ra màn hình."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống ___ một lệnh gán đồng thời để hoán đổi giá trị của hai biến a và b.\nĐầu vào: không có.\nĐầu ra: một dòng: 8 3",
+    "starter_code": "a, b = 3, 8\na, b = ___\nprint(a, b)",
+    "solution_code": "a, b = 3, 8\na, b = b, a\nprint(a, b)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "8 3",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "8 3",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Một bạn mua 4 quyển vở, mỗi quyển giá 25000 đồng, được giảm 10000 đồng trên tổng hoá đơn và đưa cho người bán 100000 đồng. Hãy dùng các biến don_gia, so_luong, giam_gia, tien_dua và lệnh gán để tính tổng tiền phải trả và tiền thừa.\nĐầu vào: không có.\nĐầu ra: dòng 1: Tổng tiền: 90000 ; dòng 2: Tiền thừa: 10000",
+    "starter_code": "don_gia = 25000\nso_luong = 4\n# Khai báo tiếp các biến và tính toán",
+    "solution_code": "don_gia = 25000\nso_luong = 4\ngiam_gia = 10000\ntien_dua = 100000\ntong = don_gia * so_luong - giam_gia\ntien_thua = tien_dua - tong\nprint(\"Tổng tiền:\", tong)\nprint(\"Tiền thừa:\", tien_thua)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "Tổng tiền: 90000\nTiền thừa: 10000",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "Tổng tiền: 90000\nTiền thừa: 10000",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Chương trình dưới đây muốn \"xoay vòng\" ba biến: a nhận giá trị của b, b nhận giá trị của c, c nhận giá trị ban đầu của a. Kết quả đúng phải là 2 3 1, nhưng chương trình in ra 2 3 2.\nHãy lần vết giá trị các biến sau mỗi lệnh để tìm lỗi, rồi sửa lại bằng một biến trung gian tg (không dùng lệnh gán đồng thời).\nĐầu vào: không có. Đầu ra: 2 3 1",
+    "starter_code": "a = 1\nb = 2\nc = 3\na = b\nb = c\nc = a\nprint(a, b, c)",
+    "solution_code": "a = 1\nb = 2\nc = 3\ntg = a\na = b\nb = c\nc = tg\nprint(a, b, c)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "2 3 1",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "2 3 1",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+   "page_number": 93,
+   "quoted_text": "• Biến là tên của một vùng nhớ dùng để lưu trữ giá trị (dữ liệu) và giá trị đó có thể được thay đổi khi thực hiện chương trình.\n\n•  Cú pháp lệnh gán:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Ví dụ 1. Các phép toán trên dữ liệu kiểu số.",
+   "page_number": 94,
+   "quoted_text": "tương đương với lệnh:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "THỰC HÀNH",
+   "page_number": 96,
+   "quoted_text": "Hướng dẫn. Soạn thảo chương trình sau trong môi trường lập trình Python:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+   "page_number": 93,
+   "quoted_text": "•  Quy tắc đặt tên biến:\n\n– Chỉ gồm các chữ cái tiếng Anh, các chữ số từ 0 đến 9 và kí tự gạch dưới \"_\".\n\n– Không bắt đầu bằng chữ số.\n\n– Phân biệt chữ hoa và chữ thường.\n\n1.  Các tên biến nào dưới đây là hợp lệ trong Python?\n\nA. _name  B. 12abc  C. My country   D. m123&b   E. xyzABC\n\n2. Sau các lệnh dưới đây, các biến x, y nhận giá trị bao nhiêu?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "THỰC HÀNH",
+   "page_number": 95,
+   "quoted_text": "Tạo và làm việc với biến, tính toán với các kiểu dữ liệu cơ bản trong Python.\n\nNhiệm vụ 1. Thực hiện các phép tính sau trong môi trường lập trình Python, so sánh kết quả với việc tính biểu thức toán học.\n\na) (1 + 2 + 3 + ... + 10)³.\n\nb) 1/2 + 1/3 + 1/4 + 1/5.\n\nc) Thực hiện lệnh gán x = 2, y = 5 rồi tính giá trị biểu thức (x + y)(x² + y² – 1).\n\nd) Thực hiện gán a = 2, b = 3, c = 4 rồi tính giá trị biểu thức (a + b + c)(a + b – c)."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Hoạt động 1  Tìm hiểu khái niệm biến và lệnh gán",
+   "page_number": 91,
+   "quoted_text": "```python\n<biến> = <giá trị>\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Ví dụ 2. Các phép toán với dữ liệu kiểu xâu kí tự.",
+   "page_number": 94,
+   "quoted_text": "```python\n    >>> \"\"*20 + \"010\"\n    >>> \"10\"+\"0\"*5\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Bài tập 17.12",
+   "page_number": 37,
+   "quoted_text": "17.12. Viết chương trình thực hiện việc đổi số giây ss cho trước (ví dụ ss= 684 500) sang số ngày, giờ, phút, giây, in kết quả ra màn hình."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 17,
+   "section_title": "Bài tập 17.6",
+   "page_number": 36,
+   "quoted_text": "17.6. Em hãy viết các lệnh gán cho x, y giá trị tương ứng là 2 và 3.1 sau đó tính giá trị của biểu thức:\n[(x² + y² − xy)(x² + y² − 2y)]⁰·⁵"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 17,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "biến"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

@@ -1,0 +1,284 @@
+{
+ "case_id": "B21_KHA_45mTH",
+ "config": "B3",
+ "request": {
+  "target_bai": 21,
+  "topic_name": "Câu lệnh lặp while",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "F10.B21.YC1: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.; F10.B21.YC2: Lựa chọn và viết được chương trình sử dụng lệnh while phù hợp cho bài toán lặp chưa biết trước số lần.",
+  "general_competencies": "Tự chủ và tự học, Giao tiếp và hợp tác, Giải quyết vấn đề và sáng tạo",
+  "cs_competencies": "NLc: Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông, NLd: Ứng dụng công nghệ thông tin và truyền thông trong học và tự học",
+  "qualities": "Chăm chỉ, Trách nhiệm, Trung thực",
+  "teaching_materials": "Phòng máy tính trang bị Python 3, máy chiếu, bảng, tài liệu học tập và phiếu học tập phân hóa cho học sinh.",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Nêu tình huống và dự đoán kết quả – Câu lệnh lặp while",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế học tập, kích thích tư duy về lệnh lặp với điều kiện không biết trước số lần qua việc quan sát đoạn code có sử dụng while.",
+    "content": "Giáo viên đưa ra đoạn code cơ bản sử dụng while trên màn hình, yêu cầu học sinh cá nhân quan sát, dự đoán kết quả in ra màn hình hoặc nhận diện cú pháp.",
+    "expected_product": "Câu trả lời cá nhân của học sinh về kết quả hoặc ý nghĩa của đoạn lệnh while mẫu.",
+    "step1_transfer": "GV chiếu đoạn code mẫu sử dụng while lên bảng/màn hình và đặt câu hỏi: \"Đoạn chương trình này thực hiện công việc gì và kết quả in ra sao?\".",
+    "step2_execute": "HS quan sát đoạn code, suy nghĩ cá nhân và ghi nháp dự đoán kết quả.",
+    "step3_report": "Một số HS xung phong phát biểu ý kiến, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét câu trả lời, dẫn dắt vào bài thực hành câu lệnh lặp while với số lần lặp chưa biết trước.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "Hoạt động 1 Làm quen với lệnh lặp while",
+      "page_number": 108,
+      "quoted_text": "```python\nwhile <điều kiện>:\n    <khối lệnh>\n```"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Củng cố kiến thức qua ví dụ – Câu lệnh lặp while",
+    "duration_minutes": 8,
+    "goal": "Củng cố cú pháp, cơ chế hoạt động của lệnh while và lưu ý tránh lặp vô hạn.",
+    "content": "GV hệ thống hóa cú pháp lệnh while, điều kiện dừng, cách cập nhật biến lặp và nguy cơ lặp vô hạn nếu thiếu bước tăng biến lặp.",
+    "expected_product": "Ghi nhớ của học sinh về cấu trúc `while <điều kiện>:` và các điểm lưu ý trọng tâm.",
+    "step1_transfer": "GV trình bày ngắn gọn cú pháp và cơ chế kiểm tra điều kiện trước khi thực hiện khối lệnh của while, nhấn mạnh nguy cơ lặp vô hạn.",
+    "step2_execute": "HS lắng nghe, ghi chép trọng tâm và đối chiếu với các ví dụ trong SGK.",
+    "step3_report": "HS trả lời nhanh câu hỏi của GV về điều kiện lặp và cách tránh lặp vô hạn.",
+    "step4_conclude": "GV chuẩn hóa kiến thức trọng tâm, chuyển giao nhiệm vụ thực hành trên phòng máy.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "Lưu ý:",
+      "page_number": 109,
+      "quoted_text": "1. Vì lệnh while không biết trước số lần lặp, mà phụ thuộc vào điều kiện. Do đó, cần chú ý đến điều kiện của lệnh while để tránh bị lặp vô hạn.\n\n2. Trong trường hợp nếu muốn dừng và thoát ngay khỏi vòng lặp while hoặc for có thể dùng lệnh break."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hiện nhiệm vụ phân hóa và kiểm tra kết quả – Câu lệnh lặp while",
+    "duration_minutes": 20,
+    "goal": "Thực hành lập trình với lệnh while theo ba mức độ phân hóa (Cơ bản, Đạt chuẩn, Nâng cao) trên phòng máy.",
+    "content": "Học sinh nhận phiếu học tập và thực hiện các bài tập lập trình Python tương ứng với nhóm (Cơ bản, Đạt chuẩn, Nâng cao) trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy chương trình đúng với các test case của từng phiếu học tập.",
+    "step1_transfer": "GV phân phát phiếu học tập theo các nhóm đối tượng, yêu cầu HS mở môi trường lập trình Python và đọc kỹ yêu cầu bài toán.",
+    "step2_execute": "HS làm việc độc lập trên máy tính cá nhân, viết code, chạy thử và kiểm tra với dữ liệu mẫu. GV quan sát, hỗ trợ nhóm cơ bản.",
+    "step3_report": "HS nộp sản phẩm code, đại diện các nhóm trình bày ngắn gọn cách xử lý bài toán hoặc sửa lỗi logic.",
+    "step4_conclude": "GV nhận xét chung, đánh giá mức độ hoàn thành, chiếu code mẫu chuẩn cho từng mức.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "THỰC HÀNH. Sử dụng lệnh lặp while và các lệnh đã học",
+      "page_number": 110,
+      "quoted_text": "Nhiệm vụ 1. Viết chương trình in toàn bộ dãy các số tự nhiên từ 1 đến 100 trên một hàng ngang.\n\nHướng dẫn. Mở phần mềm Python và nhập chương trình sau:"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải quyết tình huống mới trong phạm vi bài – Câu lệnh lặp while",
+    "duration_minutes": 12,
+    "goal": "Vận dụng linh hoạt lệnh while để giải quyết bài toán tổng hợp hoặc phân tích lỗi lặp vô hạn trong thực tế.",
+    "content": "Học sinh giải quyết bài tập vận dụng mở rộng hoặc tối ưu hóa thuật toán sử dụng vòng lặp while có điều kiện kết thúc.",
+    "expected_product": "Đoạn code giải quyết bài toán vận dụng và báo cáo kết quả kiểm thử trên máy.",
+    "step1_transfer": "GV giao bài toán vận dụng bổ sung (tương tự bài tập 21.8 trong SBT) yêu cầu áp dụng while để giải quyết.",
+    "step2_execute": "HS tự suy luận, thiết kế thuật toán và viết chương trình trên máy tính.",
+    "step3_report": "HS chia sẻ kết quả và giải thích cách chọn điều kiện dừng cho vòng while.",
+    "step4_conclude": "GV tổng kết tiết học, biểu dương tinh thần làm việc của học sinh và dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 21,
+      "section_title": "Bài tập 21.8",
+      "page_number": 45,
+      "quoted_text": "21.8. Sử dụng câu lệnh while để giải bài toán \"Gà và Chó\" (Câu 20.9)."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống ___ để vòng lặp while tính tổng các chữ số của số nguyên n ≥ 0 (lặp cho đến khi n hết chữ số).\nĐầu vào: một số nguyên n ≥ 0.\nĐầu ra: tổng các chữ số của n.\nTiêu chí thành công: Điền đúng điều kiện dừng và chạy ra kết quả chính xác với mọi số nhập vào.",
+    "starter_code": "n = int(input())\nS = 0\nwhile n > ___:\n    S = S + n % 10\n    n = n // 10\nprint(S)",
+    "solution_code": "n = int(input())\nS = 0\nwhile n > 0:\n    S = S + n % 10\n    n = n // 10\nprint(S)",
+    "test_cases": [
+     {
+      "stdin_data": "1234",
+      "expected_stdout": "10",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7",
+      "expected_stdout": "7",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1000",
+      "expected_stdout": "1",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập lần lượt các số nguyên, mỗi số trên một dòng; khi gặp số 0 thì dừng (số 0 không được tính). Dùng while True và break.\nĐầu vào: dãy số nguyên kết thúc bằng 0.\nĐầu ra: dòng 1: Tổng: <tổng> ; dòng 2: Số lượng: <số các số đã nhập trước số 0>.\nTiêu chí thành công: Sử dụng đúng vòng lặp while True kết hợp break, tính chính xác tổng và số lượng.",
+    "starter_code": "tong = 0\ndem = 0\n# Dùng while True: ... nhập x, nếu x == 0 thì break",
+    "solution_code": "tong = 0\ndem = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    tong = tong + x\n    dem = dem + 1\nprint(\"Tổng:\", tong)\nprint(\"Số lượng:\", dem)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n3\n-2\n0",
+      "expected_stdout": "Tổng: 6\nSố lượng: 3",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10\n0",
+      "expected_stdout": "Tổng: 10\nSố lượng: 1",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "Tổng: 0\nSố lượng: 0",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "-4\n4\n0",
+      "expected_stdout": "Tổng: 0\nSố lượng: 2",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Chương trình mẫu tìm ƯCLN của a và b bằng phép trừ liên tiếp; nó đúng khi a, b > 0 nhưng bị LẶP VÔ HẠN khi một trong hai số bằng 0. Hãy phân tích vì sao, rồi viết lại bằng thuật toán Euclid dùng phép chia lấy dư % (lặp while b != 0) để đúng với mọi a, b ≥ 0 không đồng thời bằng 0.\nĐầu vào: dòng 1 là a, dòng 2 là b.\nĐầu ra: ƯCLN(a, b).\nTiêu chí thành công: Phân tích được nguyên nhân lặp vô hạn và viết lại code dùng thuật toán Euclid chạy đúng cho các trường hợp biên.",
+    "starter_code": "a = int(input())\nb = int(input())\nwhile a != b:\n    if a > b:\n        a = a - b\n    else:\n        b = b - a\nprint(a)",
+    "solution_code": "a = int(input())\nb = int(input())\nwhile b != 0:\n    r = a % b\n    a = b\n    b = r\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "12\n18",
+      "expected_stdout": "6",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "100\n75",
+      "expected_stdout": "25",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "17\n5",
+      "expected_stdout": "1",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7\n0",
+      "expected_stdout": "7",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "0\n5",
+      "expected_stdout": "5",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Ví dụ 2. Thực hiện các lệnh sau. Kết quả sẽ in ra những số nào?",
+   "page_number": 109,
+   "quoted_text": "while là lệnh lặp với số lần không biết trước. Số lần lặp của lệnh while phụ thuộc vào điều kiện của lệnh.\n\n1. Lệnh while kiểm tra điều kiện trước hay sau khi thực hiện khối lệnh lặp?\n\n2. Viết đoạn chương trình tính tổng 2 + 4 + ... + 100 sử dụng lệnh while."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "THỰC HÀNH. Sử dụng lệnh lặp while và các lệnh đã học",
+   "page_number": 110,
+   "quoted_text": "```python\nk = 0\nwhile k < 100:\n    k = k + 1    print(k, end = \" \")\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Lưu ý:",
+   "page_number": 109,
+   "quoted_text": "1. Vì lệnh while không biết trước số lần lặp, mà phụ thuộc vào điều kiện. Do đó, cần chú ý đến điều kiện của lệnh while để tránh bị lặp vô hạn.\n\n2. Trong trường hợp nếu muốn dừng và thoát ngay khỏi vòng lặp while hoặc for có thể dùng lệnh break."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "THỰC HÀNH. Sử dụng lệnh lặp while và các lệnh đã học",
+   "page_number": 110,
+   "quoted_text": "Nhiệm vụ 1. Viết chương trình in toàn bộ dãy các số tự nhiên từ 1 đến 100 trên một hàng ngang.\n\nHướng dẫn. Mở phần mềm Python và nhập chương trình sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "THỰC HÀNH. Sử dụng lệnh lặp while và các lệnh đã học",
+   "page_number": 110,
+   "quoted_text": "Nhiệm vụ 2. Viết chương trình in ra màn hình dãy các chữ cái tiếng Anh từ \"A\" đến \"Z\" theo ba hàng ngang trên màn hình, hai hàng ngang đầu có 10 chữ cái, hàng thứ ba có 6 chữ cái.\n\nHướng dẫn. Chúng ta đã biết các chữ cái tiếng Anh từ A đến Z chiếm các vị trí từ 65 đến 90 trong bảng mã ASCII. Với số thứ tự k của bảng mã ASCII, chúng ta sử dụng lệnh chr(k) trả lại kí tự tương ứng trong bảng mã này."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Ví dụ 1. Quan sát đoạn chương trình sau và cho biết S là giá trị của biểu thức toán",
+   "page_number": 109,
+   "quoted_text": "học nào?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Hoạt động 1 Làm quen với lệnh lặp while",
+   "page_number": 108,
+   "quoted_text": "```python\nwhile <điều kiện>:\n    <khối lệnh>\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Bài tập 21.8",
+   "page_number": 45,
+   "quoted_text": "21.8. Sử dụng câu lệnh while để giải bài toán \"Gà và Chó\" (Câu 20.9)."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 21,
+   "section_title": "Bài tập 21.4",
+   "page_number": 44,
+   "quoted_text": "21.4. Em hãy sử dụng câu lệnh lặp while để thay thế câu lệnh for trong đoạn chương trình sau:\n```python\ns = 0\nfor i in range(5,11):\n    s = s + i*i\nprint(s)\n```"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 21,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các cấu trúc điều khiển"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 45,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

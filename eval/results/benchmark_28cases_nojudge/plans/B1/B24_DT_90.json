@@ -1,0 +1,166 @@
+{
+ "case_id": "B24_DT_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 24,
+  "topic_name": "Xâu kí tự",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu được khái niệm xâu kí tự trong Python; biết cách duyệt các phần tử của xâu; sử dụng được các phép toán cơ bản trên xâu (phép cộng xâu, phép nhân xâu, toán tử in/not in) và hàm len() để xử lý xâu kí tự.",
+  "general_competencies": "Năng lực tự chủ và tự học để vượt qua các nhiệm vụ lập trình; năng lực giao tiếp và hợp tác khi thảo luận nhóm giải quyết bài toán xử lý văn bản.",
+  "cs_competencies": "NLa, NLc, NLd",
+  "qualities": "Chăm chỉ, cẩn thận và có trách nhiệm khi viết mã nguồn Python, tuân thủ đúng cú pháp và rèn luyện tư duy logic.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), phòng máy tính (1 học sinh/1 máy), máy chiếu, hệ thống bài tập thực hành.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú và gợi mở vấn đề về việc lưu trữ và xử lý dữ liệu văn bản (xâu kí tự) trong Python.",
+    "content": "GV đưa ra bài toán nhập họ tên từ bàn phím và in ra lời chào kèm theo độ dài của họ tên đó.",
+    "expected_product": "HS tiếp cận được bài toán xử lý văn bản và nhận thức được sự cần thiết của xâu kí tự.",
+    "step1_transfer": "GV giao nhiệm vụ: 'Làm thế nào để chương trình Python có thể nhận vào tên của bạn và đếm xem tên đó có bao nhiêu kí tự?'",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi nhanh với bàn bên cạnh.",
+    "step3_report": "Đại diện 1-2 HS phát biểu ý kiến dự đoán.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài học mới: Bài 24 - Xâu kí tự.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 24,
+      "section_title": "1. Xâu kí tự trong Python",
+      "page_number": 120,
+      "quoted_text": "Trong Python, dữ liệu kiểu xâu kí tự dùng để lưu trữ các đoạn văn bản..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Học sinh hiểu cách khai báo xâu, truy cập phần tử qua chỉ số, sử dụng hàm len() và duyệt xâu bằng vòng lặp for.",
+    "content": "Tìm hiểu cú pháp tạo xâu, chỉ số xâu, hàm len(), toán tử in và duyệt xâu kí tự.",
+    "expected_product": "Ghi chép và nắm vững các thao tác cơ bản trên xâu kí tự.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK mục 1 và 2 (trang 120-122), tìm hiểu cách dùng chỉ số và hàm len().",
+    "step2_execute": "HS đọc tài liệu, thực hành gõ các câu lệnh đơn giản trên máy tính để kiểm chứng.",
+    "step3_report": "HS trình bày khái niệm chỉ số xâu và cách dùng vòng lặp for để duyệt xâu.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Xâu đánh số từ 0 đến len(s)-1, có thể dùng for c in s để duyệt từng kí tự.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 24,
+      "section_title": "2. Các phép toán trên xâu kí tự",
+      "page_number": 122,
+      "quoted_text": "Có thể sử dụng toán tử + để nối xâu, toán tử * để lặp xâu, và toán tử in để kiểm tra xâu con."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành giải các bài tập cơ bản và đạt chuẩn về xâu kí tự trên máy tính.",
+    "content": "Làm việc với các Phiếu học tập Cơ bản và Đạt chuẩn.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập.",
+    "step1_transfer": "GV phát Phiếu học tập Cơ bản và Đạt chuẩn cho các nhóm học sinh.",
+    "step2_execute": "HS độc lập viết code, chạy thử trên máy tính cá nhân.",
+    "step3_report": "HS lên bảng hoặc chiếu màn hình chia sẻ kết quả lập trình.",
+    "step4_conclude": "GV đánh giá, sửa lỗi cú pháp phổ biến cho học sinh.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 24,
+      "section_title": "Luyện tập",
+      "page_number": 124,
+      "quoted_text": "Viết chương trình nhập một xâu kí tự và thực hiện các thao tác xử lý trên xâu."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Giải quyết bài toán nâng cao đòi hỏi tư duy phân tích, xử lý biên đối với xâu kí tự.",
+    "content": "Làm việc với Phiếu học tập Nâng cao.",
+    "expected_product": "Đoạn code hoàn chỉnh xử lý bài toán đếm hoặc lọc kí tự đặc biệt có xét trường hợp biên.",
+    "step1_transfer": "GV giao Phiếu học tập Nâng cao yêu cầu xử lý xâu có xét trường hợp xâu rỗng hoặc toàn kí tự đặc biệt.",
+    "step2_execute": "HS tập trung suy luận, viết code và kiểm tra với các test case biên.",
+    "step3_report": "Trình bày thuật toán và giải thích cách xử lý trường hợp biên trước lớp.",
+    "step4_conclude": "GV nhận xét tổng kết, tuyên dương các giải pháp sáng tạo.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 24,
+      "section_title": "Vận dụng",
+      "page_number": 125,
+      "quoted_text": "Vận dụng kiến thức về xâu kí tự để giải quyết bài toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (___) để hoàn thành chương trình nhập một xâu và in ra độ dài của xâu đó cũng như kí tự đầu tiên của xâu.",
+    "starter_code": "s = input()\nprint(len(___))\nprint(s[___])",
+    "solution_code": "s = input()\nprint(len(s))\nprint(s[0])",
+    "test_cases": [
+     {
+      "stdin_data": "Python",
+      "expected_stdout": "6\nP",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "TinHoc",
+      "expected_stdout": "7\nT",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một xâu kí tự và một kí tự c. Đếm xem kí tự c xuất hiện bao nhiêu lần trong xâu s.",
+    "starter_code": "s = input()\nc = input()\ncount = 0\nfor x in s:\n    if x == c:\n        count = count + 1\nprint(count)",
+    "solution_code": "s = input()\nc = input()\ncount = 0\nfor x in s:\n    if x == c:\n        count = count + 1\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "lap trinh tin hoc\ni",
+      "expected_stdout": "3",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "xin chao",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào một xâu s, sau đó đếm số lượng các chữ số (từ '0' đến '9') có trong xâu. Xử lý trường hợp xâu rỗng hoặc không có chữ số nào.",
+    "starter_code": "s = input()\ndung = '0123456789'\ndem = 0\nfor ch in s:\n    if ch in dung:\n        dem = dem + 1\nprint(dem)",
+    "solution_code": "s = input()\ndung = '0123456789'\ndem = 0\nfor ch in s:\n    if ch in dung:\n        dem = dem + 1\nprint(dem)",
+    "test_cases": [
+     {
+      "stdin_data": "Lop10A1",
+      "expected_stdout": "3",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

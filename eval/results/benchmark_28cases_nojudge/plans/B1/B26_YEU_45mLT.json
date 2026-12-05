@@ -1,0 +1,166 @@
+{
+ "case_id": "B26_YEU_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 26,
+  "topic_name": "Hàm trong Python",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu được khái niệm, lợi ích của hàm trong Python; biết cách định nghĩa hàm với từ khóa def, cách gọi hàm, sử dụng tham số và lệnh return để trả về kết quả.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu và hoàn thành phiếu học tập), năng lực giao tiếp và hợp tác (thảo luận nhóm trong các hoạt động).",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực trong học tập; có trách nhiệm khi làm việc nhóm và thực hành trên phòng máy.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Bộ Kết nối tri thức), máy tính, máy chiếu, phòng máy tính (2 học sinh/1 máy).",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về sự cần thiết của việc chia nhỏ chương trình thành các đoạn mã có thể tái sử dụng (hàm).",
+    "content": "Giáo viên yêu cầu học sinh quan sát bài toán tính diện tích nhiều hình tam giác khác nhau trong chương trình. Nếu không dùng hàm, đoạn công thức Heron phải lặp lại nhiều lần. Từ đó đặt vấn đề: Làm thế nào để viết một lần mà dùng được nhiều lần?",
+    "expected_product": "Học sinh nhận thấy sự lặp lại của mã lệnh và nêu được ý tưởng gom nhóm đoạn code thành một khối xử lý riêng.",
+    "step1_transfer": "GV đặt vấn đề: 'Nếu trong một chương trình cần tính diện tích tam giác ở nhiều nơi với các bộ số liệu khác nhau, việc viết lại công thức nhiều lần có bất tiện không? Có cách nào gom lại thành một khối lệnh đặt tên riêng không?'",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi nhanh với bạn cùng máy (2 HS/1 máy) để tìm hướng giải quyết.",
+    "step3_report": "Đại diện 1-2 nhóm phát biểu ý kiến, các nhóm khác bổ sung.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài mới: Để giải quyết vấn đề này, Python cung cấp khái niệm 'Hàm'. Chúng ta cùng học Bài 26: Hàm trong Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "1. Hàm trong Python",
+      "page_number": 133,
+      "quoted_text": "Trong lập trình, khi cần thực hiện một công việc nào đó nhiều lần ở các vị trí khác nhau của chương trình, người ta thường định nghĩa nó thành một hàm."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Nắm vững cú pháp định nghĩa hàm (def), tham số, từ khóa return, và cách gọi hàm trong Python.",
+    "content": "GV hướng dẫn học sinh tìm hiểu các nội dung trọng tâm: Cú pháp định nghĩa hàm bằng `def`, cách khai báo tham số, lệnh `return` để trả về giá trị, và phạm vi gọi hàm.",
+    "expected_product": "Học sinh ghi chép được cú pháp chuẩn và ví dụ minh họa về hàm trong Python.",
+    "step1_transfer": "GV yêu cầu HS mở SGK, đọc phần 1 và 2 (Trang 133 - 135), tìm hiểu cấu trúc lệnh `def ten_ham(tham_so):` và cách gọi hàm.",
+    "step2_execute": "HS đọc SGK kết hợp gõ thử một hàm tính tổng đơn giản trên máy tính cá nhân (2 HS/1 máy).",
+    "step3_report": "HS lên bảng viết cú pháp tổng quát định nghĩa hàm và giải thích ý nghĩa của lệnh return.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Hàm bắt đầu bằng từ khóa `def`, theo sau là tên hàm và dấu ngoặc đơn chứa tham số (nếu có), khối lệnh bên trong phải viết thụt lề, dùng `return` để trả kết quả.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "2. Định nghĩa và gọi hàm",
+      "page_number": 134,
+      "quoted_text": "Cú pháp định nghĩa hàm:\ndef <tên_hàm>([danh_sách_tham_số]):\n    [khối lệnh của hàm]"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành viết các hàm cơ bản theo yêu cầu phân hóa (Cơ bản, Đạt chuẩn, Nâng cao) trên phòng máy.",
+    "content": "GV giao Phiếu học tập tương ứng với tỉ lệ Cơ bản 50%, Đạt chuẩn 40%, Nâng cao 10% cho các nhóm học sinh thực hành trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy chính xác, vượt qua các test cases của phiếu học tập.",
+    "step1_transfer": "GV phân phối Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) tới từng nhóm học sinh theo năng lực thực tế.",
+    "step2_execute": "HS làm việc trên máy tính (2 HS/1 máy), viết code hoàn chỉnh dựa trên starter code, chạy thử và kiểm tra kết quả.",
+    "step3_report": "Các nhóm nộp đoạn code hoặc trình bày kết quả chạy chương trình trên màn hình máy tính.",
+    "step4_conclude": "GV nhận xét chung, chiếu code mẫu chuẩn cho từng mức độ và lưu ý các lỗi cú pháp thường gặp (thiếu dấu hai chấm, sai thụt lề).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "Luyện tập",
+      "page_number": 136,
+      "quoted_text": "Viết chương trình định nghĩa hàm tính tổng hai số hoặc tính giá trị bình phương..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng kiến thức về hàm để giải quyết bài toán thực tế: tính toán tiền điện hoặc xử lý chuỗi đơn giản.",
+    "content": "GV giao bài toán thực tế: Viết hàm tính tổng các phần tử chẵn trong một danh sách số nguyên nhập vào từ bàn phím.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán thực tế, chạy đúng với mọi dữ liệu đầu vào.",
+    "step1_transfer": "GV nêu yêu cầu bài toán vận dụng: 'Viết chương trình có sử dụng hàm để tính tổng các số chẵn trong một dãy số nguyên cho trước.'",
+    "step2_execute": "HS thảo luận nhóm đôi trên máy, thiết kế tên hàm, tham số, vòng lặp duyệt danh sách bên trong hàm và gọi hàm để in kết quả.",
+    "step3_report": "Mời một nhóm có cách viết tối ưu lên trình bày giải pháp và chạy thử chương trình trước lớp.",
+    "step4_conclude": "GV nhận xét, đánh giá tinh thần làm việc, nhấn mạnh vai trò của hàm trong việc modular hóa chương trình lớn.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 26,
+      "section_title": "Vận dụng",
+      "page_number": 136,
+      "quoted_text": "Viết chương trình giải quyết một bài toán thực tế có sử dụng hàm tự định nghĩa."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền các từ còn thiếu vào chỗ trống (...) để hoàn thiện đoạn code định nghĩa hàm tính tổng hai số nguyên a và b.",
+    "starter_code": "def tinh_tong(a, b):\n    _____: \n        return a + b\n\nx = int(input())\ny = int(input())\nprint(tinh_tong(x, y))",
+    "solution_code": "def tinh_tong(a, b):\n    ket_qua = a + b\n    return ket_qua\n\nx = int(input())\ny = int(input())\nprint(tinh_tong(x, y))",
+    "test_cases": [
+     {
+      "stdin_data": "3\n5\n",
+      "expected_stdout": "8\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-2\n2\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình định nghĩa hàm `kiem_tra_chan_le(n)` nhận vào một số nguyên n, trả về chuỗi \"Chan\" nếu n là số chẵn, ngược lại trả về \"Le\". Đọc dữ liệu n từ bàn phím và in kết quả.",
+    "starter_code": "# Viết code của bạn ở đây\n",
+    "solution_code": "def kiem_tra_chan_le(n):\n    if n % 2 == 0:\n        return \"Chan\"\n    else:\n        return \"Le\"\n\nval = int(input())\nprint(kiem_tra_chan_le(val))",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-7\n",
+      "expected_stdout": "Le\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình định nghĩa hàm `tim_max_ba_so(a, b, c)` nhận vào ba số nguyên và trả về giá trị lớn nhất trong ba số đó (không dùng hàm max dựng sẵn). Đọc 3 số từ bàn phím (mỗi số một dòng) và in ra số lớn nhất.",
+    "starter_code": "# Viết code của bạn ở đây\n",
+    "solution_code": "def tim_max_ba_so(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n\nx = int(input())\ny = int(input())\nz = int(input())\nprint(tim_max_ba_so(x, y, z))",
+    "test_cases": [
+     {
+      "stdin_data": "5\n12\n9\n",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-1\n-5\n-3\n",
+      "expected_stdout": "-1\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

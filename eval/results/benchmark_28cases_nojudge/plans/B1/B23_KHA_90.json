@@ -1,0 +1,166 @@
+{
+ "case_id": "B23_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 23,
+  "topic_name": "Một số lệnh làm việc với dữ liệu danh sách",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được các lệnh, hàm, phương thức làm việc với danh sách (list) trong Python: thêm phần tử bằng .append() và .insert(), xóa phần tử bằng .remove() và lệnh del, xóa toàn bộ bằng .clear(), kiểm tra sự tồn tại bằng toán tử in/not in, duyệt danh sách bằng vòng lặp for và while kết hợp hàm len().",
+  "general_competencies": "Năng lực tự chủ và tự học (tự thực hành trên máy tính cá nhân), năng lực giao tiếp và hợp tác (thảo luận nhóm qua nền tảng phòng máy), năng lực giải quyết vấn đề và sáng tạo (giải quyết các bài toán quản lý danh sách dữ liệu thực tế).",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLb (Ứng dụng CNTT trong học tập và đời sống), NLc (Giải quyết bài toán trên máy tính bằng ngôn ngữ lập trình Python).",
+  "qualities": "Chăm chỉ (tích cực thực hành lập trình), trung thực (trong báo cáo kết quả), trách nhiệm (tuân thủ quy định phòng máy 1 HS/1 máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy tính cá nhân của học sinh, phòng máy thực hành (1 HS/1 máy), máy chiếu/màn hình tương tác, phần mềm lập trình Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về nhu cầu thay đổi, thêm, bớt các phần tử trong một danh sách dữ liệu thực tế.",
+    "content": "Giáo viên yêu cầu học sinh nhớ lại cách khởi tạo danh sách và truy cập phần tử ở Bài 22, sau đó nêu bài toán: Nếu danh sách lớp có thêm học sinh mới hoặc cần xóa tên học sinh nghỉ học, ta làm thế nào nếu dùng danh sách trong Python?",
+    "expected_product": "Câu trả lời của học sinh định hướng sang các thao tác cập nhật, chỉnh sửa danh sách.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV nêu tình huống thực tế về quản lý danh sách điểm số hoặc danh sách mua sắm cần thêm/bớt mục.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh suy nghĩ cá nhân, trao đổi nhanh với bạn bên cạnh.",
+    "step3_report": "Báo cáo, thảo luận: Một số học sinh phát biểu ý kiến dự đoán cách thực hiện.",
+    "step4_conclude": "Kết luận, nhận định: GV đánh giá, dẫn dắt vào bài mới: Bài 23 – Một số lệnh làm việc với dữ liệu danh sách.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách",
+      "page_number": 115,
+      "quoted_text": "Python cung cấp các phương thức và lệnh giúp chúng ta dễ dàng thay đổi nội dung của danh sách sau khi đã tạo."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Học sinh nắm vững các lệnh, hàm, phương thức: .append(), .insert(), .remove(), del, .clear(), in, not in, len() và cú pháp duyệt danh sách.",
+    "content": "GV trình bày và hướng dẫn mẫu trên máy tính về các phương thức thêm phần tử (.append, .insert), xóa phần tử (.remove, del, .clear) và toán tử kiểm tra (in, not in). HS quan sát và gõ lại mã nguồn thử nghiệm.",
+    "expected_product": "Vở ghi chép và đoạn mã nguồn Python chạy đúng các thao tác trên danh sách.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV chia sẻ cú pháp và ví dụ minh họa từng phương thức thêm, xóa, kiểm tra danh sách.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS quan sát, ghi chép và thực hành gõ code trên máy tính cá nhân (1 HS/1 máy).",
+    "step3_report": "Báo cáo, thảo luận: HS chia sẻ kết quả chạy chương trình, giải thích ý nghĩa các phương thức.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hóa kiến thức về cú pháp .append(), .insert(), .remove(), del, .clear(), in, not in.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách",
+      "page_number": 115,
+      "quoted_text": "Phương thức append() thêm phần tử vào cuối danh sách. Phương thức insert() chèn phần tử vào vị trí chỉ định."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Học sinh áp dụng trực tiếp các phương thức danh sách để giải quyết các bài tập theo 3 mức độ Cơ bản, Đạt chuẩn, Nâng cao.",
+    "content": "HS làm việc độc lập trên máy tính, giải quyết Phiếu học tập tương ứng với năng lực (15% Cơ bản, 45% Đạt chuẩn, 40% Nâng cao).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng theo yêu cầu của phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phát Phiếu học tập số 1 (Cơ bản), số 2 (Đạt chuẩn), số 3 (Nâng cao) cho các nhóm đối tượng HS.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS viết code, chạy thử và kiểm tra các test case trên máy cá nhân.",
+    "step3_report": "Báo cáo, thảo luận: HS nộp sản phẩm qua hệ thống hoặc trình chiếu kết quả thực hành.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét chung, chữa bài mẫu các câu hỏi hay và khó.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "2. Xóa phần tử khỏi danh sách",
+      "page_number": 116,
+      "quoted_text": "Để xóa phần tử khỏi danh sách, ta có thể sử dụng phương thức remove() hoặc câu lệnh del."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng tổng hợp các lệnh làm việc với danh sách vào giải quyết bài toán thực tế quản lý dữ liệu.",
+    "content": "Giải bài toán thực tế: Nhập một danh sách tên học sinh, thêm học sinh mới, xóa học sinh nghỉ học, sau đó in ra danh sách cuối cùng và tổng số học sinh.",
+    "expected_product": "Chương trình Python hoàn chỉnh thực hiện quản lý danh sách học sinh.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao bài tập vận dụng tổng hợp.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS lập trình giải quyết bài toán trên máy cá nhân.",
+    "step3_report": "Báo cáo, thảo luận: Đại diện HS trình bày giải pháp và chạy thử chương trình.",
+    "step4_conclude": "Kết luận, nhận định: GV đánh giá, tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "Luyện tập và Vận dụng",
+      "page_number": 118,
+      "quoted_text": "Viết chương trình thực hiện các thao tác thêm, bớt và hiển thị dữ liệu từ danh sách."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành chương trình thêm phần tử vào danh sách.\nCho danh sách a = [1, 2, 3]. Dùng phương thức .append() để thêm số 4 vào cuối danh sách và in ra danh sách.",
+    "starter_code": "a = [1, 2, 3]\na.___(4)\nprint(a)",
+    "solution_code": "a = [1, 2, 3]\na.append(4)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "[1, 2, 3, 4]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "[1, 2, 3, 4]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên N từ bàn phím. Nếu N chưa có trong danh sách a = [10, 20, 30, 40], hãy thêm N vào cuối danh sách bằng append(), ngược lại nếu đã có thì xóa phần tử đó bằng remove(). In ra danh sách sau khi xử lý.",
+    "starter_code": "a = [10, 20, 30, 40]\nn = int(input())\nif n not in a:\n    a.append(n)\nelse:\n    a.remove(n)\nprint(a)",
+    "solution_code": "a = [10, 20, 30, 40]\nn = int(input())\nif n not in a:\n    a.append(n)\nelse:\n    a.remove(n)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "25\n",
+      "expected_stdout": "[10, 20, 30, 40, 25]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "20\n",
+      "expected_stdout": "[10, 30, 40]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập liên tục các số nguyên từ bàn phím cho đến khi nhập số 0 thì dừng lại (số 0 không đưa vào danh sách). Mỗi số nhập vào nếu chưa có trong danh sách thì thêm vào cuối, nếu đã có thì bỏ qua không thêm. Sau đó, dùng vòng lặp while để xóa lần lượt các phần tử từ cuối danh sách cho đến khi danh sách rỗng, trong quá trình xóa hãy in ra danh sách tại mỗi bước.",
+    "starter_code": "a = []\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n not in a:\n        a.append(n)\nwhile len(a) > 0:\n    del a[len(a) - 1]\n    print(a)",
+    "solution_code": "a = []\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n not in a:\n        a.append(n)\nwhile len(a) > 0:\n    del a[len(a) - 1]\n    print(a)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n3\n5\n7\n0\n",
+      "expected_stdout": "[5, 3, 7]\n[5, 3]\n[5]\n[]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

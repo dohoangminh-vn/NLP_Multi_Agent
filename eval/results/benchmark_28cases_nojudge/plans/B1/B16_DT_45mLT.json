@@ -1,0 +1,151 @@
+{
+ "case_id": "B16_DT_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 16,
+  "topic_name": "Ngôn ngữ lập trình bậc cao và Python",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu được sự cần thiết của ngôn ngữ lập trình bậc cao; nhận biết Python là ngôn ngữ lập trình bậc cao phổ biến, dễ học, có cú pháp rõ ràng; phân biệt được chương trình dịch và mã máy.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu SGK, tìm hiểu Python); Năng lực giao tiếp và hợp tác (thảo luận nhóm về ưu điểm của Python).",
+  "cs_competencies": "NLa, NLc",
+  "qualities": "Chăm chỉ (tích cực thực hành, tìm hiểu bài), Trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), Máy chiếu, Phòng máy tính (1 HS/1 máy đã cài đặt Python).",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, dẫn dắt học sinh vào nội dung tìm hiểu ngôn ngữ lập trình bậc cao và Python.",
+    "content": "GV đặt câu hỏi: 'Máy tính chỉ hiểu được mã máy (dãy số 0 và 1). Làm thế nào con người có thể giao tiếp và ra lệnh cho máy tính thực hiện các công việc phức tạp?'. GV dẫn dắt vào bài mới.",
+    "expected_product": "HS đưa ra các ý kiến ban đầu về việc cần có ngôn ngữ trung gian để giao tiếp với máy tính.",
+    "step1_transfer": "GV nêu câu hỏi khởi động, yêu cầu HS suy nghĩ cá nhân trong 2 phút.",
+    "step2_execute": "HS quan sát, suy nghĩ và trả lời câu hỏi của GV.",
+    "step3_report": "Một số HS phát biểu ý kiến, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét câu trả lời, dẫn dắt vào bài học: Bài 16 – Ngôn ngữ lập trình bậc cao và Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "1. Ngôn ngữ lập trình bậc cao",
+      "page_number": 83,
+      "quoted_text": "Để chỉ dẫn cho máy tính thực hiện những công việc phức tạp, con người cần dùng ngôn ngữ lập trình bậc cao."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 20,
+    "goal": "Hiểu khái niệm ngôn ngữ lập trình bậc cao, vai trò của chương trình dịch, và vì sao Python được ưa chuộng.",
+    "content": "HS đọc SGK tìm hiểu về: 1. Ngôn ngữ lập trình bậc cao (gần với ngôn ngữ tự nhiên, độc lập với phần cứng). 2. Chương trình dịch (chuyển đổi chương trình viết bằng ngôn ngữ bậc cao sang mã máy). 3. Ngôn ngữ Python (đặc điểm ngắn gọn, dễ đọc, dễ học).",
+    "expected_product": "Phiếu học tập cá nhân/nhóm ghi nhận các khái niệm cốt lõi về ngôn ngữ lập trình bậc cao, chương trình dịch và Python.",
+    "step1_transfer": "GV giao nhiệm vụ cho các nhóm đọc SGK mục 1, 2, trang 83-84 và trả lời câu hỏi về khái niệm ngôn ngữ bậc cao, chương trình dịch và ưu điểm của Python.",
+    "step2_execute": "Các nhóm đọc tài liệu, thảo luận và ghi câu hỏi ra nháp.",
+    "step3_report": "Đại diện nhóm trình bày nội dung tìm hiểu, các nhóm khác theo dõi và góp ý.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Ngôn ngữ lập trình bậc cao giúp lập trình viên viết mã dễ dàng hơn, chương trình dịch đóng vai trò biên dịch sang mã máy, Python là ngôn ngữ tiêu biểu rất phổ biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "2. Ngôn ngữ Python",
+      "page_number": 84,
+      "quoted_text": "Python là ngôn ngữ lập trình bậc cao, có cú pháp đơn giản, rõ ràng, dễ đọc và dễ học."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 12,
+    "goal": "Củng cố kiến thức thông qua việc hoàn thành các Phiếu học tập phân hóa theo 3 mức độ (Cơ bản, Đạt chuẩn, Nâng cao).",
+    "content": "HS làm việc độc lập hoặc theo cặp giải quyết các Phiếu học tập đã được phân hóa (30% Cơ bản, 50% Đạt chuẩn, 20% Nâng cao). Sử dụng lệnh print để in kết quả biểu thức bằng Python trên máy tính.",
+    "expected_product": "Bài làm hoàn chỉnh trên Phiếu học tập và kết quả chạy thử trên Python.",
+    "step1_transfer": "GV phân phát phiếu học tập tương ứng với các nhóm đối tượng HS (Cơ bản, Đạt chuẩn, Nâng cao), yêu cầu thực hiện trên máy tính với lệnh print.",
+    "step2_execute": "HS thực hiện giải quyết yêu cầu trong phiếu học tập, gõ lệnh print đơn giản vào Python.",
+    "step3_report": "HS lên bảng hoặc chiếu màn hình kết quả thực hiện của mình.",
+    "step4_conclude": "GV đánh giá, chữa bài và thống nhất đáp án chuẩn cho từng phiếu học tập.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "Luyện tập",
+      "page_number": 85,
+      "quoted_text": "Sử dụng môi trường lập trình Python để thực hiện các lệnh đơn giản."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 8,
+    "goal": "Vận dụng kiến thức về lệnh print trong Python để tính toán các biểu thức số học đơn giản trong đời sống hàng ngày.",
+    "content": "GV yêu cầu HS viết câu lệnh Python dùng hàm print để tính toán một bài toán thực tế (ví dụ: tính diện tích hình chữ nhật hoặc tổng số tiền mua hàng với các số cho trước bằng các phép toán cơ bản như +, -, *, /).",
+    "expected_product": "Đoạn mã Python sử dụng print chạy đúng kết quả bài toán thực tế.",
+    "step1_transfer": "GV nêu tình huống thực tế: Tính tổng số tiền khi mua 3 quyển sách giá 25000 đồng/quyển bằng lệnh print trong Python.",
+    "step2_execute": "HS viết lệnh print(3 * 25000) vào Python và chạy chương trình.",
+    "step3_report": "HS trình bày kết quả chạy chương trình trước lớp.",
+    "step4_conclude": "GV nhận xét, tuyên dương các HS hoàn thành tốt, dặn dò chuẩn bị bài sau.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 16,
+      "section_title": "Vận dụng",
+      "page_number": 85,
+      "quoted_text": "Vận dụng viết chương trình đơn giản với Python giải quyết bài toán tính toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ còn thiếu vào chỗ trống: Python là ngôn ngữ lập trình __________, có cú pháp __________, rõ ràng và dễ học. Hãy dùng hàm print để in kết quả của phép tính 10 + 20.",
+    "starter_code": "# Điền lệnh in kết quả 10 + 20\n",
+    "solution_code": "print(10 + 20)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "30\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình Python sử dụng hàm print để tính và in ra giá trị của biểu thức: (15 + 5) * 2 - 10 / 2.",
+    "starter_code": "# Viết lệnh tính biểu thức (15 + 5) * 2 - 10 / 2\n",
+    "solution_code": "print((15 + 5) * 2 - 10 / 2)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "35.0\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình Python dùng hàm print kết hợp các phép toán chia lấy phần nguyên (//) và phần dư (%) để tính kết quả của biểu thức: 17 chia lấy phần nguyên cho 3, và 17 chia lấy dư cho 3, in ra cả hai giá trị.",
+    "starter_code": "# In kết quả chia lấy phần nguyên và chia lấy dư của 17 cho 3\n",
+    "solution_code": "print(17 // 3)\nprint(17 % 3)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "5\n2\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}
