@@ -26,6 +26,38 @@ def chunk(lesson: int, content: str) -> DocumentChunk:
     )
 
 
+def test_lexical_and_neural_rank_fusion_uses_a_bounded_candidate_pool() -> None:
+    first = chunk(19, "condition")
+    match = chunk(20, "for range")
+    third = chunk(21, "while")
+    bm25, vector, reranker = Mock(), Mock(), Mock()
+    bm25.search.return_value = [(first, 3), (match, 2), (third, 1)]
+    vector.similarity_search.return_value = []
+    reranker.score.return_value = [0.7, 0.9]
+    service = HybridSearchService(
+        bm25, vector, Mock(), candidate_count=2, reranker=reranker,
+        lexical_tokenizer=PyViVietnameseTokenizer(),
+    )
+    hits = service.search("for range", 21, top_k=1)
+    bm25.search.assert_called_once_with("for range", top_k=4, target_bai=21)
+    reranker.score.assert_called_once_with("for range", [first.content, match.content])
+    assert hits == [(match, pytest.approx(2 / 61))]
+
+
+def test_requested_material_keeps_prior_lesson_as_fallback() -> None:
+    prior = chunk(19, "if")
+    example = chunk(20, "for")
+    theory = example.model_copy(update={"chunk_id": "theory"})
+    theory.metadata = example.metadata.model_copy(update={"loai_noi_dung": "ly_thuyet"})
+    bm25, vector, reranker = Mock(), Mock(), Mock()
+    bm25.search.return_value = [(prior, 3), (theory, 2), (example, 1)]
+    vector.similarity_search.return_value = []
+    reranker.score.return_value = [0.9, 0.8, 0.7]
+    service = HybridSearchService(bm25, vector, Mock(), reranker=reranker)
+    assert [c for c, _ in service.search("Ví dụ bài 20", 20)] == [theory, example, prior]
+    assert [c for c, _ in service.search("Python", 20)] == [prior, theory, example]
+
+
 def test_hybrid_search_combines_prior_lesson_and_excludes_future_lesson() -> None:
     prior = chunk(19, "Câu lệnh if kiểm tra điều kiện")
     current = chunk(20, "Vòng lặp for có thể kết hợp câu lệnh if")

@@ -1,0 +1,28 @@
+{
+  "query_count": 42,
+  "corpus_chunks": 860,
+  "corpus_sha256": "07f5e690c426d6cdcfa0514d029c10f7dd49ff3a50d9fd79398885facee9032e",
+  "embedding_model": "bkai-foundation-models/vietnamese-bi-encoder",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "recall_depth": 5,
+  "mrr_depth": 20,
+  "results": {
+    "bm25": {
+      "recall_at_5": 0.7619047619047619,
+      "mrr_at_20": 0.627598261526833
+    },
+    "dense": {
+      "recall_at_5": 0.8571428571428571,
+      "mrr_at_20": 0.5908274032223612
+    },
+    "hybrid_reranked": {
+      "recall_at_5": 0.9523809523809523,
+      "mrr_at_20": 0.8520408163265306
+    },
+    "hybrid_with_metadata": {
+      "recall_at_5": 0.9761904761904762,
+      "mrr_at_20": 0.7410714285714286
+    }
+  },
+  "hybrid_targets_met": true
+}
