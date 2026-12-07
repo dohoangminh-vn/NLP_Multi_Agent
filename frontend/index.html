@@ -47,6 +47,7 @@
 
           <fieldset class="field fieldset">
             <legend class="field__label">Tỉ lệ phân hoá học sinh</legend>
+            <div class="preset-row" id="ratio-presets" role="group" aria-label="Mẫu phân hoá nhanh"></div>
             <div class="ratio-bar" aria-hidden="true">
               <span class="ratio-bar__seg ratio-bar__seg--basic" id="ratio-bar-basic"></span>
               <span class="ratio-bar__seg ratio-bar__seg--standard" id="ratio-bar-standard"></span>
@@ -93,7 +94,24 @@
           <div class="form__actions">
             <button type="submit" class="btn btn--primary btn--block" id="start-btn">Bắt đầu soạn giáo án</button>
             <p class="field__error" id="start-error" hidden></p>
-            <button type="button" class="btn btn--ghost btn--block" id="demo-btn">Demo offline (mock)</button>
+
+            <div class="demo-box" aria-label="Phát lại kịch bản demo offline">
+              <div class="demo-box__head">
+                <span class="demo-box__title">Demo dự phòng / Phát lại cache</span>
+              </div>
+              <div class="demo-box__controls">
+                <select id="demo-scenario" class="input input--sm" aria-label="Chọn kịch bản demo">
+                  <option value="">Bài 20 · Câu lệnh lặp for (Mock Đỏ → Xanh)</option>
+                </select>
+                <select id="demo-speed" class="input input--sm demo-box__speed" aria-label="Tốc độ phát">
+                  <option value="1">1× Chuẩn</option>
+                  <option value="2">2× Nhanh</option>
+                  <option value="5">5× Tức thì</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn--ghost btn--block" id="demo-btn">Phát Demo offline</button>
+            </div>
+
             <button type="button" class="btn btn--danger-ghost btn--block" id="cancel-btn" hidden>Dừng phiên</button>
           </div>
         </form>
@@ -108,8 +126,8 @@
         <div class="empty">
           <h2 class="empty__title">Chưa có phiên soạn giáo án</h2>
           <p class="empty__text">Chọn bài học, chế độ thời lượng và tỉ lệ phân hoá ở cột bên trái rồi bấm
-            <strong>Bắt đầu soạn giáo án</strong>. Không có kết nối LLM? Bấm <strong>Demo offline (mock)</strong>
-            để xem lại một phiên chạy mẫu Bài 20.</p>
+            <strong>Bắt đầu soạn giáo án</strong>. Không có kết nối LLM? Chọn kịch bản trong mục
+            <strong>Demo dự phòng / Phát lại cache</strong> rồi bấm <strong>Phát Demo offline</strong>.</p>
         </div>
       </section>
 
@@ -162,11 +180,15 @@
             <div id="hitl-activities"></div>
             <div class="hitl-table__foot" role="row">
               <span></span>
-              <span>Tổng thời lượng</span>
+              <span class="hitl-foot__meta">
+                <span>Tổng thời lượng</span>
+                <button type="button" class="link-btn" id="hitl-balance-btn" hidden>Tự cân đối vào HĐ cuối</button>
+              </span>
               <span id="hitl-total" class="hitl-total">0 / 45</span>
             </div>
           </div>
           <p class="note note--warn" id="hitl-warning" role="alert" hidden></p>
+          <p class="note note--info" id="hitl-pedagogy-note" hidden></p>
         </div>
 
         <div class="field">

@@ -2,7 +2,7 @@
  *
  * Vanilla JS, không cần build. Hợp đồng API/SSE: README.md, mục "Hợp đồng API & SSE".
  * Nguyên tắc an toàn: mọi dữ liệu từ máy chủ đều được đưa vào DOM bằng
- * textContent / createTextNode (không dùng innerHTML với dữ liệu).
+ * textContent / createTextNode (tuyệt đối không dùng innerHTML với dữ liệu).
  */
 'use strict';
 
@@ -13,9 +13,15 @@
 const API = {
   health: '/api/health',
   meta: '/api/meta',
+  demoList: '/api/demo/list',
   start: '/api/lesson/start',
   resume: '/api/lesson/resume',
-  demo: '/api/demo/stream?speed=1',
+  demoStream: (scenario, speed) => {
+    const qs = new URLSearchParams();
+    qs.set('speed', String(speed || 1));
+    if (scenario) qs.set('scenario', String(scenario));
+    return '/api/demo/stream?' + qs.toString();
+  },
   exportDocx: (threadId) => '/api/lesson/' + encodeURIComponent(threadId) + '/export',
 };
 
@@ -42,10 +48,25 @@ const FALLBACK_SCOPE_MODES = [
   { value: '90m_full', label: '90p Trọn bài', minutes: 90 },
 ];
 
+const RATIO_PRESETS = [
+  { id: 'balanced', label: 'Đại trà (30/50/20)', ratios: { basic: 30, standard: 50, advanced: 20 } },
+  { id: 'support', label: 'Hỗ trợ cơ bản (50/35/15)', ratios: { basic: 50, standard: 35, advanced: 15 } },
+  { id: 'advanced', label: 'Mũi nhọn (15/40/45)', ratios: { basic: 15, standard: 40, advanced: 45 } },
+];
+
+const DEFAULT_DEMO_ITEMS = [
+  {
+    id: '',
+    label: 'Bài 20 · Câu lệnh lặp for (Mock Đỏ → Xanh)',
+    bai: 20,
+    mock: true,
+  },
+];
+
 const DEFAULT_LESSON = 20;
 const RATIO_KEYS = ['basic', 'standard', 'advanced'];
 const TIERS = ['Cơ bản', 'Đạt chuẩn', 'Nâng cao'];
-const DEMO_MIN_GAP_MS = 450; // nhịp tối thiểu giữa các sự kiện demo bị dồn sau khi tạm dừng HITL
+const DEMO_MIN_GAP_MS = 450;
 
 const NODE_META = {
   retriever: { title: 'Truy xuất SGK (Hybrid RAG)', short: 'RAG' },
@@ -71,14 +92,33 @@ const STEP_LABELS = [
   ['step4_conclude', 'Bước 4. Kết luận, nhận định'],
 ];
 
+const STATUS_TEXT = {
+  running: 'Đang chạy',
+  done: 'Hoàn tất',
+  waiting: 'Chờ giáo viên duyệt',
+  red: 'KHÔNG ĐẠT',
+  green: 'ĐẠT',
+  error: 'Lỗi',
+  stopped: 'Đã dừng',
+};
+
+const STATUS_PILL = {
+  running: 'pill--running',
+  done: 'pill--done',
+  waiting: 'pill--waiting',
+  red: 'pill--red',
+  green: 'pill--green',
+  error: 'pill--red',
+  stopped: 'pill--muted',
+};
+
 /* ------------------------------------------------------------------ *
- * Tiện ích thuần (không phụ thuộc DOM – có thể kiểm thử bằng Node)
+ * Tiện ích thuần (không phụ thuộc DOM – kiểm thử được bằng Node)
  * ------------------------------------------------------------------ */
 
 /**
- * Bộ phân tích SSE tăng dần. Gọi push(text) với từng đoạn văn bản đã giải mã
- * (có thể cắt ngang giữa dòng / giữa sự kiện), end() khi luồng đóng.
- * onEvent nhận {event, data} với data là chuỗi thô (các dòng data: nối bằng \n).
+ * Bộ phân tích SSE tăng dần. Gọi push(text) với từng đoạn văn bản đã giải mã,
+ * end() khi luồng đóng. onEvent nhận {event, data}.
  */
 function createSSEParser(onEvent) {
   let buffer = '';
@@ -102,7 +142,7 @@ function createSSEParser(onEvent) {
       dispatch();
       return;
     }
-    if (line.charAt(0) === ':') return; // dòng chú thích / keep-alive
+    if (line.charAt(0) === ':') return;
     const idx = line.indexOf(':');
     let field;
     let value;
@@ -116,7 +156,6 @@ function createSSEParser(onEvent) {
     }
     if (field === 'event') eventType = value;
     else if (field === 'data') dataLines.push(value);
-    // "id", "retry" và trường lạ: bỏ qua.
   }
 
   return {
@@ -131,7 +170,6 @@ function createSSEParser(onEvent) {
       for (let i = 0; i < buffer.length; i++) {
         const c = buffer.charAt(i);
         if (c !== '\n' && c !== '\r') continue;
-        // "\r" ở cuối bộ đệm: chưa biết có "\n" theo sau không → chờ đoạn kế tiếp.
         if (c === '\r' && i + 1 >= buffer.length) break;
         processLine(buffer.slice(start, i));
         if (c === '\r' && buffer.charAt(i + 1) === '\n') i++;
@@ -144,15 +182,13 @@ function createSSEParser(onEvent) {
         processLine(buffer.replace(/\r$/, ''));
         buffer = '';
       }
-      dispatch(); // khoan dung: phát nốt sự kiện cuối nếu máy chủ không gửi dòng trống kết thúc
+      dispatch();
     },
   };
 }
 
 /**
- * Đọc một Response SSE (fetch) đến hết, gọi `handler(ev)` tuần tự cho từng
- * sự kiện. handler có thể trả về Promise – việc đọc tiếp sẽ chờ handler xong
- * (dùng để "tạm dừng" luồng tại điểm HITL).
+ * Đọc một Response SSE (fetch) đến hết, gọi tuần tự `handler(ev)`.
  */
 async function consumeSSE(response, handler) {
   if (!response.body || typeof response.body.getReader !== 'function') {
@@ -209,11 +245,56 @@ function parseJSONSafe(text) {
   }
 }
 
+/**
+ * Tách văn bản có chứa khối ```code``` thành mảng [{type: 'text'|'code', content, lang?}].
+ * Giữ nguyên toàn bộ thụt lề Python bên trong khối code.
+ */
+function parseFencedBlocks(raw) {
+  const str = String(raw == null ? '' : raw);
+  if (str.trim() === '') return [];
+  const lines = str.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let inCode = false;
+  let lang = '';
+  let buf = [];
+
+  function flushText() {
+    const txt = buf.join('\n').replace(/^\n+|\n+$/g, '');
+    if (txt.trim() !== '') blocks.push({ type: 'text', content: txt });
+    buf = [];
+  }
+
+  function flushCode() {
+    blocks.push({ type: 'code', lang, content: buf.join('\n') });
+    buf = [];
+    lang = '';
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const fence = /^\s*```([\w+-]*)\s*$/.exec(line);
+    if (fence) {
+      if (!inCode) {
+        flushText();
+        inCode = true;
+        lang = fence[1] || '';
+      } else {
+        flushCode();
+        inCode = false;
+      }
+    } else {
+      buf.push(line);
+    }
+  }
+  if (inCode) flushCode();
+  else flushText();
+  return blocks;
+}
+
 function asArray(x) {
   return Array.isArray(x) ? x : [];
 }
 
-/** Mảng các object (bỏ phần tử null / không phải object). */
 function objs(x) {
   return asArray(x).filter((o) => o && typeof o === 'object');
 }
@@ -239,16 +320,22 @@ function makeAbortError() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { createSSEParser, consumeSSE, rebalanceRatios, sumRatios, parseJSONSafe };
+  module.exports = {
+    createSSEParser,
+    consumeSSE,
+    rebalanceRatios,
+    sumRatios,
+    parseJSONSafe,
+    parseFencedBlocks,
+  };
 }
 
 /* ------------------------------------------------------------------ *
- * Tiện ích DOM
+ * Tiện ích DOM (An toàn XSS)
  * ------------------------------------------------------------------ */
 
 const $ = (id) => document.getElementById(id);
 
-/** Tạo phần tử. Chuỗi con → text node (an toàn XSS). */
 function h(tag, props) {
   const node = document.createElement(tag);
   if (props) {
@@ -278,7 +365,7 @@ function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-/** Văn bản có đoạn `code` trong dấu backtick → các node text + <code>, vẫn an toàn. */
+/** Văn bản có đoạn `code` trong dấu backtick → các node text + <code>, vẫn an toàn XSS. */
 function richText(str) {
   const parts = String(str == null ? '' : str).split(/`([^`]+)`/);
   return parts.map((p, i) => (i % 2 === 1 ? h('code', { class: 'inline-code' }, p) : p));
@@ -292,6 +379,60 @@ function badge(text, kind, title) {
   return h('span', { class: 'badge badge--' + (kind || 'muted'), title: title || null }, text);
 }
 
+async function copyToClipboard(text) {
+  const content = String(text == null ? '' : text);
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(content);
+    return;
+  }
+  const ta = h('textarea', { class: 'visually-hidden', readonly: true });
+  ta.value = content;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+}
+
+function codeBlock(code, emptyText) {
+  const raw = String(code == null ? '' : code);
+  if (raw.trim() === '') return h('p', { class: 'muted' }, emptyText || '(Không có)');
+  let timer = null;
+  const copyBtn = h('button', {
+    type: 'button',
+    class: 'code-copy',
+    'aria-label': 'Sao chép mã nguồn',
+    onclick: async () => {
+      try {
+        await copyToClipboard(raw);
+        copyBtn.textContent = '✓ Đã chép';
+        copyBtn.classList.add('is-copied');
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          copyBtn.textContent = 'Sao chép';
+          copyBtn.classList.remove('is-copied');
+        }, 1600);
+      } catch (_) {
+        copyBtn.textContent = 'Lỗi chép';
+      }
+    },
+  }, 'Sao chép');
+  return h('div', { class: 'code-wrap' }, h('pre', { class: 'code' }, h('code', null, raw)), copyBtn);
+}
+
+/** Hiển thị văn bản có cả đoạn thường (giữ xuống dòng + `inline code`) lẫn khối ```python ... ```. */
+function renderFormattedText(value) {
+  const blocks = parseFencedBlocks(value);
+  if (!blocks.length) return h('span', { class: 'muted' }, '—');
+  if (blocks.length === 1 && blocks[0].type === 'text') {
+    return h('div', { class: 'prewrap' }, richText(blocks[0].content));
+  }
+  return h('div', { class: 'rich-blocks' }, blocks.map((b) => (
+    b.type === 'code'
+      ? codeBlock(b.content)
+      : h('div', { class: 'prewrap' }, richText(b.content))
+  )));
+}
+
 /* ------------------------------------------------------------------ *
  * Trạng thái ứng dụng
  * ------------------------------------------------------------------ */
@@ -299,15 +440,19 @@ function badge(text, kind, title) {
 const state = {
   lessons: FALLBACK_LESSONS.slice(),
   scopeModes: FALLBACK_SCOPE_MODES.slice(),
+  demoItems: DEFAULT_DEMO_ITEMS.slice(),
   ratios: { basic: 30, standard: 50, advanced: 20 },
   busy: false,
-  run: null, // phiên hiện tại (xem newRun)
+  run: null,
 };
 
 function newRun(mode) {
   return {
     id: Date.now() + Math.random(),
     mode, // 'live' | 'demo'
+    demoScenario: '',
+    demoLabel: '',
+    demoSpeed: 1,
     threadId: null,
     lessonBai: null,
     targetMinutes: 45,
@@ -316,7 +461,7 @@ function newRun(mode) {
     cancelled: false,
     failed: false,
     final: null,
-    approvedOutline: null, // outline GV đã duyệt nhưng chưa gửi /resume
+    approvedOutline: null,
     hitlConfirmedAt: 0,
     paceMs: 0,
     lastDispatch: 0,
@@ -349,7 +494,7 @@ function clearAlerts() {
 }
 
 /* ------------------------------------------------------------------ *
- * Khởi tạo: health, meta, form cấu hình
+ * Khởi tạo: health, meta, demo list, form cấu hình
  * ------------------------------------------------------------------ */
 
 async function fetchJSON(url, timeoutMs) {
@@ -400,6 +545,62 @@ async function loadMeta() {
   }
   renderLessonOptions();
   renderScopeOptions();
+}
+
+async function loadDemoList() {
+  try {
+    const data = await fetchJSON(API.demoList, 4000);
+    const items = objs(data && data.items);
+    if (items.length) {
+      state.demoItems = items.map((it) => ({
+        id: it.id != null ? String(it.id) : '',
+        label: it.label || (it.id ? String(it.id) : 'Mock Bài 20'),
+        bai: it.bai ? Number(it.bai) : null,
+        mock: !!it.mock,
+      }));
+    } else {
+      const scenarios = asArray(data && data.scenarios).map((s) => String(s));
+      state.demoItems = DEFAULT_DEMO_ITEMS.concat(scenarios.map((s) => ({ id: s, label: 'Cache · ' + s, mock: false })));
+    }
+  } catch (_) {
+    state.demoItems = DEFAULT_DEMO_ITEMS.slice();
+  }
+  renderDemoOptions();
+}
+
+function renderDemoOptions() {
+  const sel = $('demo-scenario');
+  if (!sel) return;
+  const prev = sel.value;
+  clear(sel);
+  state.demoItems.forEach((item) => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = item.label;
+    sel.appendChild(opt);
+  });
+  if (state.demoItems.some((it) => it.id === prev)) sel.value = prev;
+}
+
+function renderPresets() {
+  const wrap = $('ratio-presets');
+  if (!wrap) return;
+  clear(wrap);
+  RATIO_PRESETS.forEach((p) => {
+    const active = RATIO_KEYS.every((k) => state.ratios[k] === p.ratios[k]);
+    const btn = h('button', {
+      type: 'button',
+      class: 'preset-btn' + (active ? ' is-active' : ''),
+      disabled: state.busy,
+      'aria-pressed': active ? 'true' : 'false',
+      onclick: () => {
+        if (state.busy) return;
+        state.ratios = { ...p.ratios };
+        renderRatios();
+      },
+    }, p.label);
+    wrap.appendChild(btn);
+  });
 }
 
 function lessonLabel(l) {
@@ -468,6 +669,7 @@ function renderRatios() {
   } else {
     err.hidden = true;
   }
+  renderPresets();
   updateStartButton();
 }
 
@@ -518,32 +720,68 @@ function setBusy(busy) {
   Array.prototype.forEach.call(form.querySelectorAll('select, input, textarea'), (el) => {
     el.disabled = busy;
   });
+  renderPresets();
   updateStartButton();
+}
+
+/* ------------------------------------------------------------------ *
+ * Tiện ích hiển thị trích dẫn nguồn (dùng chung cho Live Trace & Giáo án)
+ * ------------------------------------------------------------------ */
+
+function sourceShort(docName) {
+  const d = String(docName || '');
+  if (/SBT|bài tập/i.test(d)) return 'SBT';
+  if (/Chương trình|Thông tư|CT ?2018/i.test(d)) return 'CT 2018';
+  return 'SGK';
+}
+
+function citationShort(c) {
+  return sourceShort(c.doc_name) + ' · Bài ' + textOrDash(c.bai_so) + ' · tr.' + textOrDash(c.page_number) +
+    (c.section_title ? ' · ' + c.section_title : '');
+}
+
+function createInteractiveCitations(citations, showShortSection) {
+  const cits = objs(citations);
+  if (!cits.length) return null;
+  const detail = h('div', { class: 'citation-detail', hidden: true });
+  let openIdx = -1;
+  const buttons = cits.map((c, idx) => {
+    const label = showShortSection
+      ? '📖 ' + citationShort(c)
+      : '📖 ' + sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number);
+    const btn = h('button', {
+      type: 'button',
+      class: 'citation-badge',
+      'aria-expanded': 'false',
+      title: 'Bấm để xem đoạn trích gốc trong tài liệu nguồn',
+    }, label);
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      if (openIdx === idx) {
+        openIdx = -1;
+        detail.hidden = true;
+        return;
+      }
+      openIdx = idx;
+      btn.setAttribute('aria-expanded', 'true');
+      clear(detail);
+      appendChild(detail, [
+        h('div', { class: 'citation-detail__head' },
+          h('strong', null, textOrDash(c.doc_name)),
+          h('span', { class: 'muted' }, ' · Bài ' + textOrDash(c.bai_so) + ' · Trang ' + textOrDash(c.page_number))),
+        h('div', { class: 'citation-detail__section' }, 'Mục: ', h('strong', null, textOrDash(c.section_title))),
+        h('blockquote', { class: 'citation-detail__quote prewrap' }, textOrDash(c.quoted_text)),
+      ]);
+      detail.hidden = false;
+    });
+    return btn;
+  });
+  return { buttons, detail };
 }
 
 /* ------------------------------------------------------------------ *
  * Live Execution Trace
  * ------------------------------------------------------------------ */
-
-const STATUS_TEXT = {
-  running: 'Đang chạy',
-  done: 'Hoàn tất',
-  waiting: 'Chờ giáo viên duyệt',
-  red: 'KHÔNG ĐẠT',
-  green: 'ĐẠT',
-  error: 'Lỗi',
-  stopped: 'Đã dừng',
-};
-
-const STATUS_PILL = {
-  running: 'pill--running',
-  done: 'pill--done',
-  waiting: 'pill--waiting',
-  red: 'pill--red',
-  green: 'pill--green',
-  error: 'pill--red',
-  stopped: 'pill--muted',
-};
 
 function setRunStatus(status, text) {
   const el = $('run-status');
@@ -566,7 +804,10 @@ function createCard(run, node, label) {
         statusEl),
       bodyEl));
   $('trace-list').appendChild(el);
-  const card = { node, el, statusEl, bodyEl, labelEl, status: null, closed: false, verdict: null, hitlRound: false, startSeen: false, endSeen: false };
+  const card = {
+    node, el, statusEl, bodyEl, labelEl,
+    status: null, closed: false, verdict: null, hitlRound: false, startSeen: false, endSeen: false,
+  };
   run.cards.push(card);
   setCardStatus(card, 'running');
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -604,7 +845,6 @@ function lastCard(run, node) {
 function onNodeStart(run, data) {
   const node = data.node || 'unknown';
   if (node === 'human_review') {
-    // Thẻ HITL do UI tự tạo khi nhận hitl_required: máy chủ có thể gửi node_start sau đó → dùng lại.
     const c = lastCard(run, 'human_review');
     if (c && c.hitlRound && !c.startSeen) {
       c.startSeen = true;
@@ -613,7 +853,6 @@ function onNodeStart(run, data) {
     }
   }
   const open = findOpenCard(run, node);
-  // Bỏ qua node_start lặp cho cùng một thẻ vẫn đang chạy / chờ (chưa có kết luận).
   if (open && (open.status === 'running' || open.status === 'waiting') && !open.verdict) {
     open.startSeen = true;
     setCardLabel(open, data.label);
@@ -630,14 +869,13 @@ function onNodeEnd(run, data) {
   let card = findOpenCard(run, node);
   if (!card && node === 'human_review') {
     const c = lastCard(run, 'human_review');
-    if (c && c.hitlRound && !c.endSeen) card = c; // không nhân đôi thẻ HITL
+    if (c && c.hitlRound && !c.endSeen) card = c;
   }
   if (!card) card = createCard(run, node, data.label);
   if (data.label) setCardLabel(card, data.label);
   card.endSeen = true;
 
   if (card.hitlRound) {
-    // Trạng thái thẻ HITL do thao tác của GV quyết định; chỉ cập nhật nội dung nếu có khung mới.
     if (summary.outline) {
       clear(card.bodyEl);
       appendChild(card.bodyEl, renderOutlineSummary(summary.outline));
@@ -685,27 +923,17 @@ function renderNodeSummary(run, node, s) {
   }
 }
 
-/** Tên ngắn của tài liệu nguồn: SGK, SBT hoặc CT 2018 (Thông tư 32). */
-function sourceShort(docName) {
-  const d = String(docName || '');
-  if (/SBT|bài tập/i.test(d)) return 'SBT';
-  if (/Chương trình|Thông tư|CT ?2018/i.test(d)) return 'CT 2018';
-  return 'SGK';
-}
-
-function citationShort(c) {
-  return sourceShort(c.doc_name) + ' · Bài ' + textOrDash(c.bai_so) + ' · tr.' + textOrDash(c.page_number) + (c.section_title ? ' · ' + c.section_title : '');
-}
-
 function renderRetrieverSummary(s) {
   const chunks = objs(s.chunks);
   const n = s.n_chunks != null ? s.n_chunks : chunks.length;
+  const interactive = createInteractiveCitations(chunks, true);
   return [
     h('p', { class: 'trace-text' },
-      'Tìm thấy ', h('strong', null, String(n)), ' đoạn trích SGK',
-      s.rewrites != null ? ' · ' + s.rewrites + ' lần viết lại truy vấn' : ''),
-    chunks.length ? h('div', { class: 'chip-list' },
-      chunks.map((c) => h('span', { class: 'chip chip--source', title: textOrDash(c.quoted_text) }, citationShort(c)))) : null,
+      'Tìm thấy ', h('strong', null, String(n)), ' đoạn trích học liệu',
+      s.rewrites != null ? ' · ' + s.rewrites + ' lần viết lại truy vấn' : '',
+      interactive ? ' (bấm vào nhãn để đọc đoạn gốc):' : ''),
+    interactive ? h('div', { class: 'chip-list' }, interactive.buttons) : null,
+    interactive ? interactive.detail : null,
   ];
 }
 
@@ -888,7 +1116,6 @@ function onHitlRequired(run, data) {
         card.statusEl.textContent = 'Đã duyệt';
         setRunStatus('running');
         hitlFinish(run, true);
-        // Demo: luồng vẫn mở → các sự kiện sau đã bị dồn khi chờ, phát lại có nhịp.
         if (run.mode === 'demo') run.paceMs = DEMO_MIN_GAP_MS;
         resolve();
       },
@@ -949,16 +1176,20 @@ function readHitlForm() {
   const rows = Array.prototype.slice.call($('hitl-activities').querySelectorAll('.hitl-table__row'));
   const titles = [];
   const minutes = [];
+  const activeInputs = [];
   let invalid = null;
   rows.forEach((row, i) => {
-    const t = row.querySelector('[data-role="title"]').value.trim();
-    const raw = row.querySelector('[data-role="minutes"]').value.trim();
+    const titleEl = row.querySelector('[data-role="title"]');
+    const minEl = row.querySelector('[data-role="minutes"]');
+    const t = titleEl.value.trim();
+    const raw = minEl.value.trim();
     const m = Number(raw);
-    if (!t && !raw) return; // bỏ qua hàng trống hoàn toàn
+    if (!t && !raw) return;
     if (!t) invalid = invalid || 'Hoạt động ' + (i + 1) + ' chưa có tên.';
     if (!raw || !Number.isInteger(m) || m <= 0) invalid = invalid || 'Thời lượng hoạt động ' + (i + 1) + ' phải là số nguyên dương.';
     titles.push(t);
     minutes.push(Number.isFinite(m) ? Math.round(m) : 0);
+    activeInputs.push(minEl);
   });
   if (!titles.length) invalid = invalid || 'Khung bài cần ít nhất một hoạt động.';
   const goals = Array.prototype.map.call($('hitl-goals').querySelectorAll('[data-role="goal"]'), (ta) => ta.value.trim())
@@ -972,6 +1203,7 @@ function readHitlForm() {
       is_approved: true,
     },
     total: minutes.reduce((a, b) => a + b, 0),
+    activeInputs,
     invalid,
   };
 }
@@ -979,12 +1211,21 @@ function readHitlForm() {
 function updateHitlValidation() {
   const run = state.run;
   if (!run || !run.hitl) return;
-  const { total, invalid } = readHitlForm();
+  const { outline, total, activeInputs, invalid } = readHitlForm();
   const target = Number(run.hitl.target) || 45;
   const totalEl = $('hitl-total');
   totalEl.textContent = total + ' / ' + target + ' phút';
   const mismatch = total !== target;
   totalEl.className = 'hitl-total ' + (mismatch ? 'text-bad' : 'text-ok');
+
+  const balanceBtn = $('hitl-balance-btn');
+  if (balanceBtn) {
+    const lastInput = activeInputs[activeInputs.length - 1];
+    const lastVal = lastInput ? Number(lastInput.value) || 0 : 0;
+    const adjustedLast = lastVal + (target - total);
+    balanceBtn.hidden = !mismatch || !lastInput || adjustedLast < 1;
+  }
+
   const warn = $('hitl-warning');
   let msg = invalid;
   if (!msg && mismatch) {
@@ -994,7 +1235,33 @@ function updateHitlValidation() {
   }
   warn.textContent = msg || '';
   warn.hidden = !msg;
+
+  const pedNote = $('hitl-pedagogy-note');
+  if (pedNote) {
+    if (!msg && outline.activity_titles.length > 0 && outline.activity_titles.length !== 4) {
+      pedNote.textContent = 'Lưu ý: Công văn 5512 khuyến nghị đủ 4 hoạt động (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng); hiện có ' +
+        outline.activity_titles.length + ' hoạt động.';
+      pedNote.hidden = false;
+    } else {
+      pedNote.hidden = true;
+    }
+  }
+
   $('hitl-confirm').disabled = !!msg;
+}
+
+function onHitlAutoBalance() {
+  const run = state.run;
+  if (!run || !run.hitl) return;
+  const { total, activeInputs } = readHitlForm();
+  const target = Number(run.hitl.target) || 45;
+  const lastInput = activeInputs[activeInputs.length - 1];
+  if (!lastInput) return;
+  const nextVal = (Number(lastInput.value) || 0) + (target - total);
+  if (nextVal >= 1) {
+    lastInput.value = String(nextVal);
+    updateHitlValidation();
+  }
 }
 
 function hitlFinish(run, confirmed) {
@@ -1002,6 +1269,8 @@ function hitlFinish(run, confirmed) {
   Array.prototype.forEach.call(section.querySelectorAll('input, textarea, button'), (el) => {
     el.disabled = true;
   });
+  const balanceBtn = $('hitl-balance-btn');
+  if (balanceBtn) balanceBtn.hidden = true;
   section.classList.add('is-confirmed');
   const st = $('hitl-state');
   st.className = 'pill ' + (confirmed ? 'pill--done' : 'pill--muted');
@@ -1067,7 +1336,6 @@ function renderPlan(run, data) {
   $('plan-subtitle').textContent = 'SGK Tin học 10 – Kết nối tri thức · ' + totalMin + ' phút · Mã phiên: ' + textOrDash(run.threadId);
   $('download-btn').disabled = !run.threadId;
 
-  // Thống kê nhanh
   const stats = $('plan-stats');
   clear(stats);
   const nPassWs = verification.filter((v) => v.ast_pass && v.sandbox_pass).length;
@@ -1083,7 +1351,6 @@ function renderPlan(run, data) {
     stats.appendChild(h('p', { class: 'note note--warn stats__note' }, 'Hướng dẫn sửa còn lại: ', report.revision_instructions));
   }
 
-  // Tabs
   const tabs = [{ id: 'plan', label: 'Giáo án 5512', render: () => renderPlanTab(plan) }];
   const worksheets = objs(plan.worksheets);
   const used = new Set();
@@ -1163,7 +1430,7 @@ function section(title, ...children) {
 function docField(label, value) {
   return h('div', { class: 'doc-field' },
     h('div', { class: 'doc-field__label' }, label),
-    h('div', { class: 'doc-field__value prewrap' }, textOrDash(value)));
+    h('div', { class: 'doc-field__value' }, renderFormattedText(value)));
 }
 
 function renderPlanTab(plan) {
@@ -1175,63 +1442,30 @@ function renderPlanTab(plan) {
       docField('3. Về năng lực Tin học', plan.cs_competencies),
       docField('4. Về phẩm chất', plan.qualities)),
     section('II. Thiết bị dạy học và học liệu',
-      h('div', { class: 'doc-field__value prewrap' }, textOrDash(plan.teaching_materials))),
+      h('div', { class: 'doc-field__value' }, renderFormattedText(plan.teaching_materials))),
     section('III. Tiến trình dạy học',
       acts.length ? acts.map((a, i) => renderActivity(a, i)) : h('p', { class: 'muted' }, 'Chưa có hoạt động.')));
 }
 
 function renderActivity(a, i) {
-  const cits = objs(a.citations);
-  const detail = h('div', { class: 'citation-detail', hidden: true });
-  let openIdx = -1;
-  const badges = cits.map((c, j) => {
-    const btn = h('button', {
-      type: 'button', class: 'citation-badge', 'aria-expanded': 'false',
-      title: 'Xem đoạn trích gốc trong tài liệu nguồn',
-    }, '📖 ' + sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number));
-    btn.addEventListener('click', () => {
-      badges.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      if (openIdx === j) {
-        openIdx = -1;
-        detail.hidden = true;
-        return;
-      }
-      openIdx = j;
-      btn.setAttribute('aria-expanded', 'true');
-      clear(detail);
-      appendChild(detail, [
-        h('div', { class: 'citation-detail__head' },
-          h('strong', null, textOrDash(c.doc_name)),
-          h('span', { class: 'muted' }, ' · Bài ' + textOrDash(c.bai_so) + ' · Trang ' + textOrDash(c.page_number))),
-        h('div', { class: 'citation-detail__section' }, 'Mục: ', h('strong', null, textOrDash(c.section_title))),
-        h('blockquote', { class: 'citation-detail__quote prewrap' }, textOrDash(c.quoted_text)),
-      ]);
-      detail.hidden = false;
-    });
-    return btn;
-  });
-
+  const interactive = createInteractiveCitations(a.citations, false);
   const stepRows = STEP_LABELS.map(([k, label]) =>
-    h('tr', null, h('th', { scope: 'row' }, label), h('td', { class: 'prewrap' }, textOrDash(a[k]))));
+    h('tr', null, h('th', { scope: 'row' }, label), h('td', null, renderFormattedText(a[k]))));
 
   return h('article', { class: 'activity' },
     h('header', { class: 'activity__head' },
       h('h4', { class: 'activity__title' }, 'Hoạt động ' + (i + 1) + ': ' + textOrDash(a.activity_name)),
       h('span', { class: 'badge badge--info' }, textOrDash(a.duration_minutes) + ' phút')),
-    cits.length ? h('div', { class: 'citation-row' }, h('span', { class: 'citation-row__label' }, 'Nguồn:'), badges) :
-      h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn nguồn', 'warn')),
-    detail,
+    interactive
+      ? h('div', { class: 'citation-row' }, h('span', { class: 'citation-row__label' }, 'Nguồn:'), interactive.buttons)
+      : h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn nguồn', 'warn')),
+    interactive ? interactive.detail : null,
     docField('a) Mục tiêu', a.goal),
     docField('b) Nội dung', a.content),
     docField('c) Sản phẩm', a.expected_product),
     h('div', { class: 'doc-field' },
       h('div', { class: 'doc-field__label' }, 'd) Tổ chức thực hiện'),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table table--steps' }, h('tbody', null, stepRows)))));
-}
-
-function codeBlock(code, emptyText) {
-  if (code == null || String(code).trim() === '') return h('p', { class: 'muted' }, emptyText || '(Không có)');
-  return h('pre', { class: 'code' }, h('code', null, String(code)));
 }
 
 function renderWorksheetTab(ws, ver, tier) {
@@ -1270,7 +1504,7 @@ function renderWorksheetTab(ws, ver, tier) {
     ver ? issueList('AST Guard', ver.ast_messages, 'bad') : null,
     ver ? issueList('Cảnh báo AST', ver.ast_warnings, 'warn') : null,
     h('h4', { class: 'sub-title' }, 'Đề bài'),
-    h('p', { class: 'prewrap worksheet__prompt' }, textOrDash(ws.prompt_text)),
+    h('div', { class: 'worksheet__prompt' }, renderFormattedText(ws.prompt_text)),
     h('h4', { class: 'sub-title' }, 'Code khởi đầu (starter_code)'),
     codeBlock(ws.starter_code),
     h('h4', { class: 'sub-title' }, 'Bộ test (' + tests.length + ')'),
@@ -1320,7 +1554,8 @@ function filenameFromDisposition(header) {
 
 async function onDownload() {
   const run = state.run;
-  if (!run || !run.threadId) {
+  const exportId = run && (run.threadId || run.demoScenario);
+  if (!exportId) {
     showAlert('error', 'Chưa có giáo án để tải.', 'Vui lòng chạy một phiên soạn giáo án trước.');
     return;
   }
@@ -1329,11 +1564,11 @@ async function onDownload() {
   btn.disabled = true;
   btn.textContent = 'Đang tạo file…';
   try {
-    const resp = await fetch(API.exportDocx(run.threadId));
+    const resp = await fetch(API.exportDocx(exportId));
     if (!resp.ok) throw new Error(await describeHttpError(resp));
     const blob = await resp.blob();
     const name = filenameFromDisposition(resp.headers.get('Content-Disposition')) ||
-      'giao_an_' + (run.lessonBai ? 'bai' + run.lessonBai : run.threadId) + '.docx';
+      'giao_an_' + (run.lessonBai ? 'bai' + run.lessonBai : exportId) + '.docx';
     const url = URL.createObjectURL(blob);
     const a = h('a', { href: url, download: name, class: 'visually-hidden' });
     document.body.appendChild(a);
@@ -1381,7 +1616,11 @@ async function openStream(url, init) {
 function updateSessionInfo(run) {
   const modeEl = $('session-mode');
   modeEl.className = 'chip ' + (run.mode === 'demo' ? 'chip--warn' : 'chip--info');
-  modeEl.textContent = run.mode === 'demo' ? 'Demo offline (mock)' : 'Phiên trực tiếp';
+  if (run.mode === 'demo') {
+    modeEl.textContent = run.demoScenario ? 'Demo cache · ' + run.demoScenario : 'Demo offline (mock)';
+  } else {
+    modeEl.textContent = 'Phiên trực tiếp';
+  }
   $('session-thread').textContent = run.threadId ? 'Mã phiên: ' + run.threadId : '';
 }
 
@@ -1402,7 +1641,7 @@ function resetRunUI(run) {
 }
 
 async function handleSSEEvent(run, ev) {
-  if (state.run !== run) return; // phiên cũ – bỏ qua
+  if (state.run !== run) return;
   if (run.paceMs) {
     const wait = run.paceMs - (Date.now() - run.lastDispatch);
     if (wait > 0) await sleep(wait);
@@ -1442,13 +1681,12 @@ async function handleSSEEvent(run, ev) {
         if (run.final) closeRunningCards(run, 'done');
         break;
       case '_resume_marker':
-        break; // chỉ có trong file mock – không phải sự kiện thật
+        break;
       default:
         if (typeof console !== 'undefined') console.debug('Sự kiện SSE không xác định:', ev.event, data);
     }
   } catch (err) {
     if (err && err.name === 'AbortError') throw err;
-    // Lỗi hiển thị một sự kiện (dữ liệu lạ) không được làm đứt luồng.
     if (typeof console !== 'undefined') console.error('Lỗi xử lý sự kiện', ev.event, err);
     showAlert('error', 'Không hiển thị được sự kiện "' + ev.event + '":', err && err.message ? err.message : String(err));
   }
@@ -1466,7 +1704,15 @@ async function runSession(mode) {
     run.request = buildLessonRequest();
     run.lessonBai = run.request.target_bai;
     run.targetMinutes = run.request.target_minutes;
+  } else {
+    const scenEl = $('demo-scenario');
+    const speedEl = $('demo-speed');
+    run.demoScenario = scenEl ? scenEl.value : '';
+    run.demoSpeed = speedEl ? Number(speedEl.value) || 1 : 1;
+    const found = state.demoItems.find((it) => it.id === run.demoScenario);
+    if (found && found.bai) run.lessonBai = found.bai;
   }
+
   if (state.run) state.run.abort.abort();
   state.run = run;
   resetRunUI(run);
@@ -1477,7 +1723,8 @@ async function runSession(mode) {
   try {
     let resp;
     if (mode === 'demo') {
-      resp = await openStream(API.demo, { headers: { Accept: 'text/event-stream' }, signal, cache: 'no-store' });
+      const demoUrl = API.demoStream(run.demoScenario, run.demoSpeed);
+      resp = await openStream(demoUrl, { headers: { Accept: 'text/event-stream' }, signal, cache: 'no-store' });
     } else {
       resp = await openStream(API.start, {
         method: 'POST',
@@ -1489,8 +1736,6 @@ async function runSession(mode) {
     }
     await consumeSSE(resp, handler);
 
-    // Luồng /start đóng sau hitl_required → gửi /resume với khung đã duyệt.
-    // (Luồng demo có thể vẫn mở sau HITL; khi đó final đã đến và không cần /resume.)
     let guard = 0;
     while (run.approvedOutline && !run.final && !run.failed && guard < 5) {
       guard++;
@@ -1560,12 +1805,16 @@ function init() {
   $('cancel-btn').addEventListener('click', onCancel);
   $('hitl-confirm').addEventListener('click', onHitlConfirm);
   $('hitl-reset').addEventListener('click', onHitlReset);
+  const balanceBtn = $('hitl-balance-btn');
+  if (balanceBtn) balanceBtn.addEventListener('click', onHitlAutoBalance);
   $('download-btn').addEventListener('click', onDownload);
 
   renderLessonOptions();
   renderScopeOptions();
   renderRatios();
+  renderDemoOptions();
   loadMeta();
+  loadDemoList();
   loadHealth();
 }
 

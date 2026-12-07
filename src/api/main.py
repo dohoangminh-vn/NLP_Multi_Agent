@@ -1,41 +1,61 @@
-"""FastAPI backend (TV5): SSE Live Trace, HITL resume, xuất DOCX, phát lại demo mock.
+"""FastAPI backend (TV5): SSE Live Trace, HITL resume, xuất DOCX, ghi & phát lại demo cache.
 
+Khởi chạy máy chủ:
     uvicorn src.api.main:app --reload --port 8000        # mở http://localhost:8000
 
-LLM: đặt LLM_PROVIDER + LLM_MODEL (xem src/utils/llm.py). Không đặt → chế độ OFFLINE
-(Outline/Designer tất định từ SGK + ngân hàng phiếu; Critic chỉ kiểm định tất định).
-Hợp đồng sự kiện: README.md, mục "Hợp đồng API & SSE".
+Cấu hình biến môi trường:
+    - LLM_PROVIDER + LLM_MODEL: gọi LLM thật (xem src/utils/llm.py). Để trống → chế độ OFFLINE.
+    - CHECKPOINT_DB: đường dẫn SQLite lưu phiên (mặc định lưu trên RAM qua MemorySaver).
+    - CORS_ORIGINS: danh sách origin phân tách dấu phẩy (mặc định "*").
 
-Ghi cache 1 phiên chạy THẬT để demo offline (phòng mất mạng / rate-limit):
+Ghi cache 1 phiên chạy thật để demo offline (phòng mất mạng / rate-limit):
     LLM_PROVIDER=... LLM_MODEL=... python -m src.api.main record --bai 20 --mode 90m_full --name bai20_real
-    → tests/mocks/demo_cache/bai20_real.json, phát lại: GET /api/demo/stream?scenario=bai20_real
+    → lưu vào tests/mocks/demo_cache/bai20_real.json
+    → phát lại qua GET /api/demo/stream?scenario=bai20_real
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
+import re
 import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Any, AsyncIterator, Iterator, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from src.graph.workflow import NODE_LABELS, build_graph, thread_config
+from src.graph.workflow import NODE_LABELS, build_graph, sqlite_checkpointer, thread_config
 from src.schemas import LessonOutline, LessonPlan5512, LessonRequest
 from src.tools.ast_guard import ROOT, SyllabusRules
 from src.tools.code_sandbox import verify_plan
 
+# ---------------------------------------------------------------------------
+# Hằng số & Đường dẫn
+# ---------------------------------------------------------------------------
+
 MOCK_STREAM = ROOT / "tests" / "mocks" / "sse_stream_bai20.json"
+MOCK_REQUEST = ROOT / "tests" / "mocks" / "request.json"
 MOCK_THREAD = "mock-bai20"
 DEMO_CACHE = ROOT / "tests" / "mocks" / "demo_cache"
 FRONTEND = ROOT / "frontend"
+
+RATIO_TOLERANCE = 0.011
+SAFE_SCENARIO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
+SSE_HEADERS = {
+    "Cache-Control": "no-cache, no-transform",
+    "Connection": "keep-alive",
+    "X-Accel-Buffering": "no",
+}
+
 SCOPE_MODES = [
     {"value": "45m_theory", "label": "45p Lý thuyết", "minutes": 45},
     {"value": "45m_practice", "label": "45p Thực hành", "minutes": 45},
@@ -43,7 +63,12 @@ SCOPE_MODES = [
 ]
 
 
-def _make_llm():
+# ---------------------------------------------------------------------------
+# Khởi tạo LLM, Graph & FastAPI App
+# ---------------------------------------------------------------------------
+
+
+def _make_llm() -> Tuple[Any, str]:
     if not os.environ.get("LLM_MODEL"):
         return None, "offline"
     from src.utils.llm import llm_from_env
@@ -52,9 +77,33 @@ def _make_llm():
     return llm, llm.model_name
 
 
+def _make_checkpointer() -> Any:
+    db_path = os.environ.get("CHECKPOINT_DB", "").strip()
+    if not db_path:
+        return "memory"
+    try:
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        return sqlite_checkpointer(db_path)
+    except Exception:
+        return "memory"
+
+
+def _parse_cors_origins() -> list[str]:
+    raw = os.environ.get("CORS_ORIGINS", "*").strip()
+    return [o.strip() for o in raw.split(",") if o.strip()] or ["*"]
+
+
 LLM, LLM_NAME = _make_llm()
-GRAPH = build_graph(llm=LLM)
+GRAPH = build_graph(llm=LLM, checkpointer=_make_checkpointer())
+
 app = FastAPI(title="Multi-Agent Giáo án Tin học 10", version="1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_parse_cors_origins(),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
+)
 
 
 class ResumeBody(BaseModel):
@@ -62,28 +111,57 @@ class ResumeBody(BaseModel):
     outline: LessonOutline
 
 
-def sse(event: str, data) -> str:
-    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+# ---------------------------------------------------------------------------
+# Tiện ích định dạng SSE & Tóm tắt trạng thái Node
+# ---------------------------------------------------------------------------
 
 
-def _dump(v):
-    return v.model_dump() if hasattr(v, "model_dump") else v
+def sse(event: str, data: Any) -> str:
+    payload = json.dumps(data, ensure_ascii=False, default=str)
+    return f"event: {event}\ndata: {payload}\n\n"
 
 
-def _node_summary(node: str, upd: dict, state: dict) -> dict:
+def _dump(value: Any) -> Any:
+    return value.model_dump() if hasattr(value, "model_dump") else value
+
+
+def _parse_json_dict(raw: Any) -> dict:
+    if isinstance(raw, dict):
+        return raw
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except (TypeError, ValueError):
+        return {}
+
+
+def _node_label(node: str, values: Optional[dict] = None) -> str:
+    base = NODE_LABELS.get(node, node)
+    if node == "detail_designer" and values and int(values.get("iteration", 0) or 0) > 0:
+        return f"{base} (Revision Mode)"
+    return base
+
+
+def _node_summary(node: str, upd: dict, values: dict) -> dict:
     if node == "retriever":
         chunks = [_dump(c) for c in upd.get("retrieved_chunks", [])]
-        meta = json.loads(upd.get("retrieval_meta") or "{}")
+        meta = _parse_json_dict(upd.get("retrieval_meta"))
         return {"n_chunks": len(chunks), "chunks": chunks, "rewrites": meta.get("rewrites", 0)}
     if node == "profiler":
-        return {"profile": json.loads(upd.get("bloom_matrix_json") or "{}")}
+        return {"profile": _parse_json_dict(upd.get("bloom_matrix_json"))}
     if node in ("outline_planner", "human_review"):
         return {"outline": _dump(upd.get("outline"))}
     if node == "detail_designer":
         plan = upd.get("draft_plan")
-        it = int(state.get("iteration", 0) or 0)
-        return {"iteration": it + 1, "n_activities": len(plan.activities) if plan else 0,
-                "n_worksheets": len(plan.worksheets) if plan else 0, "revision": it > 0}
+        iteration = int(values.get("iteration", 0) or 0)
+        return {
+            "iteration": iteration + 1,
+            "n_activities": len(plan.activities) if plan else 0,
+            "n_worksheets": len(plan.worksheets) if plan else 0,
+            "revision": iteration > 0,
+        }
     if node == "critic":
         return (upd.get("trace") or [{}])[-1]
     if node == "export":
@@ -94,28 +172,90 @@ def _node_summary(node: str, upd: dict, state: dict) -> dict:
 def _final_payload(thread_id: str, values: dict) -> dict:
     plan: Optional[LessonPlan5512] = values.get("draft_plan")
     req: LessonRequest = values["request"]
-    return {"thread_id": thread_id, "plan": _dump(plan), "critic_report": _dump(values.get("critic_report")),
-            "verification": verify_plan(plan, req.target_bai) if plan else [], "iterations": values.get("iteration", 0)}
+    return {
+        "thread_id": thread_id,
+        "plan": _dump(plan),
+        "critic_report": _dump(values.get("critic_report")),
+        "verification": verify_plan(plan, req.target_bai) if plan else [],
+        "iterations": values.get("iteration", 0),
+    }
 
 
-def _run(thread_id: str, inputs) -> Iterator[str]:
+def _stream_response(gen: Iterator[str] | AsyncIterator[str]) -> StreamingResponse:
+    return StreamingResponse(gen, media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+# ---------------------------------------------------------------------------
+# Kiểm tra hợp lệ đầu vào (Validation)
+# ---------------------------------------------------------------------------
+
+
+def _validate_start_request(req: LessonRequest) -> LessonRequest:
+    ratios = (req.basic_ratio, req.standard_ratio, req.advanced_ratio)
+    if any(r < 0.0 or r > 1.0 for r in ratios):
+        raise HTTPException(422, "Mỗi tỉ lệ phân hoá phải nằm trong khoảng 0%–100%.")
+    total = sum(ratios)
+    if abs(total - 1.0) > RATIO_TOLERANCE:
+        raise HTTPException(422, f"Tổng tỉ lệ 3 nhóm phải = 100% (hiện {total:.0%})")
+
+    target_minutes = 90 if req.scope_mode == "90m_full" else 45
+    topic_name = req.topic_name.strip()
+    if not topic_name:
+        lesson_info = SyllabusRules.load().lesson(req.target_bai)
+        topic_name = lesson_info["title"] if lesson_info else ""
+
+    return req.model_copy(update={"target_minutes": target_minutes, "topic_name": topic_name})
+
+
+def _validate_resume_outline(outline: LessonOutline, target_minutes: int) -> LessonOutline:
+    titles = [t.strip() for t in outline.activity_titles]
+    minutes = list(outline.activity_minutes)
+
+    if not titles or len(titles) != len(minutes):
+        raise HTTPException(422, "Danh sách tên hoạt động và thời lượng không khớp hoặc đang trống.")
+    if any(not t for t in titles):
+        raise HTTPException(422, "Tên hoạt động không được để trống.")
+    if any(m <= 0 for m in minutes):
+        raise HTTPException(422, "Thời lượng của mỗi hoạt động phải là số nguyên dương.")
+    if sum(minutes) != target_minutes:
+        raise HTTPException(422, f"Tổng phút {sum(minutes)} ≠ {target_minutes}")
+
+    return outline.model_copy(
+        update={
+            "objective_summary": outline.objective_summary.strip(),
+            "activity_titles": titles,
+            "activity_minutes": minutes,
+            "worksheet_goals": [g.strip() for g in outline.worksheet_goals if g.strip()],
+            "is_approved": True,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Luồng chạy đồ thị LangGraph → SSE
+# ---------------------------------------------------------------------------
+
+
+def _run_graph_stream(thread_id: str, inputs: Optional[dict]) -> Iterator[str]:
     cfg = thread_config(thread_id)
-    running: set = set()  # node đã báo start nhưng chưa end → mỗi node luôn có đúng 1 cặp start/end
+    running: set[str] = set()  # đảm bảo mỗi node luôn phát đúng 1 cặp node_start / node_end
 
-    def start(n):
-        if n not in running and n != "__interrupt__":
-            running.add(n)
-            return sse("node_start", {"node": n, "label": NODE_LABELS.get(n, n)})
+    def emit_start(node_name: str, state_values: Optional[dict] = None) -> str:
+        if node_name not in running and node_name != "__interrupt__":
+            running.add(node_name)
+            return sse("node_start", {"node": node_name, "label": _node_label(node_name, state_values)})
         return ""
 
     try:
         if inputs is not None:
             yield sse("session", {"thread_id": thread_id, "llm": LLM_NAME})
-            for n in ("retriever", "profiler"):
-                yield start(n)
+            for initial_node in ("retriever", "profiler"):
+                yield emit_start(initial_node)
         else:
-            for n in GRAPH.get_state(cfg).next:
-                yield start(n)
+            snap0 = GRAPH.get_state(cfg)
+            for next_node in snap0.next:
+                yield emit_start(next_node, snap0.values)
+
         for chunk in GRAPH.stream(inputs, cfg, stream_mode="updates"):
             for node, upd in chunk.items():
                 if node == "__interrupt__":
@@ -123,151 +263,354 @@ def _run(thread_id: str, inputs) -> Iterator[str]:
                 upd = upd or {}
                 state = GRAPH.get_state(cfg)
                 summary = _node_summary(node, upd, state.values)
-                yield start(node)
+
+                started = emit_start(node, state.values)
+                if started:
+                    yield started
                 if node == "critic":
                     yield sse("critic", summary)
+
                 running.discard(node)
-                yield sse("node_end", {"node": node, "label": NODE_LABELS.get(node, node), "summary": summary})
-                for n in state.next:
-                    # checkpoint có thể chưa chốt → `next` còn chứa chính node vừa xong: bỏ qua
-                    if n not in ("human_review", node):
-                        yield start(n)
+                yield sse("node_end", {"node": node, "label": _node_label(node, state.values), "summary": summary})
+
+                for next_node in state.next:
+                    # Checkpoint có thể chưa chốt ngay nên `next` đôi khi còn chứa chính `node` vừa xong
+                    if next_node not in ("human_review", node):
+                        nxt = emit_start(next_node, state.values)
+                        if nxt:
+                            yield nxt
+
         snap = GRAPH.get_state(cfg)
         if "human_review" in snap.next:
-            v = snap.values
-            yield sse("hitl_required", {"thread_id": thread_id, "outline": _dump(v.get("outline")),
-                                        "target_minutes": v["request"].target_minutes,
-                                        "profile": json.loads(v.get("bloom_matrix_json") or "{}")})
+            values = snap.values
+            yield sse(
+                "hitl_required",
+                {
+                    "thread_id": thread_id,
+                    "outline": _dump(values.get("outline")),
+                    "target_minutes": values["request"].target_minutes,
+                    "profile": _parse_json_dict(values.get("bloom_matrix_json")),
+                },
+            )
         elif not snap.next:
             yield sse("final", _final_payload(thread_id, snap.values))
             yield sse("done", {})
-    except Exception as exc:  # luôn báo lỗi về UI thay vì cắt stream
+    except (GeneratorExit, asyncio.CancelledError):
+        raise
+    except Exception as exc:  # luôn gửi sự kiện lỗi về UI thay vì ngắt ngang stream
         yield sse("error", {"message": f"{type(exc).__name__}: {exc}"})
 
 
-def _stream(gen) -> StreamingResponse:
-    return StreamingResponse(gen, media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+# ---------------------------------------------------------------------------
+# Quản lý Demo Cache & Tra cứu dữ liệu xuất DOCX
+# ---------------------------------------------------------------------------
 
 
-@app.get("/api/demo/list")
-def demo_list():
-    return {"scenarios": sorted(p.stem for p in DEMO_CACHE.glob("*.json")) if DEMO_CACHE.exists() else []}
+def _resolve_scenario_path(scenario: str) -> Path:
+    clean = scenario.strip()
+    if not SAFE_SCENARIO_RE.match(clean):
+        raise HTTPException(404, f"Không có cache demo '{scenario}'")
+    base = DEMO_CACHE.resolve()
+    target = (DEMO_CACHE / f"{clean}.json").resolve()
+    if target.parent != base or not target.is_file():
+        raise HTTPException(404, f"Không có cache demo '{scenario}'")
+    return target
+
+
+def _extract_cached_meta(stem: str, payload: dict) -> dict:
+    events = payload.get("events") or []
+    req = payload.get("request") if isinstance(payload.get("request"), dict) else {}
+    thread_id = payload.get("thread_id")
+
+    if not thread_id:
+        session_ev = next((e["data"] for e in events if e.get("event") == "session" and isinstance(e.get("data"), dict)), {})
+        thread_id = session_ev.get("thread_id")
+
+    if not req:
+        prof_ev = next(
+            (
+                e["data"].get("summary", {}).get("profile", {})
+                for e in events
+                if e.get("event") == "node_end" and isinstance(e.get("data"), dict) and e["data"].get("node") == "profiler"
+            ),
+            {},
+        )
+        if isinstance(prof_ev, dict) and prof_ev.get("target_bai"):
+            req = {
+                "target_bai": prof_ev.get("target_bai"),
+                "scope_mode": prof_ev.get("scope_mode", "45m_theory"),
+                "target_minutes": prof_ev.get("target_minutes", 45),
+            }
+
+    bai = req.get("target_bai")
+    mode = req.get("scope_mode", "")
+    reds = sum(
+        1
+        for e in events
+        if e.get("event") == "critic" and isinstance(e.get("data"), dict) and e["data"].get("status") == "red"
+    )
+    label_parts = [stem]
+    if bai:
+        label_parts.append(f"Bài {bai}")
+    if mode:
+        mode_label = next((m["label"] for m in SCOPE_MODES if m["value"] == mode), mode)
+        label_parts.append(mode_label)
+    if reds:
+        label_parts.append(f"{reds} vòng tự sửa")
+
+    return {
+        "id": stem,
+        "label": " · ".join(label_parts),
+        "bai": bai,
+        "scope_mode": mode or None,
+        "thread_id": thread_id,
+        "red_rounds": reds,
+        "note": payload.get("_note", ""),
+        "mock": False,
+    }
+
+
+def _reconstruct_request_from_events(payload: dict, plan: LessonPlan5512) -> LessonRequest:
+    if isinstance(payload.get("request"), dict):
+        return LessonRequest.model_validate(payload["request"])
+
+    events = payload.get("events") or []
+    profile: dict = {}
+    for ev in events:
+        data = ev.get("data") if isinstance(ev.get("data"), dict) else {}
+        if ev.get("event") == "node_end" and data.get("node") == "profiler":
+            profile = data.get("summary", {}).get("profile") or {}
+            break
+        if ev.get("event") == "hitl_required" and isinstance(data.get("profile"), dict):
+            profile = data["profile"]
+            break
+
+    bai = int(profile.get("target_bai") or 0)
+    if not (16 <= bai <= 29):
+        for act in plan.activities:
+            for cit in act.citations:
+                if 16 <= cit.bai_so <= 29:
+                    bai = cit.bai_so
+                    break
+            if 16 <= bai <= 29:
+                break
+    bai = bai if 16 <= bai <= 29 else 20
+
+    total_min = sum(a.duration_minutes for a in plan.activities) or int(profile.get("target_minutes") or 45)
+    scope_mode = profile.get("scope_mode")
+    if scope_mode not in ("45m_theory", "45m_practice", "90m_full"):
+        scope_mode = "90m_full" if total_min >= 90 else "45m_practice"
+
+    lesson_info = SyllabusRules.load().lesson(bai)
+    title = lesson_info["title"] if lesson_info else ""
+    return LessonRequest(
+        target_bai=bai,
+        topic_name=title,
+        scope_mode=scope_mode,
+        target_minutes=90 if scope_mode == "90m_full" else 45,
+    )
+
+
+def _find_cached_export(thread_id: str) -> Optional[Tuple[LessonRequest, LessonPlan5512]]:
+    if thread_id == MOCK_THREAD and MOCK_STREAM.exists() and MOCK_REQUEST.exists():
+        stream_data = json.loads(MOCK_STREAM.read_text(encoding="utf-8"))
+        final = next((e["data"] for e in stream_data.get("events", []) if e.get("event") == "final"), None)
+        if final and final.get("plan"):
+            req = LessonRequest.model_validate(json.loads(MOCK_REQUEST.read_text(encoding="utf-8")))
+            plan = LessonPlan5512.model_validate(final["plan"])
+            return req, plan
+
+    if not DEMO_CACHE.exists():
+        return None
+
+    for path in sorted(DEMO_CACHE.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        events = payload.get("events") or []
+        final = next((e.get("data") for e in events if e.get("event") == "final" and isinstance(e.get("data"), dict)), None)
+        if not final or not final.get("plan"):
+            continue
+        session = next((e.get("data") for e in events if e.get("event") == "session" and isinstance(e.get("data"), dict)), {})
+        known_ids = {path.stem, payload.get("thread_id"), final.get("thread_id"), session.get("thread_id")}
+        if thread_id in known_ids:
+            plan = LessonPlan5512.model_validate(final["plan"])
+            req = _reconstruct_request_from_events(payload, plan)
+            return req, plan
+    return None
+
+
+# ---------------------------------------------------------------------------
+# API Endpoints
+# ---------------------------------------------------------------------------
 
 
 @app.get("/api/health")
-def health():
+def health() -> dict:
     return {"status": "ok", "llm": LLM_NAME}
 
 
 @app.get("/api/meta")
-def meta():
+def meta() -> dict:
     rules = SyllabusRules.load()
-    return {"lessons": [{"bai": l["bai"], "title": l["title"], "sgk_pages": l["sgk_pages"]} for l in rules.lessons], "scope_modes": SCOPE_MODES}
+    lessons = [{"bai": l["bai"], "title": l["title"], "sgk_pages": l["sgk_pages"]} for l in rules.lessons]
+    return {"lessons": lessons, "scope_modes": SCOPE_MODES}
+
+
+@app.get("/api/demo/list")
+def demo_list() -> dict:
+    scenarios: list[str] = []
+    items: list[dict] = [
+        {
+            "id": "",
+            "label": "Bài 20 · Câu lệnh lặp for (Mock chuẩn Đỏ → Xanh)",
+            "bai": 20,
+            "scope_mode": "45m_practice",
+            "thread_id": MOCK_THREAD,
+            "red_rounds": 1,
+            "note": "Kịch bản mẫu kiểm định AST/Sandbox bắt lỗi ở vòng 1 và tự sửa ở vòng 2.",
+            "mock": True,
+        }
+    ]
+    if DEMO_CACHE.exists():
+        for path in sorted(DEMO_CACHE.glob("*.json")):
+            scenarios.append(path.stem)
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                items.append(_extract_cached_meta(path.stem, payload))
+            except Exception:
+                items.append({"id": path.stem, "label": path.stem, "mock": False})
+    return {"scenarios": scenarios, "items": items}
 
 
 @app.post("/api/lesson/start")
-def start(req: LessonRequest):
-    total = req.basic_ratio + req.standard_ratio + req.advanced_ratio
-    if abs(total - 1.0) > 0.011:
-        raise HTTPException(422, f"Tổng tỉ lệ 3 nhóm phải = 100% (hiện {total:.0%})")
-    req = req.model_copy(update={"target_minutes": 90 if req.scope_mode == "90m_full" else 45})
+def start(req: LessonRequest) -> StreamingResponse:
+    clean_req = _validate_start_request(req)
     thread_id = uuid.uuid4().hex[:12]
-    return _stream(_run(thread_id, {"request": req, "iteration": 0, "trace": []}))
+    return _stream_response(_run_graph_stream(thread_id, {"request": clean_req, "iteration": 0, "trace": []}))
 
 
 @app.post("/api/lesson/resume")
-def resume(body: ResumeBody):
+def resume(body: ResumeBody) -> StreamingResponse:
     cfg = thread_config(body.thread_id)
     snap = GRAPH.get_state(cfg)
     if not snap.values:
         raise HTTPException(404, "Không tìm thấy thread_id")
     if "human_review" not in snap.next:
         raise HTTPException(409, "Phiên này không ở trạng thái chờ duyệt")
+
     target = snap.values["request"].target_minutes
-    if sum(body.outline.activity_minutes) != target:
-        raise HTTPException(422, f"Tổng phút {sum(body.outline.activity_minutes)} ≠ {target}")
-    GRAPH.update_state(cfg, {"outline": body.outline})
-    return _stream(_run(body.thread_id, None))
+    clean_outline = _validate_resume_outline(body.outline, target)
+    GRAPH.update_state(cfg, {"outline": clean_outline})
+    return _stream_response(_run_graph_stream(body.thread_id, None))
 
 
 @app.get("/api/lesson/{thread_id}")
-def get_lesson(thread_id: str):
+def get_lesson(thread_id: str) -> dict:
     snap = GRAPH.get_state(thread_config(thread_id))
     if not snap.values:
         raise HTTPException(404, "Không tìm thấy thread_id")
-    v = snap.values
+    values = snap.values
     status = "waiting_hitl" if "human_review" in snap.next else ("running" if snap.next else "done")
-    plan = v.get("draft_plan")
-    return {"status": status, "request": _dump(v.get("request")), "outline": _dump(v.get("outline")), "plan": _dump(plan),
-            "critic_report": _dump(v.get("critic_report")), "iteration": v.get("iteration", 0),
-            "verification": verify_plan(plan, v["request"].target_bai) if plan and status == "done" else []}
+    plan = values.get("draft_plan")
+    return {
+        "status": status,
+        "request": _dump(values.get("request")),
+        "outline": _dump(values.get("outline")),
+        "plan": _dump(plan),
+        "critic_report": _dump(values.get("critic_report")),
+        "iteration": values.get("iteration", 0),
+        "verification": verify_plan(plan, values["request"].target_bai) if plan and status == "done" else [],
+    }
 
 
 @app.get("/api/lesson/{thread_id}/export")
-def export(thread_id: str):
+def export(thread_id: str) -> Response:
     from src.utils.docx_exporter import export_lesson_docx
 
-    if thread_id == MOCK_THREAD:  # nút tải Word sau khi chạy demo mock
-        final = next(e["data"] for e in json.loads(MOCK_STREAM.read_text(encoding="utf-8"))["events"] if e["event"] == "final")
-        req = LessonRequest.model_validate(json.loads((ROOT / "tests" / "mocks" / "request.json").read_text(encoding="utf-8")))
-        plan = LessonPlan5512.model_validate(final["plan"])
+    values = GRAPH.get_state(thread_config(thread_id)).values
+    if values and values.get("draft_plan"):
+        req, plan = values["request"], values["draft_plan"]
     else:
-        v = GRAPH.get_state(thread_config(thread_id)).values
-        if not v or not v.get("draft_plan"):
+        cached = _find_cached_export(thread_id)
+        if not cached:
             raise HTTPException(404, "Chưa có giáo án để xuất")
-        req, plan = v["request"], v["draft_plan"]
-    data = export_lesson_docx(req, plan, verify_plan(plan, req.target_bai))
+        req, plan = cached
+
+    docx_bytes = export_lesson_docx(req, plan, verify_plan(plan, req.target_bai))
     fname = f"KHBD_Bai{req.target_bai}_{req.scope_mode}.docx"
-    return Response(data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+    return Response(
+        docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 @app.get("/api/demo/stream")
-def demo_stream(speed: float = 1.0, scenario: str = ""):
-    """Phát lại cache demo: `scenario` = tên file trong data/demo_cache/ (phiên chạy thật ghi bởi
-    python -m src.api.main record); bỏ trống → luồng MOCK Bài 20 (đỏ → xanh) cho dựng UI."""
-    path = MOCK_STREAM
-    if scenario:
-        path = DEMO_CACHE / f"{Path(scenario).name}.json"
-        if not path.exists():
-            raise HTTPException(404, f"Không có cache demo '{scenario}'")
-    events = json.loads(path.read_text(encoding="utf-8"))["events"]
+async def demo_stream(speed: float = 1.0, scenario: str = "") -> StreamingResponse:
+    """Phát lại cache demo: `scenario` = tên file trong tests/mocks/demo_cache/ (phiên chạy thật ghi bởi
+    `python -m src.api.main record`); bỏ trống → luồng MOCK Bài 20 (đỏ → xanh)."""
+    path = _resolve_scenario_path(scenario) if scenario.strip() else MOCK_STREAM
+    if not path.exists():
+        raise HTTPException(404, "Không tìm thấy dữ liệu demo")
 
-    def gen():
-        for e in events:
-            if e["event"].startswith("_"):
+    events = json.loads(path.read_text(encoding="utf-8")).get("events", [])
+    safe_speed = max(0.05, min(float(speed or 1.0), 2000.0))
+
+    async def gen() -> AsyncIterator[str]:
+        for ev in events:
+            name = ev.get("event", "")
+            if not name or name.startswith("_"):
                 continue
-            time.sleep(max(0.0, e.get("delay_ms", 0) / 1000 / max(speed, 0.01)))
-            yield sse(e["event"], e["data"])
+            delay_s = max(0.0, float(ev.get("delay_ms", 0) or 0) / 1000.0 / safe_speed)
+            if delay_s > 0:
+                await asyncio.sleep(delay_s)
+            yield sse(name, ev.get("data"))
 
-    return _stream(gen())
+    return _stream_response(gen())
 
 
 if FRONTEND.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND), html=True), name="frontend")
 
 
-# ----------------------------------------------------------------------------
-# Ghi cache demo offline (TV5)
+# ---------------------------------------------------------------------------
+# CLI ghi cache demo offline (TV5)
+# ---------------------------------------------------------------------------
 
-def record_demo(argv=None) -> int:
-    """Ghi 1 phiên chạy THẬT qua API (start → tự duyệt khung → resume) thành cache demo offline."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--bai", type=int, default=20)
-    ap.add_argument("--mode", default="90m_full")
-    ap.add_argument("--ratios", default="0.25,0.5,0.25")
-    ap.add_argument("--name", default=None)
+
+def record_demo(argv: Optional[list[str]] = None) -> int:
+    """Ghi 1 phiên chạy thật qua API (start → tự duyệt khung → resume) thành cache demo offline."""
+    ap = argparse.ArgumentParser(description="Ghi cache demo offline từ 1 phiên chạy API.")
+    ap.add_argument("--bai", type=int, default=20, help="Số bài SGK (16–29)")
+    ap.add_argument("--mode", default="90m_full", choices=[m["value"] for m in SCOPE_MODES])
+    ap.add_argument("--ratios", default="0.25,0.5,0.25", help="Tỉ lệ Cơ bản,Đạt chuẩn,Nâng cao (tổng = 1)")
+    ap.add_argument("--lab", default="Phòng máy 1 HS/1 máy", help="Ghi chú điều kiện phòng máy")
+    ap.add_argument("--name", default=None, help="Tên file lưu trong tests/mocks/demo_cache/")
     args = ap.parse_args(argv)
 
     from fastapi.testclient import TestClient
 
     client = TestClient(app)
-    b, s, a = (float(x) for x in args.ratios.split(","))
-    body = {"target_bai": args.bai, "topic_name": SyllabusRules.load().lesson(args.bai)["title"], "scope_mode": args.mode,
-            "basic_ratio": b, "standard_ratio": s, "advanced_ratio": a, "lab_constraints": "Phòng máy 1 HS/1 máy"}
-    events, last = [], time.perf_counter()
+    basic, standard, advanced = (float(x) for x in args.ratios.split(","))
+    lesson_info = SyllabusRules.load().lesson(args.bai)
+    if not lesson_info:
+        raise SystemExit(f"Bài {args.bai} ngoài phạm vi 16–29.")
 
-    def consume(resp):
+    body = {
+        "target_bai": args.bai,
+        "topic_name": lesson_info["title"],
+        "scope_mode": args.mode,
+        "basic_ratio": basic,
+        "standard_ratio": standard,
+        "advanced_ratio": advanced,
+        "lab_constraints": args.lab,
+    }
+    events: list[dict] = []
+    last = time.perf_counter()
+
+    def consume(resp) -> None:
         nonlocal last
         buf = ""
         for text in resp.iter_text():
@@ -275,27 +618,53 @@ def record_demo(argv=None) -> int:
             while "\n\n" in buf:
                 block, buf = buf.split("\n\n", 1)
                 ev = dict(line.split(": ", 1) for line in block.splitlines() if ": " in line)
+                if "event" not in ev or "data" not in ev:
+                    continue
                 now = time.perf_counter()
-                events.append({"event": ev["event"], "data": json.loads(ev["data"]), "delay_ms": int(1000 * (now - last))})
+                events.append(
+                    {
+                        "event": ev["event"],
+                        "data": json.loads(ev["data"]),
+                        "delay_ms": int(1000 * (now - last)),
+                    }
+                )
                 last = now
 
-    with client.stream("POST", "/api/lesson/start", json=body) as r:
-        consume(r)
+    with client.stream("POST", "/api/lesson/start", json=body) as resp_start:
+        if resp_start.status_code != 200:
+            raise SystemExit(f"Lỗi /start ({resp_start.status_code}): {resp_start.read().decode('utf-8', 'replace')}")
+        consume(resp_start)
+
     hitl = next((e for e in events if e["event"] == "hitl_required"), None)
+    thread_id = next((e["data"].get("thread_id") for e in events if e["event"] == "session"), None)
     if hitl:
+        thread_id = hitl["data"].get("thread_id") or thread_id
         outline = {**hitl["data"]["outline"], "is_approved": True}
         events.append({"event": "_resume_marker", "data": {"outline": outline}, "delay_ms": 0})
-        with client.stream("POST", "/api/lesson/resume", json={"thread_id": hitl["data"]["thread_id"], "outline": outline}) as r:
-            consume(r)
+        with client.stream("POST", "/api/lesson/resume", json={"thread_id": thread_id, "outline": outline}) as resp_resume:
+            if resp_resume.status_code != 200:
+                raise SystemExit(f"Lỗi /resume ({resp_resume.status_code}): {resp_resume.read().decode('utf-8', 'replace')}")
+            consume(resp_resume)
+
     name = args.name or f"bai{args.bai}_{args.mode}"
+    if not SAFE_SCENARIO_RE.match(name):
+        raise SystemExit(f"Tên kịch bản không hợp lệ: {name!r}")
     out = DEMO_CACHE / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     reds = sum(1 for e in events if e["event"] == "critic" and e["data"].get("status") == "red")
-    out.write_text(json.dumps({"_note": f"Phiên chạy thật ghi lúc {time.strftime('%Y-%m-%d %H:%M')} với LLM={LLM_NAME}",
-                               "events": events}, ensure_ascii=False, indent=1), encoding="utf-8")
+    payload = {
+        "_note": f"Phiên chạy ghi lúc {time.strftime('%Y-%m-%d %H:%M')} với LLM={LLM_NAME}",
+        "thread_id": thread_id,
+        "request": {**body, "target_minutes": 90 if args.mode == "90m_full" else 45},
+        "events": events,
+    }
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(events)} sự kiện, {reds} thẻ đỏ → {out}")
     if reds == 0:
-        print("Lưu ý: phiên này không có vòng AST/Sandbox bắt lỗi; nếu cần minh hoạ đỏ→xanh hãy ghi thêm bài khác (vd Bài 20, 22).")
+        print(
+            "Lưu ý: phiên này không có vòng AST/Sandbox bắt lỗi; "
+            "nếu cần minh hoạ đỏ→xanh hãy ghi thêm bài khác (vd Bài 20, 22)."
+        )
     return 0
 
 

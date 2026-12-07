@@ -1,10 +1,31 @@
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 LANG=C.UTF-8
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=utf-8 \
+    LANG=C.UTF-8
+
 WORKDIR /app
+
+# 1. Cài đặt thư viện lõi + các gói kết nối LLM (đặt LLM_EXTRAS="" nếu chỉ cần build offline nhẹ)
+ARG LLM_EXTRAS="langchain-google-genai langchain-groq langchain-ollama"
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-# Dựng corpus SGK đã sửa font + chunk + taxonomy nếu chưa có
+RUN pip install --no-cache-dir -r requirements.txt \
+    && if [ -n "$LLM_EXTRAS" ]; then pip install --no-cache-dir $LLM_EXTRAS; fi
+
+# 2. Tách lớp dữ liệu & RAG để tận dụng Docker cache (sửa UI/API không phải chạy lại ingest)
+COPY data ./data
+COPY src/__init__.py ./src/__init__.py
+COPY src/tools/__init__.py src/tools/ast_guard.py ./src/tools/
+COPY src/rag ./src/rag
 RUN python -m src.rag.ingest
+
+# 3. Sao chép phần mã nguồn ứng dụng & giao diện còn lại
+COPY . .
+
 EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)" || exit 1
+
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
