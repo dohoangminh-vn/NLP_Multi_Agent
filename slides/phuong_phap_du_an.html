@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Các Phương Pháp Kỹ Thuật & Lý Do Lựa Chọn — Multi-Agent Giáo án Tin học 10</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --teal: #0d9488;
+      --teal-light: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #475569;
+      --subtle: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #0b1120;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Viewport wrapper scaling 16:9 stage cleanly */
+    .stage-wrap {
+      width: 100vw;
+      height: calc(100vh - 54px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .slide {
+      display: none;
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      transform-origin: center center;
+    }
+
+    .slide.active { display: flex; }
+
+    /* Top accent bar */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 7px;
+      background: var(--blue);
+      z-index: 2;
+    }
+
+    /* Title slide theme */
+    .slide.cover {
+      background: var(--navy);
+      color: var(--white);
+      flex-direction: row;
+    }
+    .cover-left {
+      flex: 1;
+      padding: 68px 54px 48px 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cover-right {
+      width: 375px;
+      background: var(--navy-mid);
+      border-left: 4px solid var(--blue);
+      padding: 58px 32px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cover-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .cover-card {
+      background: var(--navy);
+      border: 1px solid #334155;
+      border-left: 5px solid var(--teal);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .cover-card h4 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+    .cover-card p { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      width: fit-content;
+    }
+    .pill-blue { background: var(--blue); color: #fff; }
+    .pill-teal { background: var(--teal); color: #fff; }
+    .pill-indigo { background: var(--indigo); color: #fff; }
+    .pill-amber { background: var(--amber); color: #fff; }
+    .pill-sky { background: #0284c7; color: #fff; }
+    .pill-soft { background: var(--indigo-light); color: var(--indigo); font-size: 11px; text-transform: uppercase; }
+    .pill-red { background: var(--red); color: #fff; font-size: 11px; }
+
+    .cover h1 {
+      font-size: 46px;
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 18px 0 18px;
+    }
+    .cover-sub {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-width: 720px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .cover-foot { font-size: 12.5px; color: var(--subtle); }
+
+    /* Content Slide Header */
+    .header {
+      padding: 24px 48px 14px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 6px;
+      letter-spacing: -0.015em;
+    }
+    .header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .body {
+      flex: 1;
+      padding: 18px 48px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .footer {
+      height: 36px;
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+    .footer .page-num { font-weight: 700; color: var(--muted); }
+
+    /* Layout helpers */
+    .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .cols-asym { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; flex: 1; min-height: 0; }
+    .cols-problem { display: grid; grid-template-columns: 0.37fr 0.63fr; gap: 20px; flex: 1; min-height: 0; }
+    .grid-2x3 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 14px; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; flex: 1; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.teal { background: var(--teal-light); border-color: var(--teal-border); }
+    .card.red { background: var(--red-light); border-color: var(--red-border); }
+    .card.indigo { background: var(--indigo-light); border-color: var(--blue-border); }
+    .card.amber { background: var(--amber-light); border-color: var(--amber-border); }
+    .card.blue { background: var(--blue-light); border-color: var(--blue-border); }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bar { width: 5px; height: 20px; border-radius: 3px; flex-shrink: 0; }
+    .bar-blue { background: var(--blue); }
+    .bar-teal { background: var(--teal); }
+    .bar-indigo { background: var(--indigo); }
+    .bar-amber { background: var(--amber); }
+    .bar-red { background: var(--red); }
+
+    .pillar {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-top: 5px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .pillar h3 { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .pillar p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+
+    ul.list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    ul.list li {
+      font-size: 13px;
+      line-height: 1.42;
+      padding-left: 18px;
+      position: relative;
+      color: var(--text);
+    }
+    ul.list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    ul.list.teal li::before { color: var(--teal); }
+    ul.list.red li::before { content: "✖"; color: var(--red); font-size: 11px; top: 1px; }
+    ul.list.indigo li::before { color: var(--indigo); }
+    ul.list.amber li::before { color: var(--amber); }
+    ul.list li strong { color: var(--navy); }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.92em;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Flow strip */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flow-node {
+      flex: 1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      border: 1.5px solid var(--blue-border);
+      background: var(--blue-light);
+    }
+    .flow-node h4 { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 3px; }
+    .flow-node p { font-size: 11.2px; color: var(--muted); line-height: 1.3; }
+    .flow-node.amber { background: var(--amber-light); border-color: var(--amber-border); }
+    .flow-node.teal { background: var(--teal-light); border-color: var(--teal-border); }
+    .flow-node.red { background: var(--red-light); border-color: var(--red-border); }
+    .flow-node.green { background: var(--green-light); border-color: var(--teal-border); }
+    .flow-node.indigo { background: var(--indigo-light); border-color: var(--blue-border); }
+    .arrow { font-size: 20px; font-weight: 900; color: var(--blue); flex-shrink: 0; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--white); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    th { background: var(--navy); color: #fff; font-weight: 700; padding: 8px 10px; text-align: center; line-height: 1.25; }
+    td { padding: 7px 10px; border-bottom: 1px solid var(--border); line-height: 1.3; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr.hl-blue td { background: var(--blue-light); font-weight: 700; color: var(--navy); }
+    tr.hl-teal td { background: var(--teal-light); font-weight: 700; }
+    tr.hl-amber td { background: var(--amber-light); }
+    .center { text-align: center; }
+    .ok { color: var(--green); font-weight: 800; }
+
+    /* Tier stack on Slide 8 */
+    .tier-box {
+      border-radius: 10px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-left: 7px solid var(--blue);
+      background: var(--blue-light);
+    }
+    .tier-box h4 { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .tier-box p { font-size: 12.2px; color: var(--text); line-height: 1.38; }
+
+    .code-banner {
+      background: var(--navy);
+      color: #fecaca;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 11.8px;
+      line-height: 1.45;
+      padding: 11px 16px;
+      border-radius: 10px;
+    }
+
+    .takeaway {
+      background: var(--navy);
+      color: #fff;
+      border-left: 8px solid var(--teal);
+      border-radius: 10px;
+      padding: 14px 20px;
+    }
+    .takeaway .tk-label { font-size: 11.5px; font-weight: 800; color: #5eead4; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .takeaway p { font-size: 13.5px; line-height: 1.45; }
+
+    .img-frame {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .img-frame img { max-width: 100%; max-height: 318px; object-fit: contain; border-radius: 6px; }
+    .img-cap { font-size: 11px; color: var(--muted); text-align: center; }
+
+    /* Bottom Navigation Controls */
+    .controls {
+      height: 54px;
+      width: 100%;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .btn-group { display: flex; align-items: center; gap: 10px; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #334155; }
+    button.primary { background: var(--blue); border-color: var(--blue); }
+    button.primary:hover { background: #1d4ed8; }
+
+    .notes-drawer {
+      display: none;
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, 92vw);
+      background: rgba(15, 23, 42, 0.96);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .notes-drawer.show { display: block; }
+    .notes-drawer strong { color: #5eead4; }
+
+    /* Print to 16:9 PDF */
+    @media print {
+      @page { size: 1280px 720px; margin: 0; }
+      body { background: #fff; overflow: visible; display: block; }
+      .controls, .notes-drawer { display: none !important; }
+      .stage-wrap { display: block; width: auto; height: auto; padding: 0; }
+      .slide {
+        display: flex !important;
+        transform: none !important;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+
+    <!-- SLIDE 1 -->
+    <section class="slide cover active" data-notes="Mở đầu: Giới thiệu đề tài Hệ thống Multi-Agent hỗ trợ giáo viên thiết kế giáo án Tin học 10 (Chủ đề F, Bài 16–29). Trọng tâm bài trình bày là giải thích rõ VÌ SAO mỗi phương pháp được chọn để giải quyết bài toán đặc thù của giáo dục Tin học THPT Việt Nam.">
+      <div class="cover-left">
+        <div>
+          <span class="pill pill-blue">ĐỒ ÁN XỬ LÝ NGÔN NGỮ TỰ NHIÊN (NLP)</span>
+          <h1>Các Phương Pháp Kỹ Thuật<br/>&amp; Lý Do Lựa Chọn</h1>
+          <p class="cover-sub">
+            Hệ thống Multi-Agent hỗ trợ giáo viên thiết kế giáo án môn Tin học 10<br/>
+            (Chủ đề F – Lập trình Python, Bài 16–29) theo chuẩn Công văn 5512<br/>
+            kèm 3 Phiếu học tập phân hóa theo thang đo Bloom
+          </p>
+          <div class="pill-row">
+            <span class="pill pill-blue">LangGraph Multi-Agent</span>
+            <span class="pill pill-teal">Vietnamese Hybrid RAG</span>
+            <span class="pill pill-indigo">Neuro-Symbolic Guardrails</span>
+            <span class="pill pill-amber">HITL Checkpointer</span>
+            <span class="pill pill-sky">Ablation B1–B4</span>
+          </div>
+        </div>
+        <p class="cover-foot">Tổng hợp 9 nhóm phương pháp cốt lõi đã triển khai trong mã nguồn &amp; cơ sở lý giải thiết kế</p>
+      </div>
+      <div class="cover-right">
+        <div class="cover-kicker">Phạm vi &amp; nguồn học liệu</div>
+        <div class="cover-card">
+          <h4>14 bài lập trình Python</h4>
+          <p>Bài 16–29 SGK Tin học 10 – Kết nối tri thức (Chủ đề F)</p>
+        </div>
+        <div class="cover-card">
+          <h4>860 chunks chuẩn hóa</h4>
+          <p>SGK (499) + SBT (343) + Thông tư 32/2018 (18)</p>
+        </div>
+        <div class="cover-card">
+          <h4>Chuẩn Công văn 5512</h4>
+          <p>4 hoạt động · 4 bước · 45p/90p + 3 phiếu phân hóa Bloom</p>
+        </div>
+        <div class="cover-card">
+          <h4>0% vượt chương trình</h4>
+          <p>AST Guard 3 tầng + Code Sandbox cô lập (timeout 2s)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-notes="Nếu chỉ prompt một LLM đơn lẻ, ta gặp 4 lỗi kinh điển: code vượt chương trình, ảo giác học liệu, lệch chuẩn 5512, và không kiểm chứng được code. Vì vậy nhóm thiết kế 6 trụ cột phương pháp bổ trợ lẫn nhau từ tầng dữ liệu đến tầng đánh giá.">
+      <div class="header">
+        <span class="pill pill-soft">Tổng quan</span>
+        <h2>Vì sao LLM thuần chưa đủ? Bản đồ 6 trụ cột phương pháp</h2>
+        <p>Xuất phát từ 4 điểm nghẽn thực tế khi dùng LLM đơn lẻ soạn giáo án Tin học THPT</p>
+      </div>
+      <div class="body">
+        <div class="cols-problem">
+          <div class="card red">
+            <span class="pill pill-red">4 ĐIỂM NGHẼN CỦA LLM THUẦN</span>
+            <ul class="list red" style="margin-top:6px; gap:12px;">
+              <li><strong>Vượt phạm vi cú pháp (Out-of-Scope):</strong> Ở Bài 20 (<code>for</code>), LLM dễ sinh <code>ListComp</code>, <code>while</code>, <code>.append()</code>, <code>enumerate()</code> chưa học.</li>
+              <li><strong>Ảo giác học liệu &amp; sai nguồn:</strong> Nhầm mục lục SGK (vd nhầm Bài 19 là <code>for</code> thay vì <code>if</code>), không trích dẫn khớp trang in SGK &amp; YCCĐ TT32.</li>
+              <li><strong>Lệch chuẩn sư phạm CV 5512:</strong> Thiếu 4 bước tổ chức thực hiện, lệch tổng phút 45p/90p, 3 phiếu học tập không phân bậc Bloom.</li>
+              <li><strong>Code lỗi runtime &amp; hộp đen:</strong> Bài tập không được chạy thử test case; giáo viên không can thiệp được trước khi sinh chi tiết.</li>
+            </ul>
+          </div>
+          <div class="grid-2x3">
+            <div class="pillar" style="border-top-color:var(--blue)">
+              <h3>1. Khôi phục PDF &amp; Chuẩn hóa</h3>
+              <p>Sửa font Type0 thiếu <code>/ToUnicode</code>, tách ligature <code>fi/fl</code>, corpus 3 nguồn (860 chunks), mã hóa YCCĐ.</p>
+            </div>
+            <div class="pillar" style="border-top-color:var(--teal)">
+              <h3>2. Agentic Vietnamese Hybrid RAG</h3>
+              <p>VN-BM25 (<code>pyvi</code>) + Dense + RRF + Reranker, lọc cứng <code>bai_so &lt;= k</code>, Grader + Query Rewriter.</p>
+            </div>
+            <div class="pillar" style="border-top-color:var(--indigo)">
+              <h3>3. LangGraph 6 Node &amp; HITL</h3>
+              <p>Song song <code>Retriever || Profiler</code>, tách <code>Outline Planner</code> trước điểm dừng HITL, Contract Pydantic.</p>
+            </div>
+            <div class="pillar" style="border-top-color:var(--amber)">
+              <h3>4. Sư phạm CV 5512 &amp; Bloom</h3>
+              <p>Profiler tất định 45p/90p, tách <code>starter_code</code> vs <code>solution_code</code>, Revision Mode giữ phần đã đạt.</p>
+            </div>
+            <div class="pillar" style="border-top-color:var(--red)">
+              <h3>5. Kiểm định Neuro-Symbolic</h3>
+              <p>AST Guard 3 tầng + Code Sandbox cô lập (2s, UTF-8) + LLM Critic 5 trục lặp ≤ 3 vòng.</p>
+            </div>
+            <div class="pillar" style="border-top-color:var(--green)">
+              <h3>6. Ablation B1–B4 &amp; Kiểm toán</h3>
+              <p>Tách đóng góp Neuro-Symbolic (B3 vs B4), Human Eval (κ/ρ), <code>verify_report_metrics.py</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">2 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-notes="PDF SGK Tin học 10 KNTT bị thiếu /ToUnicode trong font Type0, khiến kể cả Docling đọc ra chữ rác và làm hỏng float() thành ﬂoat(). Nhóm so khớp hình dạng glyph để khôi phục /ToUnicode, commit sẵn font_maps, đồng thời quy đổi sang trang in thật để trích dẫn khớp sách giáo viên cầm trên tay.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 1 · Dữ liệu</span>
+        <h2>Tiền xử lý Học liệu PDF, Khôi phục Font &amp; Chuẩn hóa YCCĐ</h2>
+        <p>Xây dựng nền tảng dữ liệu sạch từ 3 nguồn chính thống: CT GDPT 2018 (TT32), SGK &amp; SBT Tin học 10 KNTT</p>
+      </div>
+      <div class="body">
+        <div class="flow">
+          <div class="flow-node"><h4>1. Raw PDFs</h4><p>SGK + SBT KNTT<br/>Thông tư 32/2018</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node amber"><h4>2. Sửa /ToUnicode</h4><p>So khớp hình glyph<br/>Tách ligature fi/fl</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node indigo"><h4>3. Parse Layout</h4><p>pypdf / Docling<br/>Giữ thụt lề code</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node teal"><h4>4. Chunk + Meta</h4><p>860 chunks (~900kt)<br/>Quy đổi trang in</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node green"><h4>5. Taxonomy YCCĐ</h4><p><code>yccd_taxonomy.json</code><br/>Mã <code>F10.Bxx.YCx</code></p></div>
+        </div>
+        <div class="cols-2">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>Phương pháp đã triển khai (<code>src/rag/ingest.py</code>)</div>
+            <ul class="list">
+              <li><strong>Khôi phục bảng ánh xạ <code>/ToUnicode</code>:</strong> So khớp hình dạng glyph giữa font nhúng Type0 (Arial/Consolas) với font chuẩn; lưu sẵn tại <code>data/processed/font_maps/</code>.</li>
+              <li><strong>Chuẩn hóa ký tự &amp; ligature:</strong> Sửa <code>/dslash → đ</code>, tách ký tự ghép Unicode (<code>ﬂoat → float</code>, <code>ﬁnd → find</code>), bọc khối code Python vào <code>```python```</code>.</li>
+              <li><strong>Chunking theo cấu trúc bài/mục:</strong> Cắt theo dải trang từng bài (Bài 16–29), nhận diện mục lớn (Lý thuyết, Thực hành, Luyện tập, Vận dụng), gắn metadata <code>doc_type, bai_so, muc, loai_noi_dung</code>.</li>
+              <li><strong>Corpus 3 nguồn &amp; quy đổi trang in:</strong> Gộp 860 chunks (SGK 499, SBT 343, CT 2018 18); quy đổi trang PDF → trang in (SGK/SBT: PDF − 1) và lập <code>yccd_taxonomy.json</code>.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao bắt buộc dùng các phương pháp này?</div>
+            <ul class="list teal">
+              <li><strong>Trị lỗi chữ rác ở PDF SGK Việt Nam:</strong> Font Identity-H thiếu <code>/ToUnicode</code> → mọi công cụ đọc PDF (kể cả Docling) đều ra văn bản hỏng nếu không khôi phục glyph.</li>
+              <li><strong>Bảo vệ cú pháp Python trong học liệu:</strong> Không tách ligature và giữ thụt lề thì <code>float()</code>/<code>find()</code> hỏng từ khóa và code Python mất cấu trúc khối lệnh.</li>
+              <li><strong>Trích dẫn khớp 100% trang sách thật:</strong> Giáo viên mở SGK theo trang in chứ không theo chỉ số trang PDF → quy đổi trang giúp Badge trích dẫn đối chiếu được ngay.</li>
+              <li><strong>Tạo Ground Truth cho RAG &amp; Critic:</strong> Taxonomy mã YCCĐ (kèm từ khóa &amp; mức Bloom) giúp Retriever kiểm tra độ phủ và Critic chấm điểm YCCĐ Coverage khách quan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">3 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-notes="Trả lời phản biện số 1: Tại sao không nhét thẳng 3-4 trang SGK vào prompt? Vì kho học liệu gộp 3 nguồn (860 chunks) và kiến thức lập trình có tính tích lũy bài trước. Lọc cứng bai_so <= k đảm bảo 0% lọt kiến thức bài sau. Bảng là số liệu kiểm chứng thật trên 45 truy vấn chuẩn.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 2 · Truy hồi</span>
+        <h2>Agentic Vietnamese Hybrid RAG với Bộ lọc Tích lũy</h2>
+        <p>Kết hợp truy hồi từ khóa tiếng Việt + ngữ nghĩa + lọc metadata cứng <code>bai_so &lt;= k</code> + tự viết lại truy vấn</p>
+      </div>
+      <div class="body">
+        <div class="cols-2" style="flex: 0 0 auto;">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>Phương pháp truy hồi (<code>hybrid_search.py</code> &amp; <code>retriever.py</code>)</div>
+            <ul class="list">
+              <li><strong>VN-BM25 Okapi (k1=1.5, b=0.75) + <code>pyvi</code>:</strong> Tách từ tiếng Việt trước khi đánh index BM25 để bắt đúng cụm thuật ngữ ghép.</li>
+              <li><strong>Hybrid + RRF (k=60) + Reranker:</strong> Hợp nhất BM25 + Dense Vector (CharNgram TF-IDF offline / <code>vietnamese-bi-encoder</code> neural), rerank top-N (Lexical / <code>bge-reranker-v2-m3</code>).</li>
+              <li><strong>Lọc cứng <code>bai_so &lt;= target_bai</code> + Hạn mức nguồn:</strong> Lọc trước khi chấm điểm; lấy SGK chính + tối đa 2 bài tập SBT + 1 đoạn YCCĐ CT 2018.</li>
+              <li><strong>Agentic Grader &amp; Query Rewriter (≤ 2 vòng):</strong> Đa truy vấn (tên bài + YCCĐ + ví dụ/luyện tập) → Grader tất định kiểm tra độ phủ → thiếu thì tự viết lại truy vấn.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao không nhét thẳng 3–4 trang SGK vào prompt?</div>
+            <ul class="list teal">
+              <li><strong>Kiến thức lập trình mang tính tích lũy:</strong> Lọc <code>bai_so &lt;= k</code> cho phép kế thừa khái niệm/bài tập bài trước từ cả 3 nguồn nhưng cấm tuyệt đối lọt bài sau (<code>&gt; k</code>).</li>
+              <li><strong>Đặc thù tiếng Việt chuyên ngành:</strong> Không tách từ, BM25 tách rời <em>“câu / lệnh / rẽ / nhánh”</em> hay <em>“xâu / kí / tự”</em> gây nhiễu điểm từ khóa.</li>
+              <li><strong>Khắc phục điểm mù đơn kênh:</strong> BM25 mạnh về tên hàm/cú pháp chính xác (<code>range, def</code>), Dense mạnh về ngữ nghĩa sư phạm → RRF + Reranker tối ưu cả Recall &amp; thứ hạng.</li>
+              <li><strong>Chống thiếu ngữ cảnh bài dài:</strong> Grader + Query Rewriter bảo đảm mọi YCCĐ đều có ngữ cảnh hỗ trợ trước khi sang bước thiết kế.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px;">
+            Kết quả kiểm chứng thực nghiệm tầng Truy hồi (45 truy vấn chuẩn · <code>eval/results/retrieval_metrics.json</code> · chế độ phi nơ-ron):
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Cấu hình truy hồi</th>
+                <th>Chỉ SGK (179 chunks)<br/>Recall@5 / Hit@5 / MRR</th>
+                <th>Corpus 3 nguồn (860 chunks)<br/>Recall@5 / Hit@5 / MRR</th>
+                <th>Lọt bài sau (<code>bai_so &gt; k</code>)</th>
+                <th>Nhận xét nhanh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>BM25 (không tách từ)</td><td class="center">0.902 / 0.978 / 0.857</td><td class="center">0.872 / 0.956 / 0.878</td><td class="center ok">0 / 45 (0%)</td><td>Nhanh, bỏ sót cụm từ ghép</td></tr>
+              <tr><td>BM25 + tách từ <code>pyvi</code></td><td class="center">0.913 / 0.978 / 0.857</td><td class="center">0.865 / 0.956 / 0.865</td><td class="center ok">0 / 45 (0%)</td><td>Tăng Recall@5 trên SGK</td></tr>
+              <tr><td>Dense (TF-IDF n-gram ký tự)</td><td class="center">0.869 / 0.933 / 0.848</td><td class="center">0.850 / 0.933 / 0.856</td><td class="center ok">0 / 45 (0%)</td><td>Bổ trợ ngữ nghĩa / biến thể</td></tr>
+              <tr class="hl-blue"><td>Hybrid + Reranker từ vựng</td><td class="center">0.913 / 0.978 / 0.830</td><td class="center">0.878 / 0.956 / 0.869</td><td class="center ok">0 / 45 (0%)</td><td>Tốt nhất trên corpus 3 nguồn</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">4 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-notes="Tại sao dùng LangGraph thay vì chain tuyến tính? Vì ta cần vòng lặp phản tỉnh có điều kiện (Designer <-> Critic tối đa 3 vòng), cần điểm dừng HITL lưu trạng thái theo thread_id, và nhánh Retriever || Profiler chạy song song. Contract-First Pydantic giúp 5 thành viên phát triển song song không tắc nghẽn.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 3 · Điều phối</span>
+        <h2>Kiến trúc Multi-Agent LangGraph &amp; Hợp đồng Contract-First</h2>
+        <p>Phân rã bài toán thành StateGraph có trạng thái tường minh, chạy song song và ép kiểu chặt bằng Pydantic</p>
+      </div>
+      <div class="body">
+        <div class="cols-asym">
+          <div class="stack">
+            <div class="img-frame">
+              <img src="../multi_agent_workflow_infographic.jpg" alt="Multi-Agent Lesson Planner Workflow" />
+              <div class="img-cap">Luồng điều phối StateGraph: <code>Retriever || Profiler → Outline → [HITL] → Designer ↔ Critic (≤ 3 vòng) → Export</code></div>
+            </div>
+            <div class="card indigo" style="padding:12px 16px; gap:6px;">
+              <div class="card-title" style="font-size:13.5px;"><span class="bar bar-indigo"></span>Điểm nhấn kỹ thuật trong <code>workflow.py</code> &amp; <code>schemas.py</code></div>
+              <ul class="list indigo" style="gap:4px;">
+                <li>9 Pydantic models khóa cứng (<code>LessonRequest → LessonOutline → LessonPlan5512 → CriticReport</code>).</li>
+                <li><code>JsonPlusSerializer</code> chỉ whitelist đúng schema nội bộ khi lưu checkpoint (an toàn deserialize).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao chọn LangGraph + Contract-First?</div>
+            <ul class="list teal" style="gap:11px;">
+              <li><strong>Chống quá tải ngữ cảnh (Single-Responsibility):</strong> Thay vì 1 prompt dài làm mọi việc, mỗi Agent chỉ tối ưu 1 nhiệm vụ: Truy hồi, Phân tích lớp, Lập khung, Thiết kế chi tiết, Kiểm định.</li>
+              <li><strong>Hỗ trợ tự nhiên cho đồ thị có chu trình (Cyclic Graph):</strong> Pipeline tuyến tính khó xử lý vòng phản tỉnh <code>Designer ↔ Critic</code>; LangGraph quản lý trực tiếp conditional edge &amp; giới hạn <code>iteration &lt; 3</code> tránh lặp vô hạn.</li>
+              <li><strong>Chạy song song giảm độ trễ:</strong> Nhánh <code>Retriever</code> và <code>Class Profiler</code> chạy đồng thời từ <code>START</code> rồi hội tụ vào <code>Outline Planner</code>.</li>
+              <li><strong>Contract-First Pydantic (khóa sau 48h):</strong> Ép cấu trúc JSON chặt giữa các node, triệt tiêu lỗi sai tên trường và cho phép 5 thành viên phát triển + chạy CI <code>pytest</code> song song trên Mock Pipeline.</li>
+              <li><strong>Tách biệt chế độ Online LLM &amp; Offline Deterministic:</strong> Kiểm thử toàn bộ đồ thị, UI, SSE, DOCX hoàn chỉnh không tốn token API khi phát triển.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">5 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-notes="Trả lời câu hỏi phản biện số 6: HITL có thực sự hiệu quả không và làm sao benchmark không bị treo? Nhờ tách Outline Planner trước điểm dừng interrupt_before, giáo viên sửa khung 4 hoạt động rất tiết kiệm token trước khi sinh chi tiết. Cờ bypass_hitl=True giúp cùng 1 đồ thị chạy cả UI tương tác lẫn batch 28 ca benchmark.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 4 · Tương tác GV</span>
+        <h2>Human-in-the-Loop (HITL) tách đôi Khung – Chi tiết</h2>
+        <p>Đặt điểm dừng Checkpointer ngay sau <code>Outline Planner</code> để giáo viên kiểm soát trước khi sinh giáo án đầy đủ</p>
+      </div>
+      <div class="body">
+        <div class="flow">
+          <div class="flow-node"><h4>Outline Planner</h4><p>4 hoạt động + phút<br/>Mục tiêu 3 phiếu</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node amber"><h4><code>bypass_hitl?</code></h4><p>False: Chế độ GV<br/>True: Benchmark</p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node red"><h4><code>interrupt_before</code></h4><p>MemorySaver / SqliteSaver<br/>Lưu state theo <code>thread_id</code></p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node teal"><h4><code>POST /resume</code></h4><p>GV sửa tên &amp; phút<br/><code>update_state()</code></p></div>
+          <span class="arrow">→</span>
+          <div class="flow-node green"><h4>Detail Designer</h4><p><code>enforce_outline()</code><br/>Khóa đúng số phút</p></div>
+        </div>
+        <div class="cols-2">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>Cơ chế kỹ thuật đã triển khai</div>
+            <ul class="list" style="gap:10px;">
+              <li><strong>Tách đôi <code>Outline Planner</code> &amp; <code>Detail Designer</code>:</strong> <code>Outline Planner</code> chỉ sinh khung gọn (tiêu đề 4 hoạt động, phân bổ phút, mục tiêu 3 phiếu) thay vì sinh ngay toàn bộ giáo án dài.</li>
+              <li><strong>LangGraph Checkpointer (<code>interrupt_before</code>):</strong> Biên dịch đồ thị với <code>interrupt_before=["human_review"]</code>; đóng băng trạng thái phiên theo <code>thread_id</code>.</li>
+              <li><strong>API cập nhật &amp; tiếp tục (<code>resume_with_outline</code>):</strong> UI kiểm tra tổng phút khớp 45p/90p (lệch trả lỗi HTTP 422), gọi <code>graph.update_state()</code> rồi stream tiếp từ điểm dừng.</li>
+              <li><strong>Bất biến <code>enforce_outline()</code> &amp; cờ <code>bypass_hitl</code>:</strong> Ép số phút từng hoạt động khớp 100% khung GV duyệt; cờ <code>bypass_hitl=True</code> cho phép chạy đánh giá tự động.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao thiết kế HITL theo cách này?</div>
+            <ul class="list teal" style="gap:10px;">
+              <li><strong>Tiết kiệm mạnh Token &amp; thời gian chờ:</strong> Nếu sinh xong toàn bộ giáo án chi tiết rồi mới hỏi GV, mỗi lần đổi phân bổ phút phải gọi LLM sinh lại hàng nghìn token.</li>
+              <li><strong>HITL thực chất, không “làm cảnh”:</strong> Giáo viên giữ quyền chủ động về nhịp độ tiết học; <code>enforce_outline()</code> bảo đảm LLM không tự ý thay đổi số phút GV đã chốt.</li>
+              <li><strong>Không chạy lại bước cũ:</strong> Checkpointer giữ nguyên kết quả <code>Retriever</code> và <code>Profiler</code>, khi resume không phải truy hồi lại từ đầu.</li>
+              <li><strong>Không làm treo Benchmark tự động:</strong> Nhánh điều kiện <code>bypass_hitl=True</code> giải quyết gọn xung đột giữa chế độ tương tác UI và chạy tự động 28 ca thực nghiệm.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">6 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-notes="Điểm tinh tế ở đây là tách đôi starter_code và solution_code (trả lời phản biện số 4): Phiếu Cơ bản vẫn giữ sư phạm điền khuyết dấu gạch dưới ___ cho học sinh, còn AST và Sandbox quét trên solution_code hoàn chỉnh nên không bị SyntaxError giả. Class Profiler chạy tất định để tiết kiệm token và ổn định 100%.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 5 · Sư phạm</span>
+        <h2>Mô hình hóa Chuẩn Công văn 5512 &amp; Phân hóa 3 bậc Bloom</h2>
+        <p>Kết hợp Class Profiler tất định, Structured Prompt, Few-shot Bank và kỹ thuật tách đôi <code>starter_code</code> / <code>solution_code</code></p>
+      </div>
+      <div class="body">
+        <div class="grid-3">
+          <div class="pillar" style="background:var(--blue-light); border-top-color:var(--blue);">
+            <h3>Phiếu Cơ bản · Nhớ / Hiểu</h3>
+            <p><strong>NLa, NLc</strong> · Đọc hiểu code, bảng trace biến, điền khuyết 1–2 dòng (<code>___</code>). Có gợi ý &amp; ví dụ I/O cụ thể.</p>
+          </div>
+          <div class="pillar" style="background:var(--teal-light); border-top-color:var(--teal);">
+            <h3>Phiếu Đạt chuẩn · Vận dụng</h3>
+            <p><strong>NLc</strong> · Tự viết chương trình Python giải bài toán chuẩn SGK theo đặc tả Input/Output.</p>
+          </div>
+          <div class="pillar" style="background:var(--indigo-light); border-top-color:var(--indigo);">
+            <h3>Phiếu Nâng cao · Phân tích / Sáng tạo</h3>
+            <p><strong>NLc, NLd</strong> · Xử lý trường hợp biên (edge cases), tìm/sửa lỗi logic, tối ưu trong phạm vi bài.</p>
+          </div>
+        </div>
+        <div class="cols-2">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>Phương pháp thiết kế sư phạm (TV3)</div>
+            <ul class="list">
+              <li><strong>Class Profiler tất định (không gọi LLM):</strong> Ánh xạ tỷ lệ lớp + <code>scope_mode</code> (45p Lý thuyết / 45p Thực hành / 90p Trọn bài) → phân bổ phút động (tăng Hình thành KT nếu lớp yếu ≥45%, tăng Vận dụng nếu lớp khá ≥35%).</li>
+              <li><strong>Structured Prompt Phụ lục IV – CV 5512:</strong> Bắt buộc Phần I–III, tách rõ năng lực Tin học <code>NLa–NLc</code>, 4 hoạt động × 4 bước tường minh (Chuyển giao → Thực hiện → Báo cáo → Kết luận) + <code>SourceCitation</code>.</li>
+              <li><strong>Few-shot Bank (<code>worksheet_bank.json</code>):</strong> Mẫu 3 phiếu đã kiểm định AST + Sandbox để định hướng JSON &amp; phong cách ra đề.</li>
+              <li><strong>Tách <code>starter_code</code> vs <code>solution_code</code> + Revision Mode:</strong> <code>starter_code</code> in cho HS; <code>solution_code</code> (dùng <code>input()</code> rỗng) + <code>test_cases</code> để kiểm thử; Revision Mode chỉ sửa mục bị Critic chỉ ra.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao dùng các kỹ thuật này?</div>
+            <ul class="list teal">
+              <li><strong>Profiler tất định = 0 token, ổn định 100%:</strong> Toán phân bổ phút và ánh xạ Bloom mang tính quy tắc rõ ràng; chạy tất định vừa tiết kiệm API vừa nhất quán khi benchmark.</li>
+              <li><strong>Giải nghịch lý “điền khuyết <code>___</code> vs <code>ast.parse</code>”:</strong> Chạy AST lên bài điền khuyết nhóm Cơ bản sẽ gây <code>SyntaxError</code> giả → lặp vô hạn. Tách đôi giữ trọn sư phạm mà vẫn kiểm thử tự động 100%.</li>
+              <li><strong>Chuẩn hóa <code>input()</code> rỗng tránh sai lệch stdout:</strong> Nếu viết <code>input("Nhập n: ")</code>, chuỗi nhắc lọt vào stdout làm sai phép đối chiếu <code>expected_stdout</code> trong Sandbox.</li>
+              <li><strong>Revision Mode giúp hội tụ nhanh:</strong> Gửi kèm lỗi cụ thể theo dòng giúp LLM sửa đúng chỗ sai, giữ nguyên cấu trúc đã đạt chuẩn.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">7 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-notes="AST Syllabus Guard là 'Killer Feature' của hệ thống. Thay vì dùng regex dễ sai hoặc tin tưởng LLM tự kiểm tra, ta phân tích cây cú pháp Python qua 3 tầng (AST Nodes, Built-ins, Methods/Imports) theo cơ chế mở khóa tích lũy trong syllabus_rules.json, trả về chính xác tên phiếu, dòng lỗi và gợi ý sửa.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 6 · Guardrails</span>
+        <h2>Kiểm định Tĩnh 3 Tầng: AST Syllabus Guard</h2>
+        <p>Phân tích cây cú pháp trừu tượng Python (<code>ast</code>) theo cơ chế mở khóa tích lũy bài học trong <code>data/syllabus_rules.json</code></p>
+      </div>
+      <div class="body">
+        <div class="cols-asym">
+          <div class="stack">
+            <div class="tier-box" style="border-left-color:var(--blue); background:var(--blue-light);">
+              <h4>Tầng 1 · AST Nodes (Cấu trúc cú pháp)</h4>
+              <p>Kiểm soát <code>For, While, If, ListComp, Lambda, JoinedStr</code> (f-string), <code>Try, Slice [a:b]</code>… Mở khóa tích lũy theo bài: Bài 19 <code>if</code>, Bài 20 <code>for</code>, Bài 21 <code>while</code>, Bài 26 <code>def</code>.</p>
+            </div>
+            <div class="tier-box" style="border-left-color:var(--indigo); background:var(--indigo-light);">
+              <h4>Tầng 2 · Built-in Functions (Hàm dựng sẵn)</h4>
+              <p>Kiểm soát <code>print, input, int, float, range</code> (B20), <code>chr</code> (B21), <code>len</code> (B22), <code>abs/ord/divmod</code> (B26), <code>min</code> (B27), <code>sum</code> (B29). Cấm <code>max, sorted, enumerate, zip</code> vì không có trong B16–29.</p>
+            </div>
+            <div class="tier-box" style="border-left-color:var(--red); background:var(--red-light);">
+              <h4>Tầng 3 · Methods &amp; Imports (Phương thức &amp; Thư viện)</h4>
+              <p>Kiểm soát <code>.append()</code> (B22), <code>.insert/.remove/.clear</code> (B23), <code>.find/.split/.join</code> (B25), <code>.upper/.lower</code> (B27), <code>.title</code> (B28). Cấm toàn bộ <code>import</code> trong B16–29.</p>
+            </div>
+            <div class="code-banner">
+              Ví dụ Bài 20 (for): A = [x for x in range(5)]  →  THẺ ĐỎ (0.2ms)<br/>
+              "Phiếu Nâng cao – dòng 1: dùng ListComp vượt phạm vi Bài 20 — gợi ý dùng vòng for thuần."
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao dùng AST Guard thay vì chỉ nhắc LLM?</div>
+            <ul class="list teal" style="gap:10px;">
+              <li><strong>Prompt cấm vẫn thất bại theo xác suất:</strong> LLM học trên mã Python hiện đại nên có xu hướng tự nhiên dùng f-string, <code>ListComp</code>, <code>enumerate()</code> hay <code>.append()</code> dù prompt đã nhắc cấm.</li>
+              <li><strong>Chính xác 100% ở cấp ngữ pháp ngôn ngữ:</strong> Regex dễ bắt nhầm chú thích/chuỗi ký tự; Python <code>ast.parse()</code> hiểu đúng cây cú pháp, định vị chính xác số dòng (<code>lineno</code>) và phân biệt biến cục bộ với built-in.</li>
+              <li><strong>Phản hồi có thể hành động ngay (Actionable Feedback):</strong> Mỗi lỗi kèm tên phiếu, số dòng, bài mở khóa và gợi ý viết lại → <code>Detail Designer</code> sửa trúng ngay vòng kế tiếp.</li>
+              <li><strong>Phân tách Lỗi cứng vs Cảnh báo mềm:</strong> <code>elif, +=, pass</code> là cảnh báo mềm (không gây lặp vô ích nếu không bật <code>strict=True</code>).</li>
+              <li><strong>Tách quy tắc ra file JSON (<code>syllabus_rules.json</code>):</strong> Đối chiếu trực tiếp từ code thật trong SGK; đổi bộ sách/chương trình chỉ sửa JSON, không sửa code.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">8 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-notes="Tư tưởng Neuro-Symbolic AI: những tiêu chí có quy luật chặt chẽ (cú pháp, chạy test case, tổng số phút 45/90, đủ 4 bước CV 5512) phải để công cụ tất định kiểm tra để đạt độ tin cậy 100%; còn những tiêu chí ngữ nghĩa sư phạm (Faithfulness, độ phủ YCCĐ, chất lượng phân hóa) giao cho 1 lượt LLM Critic.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 7 · Kiểm định</span>
+        <h2>Code Sandbox Cô lập &amp; Pedagogy Critic (Neuro-Symbolic)</h2>
+        <p>Kết hợp xác minh thực thi tất định (Sandbox) với kiểm tra cấu trúc sư phạm và đánh giá ngữ nghĩa LLM 5 trục</p>
+      </div>
+      <div class="body">
+        <div class="cols-2">
+          <div class="stack">
+            <div class="card" style="flex:1;">
+              <div class="card-title"><span class="bar bar-blue"></span>Code Sandbox Verifier (<code>src/tools/code_sandbox.py</code>)</div>
+              <ul class="list">
+                <li><strong>Cô lập tiến trình (<code>subprocess</code>):</strong> Mỗi test case chạy trong 1 tiến trình Python riêng, thư mục tạm riêng, cờ <code>-S</code> (không nạp site-packages), <code>timeout = 2s</code>.</li>
+                <li><strong>Giới hạn tài nguyên &amp; chặn thao tác nguy hiểm:</strong> <code>RLIMIT_CPU</code>, <code>RLIMIT_FSIZE = 0</code>, giới hạn <code>stdout ≤ 256KB</code>; chặn 38 module hệ thống (<code>os, sys, subprocess, socket…</code>) và vô hiệu hóa <code>open/eval/exec</code>.</li>
+                <li><strong>Chuẩn hóa I/O tiếng Việt &amp; <code>input()</code>:</strong> Ép <code>PYTHONIOENCODING=utf-8</code> (<code>-X utf8</code>); ghi đè <code>input()</code> không in prompt ra stdout và cảnh báo nếu code dùng <code>input("...")</code>.</li>
+              </ul>
+            </div>
+            <div class="card indigo">
+              <div class="card-title"><span class="bar bar-indigo"></span>Pedagogy &amp; Grounding Critic (<code>src/agents/critic.py</code>)</div>
+              <ul class="list indigo">
+                <li><strong>Kiểm tra tất định:</strong> Tổng thời lượng = 45/90p, đủ 4 hoạt động × 4 bước CV 5512, kiểm tra trích dẫn &amp; đủ 3 bậc phiếu Bloom.</li>
+                <li><strong>1 lượt LLM Critic 5 trục:</strong> Chấm Faithfulness, Citation Precision, YCCĐ Coverage, Thời lượng, Phân hóa → tổng hợp thành <code>revision_instructions</code> 4 mục.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Vì sao kết hợp Sandbox + Tất định + LLM Critic?</div>
+            <ul class="list teal" style="gap:11px;">
+              <li><strong>AST đúng chưa chắc code chạy đúng:</strong> Code có thể hợp lệ cú pháp Bài 20 nhưng sai logic (lỗi biên <code>range(1, n)</code>, sai edge case <code>n = 0</code>). Sandbox chạy thật trên <code>test_cases</code> để xác minh hành vi 100%.</li>
+              <li><strong>An toàn khi thực thi code do LLM sinh:</strong> LLM có thể vô tình sinh vòng lặp vô hạn (<code>while True</code>) hoặc in vô tận; <code>timeout 2s</code> + <code>RLIMIT</code> + chặn module ngăn treo server API.</li>
+              <li><strong>Phân công đúng sở trường Neuro-Symbolic:</strong><br/>• <em>Symbolic (AST + Sandbox + Rule):</em> chính xác 100% cho cú pháp, runtime, tổng số phút, cấu trúc bảng.<br/>• <em>Neural (LLM Critic):</em> hiểu ngữ nghĩa tự nhiên cho Faithfulness (trung thực SGK), độ phủ YCCĐ và chất lượng phân hóa.</li>
+              <li><strong>Tối ưu chi phí vòng phản tỉnh:</strong> Mỗi vòng chỉ gọi đúng 1 lượt LLM Critic sau khi gom đủ kết quả tất định, hội tụ tối đa 3 vòng và xuất trực tiếp thẻ đỏ/xanh cho Live Trace.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">9 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-notes="Trả lời câu hỏi phản biện số 2 và số 5. Thêm cấu hình B3 (Multi-Agent nhưng tắt AST & Sandbox) giúp tách bạch hoàn toàn biến số và đo critic_miss_rate — chứng minh LLM tự soát vẫn sót lỗi code. Khung thực nghiệm đã code hoàn chỉnh trong eval/, cần chạy trên LLM thật để chốt số liệu cuối kỳ.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 8 · Thực nghiệm</span>
+        <h2>Thiết kế Ablation 4 Cấu hình, Human Eval &amp; Kiểm toán Số liệu</h2>
+        <p>Đánh giá khoa học, tách bạch đóng góp từng thành phần và chống thiên vị tự chấm (Self-Bias)</p>
+      </div>
+      <div class="body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:11%;">Cấu hình</th>
+              <th style="width:17%;">Kiến trúc sinh</th>
+              <th style="width:9%;">Hybrid RAG</th>
+              <th style="width:25%;">Cơ chế Critic trong vòng lặp</th>
+              <th style="width:19%;">Mục đích so sánh</th>
+              <th style="width:19%;">Chỉ số then chốt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="center"><strong>B1</strong></td><td>Single LLM (1 lượt)</td><td class="center">Không</td><td>Không</td><td>Đo mức nền Zero-shot</td><td>Out-of-Scope, Code Pass</td></tr>
+            <tr><td class="center"><strong>B2</strong></td><td>Single LLM (1 lượt)</td><td class="center">Có</td><td>Không</td><td>Đo đóng góp của Hybrid RAG</td><td>Faithfulness, Citation, YCCĐ</td></tr>
+            <tr class="hl-amber"><td class="center"><strong style="color:var(--amber);">B3</strong></td><td>Multi-Agent Graph</td><td class="center">Có</td><td>LLM Critic thuần + tất định phút/trích dẫn <strong>(TẮT AST &amp; Sandbox)</strong></td><td>Tách đóng góp Multi-Agent + tự soát LLM</td><td><code>critic_miss_rate</code> (LLM sót lỗi)</td></tr>
+            <tr class="hl-teal"><td class="center"><strong style="color:var(--teal);">B4 (Full)</strong></td><td>Multi-Agent Graph</td><td class="center">Có</td><td><strong>AST Guard + Code Sandbox</strong> + LLM Critic + tất định</td><td>Đo đóng góp thực của Neuro-Symbolic (B4 vs B3)</td><td>Out-of-Scope → 0%, Code Pass → 100%</td></tr>
+          </tbody>
+        </table>
+        <div class="cols-2">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>Vì sao thiết kế Ablation B1–B4 &amp; Khóa biến kiểm soát?</div>
+            <ul class="list">
+              <li><strong>Trả lời câu phản biện “nhờ Multi-Agent hay nhờ <code>ast.parse</code>?”:</strong> B3 và B4 chỉ khác đúng ở AST + Sandbox. Chỉ số <code>critic_miss_rate</code> đo tỷ lệ ca LLM Critic báo ĐẠT nhưng vẫn sót lỗi code → chứng minh giá trị Neuro-Symbolic.</li>
+              <li><strong>Công bằng tuyệt đối (Fair Comparison):</strong> Cả 4 cấu hình dùng cùng 1 base LLM, cùng prompt sinh &amp; mô tả phạm vi, <code>temperature=0</code>, <code>bypass_hitl=True</code> trên cùng 28 ca (14 bài × 2 hồ sơ lớp).</li>
+              <li><strong>Thước đo đồng nhất &amp; MLflow:</strong> Mọi cấu hình được chấm bằng cùng lớp <code>Evaluator</code> và log đủ 10+ chỉ số kèm Token Cost, Latency lên MLflow.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Chống Self-Bias &amp; Kiểm toán Số liệu 100%</div>
+            <ul class="list teal">
+              <li><strong>LLM-as-a-Judge độc lập + Human Eval chấm mù:</strong> Xuất 5–6 cặp giáo án ẩn danh nguồn sinh (B2 vs B4) gửi giáo viên/chuyên gia chấm theo rubric CV 5512 &amp; Bloom.</li>
+              <li><strong>Đo đồng thuận thống kê (Cohen’s κ &amp; Spearman ρ):</strong> Cài đặt sẵn trong <code>eval/run_benchmark.py</code> (không phụ thuộc sklearn/scipy) để kiểm chứng độ tin cậy của thang đo tự động.</li>
+              <li><strong>Kiểm toán tự động (<code>verify_report_metrics.py</code>):</strong> Quét trực tiếp bảng và thẻ <code>[[metric=value]]</code> trong báo cáo <code>.md/.docx</code> và slide <code>.pptx</code>, đối soát khớp 100% với log JSON/MLflow.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">10 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-notes="Ngoài lõi thuật toán NLP, kỹ nghệ hệ thống quyết định tính thực tiễn: SSE Live Trace tăng tính giải thích, lớp LLM trung lập tránh vendor lock-in và đếm token chuẩn, DOCX Exporter xuất đúng chuẩn hành chính tách đề HS và đáp án GV, còn Docker + CI pytest + Demo Cache giúp vận hành và bảo vệ an toàn.">
+      <div class="header">
+        <span class="pill pill-soft">Phương pháp 9 · Hệ thống</span>
+        <h2>Kiến trúc API Streaming, Xuất Word CV 5512 &amp; Kỹ nghệ Phần mềm</h2>
+        <p>Biến lõi nghiên cứu NLP thành ứng dụng thực tế minh bạch, dễ triển khai và bền vững khi bảo vệ</p>
+      </div>
+      <div class="body">
+        <div class="grid-2x2">
+          <div class="card">
+            <div class="card-title"><span class="bar bar-blue"></span>FastAPI + SSE Live Trace</div>
+            <ul class="list">
+              <li><strong>Phương pháp:</strong> Stream sự kiện thời gian thực (<code>node_start/end, critic, hitl_required, final</code>) qua <code>fetch() + ReadableStream</code>; UI hiển thị thẻ đỏ → thẻ xanh và Badge trích dẫn SGK.</li>
+              <li><strong>Vì sao dùng:</strong> Luồng Multi-Agent chạy nhiều bước mất vài chục giây; SSE tránh cảm giác treo và tăng tính giải thích (Explainability) khi giáo viên thấy rõ lỗi được tự sửa.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="bar bar-indigo"></span>Lớp LLM Trung lập &amp; UsageTracker</div>
+            <ul class="list indigo">
+              <li><strong>Phương pháp:</strong> Giao thức <code>LLMClient + LangChainLLM</code> (<code>src/utils/llm.py</code>) hỗ trợ Gemini, Groq, Ollama qua biến môi trường <code>LLM_PROVIDER/LLM_MODEL</code> + <code>UsageTracker</code> đếm token.</li>
+              <li><strong>Vì sao dùng:</strong> Không bị khóa vào 1 nhà cung cấp (vendor lock-in), dễ dùng model rẻ khi debug và đo chính xác Token Cost / Latency cho từng cấu hình benchmark.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="card-title"><span class="bar bar-teal"></span>Xuất DOCX Chuẩn Hành chính 5512</div>
+            <ul class="list teal">
+              <li><strong>Phương pháp:</strong> <code>python-docx</code> render đúng Phụ lục IV (Times New Roman 13pt, bảng 2 cột 4 bước, khung code Consolas 11pt nền xám), tách Phụ lục Phiếu HS và Đáp án GV.</li>
+              <li><strong>Vì sao dùng:</strong> Giáo viên THPT cần file Word in/chỉnh sửa nộp tổ chuyên môn ngay; tách đề &amp; đáp án tránh lộ <code>solution_code</code> khi phát phiếu cho học sinh.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <div class="card-title"><span class="bar bar-amber"></span>Docker, CI pytest &amp; Demo Cache</div>
+            <ul class="list amber">
+              <li><strong>Phương pháp:</strong> <code>Dockerfile + docker-compose</code> (kèm profile <code>eval</code> cho MLflow), GitHub Actions chạy <code>pytest</code> trên PR, và cơ chế ghi/phát lại phiên thật (<code>demo_cache</code>).</li>
+              <li><strong>Vì sao dùng:</strong> Tái lập môi trường 1 lệnh, phát hiện lỗi hồi quy khi 5 người merge code, và có phương án dự phòng 0% rủi ro mất mạng/rate-limit lúc bảo vệ.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">11 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-notes="Kết luận: Tóm gọn 6 thách thức đi kèm 6 phương pháp lựa chọn và lý do đằng sau mỗi quyết định kỹ thuật. Giá trị cốt lõi của dự án nằm ở việc phối hợp đúng chỗ giữa sức mạnh ngôn ngữ của LLM (Neural) và độ chính xác tuyệt đối của các công cụ tất định (Symbolic + HITL).">
+      <div class="header">
+        <span class="pill pill-soft">Tổng kết</span>
+        <h2>Ma trận Tổng hợp: Thách thức → Phương pháp → Giá trị Cốt lõi</h2>
+        <p>Sự phối hợp chặt chẽ giữa dữ liệu sạch, truy hồi có kiểm soát, điều phối đa tác tử và kiểm định Neuro-Symbolic</p>
+      </div>
+      <div class="body" style="justify-content:space-between;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:21%;">Thách thức cốt lõi</th>
+              <th style="width:27%;">Phương pháp đã chọn</th>
+              <th style="width:30%;">Lý do lựa chọn (Why)</th>
+              <th style="width:22%;">Giá trị / Kiểm chứng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>PDF SGK lỗi font, hỏng code</strong></td><td style="color:var(--blue);font-weight:700;">Khôi phục /ToUnicode + tách ligature + Corpus 3 nguồn</td><td>Parser thường ra chữ rác; bảo toàn thụt lề Python &amp; số trang in</td><td style="color:var(--teal);font-weight:700;">860 chunks sạch, trích dẫn khớp trang sách</td></tr>
+            <tr><td><strong>Ảo giác &amp; lọt kiến thức bài sau</strong></td><td style="color:var(--blue);font-weight:700;">VN-BM25 (pyvi) + Dense + RRF + lọc <code>bai_so &lt;= k</code> + Rewriter</td><td>Kế thừa bài trước nhưng cấm bài chưa học; bắt đúng từ ghép VN</td><td style="color:var(--teal);font-weight:700;">0% lọt bài sau; Hit@5 = 97.8% (SGK)</td></tr>
+            <tr><td><strong>Quá tải prompt &amp; tốn token HITL</strong></td><td style="color:var(--blue);font-weight:700;">LangGraph 6 node + tách Outline trước HITL + Pydantic</td><td>Chia trách nhiệm, sửa khung trước khi sinh chi tiết, không treo eval</td><td style="color:var(--teal);font-weight:700;">Dừng/resume mượt; CI pytest pass</td></tr>
+            <tr><td><strong>Phiếu Cơ bản gây SyntaxError giả</strong></td><td style="color:var(--blue);font-weight:700;">Profiler tất định + tách <code>starter_code</code> &amp; <code>solution_code</code></td><td>Giữ bài điền khuyết <code>___</code> cho HS nhưng kiểm thử trên code đầy đủ</td><td style="color:var(--teal);font-weight:700;">Khớp 45p/90p, chuẩn 4 bước CV 5512</td></tr>
+            <tr><td><strong>LLM tự sửa vẫn sót lỗi code</strong></td><td style="color:var(--blue);font-weight:700;">Neuro-Symbolic: AST 3 tầng + Sandbox 2s + LLM Critic</td><td>Symbolic chính xác 100% cú pháp/runtime; Neural đánh giá sư phạm</td><td style="color:var(--teal);font-weight:700;">Bắt lỗi theo dòng, tự sửa ≤ 3 vòng</td></tr>
+            <tr><td><strong>Khó chứng minh đóng góp &amp; sai số</strong></td><td style="color:var(--blue);font-weight:700;">Ablation B1–B4 + Human Eval (κ/ρ) + <code>verify_report_metrics</code></td><td>Tách riêng đóng góp AST/Sandbox (B3 vs B4), chống self-bias</td><td style="color:var(--teal);font-weight:700;">Đánh giá minh bạch, 0% lệch log</td></tr>
+          </tbody>
+        </table>
+        <div class="takeaway">
+          <div class="tk-label">THÔNG ĐIỆP CỐT LÕI (KEY TAKEAWAY)</div>
+          <p>Sự kết hợp giữa <strong>Agentic Hybrid RAG</strong> + <strong>LangGraph HITL</strong> + <strong>Kiểm định Neuro-Symbolic (AST 3 tầng &amp; Sandbox)</strong> biến LLM từ công cụ sinh văn bản dễ ảo giác thành trợ lý thiết kế giáo án Tin học 10 chính xác, giải thích được và dùng ngay trên lớp.</p>
+        </div>
+      </div>
+      <div class="footer"><span>Multi-Agent Thiết kế Giáo án Tin học 10 (Chủ đề F, Bài 16–29) · Phương pháp &amp; Lý do lựa chọn</span><span class="page-num">12 / 12</span></div>
+    </section>
+
+  </div>
+
+  <div class="notes-drawer" id="notesDrawer">
+    <strong>Ghi chú thuyết trình (Speaker Notes):</strong> <span id="notesText"></span>
+  </div>
+
+  <div class="controls">
+    <div>Phím tắt: <code>←</code> / <code>→</code> chuyển slide · <code>N</code> ghi chú · <code>F</code> toàn màn hình · <code>Cmd/Ctrl+P</code> xuất PDF 16:9</div>
+    <div class="btn-group">
+      <button id="prevBtn">← Trước</button>
+      <span id="counter" style="min-width:60px;text-align:center;font-weight:700;">1 / 12</span>
+      <button id="nextBtn" class="primary">Tiếp →</button>
+      <button id="notesBtn">Ghi chú (N)</button>
+      <button id="fsBtn">Toàn màn hình (F)</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesText = document.getElementById('notesText');
+    const stageWrap = document.getElementById('stageWrap');
+    let cur = 0;
+
+    function fit() {
+      const availW = stageWrap.clientWidth - 28;
+      const availH = stageWrap.clientHeight - 28;
+      const scale = Math.min(availW / 1280, availH / 720, 1.35);
+      slides.forEach(s => { s.style.transform = `scale(${scale})`; });
+    }
+
+    function show(idx) {
+      cur = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+      counter.textContent = `${cur + 1} / ${slides.length}`;
+      notesText.textContent = slides[cur].dataset.notes || '';
+    }
+
+    document.getElementById('prevBtn').onclick = () => show(cur - 1);
+    document.getElementById('nextBtn').onclick = () => show(cur + 1);
+    document.getElementById('notesBtn').onclick = () => notesDrawer.classList.toggle('show');
+    document.getElementById('fsBtn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+      else if (e.key === 'n' || e.key === 'N') notesDrawer.classList.toggle('show');
+      else if (e.key === 'f' || e.key === 'F') document.getElementById('fsBtn').click();
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1);
+    });
+
+    window.addEventListener('resize', fit);
+    fit();
+    show(0);
+  </script>
+</body>
+</html>

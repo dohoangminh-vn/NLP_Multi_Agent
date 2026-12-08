@@ -193,11 +193,33 @@
         <div class="tabs" role="tablist" id="plan-tabs" aria-label="Nội dung giáo án"></div>
         <div id="plan-panels"></div>
       </section>
+
+      <!-- Trợ lý chat: hỏi đáp SGK + sửa giáo án -->
+      <section class="panel" id="chat-section" aria-labelledby="chat-title">
+        <div class="panel__head panel__head--wrap">
+          <div>
+            <h2 class="panel__title" id="chat-title">Trợ lý giáo án</h2>
+            <p class="panel__meta" id="chat-context">Hỏi kiến thức trong SGK, SBT và Chương trình 2018.</p>
+          </div>
+          <span id="chat-mode" class="chip chip--muted">—</span>
+        </div>
+        <div id="chat-log" class="chat-log" aria-live="polite">
+          <p class="chat-empty" id="chat-empty">Hỏi về kiến thức của bài đang chọn (chỉ dùng nội dung các bài đã học), hoặc sau khi có giáo án thì yêu cầu sửa, ví dụ “tăng Luyện tập lên 25 phút”.</p>
+        </div>
+        <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
+        <form id="chat-form" class="chat-form" novalidate>
+          <textarea id="chat-input" class="input textarea chat-input" rows="2" maxlength="2000"
+            aria-label="Tin nhắn cho trợ lý"
+            placeholder="Hỏi kiến thức, hoặc yêu cầu sửa giáo án… (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+          <button type="submit" class="btn btn--primary" id="chat-send">Gửi</button>
+        </form>
+      </section>
     </div>
   </main>
 
   <footer class="footer">Giao diện giáo viên · Dữ liệu từ máy chủ được hiển thị dạng văn bản thuần (không thực thi HTML).</footer>
 
   <script src="app.js" defer></script>
+  <script src="chat.js" defer></script>
 </body>
 </html>
