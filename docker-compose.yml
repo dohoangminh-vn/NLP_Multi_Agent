@@ -17,6 +17,7 @@ services:
       RAG_CORPUS: ${RAG_CORPUS:-tv2}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
     volumes:
+      - ./frontend:/app/frontend:ro
       - ./eval/results:/app/eval/results
       - ./tests/mocks/demo_cache:/app/tests/mocks/demo_cache
 

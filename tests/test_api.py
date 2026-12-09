@@ -162,6 +162,7 @@ def test_export_docx_real_and_mock():
 @pytest.mark.skipif(shutil.which("node") is None, reason="Cần Node.js để kiểm thử hàm thuần frontend/app.js")
 def test_frontend_pure_js_helpers():
     app_js = (ROOT / "frontend" / "app.js").as_posix()
+    chat_js = (ROOT / "frontend" / "chat.js").as_posix()
     script = f"""
 const assert = require('node:assert/strict');
 const {{
@@ -171,6 +172,10 @@ const {{
   parseJSONSafe,
   parseFencedBlocks,
 }} = require({json.dumps(app_js)});
+const {{
+  normalizeChatMarkdown,
+  tokenizeInline,
+}} = require({json.dumps(chat_js)});
 
 // 1. rebalanceRatios luôn bảo toàn tổng 100%
 for (const [k, v] of [['basic', 0], ['basic', 100], ['standard', 47], ['advanced', 73]]) {{
@@ -203,6 +208,17 @@ assert.equal(blocks[1].type, 'code');
 assert.equal(blocks[1].lang, 'python');
 assert.ok(blocks[1].content.includes('    if i % 2 == 0:\\n        print(i)'));
 assert.equal(blocks[2].type, 'text');
+
+// 4. normalizeChatMarkdown & tokenizeInline cho khung chat hội thoại
+const chatRaw = 'Dựa trên tài liệu gồm có: 1. **Ý nghĩa của `range()`**: Tạo dãy số [1]. 2. **Chức năng**: - Biết dùng `for` [2]. - Đếm số nhỏ hơn $n$.';
+const normChat = normalizeChatMarkdown(chatRaw);
+assert.ok(normChat.includes('\\n1. **Ý nghĩa'));
+assert.ok(normChat.includes('\\n- Biết dùng'));
+const toks = tokenizeInline('Hàm `range(n)` có **3 dạng** với $n$ [1]');
+assert.ok(toks.some((t) => t.type === 'code' && t.value === 'range(n)'));
+assert.ok(toks.some((t) => t.type === 'bold'));
+assert.ok(toks.some((t) => t.type === 'math' && t.value === 'n'));
+assert.ok(toks.some((t) => t.type === 'cite' && t.index === 1));
 """
     proc = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr or proc.stdout
