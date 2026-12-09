@@ -1,0 +1,1 @@
+Ứng dụng multi-agent để hỗ trợ giáo viên thiết kế hoạt động giảng dạy theo sát đề cương và giáo trình được tối ưu theo trình độ phân hóa của lớp học

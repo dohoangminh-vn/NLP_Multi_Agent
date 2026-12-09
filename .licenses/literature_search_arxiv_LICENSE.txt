@@ -1,0 +1,2 @@
+Users are responsible for checking the arXiv API Terms of Use at https://info.arxiv.org/help/api/index.html and always checking the license of each paper retrieved for any restrictions.
+Timestamp: 2026-12-09T16:21:00+07:00
