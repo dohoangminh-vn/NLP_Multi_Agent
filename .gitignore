@@ -5,3 +5,4 @@ __pycache__/
 mlruns/
 data/raw_pdfs/*_unicode.pdf
 data/checkpoints.sqlite
+.env

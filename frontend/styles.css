@@ -569,3 +569,32 @@ p { margin: 0; }
   margin: 0; font-family: var(--mono); font-size: 12.5px;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
+
+/* ------------------------------------------------------------------ *
+ * Trợ lý chat (chat.js)
+ * ------------------------------------------------------------------ */
+.chat-log { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto;
+  padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.chat-empty { color: var(--text-3); font-size: 13.5px; margin: 4px 2px; }
+.msg { max-width: 88%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface); display: grid; gap: 8px; min-width: 0; }
+.msg--user { align-self: flex-end; background: var(--primary-soft); border-color: #c7d7fe; }
+.msg--bot { align-self: flex-start; }
+.msg--warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.msg--ok { border-color: var(--ok-border); }
+.msg--pending { color: var(--text-3); font-style: italic; }
+.msg__text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
+.msg__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.msg__changes { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.chat-cite { cursor: pointer; }
+.chat-quote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--border-strong); background: var(--surface-2);
+  font-size: 13px; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chat-suggest button { font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--primary); }
+.chat-suggest button:hover { background: var(--primary-soft); border-color: var(--primary); }
+.chat-suggest button:focus-visible, .chat-cite:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.chat-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.chat-input { min-height: 52px; }
+@media (max-width: 560px) { .chat-form { grid-template-columns: 1fr; } .msg { max-width: 100%; } }
+

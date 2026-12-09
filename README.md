@@ -44,13 +44,14 @@ multi-agent-cs-lesson-planner/
 │   │   ├── profiler.py            # (TV3) Node phân tích lớp (45p/90p) & ma trận Bloom
 │   │   ├── outline_planner.py     # (TV3) Node sinh khung 4 hoạt động phục vụ HITL
 │   │   ├── detail_designer.py     # (TV3) Node sinh chi tiết 5512 + 3 phiếu + Revision Mode
-│   │   └── critic.py              # (TV4) Node kiểm định tổng hợp (AST + Sandbox + kiểm tra tất định + LLM Critic)
+│   │   ├── critic.py              # (TV4) Node kiểm định tổng hợp (AST + Sandbox + kiểm tra tất định + LLM Critic)
+│   │   └── chatbot.py             # Trợ lý chat: hỏi đáp SGK có trích dẫn + sửa giáo án (kiểm định lại sau mỗi lần sửa)
 │   ├── graph/workflow.py          # (TV1) StateGraph 6 node, HITL Checkpointer, Reflection Loop
 │   ├── utils/
 │   │   ├── docx_exporter.py       # (TV3) Xuất file Word theo Phụ lục IV – CV 5512
 │   │   └── llm.py                 # Lớp LLM trung lập provider + đếm token (dùng chung)
 │   └── api/main.py                # (TV5) FastAPI SSE, HITL resume, xuất DOCX, ghi/phát cache demo
-├── frontend/                      # (TV5) Web UI (Slider 100%, Live Trace, Citations, HITL)
+├── frontend/                      # (TV5) Web UI (Slider 100%, Live Trace, Citations, HITL) + chat.js (khung trợ lý)
 ├── eval/
 │   ├── retrieval_queries.json     # (TV2) 45 truy vấn chuẩn (nhãn trang suy từ cụm từ SGK)
 │   ├── retrieval_eval.py          # (TV2) Recall@5, Hit@5, MRR; --build-queries
@@ -118,6 +119,7 @@ Base URL: `http://localhost:8000`. Mọi payload là JSON UTF-8, theo đúng mod
 | GET | `/api/lesson/{thread_id}/export` | – | File `.docx` (CV 5512); `thread_id=mock-bai20` xuất giáo án của demo mock |
 | GET | `/api/demo/stream?speed=1&scenario=` | – | **SSE** phát lại mock Bài 20, hoặc cache `tests/mocks/demo_cache/<scenario>.json` |
 | GET | `/api/demo/list` | – | Danh sách cache demo đã ghi |
+| POST | `/api/chat` | `{"message", "target_bai"?, "thread_id"?, "history"?}` | `{"intent": "qa"|"edit", "answer", "mode", "ok", "citations", "changes", "plan", "critic_report", "verification"}`. Hỏi đáp luôn dùng được (chỉ bài ≤ k); sửa giáo án chỉ khi phiên đã xong, và chỉ được áp dụng (lưu vào state, có trong file Word) khi qua kiểm định |
 
 `status` ∈ `running | waiting_hitl | done | error`.
 

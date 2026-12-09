@@ -25,14 +25,16 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any, AsyncIterator, Iterator, Optional, Tuple
+from typing import Any, AsyncIterator, Iterator, List, Literal, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
 
+from pydantic import BaseModel, Field
+
+from src.agents.chatbot import LessonChatbot, classify_intent_rules
 from src.graph.workflow import NODE_LABELS, build_graph, sqlite_checkpointer, thread_config
 from src.schemas import LessonOutline, LessonPlan5512, LessonRequest
 from src.tools.ast_guard import ROOT, SyllabusRules
@@ -95,7 +97,7 @@ def _parse_cors_origins() -> list[str]:
 
 LLM, LLM_NAME = _make_llm()
 GRAPH = build_graph(llm=LLM, checkpointer=_make_checkpointer())
-
+CHATBOT = LessonChatbot(llm=LLM)
 app = FastAPI(title="Multi-Agent Giáo án Tin học 10", version="1.0")
 app.add_middleware(
     CORSMiddleware,
@@ -109,6 +111,18 @@ app.add_middleware(
 class ResumeBody(BaseModel):
     thread_id: str
     outline: LessonOutline
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field("", max_length=4000)
+
+
+class ChatBody(BaseModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    target_bai: Optional[int] = Field(None, ge=16, le=29)
+    thread_id: Optional[str] = None
+    history: List[ChatTurn] = Field(default_factory=list, max_length=20)
 
 
 # ---------------------------------------------------------------------------
@@ -504,6 +518,38 @@ def resume(body: ResumeBody) -> StreamingResponse:
     clean_outline = _validate_resume_outline(body.outline, target)
     GRAPH.update_state(cfg, {"outline": clean_outline})
     return _stream_response(_run_graph_stream(body.thread_id, None))
+
+
+@app.post("/api/chat")
+def chat(body: ChatBody):
+    """Trợ lý chat: hỏi đáp SGK (luôn được) + sửa giáo án (khi phiên đã có giáo án hoàn chỉnh)."""
+    bai, request, plan, chunks = body.target_bai, None, None, []
+    cfg = thread_config(body.thread_id) if body.thread_id else None
+    blocked = ""
+    if body.thread_id == MOCK_THREAD:
+        bai = bai or 20
+        blocked = "Phiên demo (mock) không sửa được giáo án. Hãy chạy một phiên thật rồi yêu cầu sửa."
+    elif body.thread_id:
+        snap = GRAPH.get_state(cfg)
+        if not snap.values:
+            raise HTTPException(404, "Không tìm thấy thread_id")
+        request = snap.values["request"]
+        bai = request.target_bai
+        if not snap.next and snap.values.get("draft_plan") is not None:
+            plan = snap.values["draft_plan"]
+            chunks = list(snap.values.get("retrieved_chunks") or [])
+        else:
+            blocked = "Giáo án chưa sinh xong (đang chạy hoặc chờ duyệt khung), nên chưa sửa được. Câu hỏi kiến thức vẫn trả lời được."
+    if bai is None:
+        raise HTTPException(422, "Cần target_bai (16–29) hoặc thread_id")
+    if blocked and classify_intent_rules(body.message) == "edit":
+        return {"intent": "edit", "answer": blocked, "mode": CHATBOT.mode, "ok": False, "citations": [], "changes": [],
+                "plan": None, "critic_report": None, "verification": [], "thread_id": body.thread_id, "target_bai": bai}
+    history = [t.model_dump() for t in body.history]
+    reply = CHATBOT.respond(body.message, bai, history, request if plan is not None else None, plan, chunks)
+    if reply.intent == "edit" and reply.plan is not None:
+        GRAPH.update_state(cfg, {"draft_plan": reply.plan, "critic_report": reply.critic_report}, as_node="export")
+    return {**reply.to_dict(), "thread_id": body.thread_id, "target_bai": bai}
 
 
 @app.get("/api/lesson/{thread_id}")

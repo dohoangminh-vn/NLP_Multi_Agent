@@ -8,8 +8,8 @@ Hệ thống giúp giáo viên Tin học soạn một kế hoạch bài dạy ch
 
 Tài liệu này dành cho hai nhóm người đọc:
 
-- **Giáo viên** (mục 2–6): khởi chạy hệ thống, soạn giáo án, duyệt khung, tải file Word.
-- **Nhóm nghiên cứu** (mục 7): đo chất lượng truy hồi, chạy thực nghiệm Ablation B1–B4, Human Eval và kiểm toán số liệu.
+- **Giáo viên** (mục 2–7): khởi chạy hệ thống, soạn giáo án, duyệt khung, tải file Word, hỏi đáp và sửa giáo án qua trợ lý chat.
+- **Nhóm nghiên cứu** (mục 8): đo chất lượng truy hồi, chạy thực nghiệm Ablation B1–B4, Human Eval và kiểm toán số liệu.
 
 Kết quả của một lần soạn gồm:
 
@@ -157,7 +157,37 @@ File có tên dạng `KHBD_Bai20_45m_practice.docx`, trình bày theo Phụ lụ
 
 Thầy/cô nên đọc lại và chỉnh sửa file Word trước khi dùng, nhất là phần tổ chức hoạt động cho phù hợp lớp mình.
 
-## 6. Demo khi không có mạng hoặc LLM
+## 6. Trợ lý chat: hỏi đáp và sửa giáo án
+
+Khung **Trợ lý giáo án** nằm dưới khung Giáo án và làm hai việc: trả lời câu hỏi kiến thức, và sửa giáo án vừa sinh. Trợ lý tự nhận biết tin nhắn là câu hỏi hay yêu cầu sửa. Gõ tin nhắn rồi nhấn **Enter** để gửi (**Shift+Enter** để xuống dòng), hoặc bấm một gợi ý có sẵn.
+
+### Hỏi đáp kiến thức
+
+Hỏi được bất cứ lúc nào, kể cả khi chưa soạn giáo án, ví dụ *“Lệnh range(n) trả lại những giá trị nào?”* hay *“Học sinh hay mắc lỗi gì ở bài này?”*.
+
+- Trợ lý chỉ dùng nội dung từ Bài 16 đến bài đang chọn, không lấy kiến thức của bài chưa học.
+- Câu trả lời kèm badge nguồn như `📖 SGK, Bài 20, tr.105` hoặc `📖 SBT, Bài 20, tr.42`; bấm badge để xem đoạn trích gốc.
+- Chưa cấu hình LLM (nhãn *Offline* ở góc khung): trợ lý trả về các đoạn trích liên quan nhất, chưa viết thành câu trả lời hoàn chỉnh.
+
+### Sửa giáo án
+
+Dùng được khi phiên đã soạn xong giáo án (có thẻ xanh). Ví dụ:
+
+| Yêu cầu | Kết quả | Cần LLM? |
+| --- | --- | --- |
+| `tăng Luyện tập lên 25 phút` | Luyện tập = 25 phút, các hoạt động khác tự giảm theo tỉ lệ, tổng vẫn 45 | Không |
+| `giảm Khởi động 2 phút`, `đổi Vận dụng thành 6 phút` | Đổi số phút tương tự | Không |
+| `Làm phiếu Nâng cao khó hơn`, `Sửa phiếu Cơ bản thành bài đếm số chẵn` | Sửa nội dung, đề, lời giải và test của phiếu | Có |
+
+Sau mỗi lần sửa, hệ thống chạy lại toàn bộ kiểm định AST Guard + Sandbox + Critic:
+
+- **Đạt:** khung Giáo án phía trên được vẽ lại, danh sách thay đổi hiện trong khung chat, và **file Word tải về đã gồm bản sửa**.
+- **Không đạt:** giáo án hiện tại **được giữ nguyên**; trợ lý liệt kê lỗi chính để thầy/cô diễn đạt lại yêu cầu. Với yêu cầu sửa nội dung, hệ thống tự sửa thêm 1 vòng trước khi kết luận.
+- Mỗi hoạt động giữ tối thiểu 3 phút. Yêu cầu không thực hiện được (ví dụ Luyện tập 44/45 phút) sẽ bị từ chối kèm lý do.
+
+Phiên demo (mock) và phiên đang chờ duyệt khung chỉ hỏi đáp được, chưa sửa được giáo án.
+
+## 7. Demo khi không có mạng hoặc LLM
 
 Nút **Demo offline (mock)** phát lại một phiên mẫu Bài 20 mà không cần LLM hay Internet. Đây là dữ liệu ghi sẵn để minh hoạ, không phải kết quả AI soạn.
 
@@ -184,7 +214,7 @@ Phiên được lưu vào `tests/mocks/demo_cache/bai20_real.json`. Lệnh in s�
 
 Phát lại qua địa chỉ `http://localhost:8000/api/demo/stream?scenario=bai20_real`; danh sách phiên đã ghi ở `/api/demo/list`. Hiện nút **Demo offline (mock)** trên giao diện chỉ phát kịch bản mẫu, chưa có ô chọn phiên đã ghi.
 
-## 7. Dành cho nhóm nghiên cứu: chạy đánh giá
+## 8. Dành cho nhóm nghiên cứu: chạy đánh giá
 
 Mọi lệnh chạy từ thư mục gốc dự án và ghi kết quả vào `eval/results/`. File JSON trong đó là nguồn sự thật cho mọi con số trong báo cáo.
 
@@ -218,7 +248,7 @@ Cả 4 cấu hình phải chạy cùng một mô hình, `temperature=0`, cùng `
 
 Script tự đọc bảng có cột đầu là `B1`…`B4` trong file `.md`, `.docx`, `.pptx`. Con số nằm ngoài bảng thì đánh dấu theo dạng `[[B4.code_pass_rate=100%]]`. Script trả mã 0 khi mọi con số khớp, mã 1 khi có sai lệch.
 
-## 8. Xử lý sự cố
+## 9. Xử lý sự cố
 
 Phần lớn sự cố do máy chủ chưa chạy hoặc số liệu nhập chưa hợp lệ. Xem nhật ký bằng `docker compose logs -f app` để biết lỗi cụ thể.
 
@@ -231,13 +261,13 @@ Phần lớn sự cố do máy chủ chưa chạy hoặc số liệu nhập chư
 | Nút **Xác nhận & Sinh chi tiết** bị khoá | Tổng phút khác 45/90, hoặc có ô phút không phải số nguyên dương | Cân đối lại phút theo thông báo thiếu/vượt |
 | Đã đặt biến LLM mà nhãn vẫn ghi `offline` | `LLM_MODEL` trống, hoặc chưa build lại container | Kiểm tra biến, chạy `docker compose up --build -d app` |
 | Container không khởi động sau khi bật LLM | Thiếu gói `langchain-<nhà cung cấp>` | Bỏ dấu `#` ở dòng tương ứng trong `requirements.txt`, build lại |
-| Live Trace báo lỗi hoặc *Kết thúc bất thường* | Mạng chập chờn, hoặc LLM giới hạn lượt gọi | Chạy lại sau vài phút; khi cần trình diễn thì dùng mục 6 |
+| Live Trace báo lỗi hoặc *Kết thúc bất thường* | Mạng chập chờn, hoặc LLM giới hạn lượt gọi | Chạy lại sau vài phút; khi cần trình diễn thì dùng mục 7 |
 | Trạng thái *Hoàn tất (còn lỗi)* | Sau 3 vòng tự sửa vẫn còn lỗi | Đọc danh sách lỗi, sửa khung ở mục 4 rồi soạn lại, hoặc sửa tay trong file Word |
 | Số trang trích dẫn lệch 1 so với trình xem PDF | Hệ thống dùng trang in trên sách, còn trình xem PDF đếm từ bìa | Tra theo số trang in ở chân trang sách (trang PDF = trang in + 1) |
 | `python -m src.rag.ingest` báo thiếu file PDF | Chưa có `data/raw_pdfs/sgk-tin-hoc-10-kntt.pdf` | `git pull` để lấy đủ dữ liệu |
 | Sửa code mà giao diện không đổi | Container vẫn chạy image cũ | `docker compose up --build -d app`, rồi tải lại trang |
 
-## 9. Giới hạn và câu hỏi thường gặp
+## 10. Giới hạn và câu hỏi thường gặp
 
 Hệ thống là bản thử nghiệm chạy trên máy cá nhân. Giáo viên cần đọc lại giáo án trước khi dùng.
 
@@ -245,11 +275,11 @@ Hệ thống là bản thử nghiệm chạy trên máy cá nhân. Giáo viên c
 
 - Chỉ hỗ trợ Chủ đề F, Bài 16–29, Tin học 10 bộ Kết nối tri thức.
 - Phiên soạn chỉ lưu trong bộ nhớ máy chủ: khởi động lại là mất. Hãy tải file Word trước khi tắt.
-- Chưa sửa được giáo án trực tiếp trên web sau khi sinh; hãy sửa trong file Word.
+- Sau khi sinh, giáo án chỉ sửa được trên web qua trợ lý chat (mục 6). Khi chưa cấu hình LLM, trợ lý chỉ sửa được số phút; các thay đổi khác hãy sửa trong file Word.
 - Chế độ offline không soạn riêng cho lớp, và không dùng để báo cáo số liệu thực nghiệm.
 - Sandbox chạy code trên máy chủ để phát hiện lỗi vô ý, không phải hàng rào chống mã độc. Không mở hệ thống ra Internet công khai.
 - Quy ước cú pháp theo từng bài (`data/syllabus_rules.json`) và YCCĐ (`data/yccd_taxonomy.json`) do nhóm đối chiếu từ SGK và Thông tư 32. Cần giáo viên bộ môn xác nhận lại với sách giáo viên.
-- Chưa có số liệu Ablation B1–B4: cần chạy bằng LLM thật (mục 7).
+- Chưa có số liệu Ablation B1–B4: cần chạy bằng LLM thật (mục 8).
 
 ### Câu hỏi thường gặp
 
