@@ -5,9 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trợ lý Soạn Giáo án Tin học 10</title>
   <meta name="description" content="Hệ thống đa tác tử hỗ trợ giáo viên soạn giáo án Tin học 10 (KNTT) chuẩn Công văn 5512, có kiểm định AST + Sandbox và duyệt khung (HITL).">
-  <link rel="stylesheet" href="styles.css?v=20261209b">
+  <link rel="stylesheet" href="styles.css?v=20261216a">
 </head>
 <body>
+  <!-- ============ CỔNG ĐĂNG NHẬP / ĐĂNG KÝ GIẢNG VIÊN ============ -->
+  <div class="auth-overlay" id="teacher-auth-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-card panel">
+      <div class="auth-card__brand">
+        <div class="brand__logo auth-card__logo" aria-hidden="true">GA</div>
+        <div>
+          <h2 class="auth-card__title" id="auth-modal-title">Đăng nhập Giảng viên</h2>
+          <p class="auth-card__sub">Không gian làm việc độc lập cho giáo án, trợ lý AI, danh sách lớp và bảng điểm.</p>
+        </div>
+      </div>
+
+      <div class="auth-segmented" role="tablist" aria-label="Chế độ xác thực">
+        <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-login" aria-selected="true">Đăng nhập</button>
+        <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-register" aria-selected="false">Đăng ký giảng viên</button>
+      </div>
+
+      <form id="teacher-login-form" class="form auth-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="auth-login-user">Tên đăng nhập</label>
+          <input type="text" id="auth-login-user" class="input" autocomplete="username" placeholder="Nhập tên đăng nhập (VD: admin)" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="auth-login-pass">Mật khẩu</label>
+          <div class="pwd-field">
+            <input type="password" id="auth-login-pass" class="input pwd-field__input" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="auth-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+        <div class="auth-error-box" id="auth-login-error" role="alert" hidden></div>
+        <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-login-submit">Đăng nhập</button>
+        <p class="field__note auth-hint">Sinh viên làm bài tập? <a href="student.html">Mở Cổng sinh viên</a></p>
+      </form>
+
+      <form id="teacher-register-form" class="form auth-form" novalidate hidden>
+        <div class="field">
+          <label class="field__label" for="auth-reg-user">Tên đăng nhập</label>
+          <input type="text" id="auth-reg-user" class="input" autocomplete="username" placeholder="Chữ thường, số, dấu . _ - (3–64 ký tự)" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="auth-reg-name">Họ và tên giảng viên</label>
+          <input type="text" id="auth-reg-name" class="input" autocomplete="name" placeholder="VD: Nguyễn Văn A" required>
+        </div>
+        <div class="auth-pwd-grid">
+          <div class="field">
+            <label class="field__label" for="auth-reg-pass">Mật khẩu</label>
+            <div class="pwd-field">
+              <input type="password" id="auth-reg-pass" class="input pwd-field__input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+              <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="auth-reg-pass2">Nhập lại mật khẩu</label>
+            <div class="pwd-field">
+              <input type="password" id="auth-reg-pass2" class="input pwd-field__input" autocomplete="new-password" placeholder="Khớp mật khẩu trên" required>
+              <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass2" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="auth-reg-invite">Mã mời giảng viên</label>
+          <input type="text" id="auth-reg-invite" class="input mono" autocomplete="off" placeholder="Nhập mã mời từ quản trị viên" required>
+        </div>
+        <div class="auth-error-box" id="auth-reg-error" role="alert" hidden></div>
+        <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-reg-submit">Đăng ký &amp; Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar__inner">
       <div class="brand">
@@ -17,13 +85,27 @@
           <p class="brand__sub">Hệ thống đa tác tử · SGK Kết nối tri thức · Chuẩn Công văn 5512</p>
         </div>
       </div>
+      <nav class="topbar__nav" aria-label="Chuyển đổi phân hệ">
+        <button type="button" class="nav-tab is-active" id="nav-planner-btn" aria-pressed="true">Soạn giáo án</button>
+        <button type="button" class="nav-tab" id="nav-classroom-btn" aria-pressed="false">
+          <span>Bài tập &amp; Bài nộp SV</span>
+          <span class="nav-badge" id="nav-unread-q" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" id="nav-classes-btn" aria-pressed="false">Quản lý lớp học</button>
+        <a href="student.html" target="_blank" rel="noopener" class="nav-link-ext" title="Mở trang làm bài của sinh viên ở tab mới">Cổng sinh viên</a>
+      </nav>
       <div class="topbar__status">
+        <button type="button" class="btn btn--primary btn--sm chat-top-toggle" id="chat-open-top-btn" aria-controls="chat-section" aria-expanded="false">
+          Trợ lý AI
+        </button>
         <span id="health-chip" class="chip chip--muted" title="Trạng thái máy chủ">Đang kiểm tra máy chủ…</span>
+        <span id="teacher-user-chip" class="chip chip--info" hidden></span>
+        <button type="button" class="btn btn--ghost btn--sm" id="teacher-logout-btn" hidden>Đăng xuất</button>
       </div>
     </div>
   </header>
 
-  <main class="layout">
+  <main class="layout" id="planner-view">
     <!-- ============ CỘT TRÁI: CẤU HÌNH (UC-01) ============ -->
     <aside class="layout__side">
       <section class="panel" id="config-panel" aria-labelledby="config-title">
@@ -116,19 +198,70 @@
           </div>
         </form>
       </section>
+
+      <section class="panel" id="teacher-history-panel" aria-labelledby="teacher-history-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="teacher-history-title">Lịch sử giáo án của bạn</h2>
+          <button type="button" class="btn btn--ghost btn--sm" id="teacher-history-refresh">Làm mới</button>
+        </div>
+        <div id="teacher-lesson-history" class="lesson-history-list">
+          <p class="field__note">Các giáo án bạn soạn sẽ tự động lưu riêng tại đây.</p>
+        </div>
+      </section>
     </aside>
 
     <!-- ============ CỘT PHẢI: TIẾN TRÌNH + DUYỆT + KẾT QUẢ ============ -->
     <div class="layout__main">
       <div id="alerts" class="alerts" aria-live="assertive"></div>
 
-      <section class="panel" id="empty-state">
-        <div class="empty">
-          <h2 class="empty__title">Chưa có phiên soạn giáo án</h2>
-          <p class="empty__text">Chọn bài học, chế độ thời lượng và tỉ lệ phân hoá ở cột bên trái rồi bấm
-            <strong>Bắt đầu soạn giáo án</strong>. Không có kết nối LLM? Chọn kịch bản trong mục
-            <strong>Demo dự phòng / Phát lại cache</strong> rồi bấm <strong>Phát Demo offline</strong>.</p>
+      <section class="panel cal-panel" id="empty-state" aria-labelledby="cal-main-title">
+        <div class="cal-head">
+          <div>
+            <h2 class="panel__title" id="cal-main-title">Lịch trình &amp; Lịch dạy</h2>
+            <p class="panel__meta">Nhấn vào ngày bất kỳ để thêm tiết dạy hoặc sự kiện; nhấn vào sự kiện để xem chi tiết, sửa, xoá hoặc soạn giáo án ngay.</p>
+          </div>
+          <div class="cal-head__actions">
+            <button type="button" class="btn btn--primary btn--sm" id="cal-add-btn">Thêm sự kiện</button>
+          </div>
         </div>
+
+        <!-- Khối sự kiện nổi bật & sắp tới -->
+        <div class="cal-upcoming" id="cal-upcoming-wrap">
+          <div class="cal-upcoming__head">
+            <span class="cal-section-label">Sự kiện nổi bật &amp; sắp tới</span>
+            <span class="cal-upcoming__count" id="cal-upcoming-count"></span>
+          </div>
+          <div id="cal-upcoming-list" class="cal-upcoming-list"></div>
+        </div>
+
+        <!-- Thanh điều hướng tháng & bộ lọc -->
+        <div class="cal-toolbar">
+          <div class="cal-nav">
+            <button type="button" class="btn btn--ghost btn--sm" id="cal-prev-btn">Tháng trước</button>
+            <strong class="cal-month-label" id="cal-month-label">Tháng —</strong>
+            <button type="button" class="btn btn--ghost btn--sm" id="cal-next-btn">Tháng sau</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="cal-today-btn">Hôm nay</button>
+          </div>
+          <div class="cal-filters" id="cal-filter-bar" role="group" aria-label="Lọc loại sự kiện">
+            <button type="button" class="cal-filter-btn is-active" data-cal-filter="all">Tất cả</button>
+            <button type="button" class="cal-filter-btn" data-cal-filter="teaching">Tiết dạy</button>
+            <button type="button" class="cal-filter-btn" data-cal-filter="exam">Kiểm tra</button>
+            <button type="button" class="cal-filter-btn" data-cal-filter="deadline">Hạn nộp</button>
+            <button type="button" class="cal-filter-btn" data-cal-filter="highlighted">Nổi bật</button>
+          </div>
+        </div>
+
+        <!-- Lưới lịch tháng 7 cột -->
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>T2</span>
+          <span>T3</span>
+          <span>T4</span>
+          <span>T5</span>
+          <span>T6</span>
+          <span>T7</span>
+          <span>CN</span>
+        </div>
+        <div id="cal-grid" class="cal-grid" role="grid" aria-label="Lịch giảng dạy theo tháng"></div>
       </section>
 
       <!-- Live Execution Trace (UC-02) -->
@@ -141,7 +274,10 @@
               <span id="session-thread" class="mono muted"></span>
             </p>
           </div>
-          <span id="run-status" class="pill pill--muted">—</span>
+          <div class="trace-head-right">
+            <button type="button" class="btn btn--ghost btn--sm" id="trace-back-calendar-btn">Quay về Lịch dạy</button>
+            <span id="run-status" class="pill pill--muted">—</span>
+          </div>
         </div>
         <div id="critic-progress" class="progress-strip" hidden>
           <span class="progress-strip__label">Vòng kiểm định:</span>
@@ -209,61 +345,472 @@
             <h2 class="panel__title" id="plan-title">Giáo án</h2>
             <p class="panel__meta" id="plan-subtitle"></p>
           </div>
-          <button type="button" class="btn btn--primary" id="download-btn">Tải giáo án Word (.docx)</button>
+          <div class="plan-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="back-to-calendar-btn">Quay về Lịch dạy</button>
+            <button type="button" class="btn btn--ghost" id="assign-open-btn">Giao bài tập trực tuyến</button>
+            <button type="button" class="btn btn--primary" id="download-btn">Tải giáo án Word (.docx)</button>
+          </div>
         </div>
         <div id="plan-stats" class="stats"></div>
         <div class="tabs" role="tablist" id="plan-tabs" aria-label="Nội dung giáo án"></div>
         <div id="plan-panels"></div>
       </section>
-
-      <!-- Trợ lý chat: hỏi đáp SGK + sửa giáo án -->
-      <section class="panel panel--chat" id="chat-section" aria-labelledby="chat-title">
-        <div class="chat-header">
-          <div class="chat-brand">
-            <div class="chat-brand__avatar" aria-hidden="true">AI</div>
-            <div class="chat-brand__info">
-              <div class="chat-brand__title-row">
-                <h2 class="panel__title" id="chat-title">Trợ lý giáo án</h2>
-                <span class="chat-status-dot" id="chat-status-dot" aria-hidden="true"></span>
-              </div>
-              <p class="panel__meta" id="chat-context">Hỏi kiến thức trong SGK, SBT và Chương trình 2018.</p>
-            </div>
-          </div>
-          <div class="chat-header__actions">
-            <span id="chat-mode" class="chip chip--muted">—</span>
-            <button type="button" class="btn btn--ghost btn--sm" id="chat-clear" title="Xoá lịch sử và bắt đầu đoạn hội thoại mới" hidden>
-              Đoạn chat mới
-            </button>
-          </div>
-        </div>
-
-        <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
-
-        <div class="chat-footer">
-          <div class="chat-suggest-wrap">
-            <span class="chat-suggest__label">Gợi ý nhanh:</span>
-            <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
-          </div>
-          <form id="chat-form" class="chat-composer" novalidate>
-            <textarea id="chat-input" class="chat-composer__input" rows="1" maxlength="2000"
-              aria-label="Tin nhắn cho trợ lý"
-              placeholder="Nhập câu hỏi SGK hoặc yêu cầu chỉnh sửa giáo án…"></textarea>
-            <div class="chat-composer__bar">
-              <span class="chat-composer__hint">Nhấn <kbd>Enter</kbd> để gửi · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span>
-              <button type="submit" class="btn btn--primary chat-send-btn" id="chat-send">
-                <span>Gửi</span>
-                <span class="chat-send-btn__icon" aria-hidden="true">➤</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
     </div>
   </main>
 
+  <!-- ============ PHÂN HỆ 2: QUẢN LÝ BÀI TẬP, BÀI NỘP & THẮC MẮC SINH VIÊN ============ -->
+  <main class="cls-layout" id="classroom-view" hidden>
+    <aside class="cls-sidebar">
+      <section class="panel" aria-labelledby="cls-list-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="cls-list-title">Đợt bài tập đã giao</h2>
+          <button type="button" class="btn btn--ghost btn--sm" id="cls-refresh-list">Làm mới</button>
+        </div>
+        <div id="cls-assignment-list" class="cls-assignment-list"></div>
+      </section>
+    </aside>
+
+    <div class="cls-main">
+      <div id="cls-alerts" class="alerts" aria-live="polite"></div>
+
+      <section class="panel empty" id="cls-empty-state">
+        <h2 class="empty__title">Chưa chọn hoặc chưa có đợt bài tập nào</h2>
+        <p class="empty__text">Sau khi soạn giáo án (hoặc chạy kịch bản Demo), hãy bấm <strong>Giao bài tập trực tuyến</strong> ở khung Giáo án để tạo mã bài tập &amp; đường link cho cả lớp vào làm bài.</p>
+      </section>
+
+      <div id="cls-detail-wrap" hidden>
+        <section class="panel cls-head-panel">
+          <div class="cls-head-top">
+            <div>
+              <div class="st-banner__badges" id="cls-detail-badges"></div>
+              <h2 class="panel__title" id="cls-detail-title">Đợt bài tập</h2>
+              <p class="panel__meta" id="cls-detail-meta"></p>
+            </div>
+            <div class="cls-head-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="cls-ai-analyze-btn">Phân tích lớp bằng AI</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="cls-refresh-detail">Làm mới dữ liệu</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="cls-toggle-status-btn">Đóng nộp bài</button>
+              <button type="button" class="btn btn--primary btn--sm" id="cls-export-csv-btn">Tải bảng điểm (.csv)</button>
+            </div>
+          </div>
+
+          <div class="cls-share-bar">
+            <div class="cls-share-code">
+              <span class="cls-share-label">Mã tham gia</span>
+              <strong id="cls-share-code-val">B20-XXXX</strong>
+            </div>
+            <div class="cls-share-link">
+              <input type="text" id="cls-share-url" class="input input--sm mono" readonly aria-label="Đường link gửi sinh viên">
+              <button type="button" class="btn btn--ghost btn--sm" id="cls-copy-link-btn">Sao chép link</button>
+              <a id="cls-open-student-link" href="student.html" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Mở trang SV</a>
+            </div>
+          </div>
+
+          <div id="cls-stats-grid" class="stats"></div>
+        </section>
+
+        <section class="panel">
+          <div class="tabs" role="tablist" id="cls-subtabs">
+            <button type="button" role="tab" class="tab" data-cls-tab="students" aria-selected="true">Bảng điểm sinh viên</button>
+            <button type="button" role="tab" class="tab" data-cls-tab="submissions" aria-selected="false">Chi tiết bài nộp &amp; Code</button>
+            <button type="button" role="tab" class="tab" data-cls-tab="questions" aria-selected="false" id="cls-tab-questions">Thắc mắc của sinh viên</button>
+          </div>
+          <div id="cls-tab-content"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ PHÂN HỆ 3: QUẢN LÝ DANH SÁCH LỚP HỌC & TÀI KHOẢN SINH VIÊN ============ -->
+  <main class="cls-layout" id="classes-view" hidden>
+    <aside class="cls-sidebar roster-sidebar">
+      <section class="panel" aria-labelledby="roster-list-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="roster-list-title">Các lớp của bạn</h2>
+          <button type="button" class="btn btn--ghost btn--sm" id="roster-refresh-list">Làm mới</button>
+        </div>
+        <div id="cls-roster-list" class="cls-assignment-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="create-class-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="create-class-title">Tạo lớp học mới</h2>
+        </div>
+        <form id="create-class-form" class="form" novalidate>
+          <div class="field">
+            <label class="field__label" for="new-class-name">Tên lớp</label>
+            <input type="text" id="new-class-name" class="input" maxlength="80" placeholder="VD: 10A1 hoặc K68-CNTT1" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-class-year">Năm học / Học kỳ</label>
+            <input type="text" id="new-class-year" class="input" maxlength="32" placeholder="VD: 2025-2026">
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-class-desc">Ghi chú (tuỳ chọn)</label>
+            <input type="text" id="new-class-desc" class="input" maxlength="300" placeholder="VD: Sĩ số 42, phòng máy B2">
+          </div>
+          <p class="field__error" id="create-class-error" hidden></p>
+          <button type="submit" class="btn btn--primary btn--block" id="create-class-submit">Tạo lớp mới</button>
+        </form>
+      </section>
+    </aside>
+
+    <div class="cls-main">
+      <div id="roster-alerts" class="alerts" aria-live="polite"></div>
+
+      <section class="panel empty" id="roster-empty-state">
+        <h2 class="empty__title">Chưa chọn lớp học nào</h2>
+        <p class="empty__text">Tạo một lớp ở cột bên trái, sau đó dán danh sách sinh viên từ Excel/CSV để hệ thống tự động cấp tài khoản đăng nhập cho từng em và ánh xạ trực tiếp vào bài tập.</p>
+      </section>
+
+      <div id="roster-detail-wrap" hidden>
+        <section class="panel cls-head-panel">
+          <div class="cls-head-top">
+            <div>
+              <div class="st-banner__badges" id="roster-detail-badges"></div>
+              <h2 class="panel__title" id="roster-detail-title">Lớp học</h2>
+              <p class="panel__meta" id="roster-detail-meta"></p>
+            </div>
+            <div class="cls-head-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="roster-refresh-detail">Làm mới</button>
+              <button type="button" class="btn btn--danger-ghost btn--sm" id="roster-delete-class-btn">Xoá lớp này</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="roster-import-title">
+          <div class="panel__head">
+            <div>
+              <h2 class="panel__title" id="roster-import-title">Nhập danh sách sinh viên &amp; Cấp tài khoản</h2>
+              <p class="panel__meta">Mỗi sinh viên đăng nhập trên Cổng sinh viên bằng Mã SV và mật khẩu do giảng viên cấp.</p>
+            </div>
+          </div>
+
+          <form id="roster-single-form" class="roster-single-form" novalidate>
+            <input type="text" id="single-st-code" class="input input--sm" placeholder="Mã SV/HS (VD: 24020001)" maxlength="40" required>
+            <input type="text" id="single-st-name" class="input input--sm" placeholder="Họ và tên (VD: Nguyễn Minh An)" maxlength="80" required>
+            <input type="text" id="single-st-pass" class="input input--sm" placeholder="Mật khẩu (trống = trùng Mã SV)" maxlength="64">
+            <button type="submit" class="btn btn--primary btn--sm" id="single-st-submit">Thêm 1 sinh viên</button>
+          </form>
+
+          <hr class="roster-divider">
+
+          <form id="roster-bulk-form" class="form" novalidate>
+            <div class="field">
+              <div class="roster-bulk-head">
+                <label class="field__label" for="roster-bulk-text">Nhập hàng loạt (dán trực tiếp từ Excel / Google Sheets hoặc chọn file .csv)</label>
+                <label class="btn btn--ghost btn--sm roster-file-label">
+                  Chọn file .csv
+                  <input type="file" id="roster-csv-file" accept=".csv,.txt" hidden>
+                </label>
+              </div>
+              <textarea id="roster-bulk-text" class="input textarea mono" rows="5"
+                placeholder="Mỗi dòng 1 sinh viên: Mã SV, Họ và tên (hoặc dán 2 cột từ Excel)&#10;24020001, Nguyễn Minh An&#10;24020002, Trần Thu Hà"></textarea>
+            </div>
+
+            <div class="cls-form-grid">
+              <div class="field">
+                <label class="field__label" for="roster-pwd-mode">Chế độ tạo mật khẩu ban đầu</label>
+                <select id="roster-pwd-mode" class="input">
+                  <option value="same_as_code">Trùng với Mã SV (dễ nhớ, SV tự đổi sau)</option>
+                  <option value="custom">Dùng 1 mật khẩu chung cho cả danh sách</option>
+                  <option value="random">Tự sinh mật khẩu ngẫu nhiên 6 ký tự</option>
+                </select>
+              </div>
+              <div class="field" id="roster-custom-pwd-wrap" hidden>
+                <label class="field__label" for="roster-custom-pwd">Mật khẩu chung (tối thiểu 4 ký tự)</label>
+                <input type="text" id="roster-custom-pwd" class="input" maxlength="64" placeholder="VD: tin10@2026">
+              </div>
+            </div>
+
+            <p class="field__error" id="roster-bulk-error" hidden></p>
+            <div class="actions-row">
+              <button type="submit" class="btn btn--primary" id="roster-bulk-submit">Nhập danh sách &amp; Cấp tài khoản</button>
+            </div>
+          </form>
+
+          <div id="roster-creds-banner" class="roster-creds-banner" hidden>
+            <div class="roster-creds-banner__head">
+              <div>
+                <strong id="roster-creds-title">Tài khoản vừa cấp mật khẩu</strong>
+                <p class="field__note">Hãy tải file CSV hoặc lưu lại để gửi cho sinh viên (mật khẩu chỉ hiển thị 1 lần lúc tạo/đặt lại).</p>
+              </div>
+              <div class="cls-head-actions">
+                <button type="button" class="btn btn--primary btn--sm" id="roster-download-creds-btn">Tải danh sách tài khoản (.csv)</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="roster-hide-creds-btn">Ẩn</button>
+              </div>
+            </div>
+            <div id="roster-creds-table-wrap"></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="roster-table-title">
+          <div class="panel__head panel__head--wrap">
+            <h2 class="panel__title" id="roster-table-title">Danh sách sinh viên trong lớp</h2>
+            <input type="search" id="roster-search-input" class="input input--sm roster-search" placeholder="Tìm theo Mã SV hoặc họ tên…">
+          </div>
+          <div id="roster-students-table-wrap"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ HỘP THOẠI XEM / THÊM / SỬA SỰ KIỆN LỊCH DẠY ============ -->
+  <div class="modal-backdrop" id="cal-event-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+    <div class="modal-card panel cal-modal-card">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="cal-modal-title">Sự kiện lịch dạy</h2>
+          <p class="panel__meta" id="cal-modal-sub">Quản lý tiết dạy, kiểm tra và hạn nộp bài của riêng bạn.</p>
+        </div>
+        <button type="button" class="alert__close" id="cal-modal-close" aria-label="Đóng">×</button>
+      </div>
+
+      <!-- Chế độ 1: Xem chi tiết sự kiện -->
+      <div id="cal-detail-view" class="cal-detail-view" hidden>
+        <div class="st-banner__badges" id="cal-detail-badges"></div>
+        <h3 class="cal-detail-title" id="cal-detail-title"></h3>
+        <dl class="cal-detail-dl" id="cal-detail-meta"></dl>
+        <div id="cal-detail-notes-wrap" class="cal-detail-notes" hidden>
+          <span class="field__label">Ghi chú</span>
+          <p id="cal-detail-notes" class="prewrap"></p>
+        </div>
+        <div class="actions-row cal-detail-actions">
+          <button type="button" class="btn btn--danger-ghost" id="cal-detail-delete">Xoá sự kiện</button>
+          <div class="cal-detail-actions__right">
+            <button type="button" class="btn btn--ghost" id="cal-detail-edit">Chỉnh sửa</button>
+            <button type="button" class="btn btn--primary" id="cal-detail-plan">Soạn giáo án cho tiết này</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chế độ 2: Form Thêm mới / Chỉnh sửa sự kiện -->
+      <form id="cal-event-form" class="form" novalidate hidden>
+        <div class="field">
+          <label class="field__label" for="cal-ev-title">Tiêu đề sự kiện / Tiết dạy</label>
+          <input type="text" id="cal-ev-title" class="input" maxlength="160" placeholder="VD: Dạy Bài 20 – Câu lệnh lặp for (10A1)" required>
+        </div>
+
+        <div class="cal-form-row-3">
+          <div class="field">
+            <label class="field__label" for="cal-ev-date">Ngày</label>
+            <input type="date" id="cal-ev-date" class="input" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="cal-ev-start">Giờ bắt đầu</label>
+            <input type="time" id="cal-ev-start" class="input">
+          </div>
+          <div class="field">
+            <label class="field__label" for="cal-ev-end">Giờ kết thúc</label>
+            <input type="time" id="cal-ev-end" class="input">
+          </div>
+        </div>
+
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="cal-ev-type">Loại sự kiện</label>
+            <select id="cal-ev-type" class="input">
+              <option value="teaching">Tiết dạy</option>
+              <option value="exam">Kiểm tra / Thực hành</option>
+              <option value="deadline">Hạn nộp bài / Nhắc việc</option>
+              <option value="other">Sự kiện khác</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="cal-ev-class">Lớp học (tuỳ chọn)</label>
+            <select id="cal-ev-class" class="input">
+              <option value="">Không gắn lớp cụ thể</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="cal-ev-bai">Bài học SGK Tin học 10 (tuỳ chọn)</label>
+            <select id="cal-ev-bai" class="input">
+              <option value="">Không gắn bài học</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="cal-ev-location">Phòng học / Phòng máy</label>
+            <input type="text" id="cal-ev-location" class="input" maxlength="120" placeholder="VD: Phòng máy B2 – 20 máy">
+          </div>
+        </div>
+
+        <div class="field" id="cal-ev-repeat-wrap">
+          <label class="field__label" for="cal-ev-repeat">Lặp lại theo tuần (thời khoá biểu)</label>
+          <select id="cal-ev-repeat" class="input">
+            <option value="1">Không lặp lại (chỉ 1 buổi này)</option>
+            <option value="2">Lặp hằng tuần – 2 tuần</option>
+            <option value="4">Lặp hằng tuần – 4 tuần</option>
+            <option value="8">Lặp hằng tuần – 8 tuần</option>
+            <option value="12">Lặp hằng tuần – 12 tuần</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="cal-ev-notes">Ghi chú chi tiết</label>
+          <textarea id="cal-ev-notes" class="input textarea" rows="2" maxlength="1000"
+            placeholder="VD: Chuẩn bị 3 phiếu phân hoá, kiểm tra máy tính nhóm 2…"></textarea>
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="cal-ev-highlight">
+          <span>Đánh dấu sự kiện nổi bật (ghim ưu tiên trên lịch)</span>
+        </label>
+
+        <div class="auth-error-box" id="cal-ev-error" role="alert" hidden></div>
+
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="cal-ev-cancel">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="cal-ev-save">Lưu sự kiện</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ HỘP THOẠI TẠO ĐỢT GIAO BÀI TẬP ============ -->
+  <div class="modal-backdrop" id="assign-modal" hidden role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+    <div class="modal-card panel">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="assign-modal-title">Giao bài tập trực tuyến cho lớp</h2>
+          <p class="panel__meta">Tạo link làm bài &amp; chấm tự động AST + Sandbox từ các phiếu học tập của giáo án này.</p>
+        </div>
+        <button type="button" class="alert__close" id="assign-modal-close" aria-label="Đóng">×</button>
+      </div>
+
+      <form id="assign-create-form" class="form" novalidate>
+        <div class="field">
+          <label class="field__label" for="assign-title-input">Tiêu đề đợt bài tập</label>
+          <input type="text" id="assign-title-input" class="input" maxlength="200" required>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="assign-class-select">Ánh xạ tới lớp học đã quản lý (khuyên dùng)</label>
+          <select id="assign-class-select" class="input">
+            <option value="">Không giới hạn theo lớp (mọi SV có mã đều vào được)</option>
+          </select>
+          <p class="field__note">Khi chọn lớp, chỉ sinh viên thuộc lớp đó mới truy cập được và bảng điểm sẽ tự động liệt kê đủ 100% sĩ số (kể cả em chưa vào làm).</p>
+        </div>
+
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="assign-class-input">Tên lớp hiển thị</label>
+            <input type="text" id="assign-class-input" class="input" maxlength="80" placeholder="VD: 10A1 hoặc Tin đại cương N02">
+          </div>
+          <div class="field">
+            <label class="field__label" for="assign-maxsub-input">Giới hạn số lần nộp / phiếu (0 = không giới hạn)</label>
+            <input type="number" id="assign-maxsub-input" class="input" min="0" max="100" value="0">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Chọn các phiếu học tập muốn giao</span>
+          <div id="assign-ws-checkboxes" class="cls-ws-checks"></div>
+        </div>
+
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="assign-ast-mode">Xử lý khi sinh viên dùng lệnh vượt phạm vi bài học (AST)</label>
+            <select id="assign-ast-mode" class="input">
+              <option value="warn">Chỉ hiện cảnh báo cho SV &amp; GV (giữ nguyên điểm test)</option>
+              <option value="strict">Trừ 20% điểm nếu dùng cú pháp vượt phạm vi bài</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:end">
+            <label class="checkbox">
+              <input type="checkbox" id="assign-hide-edge" checked>
+              <span>Ẩn chi tiết input/output của test biên (chống <code>print()</code> cứng đáp án)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="assign-note-input">Lời dặn cho sinh viên (tuỳ chọn)</label>
+          <textarea id="assign-note-input" class="input textarea" rows="2" maxlength="1000"
+            placeholder="VD: Hoàn thành tối thiểu Phiếu Cơ bản và Đạt chuẩn trong 25 phút thực hành…"></textarea>
+        </div>
+
+        <p class="field__error" id="assign-create-error" hidden></p>
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="assign-cancel-btn">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="assign-submit-btn">Tạo mã &amp; Lấy link giao bài</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ NGĂN KÉO TRỢ LÝ AI TOÀN CỤC (DÙNG CHUNG CẢ 2 PHÂN HỆ) ============ -->
+  <button type="button" class="chat-fab" id="chat-fab" aria-controls="chat-section" aria-expanded="false" title="Mở Trợ lý AI Tin học 10">
+    <span class="chat-fab__label">Trợ lý AI</span>
+  </button>
+
+  <div class="chat-drawer-backdrop" id="chat-drawer-backdrop" hidden></div>
+
+  <aside class="chat-drawer" id="chat-section" aria-labelledby="chat-title" aria-hidden="true">
+    <div class="chat-header">
+      <div class="chat-brand">
+        <div class="chat-brand__avatar" aria-hidden="true">AI</div>
+        <div class="chat-brand__info">
+          <div class="chat-brand__title-row">
+            <h2 class="panel__title" id="chat-title">Trợ lý Tin học 10</h2>
+            <span class="chat-status-dot" id="chat-status-dot" aria-hidden="true"></span>
+          </div>
+          <p class="panel__meta" id="chat-context">Sẵn sàng hỗ trợ giảng viên.</p>
+        </div>
+      </div>
+      <div class="chat-header__actions">
+        <span id="chat-mode" class="chip chip--muted">—</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="chat-expand-btn" title="Mở rộng / thu gọn chiều ngang">Mở rộng</button>
+        <button type="button" class="alert__close" id="chat-close-btn" aria-label="Đóng ngăn kéo trợ lý">×</button>
+      </div>
+    </div>
+
+    <!-- Thanh quản lý nhiều đoạn hội thoại lưu SQLite -->
+    <div class="chat-thread-bar">
+      <select id="chat-thread-select" class="input input--sm chat-thread-select" aria-label="Chọn đoạn hội thoại đã lưu"></select>
+      <button type="button" class="btn btn--ghost btn--sm" id="chat-new-thread" title="Tạo đoạn hội thoại mới">Tạo mới</button>
+      <button type="button" class="btn btn--danger-ghost btn--sm" id="chat-delete-thread" title="Xoá đoạn hội thoại đang mở">Xoá</button>
+    </div>
+
+    <!-- Thanh ngữ cảnh trực tiếp + Công tắc phạm vi kiến thức -->
+    <div class="chat-ctx-bar">
+      <div class="chat-ctx-chips" id="chat-ctx-chips"></div>
+      <label class="chat-scope-toggle" title="Bật để hỏi so sánh toàn bộ Bài 16–29 (sinh bài tập & sửa giáo án vẫn khoá ≤ Bài đang chọn)">
+        <input type="checkbox" id="chat-scope-all">
+        <span id="chat-scope-label">Khóa ≤ Bài 20</span>
+      </label>
+    </div>
+
+    <div id="chat-log" class="chat-log chat-log--drawer" role="log" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
+
+    <div class="chat-footer">
+      <div class="chat-suggest-wrap">
+        <span class="chat-suggest__label">Gợi ý:</span>
+        <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
+      </div>
+      <div class="chat-composer-wrap">
+        <div id="chat-slash-menu" class="chat-slash-menu" role="listbox" aria-label="Lệnh nhanh" hidden></div>
+        <form id="chat-form" class="chat-composer" novalidate>
+          <textarea id="chat-input" class="chat-composer__input" rows="1" maxlength="2000"
+            aria-label="Tin nhắn cho trợ lý"
+            placeholder="Nhập câu hỏi, hoặc gõ / để mở lệnh nhanh (/sinhbaitap, /tracnghiem, /phantichlop…)"></textarea>
+          <div class="chat-composer__bar">
+            <span class="chat-composer__hint">Gõ <kbd>/</kbd> mở lệnh · <kbd>Enter</kbd> gửi · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span>
+            <button type="submit" class="btn btn--primary chat-send-btn" id="chat-send">Gửi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </aside>
+
   <footer class="footer">Giao diện giáo viên · Dữ liệu từ máy chủ được hiển thị dạng văn bản thuần (không thực thi HTML).</footer>
 
-  <script src="app.js?v=20261209b" defer></script>
-  <script src="chat.js?v=20261209b" defer></script>
+  <script src="app.js?v=20261216a" defer></script>
+  <script src="chat.js?v=20261216a" defer></script>
+  <script src="classroom.js?v=20261216a" defer></script>
+  <script src="calendar.js?v=20261216a" defer></script>
+  <script src="auth_teacher.js?v=20261216a" defer></script>
 </body>
 </html>

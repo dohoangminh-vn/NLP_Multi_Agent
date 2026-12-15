@@ -16,8 +16,16 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       RAG_CORPUS: ${RAG_CORPUS:-tv2}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      CLASSROOM_DB: ${CLASSROOM_DB:-/app/data/runtime/classroom.sqlite}
+      GRADER_WORKERS: ${GRADER_WORKERS:-4}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-1}
+      DEFAULT_TEACHER_USER: ${DEFAULT_TEACHER_USER:-admin}
+      DEFAULT_TEACHER_PASS: ${DEFAULT_TEACHER_PASS:-admin123}
+      DEFAULT_TEACHER_NAME: ${DEFAULT_TEACHER_NAME:-Giảng viên quản trị}
+      TEACHER_INVITE_CODE: ${TEACHER_INVITE_CODE:-GIAOVIEN2026}
     volumes:
       - ./frontend:/app/frontend:ro
+      - ./data/runtime:/app/data/runtime
       - ./eval/results:/app/eval/results
       - ./tests/mocks/demo_cache:/app/tests/mocks/demo_cache
 

@@ -404,7 +404,7 @@ function codeBlock(code, emptyText) {
     onclick: async () => {
       try {
         await copyToClipboard(raw);
-        copyBtn.textContent = '✓ Đã chép';
+        copyBtn.textContent = 'Đã chép';
         copyBtn.classList.add('is-copied');
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => {
@@ -656,7 +656,9 @@ function updateTargetMinutes() {
 function renderRatios() {
   RATIO_KEYS.forEach((k) => {
     const v = state.ratios[k];
-    $('ratio-' + k).value = String(v);
+    const slider = $('ratio-' + k);
+    slider.value = String(v);
+    slider.style.setProperty('--pct', v + '%');
     $('ratio-' + k + '-out').textContent = v + '%';
     $('ratio-bar-' + k).style.width = v + '%';
   });
@@ -747,8 +749,8 @@ function createInteractiveCitations(citations, showShortSection) {
   let openIdx = -1;
   const buttons = cits.map((c, idx) => {
     const label = showShortSection
-      ? '📖 ' + citationShort(c)
-      : '📖 ' + sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number);
+      ? citationShort(c)
+      : sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number);
     const btn = h('button', {
       type: 'button',
       class: 'citation-badge',
@@ -1312,6 +1314,50 @@ function onFinal(run, data) {
   renderPlan(run, data);
   const passed = data.critic_report && data.critic_report.is_passed;
   setRunStatus(passed === false ? 'red' : 'green', passed === false ? 'Hoàn tất (còn lỗi)' : 'Hoàn tất');
+  if (run.mode === 'live' && typeof window !== 'undefined' && typeof window.refreshTeacherLessonHistory === 'function') {
+    window.refreshTeacherLessonHistory();
+  }
+}
+
+function loadSavedLessonPlan(saved) {
+  if (!saved || !saved.plan) return;
+  if (state.run) state.run.abort.abort();
+  const run = newRun('live');
+  run.threadId = saved.thread_id || null;
+  run.request = saved.request || null;
+  run.lessonBai = Number(saved.target_bai || (saved.request && saved.request.target_bai)) || null;
+  run.targetMinutes = Number(saved.target_minutes || (saved.request && saved.request.target_minutes)) || 45;
+  run.final = {
+    thread_id: run.threadId,
+    plan: saved.plan,
+    critic_report: saved.critic_report || null,
+    verification: asArray(saved.verification),
+    iterations: Number(saved.iterations || 1),
+  };
+  state.run = run;
+  clearAlerts();
+  $('empty-state').hidden = true;
+  $('trace-section').hidden = true;
+  $('hitl-section').hidden = true;
+  if (run.lessonBai && $('lesson-select')) {
+    $('lesson-select').value = String(run.lessonBai);
+  }
+  renderPlan(run, run.final);
+  $('plan-section').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function resetTeacherWorkspaceView() {
+  if (state.run) state.run.abort.abort();
+  state.run = null;
+  clearAlerts();
+  $('empty-state').hidden = false;
+  $('trace-section').hidden = true;
+  $('hitl-section').hidden = true;
+  $('plan-section').hidden = true;
+  clear($('trace-list'));
+  clear($('plan-tabs'));
+  clear($('plan-panels'));
+  clear($('plan-stats'));
 }
 
 function inferLessonBai(run, plan) {
@@ -1809,6 +1855,24 @@ function init() {
   if (balanceBtn) balanceBtn.addEventListener('click', onHitlAutoBalance);
   $('download-btn').addEventListener('click', onDownload);
 
+  function showCalendarHome() {
+    if (state.busy) {
+      showAlert('info', 'Đang chạy phiên soạn giáo án.', 'Hãy đợi hoàn tất hoặc bấm "Dừng phiên" trước khi quay về Lịch dạy.');
+      return;
+    }
+    clearAlerts();
+    $('trace-section').hidden = true;
+    $('hitl-section').hidden = true;
+    $('plan-section').hidden = true;
+    $('empty-state').hidden = false;
+    if (typeof window !== 'undefined' && typeof window.refreshTeacherCalendar === 'function') {
+      window.refreshTeacherCalendar();
+    }
+    $('empty-state').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  if ($('back-to-calendar-btn')) $('back-to-calendar-btn').addEventListener('click', showCalendarHome);
+  if ($('trace-back-calendar-btn')) $('trace-back-calendar-btn').addEventListener('click', showCalendarHome);
+
   renderLessonOptions();
   renderScopeOptions();
   renderRatios();
@@ -1816,6 +1880,16 @@ function init() {
   loadMeta();
   loadDemoList();
   loadHealth();
+
+  if (typeof window !== 'undefined') {
+    window.loadSavedLessonPlan = loadSavedLessonPlan;
+    window.addEventListener('teacher-auth-changed', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      if (!detail.teacher && detail.authRequired) {
+        resetTeacherWorkspaceView();
+      }
+    });
+  }
 }
 
 if (typeof document !== 'undefined') {

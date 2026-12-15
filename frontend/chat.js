@@ -1,20 +1,17 @@
 /**
- * Trợ lý chat hội thoại của giao diện giáo viên – gửi tới POST /api/chat.
- * - Giao diện hội thoại 2 chiều (Giáo viên ↔ Trợ lý AI) có avatar, bong bóng chat, thời gian,
- *   trạng thái đang suy nghĩ, nút tạo đoạn hội thoại mới và sao chép câu trả lời.
- * - Định dạng Markdown an toàn XSS (tiêu đề, danh sách đánh số/gạch đầu dòng, in đậm, `code`,
- *   khối ```python```, biến toán $n$ và tham chiếu nguồn [1] bấm được) hoàn toàn bằng DOM API.
- * - Khi sửa giáo án: hiển thị danh sách thay đổi đã áp dụng + nút cuộn lên xem giáo án vừa cập nhật.
+ * Trợ lý AI Tin học 10 Toàn năng (Ngăn kéo Side Drawer dùng chung cả 2 phân hệ).
+ * - Lưu nhiều đoạn hội thoại bền vững qua SQLite (`/api/chat/threads`).
+ * - Hỗ trợ 6 năng lực + menu lệnh nhanh `/`:
+ *   /hoidap, /giaithich, /suagiaoan, /sinhbaitap, /tracnghiem, /phantichlop.
+ * - Tự động nhận ngữ cảnh: Bài đang chọn, Giáo án đang mở, Đợt bài tập Classroom đang xem,
+ *   và công tắc phạm vi `≤ Bài đang chọn` ↔ `Toàn bộ Bài 16–29`.
+ * - Hiển thị hoàn toàn bằng DOM API (không dùng innerHTML với dữ liệu từ máy chủ).
  */
 (function () {
   'use strict';
 
   /* ---------------- hàm thuần xử lý Markdown hội thoại (test được trên Node) ---------------- */
 
-  /**
-   * Chuẩn hoá văn bản Markdown từ LLM (đặc biệt khi model viết danh sách `1. **...**` hoặc `- ...`
-   * nối tiếp trên cùng một dòng sau dấu hai chấm / dấu chấm).
-   */
   function normalizeChatMarkdown(raw) {
     const str = String(raw == null ? '' : raw).replace(/\r\n/g, '\n');
     const lines = str.split('\n');
@@ -32,8 +29,7 @@
         out.push(line);
         continue;
       }
-      // Tách danh sách bị gộp trên một dòng: "... gồm có: 1. **Ý nghĩa**: ... 2. **Chức năng**: - Ý a - Ý b"
-      let expanded = line
+      const expanded = line
         .replace(/([:.!?])\s+(\d+\.\s+(?:\*\*|[A-ZÀ-ỸĐ]))/g, '$1\n$2')
         .replace(/([:.!?])\s+(-\s+(?:\*\*|[A-ZÀ-ỸĐ`]))/g, '$1\n$2');
       out.push(expanded);
@@ -41,9 +37,6 @@
     return out.join('\n');
   }
 
-  /**
-   * Tách chuỗi inline thành mảng token an toàn: text | code | bold | math | cite.
-   */
   function tokenizeInline(text) {
     const src = String(text == null ? '' : text);
     if (!src) return [];
@@ -52,23 +45,14 @@
     let last = 0;
     let m;
     while ((m = pattern.exec(src)) !== null) {
-      if (m.index > last) {
-        tokens.push({ type: 'text', value: src.slice(last, m.index) });
-      }
-      if (m[1] !== undefined) {
-        tokens.push({ type: 'code', value: m[1] });
-      } else if (m[2] !== undefined) {
-        tokens.push({ type: 'bold', children: tokenizeInline(m[2]) });
-      } else if (m[3] !== undefined) {
-        tokens.push({ type: 'math', value: m[3] });
-      } else if (m[4] !== undefined) {
-        tokens.push({ type: 'cite', index: Number(m[4]), raw: m[0] });
-      }
+      if (m.index > last) tokens.push({ type: 'text', value: src.slice(last, m.index) });
+      if (m[1] !== undefined) tokens.push({ type: 'code', value: m[1] });
+      else if (m[2] !== undefined) tokens.push({ type: 'bold', children: tokenizeInline(m[2]) });
+      else if (m[3] !== undefined) tokens.push({ type: 'math', value: m[3] });
+      else if (m[4] !== undefined) tokens.push({ type: 'cite', index: Number(m[4]), raw: m[0] });
       last = pattern.lastIndex;
     }
-    if (last < src.length) {
-      tokens.push({ type: 'text', value: src.slice(last) });
-    }
+    if (last < src.length) tokens.push({ type: 'text', value: src.slice(last) });
     return tokens;
   }
 
@@ -78,11 +62,30 @@
 
   if (typeof document === 'undefined') return;
 
-  /* ---------------- tiện ích tương thích an toàn với app.js ---------------- */
+  /* ---------------- hằng số & hàm dự phòng tương thích app.js ---------------- */
 
   const CHAT_API = '/api/chat';
-  const MAX_HISTORY = 8;
-  const EDIT_HINT_RE = /^(sua|doi|tang|giam|them|bot|thay|chinh|rut|keo|xoa|lam|bo sung)\b/i;
+  const THREADS_API = '/api/chat/threads';
+  const MAX_HISTORY = 10;
+
+  const SLASH_LIST = [
+    { cmd: '/sinhbaitap', desc: 'Sinh bài tập Python (kiểm định AST + Sandbox) để giao lớp', template: '/sinhbaitap Tạo 2 bài mức Đạt chuẩn và Nâng cao' },
+    { cmd: '/tracnghiem', desc: 'Sinh câu hỏi trắc nghiệm / điền khuyết đúng phạm vi bài', template: '/tracnghiem Tạo 4 câu trắc nghiệm kiểm tra nhanh' },
+    { cmd: '/phantichlop', desc: 'Phân tích điểm & lỗi sai phổ biến của đợt bài tập đang xem', template: '/phantichlop Phân tích lỗi sai phổ biến và cách chữa bài' },
+    { cmd: '/giaithich', desc: 'Giải thích / nhận xét giáo án đang mở', template: '/giaithich Nhận xét điểm mạnh và điểm cần lưu ý của giáo án này' },
+    { cmd: '/suagiaoan', desc: 'Chỉnh sửa số phút hoặc phiếu trong giáo án đang mở', template: '/suagiaoan Tăng Luyện tập lên 25 phút' },
+    { cmd: '/hoidap', desc: 'Hỏi đáp kiến thức SGK / SBT / CT 2018', template: '/hoidap ' },
+  ];
+
+  const INTENT_LABELS = {
+    general: ['Trò chuyện', 'muted'],
+    qa: ['Hỏi đáp SGK', 'muted'],
+    plan_qa: ['Giải thích giáo án', 'info'],
+    edit: ['Sửa giáo án', 'info'],
+    generate_coding: ['Sinh bài tập lập trình', 'ok'],
+    generate_quiz: ['Trắc nghiệm / Điền khuyết', 'info'],
+    classroom_analytics: ['Phân tích lớp học', 'info'],
+  };
 
   const getSourceShort = typeof sourceShort === 'function'
     ? sourceShort
@@ -112,71 +115,143 @@
         return s ? [{ type: 'text', content: s }] : [];
       };
 
-  function stripVN(str) {
-    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-  }
-
-  function nowTimeLabel() {
+  function nowTimeLabel(iso) {
     try {
-      return new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      const d = iso ? new Date(iso) : new Date();
+      return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     } catch (_) {
-      const d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return '';
     }
   }
 
+  async function chatFetch(url, options) {
+    const resp = await fetch(url, Object.assign({
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    }, options || {}));
+    const raw = await resp.text();
+    const data = parseJSONSafe(raw);
+    if (!resp.ok) {
+      const detail = data && data.detail
+        ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail))
+        : (raw || ('HTTP ' + resp.status));
+      throw new Error(detail);
+    }
+    return data;
+  }
+
   const chat = {
+    open: false,
+    wide: false,
+    threads: [],
+    activeThreadId: null,
     history: [],
     busy: false,
     lastCtxKey: '',
     hasUserTurns: false,
     welcomeEl: null,
+    slashMatches: [],
+    slashActiveIdx: 0,
   };
 
-  /* ---------------- ngữ cảnh: bài đang chọn + phiên hiện tại ---------------- */
+  /* ---------------- Ngữ cảnh liên phân hệ ---------------- */
+
+  function activeClassroomAssignment() {
+    if (typeof window.getActiveClassroomAssignment === 'function') {
+      return window.getActiveClassroomAssignment();
+    }
+    return null;
+  }
 
   function context() {
     const run = state.run;
     const sel = $('lesson-select');
     const selected = (sel && Number(sel.value)) || DEFAULT_LESSON;
-    const bai = (run && run.lessonBai) || selected;
+    const assignment = activeClassroomAssignment();
+    const bai = (assignment && assignment.target_bai) || (run && run.lessonBai) || selected;
     const threadId = run && run.threadId ? run.threadId : null;
-    const hasPlan = !!(run && run.final && threadId && run.mode === 'live');
-    const isDemo = !!(run && run.mode === 'demo');
-    return { run, bai, threadId, hasPlan, isDemo, minutes: (run && run.targetMinutes) || 45 };
+    const hasPlan = !!(run && run.final && threadId);
+    const canEditPlan = !!(hasPlan && run.mode === 'live');
+    const scopeAll = !!($('chat-scope-all') && $('chat-scope-all').checked);
+    return {
+      run,
+      bai,
+      threadId,
+      hasPlan,
+      canEditPlan,
+      assignment,
+      assignmentId: assignment ? assignment.id : null,
+      scopeAll,
+      minutes: (run && run.targetMinutes) || 45,
+    };
   }
 
   function suggestions(ctx) {
-    const lesson = findLesson(ctx.bai);
-    const shortTitle = lesson && lesson.title ? ' (' + lesson.title + ')' : '';
     const items = [];
-    if (ctx.hasPlan) {
-      items.push({
-        kind: 'edit',
-        text: ctx.minutes >= 90 ? 'Tăng Luyện tập lên 40 phút' : 'Tăng Luyện tập lên 25 phút',
-      });
-      items.push({ kind: 'edit', text: 'Giảm Khởi động 2 phút' });
-      items.push({ kind: 'edit', text: 'Làm phiếu Nâng cao khó hơn' });
+    if (ctx.assignment) {
+      items.push({ kind: 'edit', text: '/phantichlop Phân tích lỗi sai phổ biến và cách chữa bài lớp ' + (ctx.assignment.class_name || ctx.assignment.code) });
     }
-    items.push({ kind: 'qa', text: 'Tóm tắt kiến thức trọng tâm của Bài ' + ctx.bai + shortTitle });
-    items.push({ kind: 'qa', text: 'Học sinh hay mắc lỗi gì ở bài này?' });
-    items.push({ kind: 'qa', text: 'Cho một ví dụ code ngắn, chỉ dùng kiến thức đã học' });
-    return items;
+    items.push({ kind: 'qa', text: '/sinhbaitap Tạo 2 bài tập lập trình (Đạt chuẩn & Nâng cao) cho Bài ' + ctx.bai });
+    items.push({ kind: 'qa', text: '/tracnghiem Tạo 4 câu trắc nghiệm nhanh Bài ' + ctx.bai });
+    if (ctx.hasPlan) {
+      items.push({ kind: 'qa', text: '/giaithich Tóm tắt và nhận xét điểm mạnh/yếu của giáo án đang mở' });
+    }
+    if (ctx.canEditPlan) {
+      items.push({ kind: 'edit', text: ctx.minutes >= 90 ? '/suagiaoan Tăng Luyện tập lên 40 phút' : '/suagiaoan Tăng Luyện tập lên 25 phút' });
+    }
+    items.push({ kind: 'qa', text: 'Học sinh hay mắc lỗi gì ở Bài ' + ctx.bai + '?' });
+    return items.slice(0, 5);
   }
 
-  /* ---------------- dựng DOM Markdown & trích dẫn an toàn XSS ---------------- */
+  /* ---------------- Mở / Đóng / Mở rộng Ngăn kéo ---------------- */
+
+  function setDrawerOpen(open) {
+    chat.open = !!open;
+    const drawer = $('chat-section');
+    const backdrop = $('chat-drawer-backdrop');
+    const fab = $('chat-fab');
+    const topBtn = $('chat-open-top-btn');
+    if (!drawer) return;
+    drawer.classList.toggle('is-open', chat.open);
+    drawer.setAttribute('aria-hidden', chat.open ? 'false' : 'true');
+    if (backdrop) backdrop.hidden = !chat.open;
+    if (fab) {
+      fab.hidden = chat.open;
+      fab.setAttribute('aria-expanded', chat.open ? 'true' : 'false');
+    }
+    if (topBtn) topBtn.setAttribute('aria-expanded', chat.open ? 'true' : 'false');
+    if (chat.open) {
+      renderContext(true);
+      const input = $('chat-input');
+      if (input) setTimeout(() => input.focus(), 160);
+    }
+  }
+
+  window.openTeacherChat = function (opts) {
+    setDrawerOpen(true);
+    const o = opts || {};
+    if (o.presetMessage) {
+      const input = $('chat-input');
+      if (input) {
+        input.value = o.presetMessage;
+        autoResizeInput();
+      }
+      if (o.autoSend) {
+        send(o.presetMessage);
+        if (input) {
+          input.value = '';
+          autoResizeInput();
+        }
+      }
+    }
+  };
+
+  /* ---------------- Dựng DOM Markdown & Trích dẫn an toàn XSS ---------------- */
 
   function renderTokensDOM(tokens, citeCtrl) {
     return tokens.map((tok) => {
-      if (tok.type === 'code') {
-        return h('code', { class: 'inline-code' }, tok.value);
-      }
-      if (tok.type === 'math') {
-        return h('span', { class: 'chat-math' }, tok.value);
-      }
-      if (tok.type === 'bold') {
-        return h('strong', null, renderTokensDOM(tok.children, citeCtrl));
-      }
+      if (tok.type === 'code') return h('code', { class: 'inline-code' }, tok.value);
+      if (tok.type === 'math') return h('span', { class: 'chat-math' }, tok.value);
+      if (tok.type === 'bold') return h('strong', null, renderTokensDOM(tok.children, citeCtrl));
       if (tok.type === 'cite') {
         const idx = tok.index - 1;
         if (citeCtrl && idx >= 0 && idx < citeCtrl.count) {
@@ -201,7 +276,7 @@
     const lines = String(text || '').split('\n');
     const nodes = [];
     let paraBuf = [];
-    let listType = null; // 'ul' | 'ol'
+    let listType = null;
     let listItems = [];
 
     function flushPara() {
@@ -210,78 +285,39 @@
       if (joined) nodes.push(h('p', { class: 'chat-md__p' }, renderInline(joined, citeCtrl)));
       paraBuf = [];
     }
-
     function flushList() {
       if (!listItems.length) return;
-      const tag = listType === 'ol' ? 'ol' : 'ul';
-      const cls = 'chat-md__list' + (listType === 'ol' ? ' chat-md__list--ol' : '');
-      nodes.push(h(tag, { class: cls }, listItems));
+      nodes.push(h(listType === 'ol' ? 'ol' : 'ul', { class: 'chat-md__list' + (listType === 'ol' ? ' chat-md__list--ol' : '') }, listItems));
       listItems = [];
       listType = null;
     }
 
     for (let i = 0; i < lines.length; i++) {
-      const rawLine = lines[i];
-      const trimmed = rawLine.trim();
-      if (!trimmed) {
-        flushPara();
-        flushList();
-        continue;
-      }
-
-      const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
-      if (headingMatch) {
-        flushPara();
-        flushList();
-        nodes.push(h('h4', { class: 'chat-md__h' }, renderInline(headingMatch[2], citeCtrl)));
-        continue;
-      }
-
-      const quoteMatch = /^>\s*(.+)$/.exec(trimmed);
-      if (quoteMatch) {
-        flushPara();
-        flushList();
-        nodes.push(h('blockquote', { class: 'chat-md__quote' }, renderInline(quoteMatch[1], citeCtrl)));
-        continue;
-      }
-
-      const olMatch = /^(\d+)[.)]\s+(.+)$/.exec(trimmed);
-      if (olMatch) {
-        flushPara();
-        if (listType && listType !== 'ol') flushList();
-        listType = 'ol';
-        listItems.push(h('li', { value: olMatch[1] }, renderInline(olMatch[2], citeCtrl)));
-        continue;
-      }
-
-      const ulMatch = /^[-*•]\s+(.+)$/.exec(trimmed);
-      if (ulMatch) {
-        flushPara();
-        if (listType && listType !== 'ul') flushList();
-        listType = 'ul';
-        listItems.push(h('li', null, renderInline(ulMatch[1], citeCtrl)));
-        continue;
-      }
-
+      const trimmed = lines[i].trim();
+      if (!trimmed) { flushPara(); flushList(); continue; }
+      const hm = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+      if (hm) { flushPara(); flushList(); nodes.push(h('h4', { class: 'chat-md__h' }, renderInline(hm[2], citeCtrl))); continue; }
+      const qm = /^>\s*(.+)$/.exec(trimmed);
+      if (qm) { flushPara(); flushList(); nodes.push(h('blockquote', { class: 'chat-md__quote' }, renderInline(qm[1], citeCtrl))); continue; }
+      const om = /^(\d+)[.)]\s+(.+)$/.exec(trimmed);
+      if (om) { flushPara(); if (listType && listType !== 'ol') flushList(); listType = 'ol'; listItems.push(h('li', { value: om[1] }, renderInline(om[2], citeCtrl))); continue; }
+      const um = /^[-*•]\s+(.+)$/.exec(trimmed);
+      if (um) { flushPara(); if (listType && listType !== 'ul') flushList(); listType = 'ul'; listItems.push(h('li', null, renderInline(um[1], citeCtrl))); continue; }
       if (listType) flushList();
       paraBuf.push(trimmed);
     }
-
     flushPara();
     flushList();
     return nodes;
   }
 
   function renderChatMarkdown(rawText, citeCtrl) {
-    const normalized = normalizeChatMarkdown(rawText);
-    const blocks = safeParseFenced(normalized);
+    const blocks = safeParseFenced(normalizeChatMarkdown(rawText));
     if (!blocks.length) return h('div', { class: 'chat-md' }, h('p', { class: 'chat-md__p muted' }, '(không có nội dung)'));
     const children = [];
     blocks.forEach((b) => {
       if (b.type === 'code') {
-        children.push(typeof codeBlock === 'function'
-          ? codeBlock(b.content)
-          : h('pre', { class: 'code' }, h('code', null, b.content)));
+        children.push(typeof codeBlock === 'function' ? codeBlock(b.content) : h('pre', { class: 'code' }, h('code', null, b.content)));
       } else {
         renderProseBlock(b.content, citeCtrl).forEach((n) => children.push(n));
       }
@@ -289,11 +325,142 @@
     return h('div', { class: 'chat-md' }, children);
   }
 
-  /* ---------------- kệ trích dẫn nguồn tương tác ---------------- */
+  /* ---------------- Thẻ tương tác: Bài tập lập trình, Trắc nghiệm, Thống kê, Trích dẫn ---------------- */
+
+  function createGeneratedCodingCards(items, targetBai) {
+    const list = safeObjs(items);
+    if (!list.length) return null;
+
+    const pack = h('div', { class: 'chat-gen-pack' });
+    const rawWorksheets = list.map((it) => it.worksheet).filter(Boolean);
+
+    list.forEach((it, idx) => {
+      const ws = it.worksheet || {};
+      const astOk = !!it.ast_pass;
+      const sbOk = !!it.sandbox_pass;
+      const card = h('div', { class: 'chat-gen-card' },
+        h('div', { class: 'chat-gen-card__head' },
+          h('strong', null, 'Bài #' + (idx + 1) + ' · Phiếu ' + safeTextOrDash(ws.tier)),
+          h('div', { style: 'display:flex;gap:5px;flex-wrap:wrap' },
+            ws.bloom_level ? badge(ws.bloom_level, 'muted') : null,
+            badge(astOk ? 'AST PASS' : 'AST lỗi', astOk ? 'ok' : 'bad'),
+            badge('Sandbox ' + (it.n_passed || 0) + '/' + (it.total || 0), sbOk ? 'ok' : 'warn')
+          )
+        ),
+        h('div', { class: 'chat-gen-card__prompt' }, renderInline(ws.prompt_text || '', null)),
+        h('details', { class: 'st-scope-details' },
+          h('summary', null, 'Xem code khung, lời giải & ' + safeAsArray(ws.test_cases).length + ' test case'),
+          h('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
+            ws.starter_code ? h('div', null, h('div', { class: 'sub-title' }, 'Starter code'), codeBlock(ws.starter_code)) : null,
+            ws.solution_code ? h('div', null, h('div', { class: 'sub-title' }, 'Lời giải mẫu'), codeBlock(ws.solution_code)) : null
+          )
+        ),
+        h('div', { class: 'chat-gen-actions' },
+          h('button', {
+            type: 'button',
+            class: 'btn btn--ghost btn--sm',
+            onclick: () => openAssignFromChat([ws], targetBai, 'Bài tập ' + safeTextOrDash(ws.tier) + ' – Bài ' + targetBai),
+          }, 'Giao riêng bài này cho lớp')
+        )
+      );
+      pack.appendChild(card);
+    });
+
+    if (rawWorksheets.length > 0) {
+      pack.appendChild(h('div', { class: 'chat-gen-actions' },
+        h('button', {
+          type: 'button',
+          class: 'btn btn--primary btn--sm',
+          onclick: () => openAssignFromChat(rawWorksheets, targetBai, 'Bộ ' + rawWorksheets.length + ' bài tập Bài ' + targetBai),
+        }, 'Giao trọn bộ ' + rawWorksheets.length + ' bài cho lớp')
+      ));
+    }
+    return pack;
+  }
+
+  function openAssignFromChat(worksheets, targetBai, suggestedTitle) {
+    if (typeof window.openAssignModalWithWorksheets === 'function') {
+      setDrawerOpen(false);
+      window.openAssignModalWithWorksheets(worksheets, targetBai, suggestedTitle);
+    }
+  }
+
+  function formatQuizPlainText(quiz, includeAnswers) {
+    const lines = [quiz.title || 'Bộ câu hỏi kiểm tra'];
+    lines.push('');
+    safeObjs(quiz.questions).forEach((q, idx) => {
+      lines.push('Câu ' + (idx + 1) + ': ' + q.question);
+      safeAsArray(q.options).forEach((opt) => lines.push('  ' + opt));
+      if (includeAnswers) {
+        lines.push('  => Đáp án: ' + safeTextOrDash(q.answer) + (q.explanation ? ' (' + q.explanation + ')' : ''));
+      }
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  function createQuizCard(quiz) {
+    if (!quiz || !safeObjs(quiz.questions).length) return null;
+    const qs = safeObjs(quiz.questions);
+    const box = h('div', { class: 'chat-quiz-box' });
+
+    const copyNoAns = h('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm',
+      onclick: async () => {
+        await copyToClipboard(formatQuizPlainText(quiz, false));
+        copyNoAns.textContent = 'Đã chép đề';
+        setTimeout(() => { copyNoAns.textContent = 'Sao chép đề (ẩn đáp án)'; }, 1500);
+      },
+    }, 'Sao chép đề (ẩn đáp án)');
+
+    const copyWithAns = h('button', {
+      type: 'button',
+      class: 'btn btn--primary btn--sm',
+      onclick: async () => {
+        await copyToClipboard(formatQuizPlainText(quiz, true));
+        copyWithAns.textContent = 'Đã chép kèm đáp án';
+        setTimeout(() => { copyWithAns.textContent = 'Sao chép kèm đáp án'; }, 1500);
+      },
+    }, 'Sao chép kèm đáp án');
+
+    box.appendChild(h('div', { class: 'chat-quiz-head' },
+      h('strong', null, quiz.title || 'Bộ câu hỏi kiểm tra'),
+      h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, copyNoAns, copyWithAns)
+    ));
+
+    qs.forEach((q, idx) => {
+      const opts = safeAsArray(q.options);
+      const item = h('div', { class: 'chat-quiz-item' },
+        h('div', null,
+          h('strong', null, 'Câu ' + (idx + 1) + ': '),
+          renderInline(q.question || '', null)
+        ),
+        opts.length ? h('div', { class: 'chat-quiz-opts' }, opts.map((o) => h('div', null, renderInline(o, null)))) : null,
+        h('div', { class: 'chat-quiz-ans' },
+          h('strong', null, 'Đáp án: '),
+          safeTextOrDash(q.answer),
+          q.explanation ? (' — ' + q.explanation) : ''
+        )
+      );
+      box.appendChild(item);
+    });
+    return box;
+  }
+
+  function createAnalyticsCard(analytics) {
+    if (!analytics || !analytics.stats) return null;
+    const st = analytics.stats;
+    return h('div', { class: 'stats', style: 'margin:4px 0' },
+      statTile('Đợt bài', analytics.assignment_code || '—'),
+      statTile('SV đã nộp', (st.n_submitted_students || 0) + '/' + (st.n_active_students || 0), 'ok'),
+      statTile('Lượt nộp', String(st.n_submissions || 0)),
+      statTile('Thắc mắc mở', String(st.n_open_questions || 0), st.n_open_questions > 0 ? 'bad' : 'ok')
+    );
+  }
 
   function createCitationShelf(cits) {
     const shelf = h('div', { class: 'chat-sources' });
-    const header = h('div', { class: 'chat-sources__label' }, 'Nguồn học liệu đối chiếu (' + cits.length + '):');
     const row = h('div', { class: 'chat-sources__list' });
     const quoteBox = h('div', { class: 'chat-quote', hidden: true });
     const quoteHead = h('div', { class: 'chat-quote__head' });
@@ -307,132 +474,118 @@
     function toggle(i, scrollIfOpened) {
       if (i < 0 || i >= cits.length) return;
       buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      if (openIdx === i && !scrollIfOpened) {
-        quoteBox.hidden = true;
-        openIdx = -1;
-        return;
-      }
+      if (openIdx === i && !scrollIfOpened) { quoteBox.hidden = true; openIdx = -1; return; }
       openIdx = i;
       const c = cits[i];
-      const srcName = getSourceShort(c.doc_name);
       buttons[i].setAttribute('aria-expanded', 'true');
       clear(quoteHead);
-      quoteHead.appendChild(h('strong', null, '[' + (i + 1) + '] ' + srcName + ' · Bài ' + safeTextOrDash(c.bai_so) + ' · tr.' + safeTextOrDash(c.page_number)));
-      if (c.section_title) {
-        quoteHead.appendChild(h('span', { class: 'chat-quote__sec' }, ' — ' + c.section_title));
-      }
+      quoteHead.appendChild(h('strong', null, '[' + (i + 1) + '] ' + getSourceShort(c.doc_name) + ' · Bài ' + safeTextOrDash(c.bai_so) + ' · tr.' + safeTextOrDash(c.page_number)));
+      if (c.section_title) quoteHead.appendChild(h('span', { class: 'chat-quote__sec' }, ' — ' + c.section_title));
       quoteBody.textContent = safeTextOrDash(c.quoted_text);
       quoteBox.hidden = false;
-      if (scrollIfOpened) {
-        quoteBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      if (scrollIfOpened) quoteBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     cits.forEach((c, i) => {
-      const label = '[' + (i + 1) + '] 📖 ' + getSourceShort(c.doc_name) + ' · Bài ' + safeTextOrDash(c.bai_so) + ' · tr.' + safeTextOrDash(c.page_number);
       const btn = h('button', {
         type: 'button',
         class: 'citation-badge chat-cite',
         'aria-expanded': 'false',
         title: safeTextOrDash(c.section_title),
         onclick: () => toggle(i, false),
-      }, label);
+      }, '[' + (i + 1) + '] ' + getSourceShort(c.doc_name) + ' · Bài ' + safeTextOrDash(c.bai_so) + ' · tr.' + safeTextOrDash(c.page_number));
       buttons.push(btn);
       row.appendChild(btn);
     });
 
-    shelf.appendChild(header);
+    shelf.appendChild(h('div', { class: 'chat-sources__label' }, 'Nguồn đối chiếu (' + cits.length + '):'));
     shelf.appendChild(row);
     shelf.appendChild(quoteBox);
-
-    return {
-      element: shelf,
-      controller: { count: cits.length, toggle },
-    };
+    return { element: shelf, controller: { count: cits.length, toggle } };
   }
 
-  /* ---------------- luồng hội thoại (bong bóng & lượt lời) ---------------- */
+  function createChangesCard(changes, updatedPlan) {
+    const items = safeAsArray(changes).map((s) => String(s || '').trim()).filter(Boolean);
+    if (!items.length && !updatedPlan) return null;
+    const card = h('div', { class: 'chat-changes' });
+    if (items.length) {
+      card.appendChild(h('div', { class: 'chat-changes__title' }, 'Thay đổi đã áp dụng vào giáo án:'));
+      card.appendChild(h('ul', { class: 'chat-changes__list' }, items.map((c) => h('li', null, renderInline(c, null)))));
+    }
+    if (updatedPlan) {
+      card.appendChild(h('button', {
+        type: 'button',
+        class: 'chat-jump-btn',
+        onclick: () => {
+          setDrawerOpen(false);
+          const planSec = $('plan-section');
+          if (planSec && !planSec.hidden) {
+            planSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            planSec.classList.remove('is-highlighted');
+            void planSec.offsetWidth;
+            planSec.classList.add('is-highlighted');
+          }
+        },
+      }, 'Xem giáo án vừa cập nhật'));
+    }
+    return card;
+  }
+
+  /* ---------------- Luồng tin nhắn & Lượt chào mở đầu ---------------- */
 
   function scrollToEnd() {
     const log = $('chat-log');
     if (log) log.scrollTop = log.scrollHeight;
   }
 
-  function buildWelcomeContent(ctx) {
-    const lesson = findLesson(ctx.bai);
-    const lessonText = 'Bài ' + ctx.bai + (lesson && lesson.title ? ' – ' + lesson.title : '');
-    const statusDesc = ctx.hasPlan
-      ? 'Giáo án phiên ' + ctx.threadId + ' đã sẵn sàng! Thầy/cô có thể yêu cầu chỉnh sửa trực tiếp thời lượng hoặc nội dung phiếu ngay tại đây.'
-      : (ctx.isDemo
-          ? 'Đang mở phiên Demo (chỉ hỏi đáp học liệu; muốn sửa giáo án qua chat hãy chạy một phiên soạn thật).'
-          : 'Sau khi bấm “Bắt đầu soạn giáo án” và hoàn tất, thầy/cô còn có thể ra lệnh sửa giáo án trực tiếp trong khung chat này.');
-
-    return h('div', { class: 'chat-welcome' },
-      h('p', { class: 'chat-md__p' },
-        'Xin chào thầy/cô! Tôi là trợ lý đồng hành cho ',
-        h('strong', null, lessonText),
-        '. Tôi có thể hỗ trợ hai việc:'
-      ),
-      h('div', { class: 'chat-capabilities' },
-        h('div', { class: 'chat-cap' },
-          h('span', { class: 'chat-cap__icon', 'aria-hidden': 'true' }, '📖'),
-          h('div', null,
-            h('strong', null, 'Hỏi đáp học liệu chuẩn phạm vi'),
-            h('p', null, 'Tra cứu SGK, SBT & CT 2018 từ Bài 16 đến Bài ' + ctx.bai + ' (không lộ kiến thức bài chưa học), kèm trích dẫn trang sách.')
-          )
-        ),
-        h('div', { class: 'chat-cap' },
-          h('span', { class: 'chat-cap__icon', 'aria-hidden': 'true' }, '✏️'),
-          h('div', null,
-            h('strong', null, 'Chỉnh sửa giáo án có kiểm định'),
-            h('p', null, 'Đổi phút hoạt động hoặc sửa phiếu học tập; tự động chạy lại AST Guard + Sandbox trước khi cập nhật file Word.')
-          )
-        )
-      ),
-      h('p', { class: 'chat-welcome__status' }, statusDesc)
-    );
-  }
-
   function ensureWelcomeTurn() {
     const log = $('chat-log');
     if (!log) return;
     const ctx = context();
+    const lesson = findLesson(ctx.bai);
+    const lessonText = 'Bài ' + ctx.bai + (lesson && lesson.title ? ' – ' + lesson.title : '');
+
+    const content = h('div', { class: 'chat-welcome' },
+      h('p', { class: 'chat-md__p' },
+        'Xin chào thầy/cô! Trợ lý đang kết nối với ', h('strong', null, lessonText),
+        ctx.assignment ? (' và đợt bài tập ' + ctx.assignment.code) : '',
+        '. Gõ ', h('code', { class: 'inline-code' }, '/'), ' để chọn nhanh 6 năng lực:'
+      ),
+      h('div', { class: 'chat-capabilities' },
+        h('div', { class: 'chat-cap' },
+          h('div', null, h('strong', null, 'Hỏi đáp & Giải thích giáo án'), h('p', null, 'Tra cứu SGK/SBT (linh hoạt ≤ Bài ' + ctx.bai + ' hoặc 16–29) và phân tích giáo án đang mở.'))),
+        h('div', { class: 'chat-cap' },
+          h('div', null, h('strong', null, 'Sinh bài tập & Trắc nghiệm'), h('p', null, 'Tự kiểm định AST + Sandbox, bấm 1 nút để giao thẳng cho lớp.'))),
+        h('div', { class: 'chat-cap' },
+          h('div', null, h('strong', null, 'Phân tích 60+ bài nộp SV'), h('p', null, 'Gom lỗi sai phổ biến, nhận xét từng sinh viên & gợi ý chữa bài.')))
+      )
+    );
+
     if (chat.welcomeEl && chat.welcomeEl.parentNode === log) {
       const bubble = chat.welcomeEl.querySelector('.chat-bubble');
-      if (bubble) {
-        clear(bubble);
-        bubble.appendChild(buildWelcomeContent(ctx));
-      }
+      if (bubble) { clear(bubble); bubble.appendChild(content); }
       return;
     }
     const turn = h('article', { class: 'chat-turn chat-turn--bot chat-turn--welcome' },
       h('div', { class: 'chat-avatar chat-avatar--bot', 'aria-hidden': 'true' }, 'AI'),
       h('div', { class: 'chat-turn__main' },
-        h('div', { class: 'chat-turn__head' },
-          h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10'),
-          badge('Sẵn sàng', 'info')
-        ),
-        h('div', { class: 'chat-bubble chat-bubble--bot' }, buildWelcomeContent(ctx))
+        h('div', { class: 'chat-turn__head' }, h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10'), badge('6 năng lực', 'info')),
+        h('div', { class: 'chat-bubble chat-bubble--bot' }, content)
       )
     );
     chat.welcomeEl = turn;
     log.insertBefore(turn, log.firstChild);
   }
 
-  function addUserTurn(message) {
+  function addUserTurn(message, createdIso) {
     chat.hasUserTurns = true;
-    const clearBtn = $('chat-clear');
-    if (clearBtn) clearBtn.hidden = false;
-
     const turn = h('article', { class: 'chat-turn chat-turn--user' },
       h('div', { class: 'chat-turn__main' },
         h('div', { class: 'chat-turn__head chat-turn__head--user' },
-          h('span', { class: 'chat-turn__time' }, nowTimeLabel()),
+          h('span', { class: 'chat-turn__time' }, nowTimeLabel(createdIso)),
           h('span', { class: 'chat-turn__author' }, 'Bạn')
         ),
-        h('div', { class: 'chat-bubble chat-bubble--user' },
-          h('div', { class: 'chat-user-text' }, message)
-        )
+        h('div', { class: 'chat-bubble chat-bubble--user' }, h('div', { class: 'chat-user-text' }, message))
       ),
       h('div', { class: 'chat-avatar chat-avatar--user', 'aria-hidden': 'true' }, 'GV')
     );
@@ -441,22 +594,14 @@
     return turn;
   }
 
-  function addTypingTurn(isLikelyEdit) {
-    const statusText = isLikelyEdit
-      ? 'Đang chỉnh sửa giáo án & chạy kiểm định AST/Sandbox…'
-      : 'Đang tra cứu học liệu & soạn câu trả lời…';
-
-    const turn = h('article', { class: 'chat-turn chat-turn--bot chat-turn--pending', 'aria-label': statusText },
+  function addTypingTurn(statusText) {
+    const turn = h('article', { class: 'chat-turn chat-turn--bot chat-turn--pending' },
       h('div', { class: 'chat-avatar chat-avatar--bot', 'aria-hidden': 'true' }, 'AI'),
       h('div', { class: 'chat-turn__main' },
-        h('div', { class: 'chat-turn__head' },
-          h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10')
-        ),
+        h('div', { class: 'chat-turn__head' }, h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10')),
         h('div', { class: 'chat-bubble chat-bubble--bot chat-bubble--pending' },
           h('div', { class: 'typing-indicator' },
-            h('span', { class: 'typing-dots', 'aria-hidden': 'true' },
-              h('span', null), h('span', null), h('span', null)
-            ),
+            h('span', { class: 'typing-dots', 'aria-hidden': 'true' }, h('span', null), h('span', null), h('span', null)),
             h('span', { class: 'typing-label' }, statusText)
           )
         )
@@ -469,87 +614,45 @@
 
   function createCopyReplyButton(rawAnswer) {
     if (!rawAnswer) return null;
-    let timer = null;
     const btn = h('button', {
       type: 'button',
       class: 'chat-action-btn',
-      title: 'Sao chép nội dung trả lời',
       onclick: async () => {
         try {
-          if (typeof copyToClipboard === 'function') await copyToClipboard(rawAnswer);
-          else if (navigator.clipboard) await navigator.clipboard.writeText(rawAnswer);
-          btn.textContent = '✓ Đã chép';
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(() => { btn.textContent = 'Sao chép'; }, 1500);
-        } catch (_) {
-          btn.textContent = 'Không chép được';
-        }
+          await copyToClipboard(rawAnswer);
+          btn.textContent = 'Đã chép';
+          setTimeout(() => { btn.textContent = 'Sao chép'; }, 1500);
+        } catch (_) { btn.textContent = 'Lỗi chép'; }
       },
     }, 'Sao chép');
     return btn;
   }
 
-  function createChangesCard(changes, updatedPlan) {
-    const items = safeAsArray(changes).map((s) => String(s || '').trim()).filter(Boolean);
-    if (!items.length && !updatedPlan) return null;
-
-    const card = h('div', { class: 'chat-changes' });
-    if (items.length) {
-      card.appendChild(h('div', { class: 'chat-changes__title' }, '✓ Thay đổi đã áp dụng vào giáo án:'));
-      card.appendChild(h('ul', { class: 'chat-changes__list' }, items.map((c) => h('li', null, renderInline(c, null)))));
-    }
-    if (updatedPlan) {
-      const jumpBtn = h('button', {
-        type: 'button',
-        class: 'chat-jump-btn',
-        onclick: () => {
-          const planSec = $('plan-section');
-          if (planSec && !planSec.hidden) {
-            planSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            planSec.classList.remove('is-highlighted');
-            void planSec.offsetWidth;
-            planSec.classList.add('is-highlighted');
-          }
-        },
-      }, '↑ Xem giáo án vừa cập nhật');
-      card.appendChild(jumpBtn);
-    }
-    return card;
-  }
-
-  function applyPlan(ctx, reply) {
-    const run = ctx.run;
-    if (!run || !reply.plan) return;
-    run.final = Object.assign({}, run.final || {}, {
-      thread_id: ctx.threadId,
-      plan: reply.plan,
-      critic_report: reply.critic_report,
-      verification: reply.verification || [],
-    });
-    renderPlan(run, run.final);
-    setRunStatus('green', 'Hoàn tất · đã sửa qua chat');
-  }
-
-  function renderBotTurn(ctx, r) {
-    const isEdit = r.intent === 'edit';
+  function renderBotTurn(ctx, r, createdIso, skipApplyPlan) {
+    const intent = r.intent || 'qa';
+    const meta = INTENT_LABELS[intent] || ['Trợ lý', 'muted'];
     const isWarn = r.ok === false;
-    const isUpdated = !!(isEdit && r.ok && r.plan);
+    const isUpdated = !!(intent === 'edit' && r.ok && (r.plan || r.plan_updated));
     const bubbleMod = isUpdated ? ' chat-bubble--ok' : (isWarn ? ' chat-bubble--warn' : '');
     const rawAnswer = String(r.answer || '(không có nội dung)');
 
     const cits = safeObjs(r.citations);
     const shelf = cits.length ? createCitationShelf(cits) : null;
+    const targetBai = r.scope_bai && r.scope_bai <= 29 ? Math.min(ctx.bai, r.scope_bai) : ctx.bai;
 
     const head = h('div', { class: 'chat-turn__head' },
       h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10'),
-      badge(isEdit ? 'Sửa giáo án' : 'Hỏi đáp', isEdit ? 'info' : 'muted'),
-      r.mode === 'offline' ? badge('Offline', 'warn', 'Chưa cấu hình LLM') : null,
-      isUpdated ? badge('✓ Đã cập nhật giáo án', 'ok') : null,
-      h('span', { class: 'chat-turn__time' }, nowTimeLabel())
+      badge(meta[0], meta[1]),
+      r.mode === 'offline' ? badge('Offline', 'warn') : null,
+      isUpdated ? badge('Đã cập nhật giáo án', 'ok') : null,
+      h('span', { class: 'chat-turn__time' }, nowTimeLabel(createdIso))
     );
 
     const bubble = h('div', { class: 'chat-bubble chat-bubble--bot' + bubbleMod },
+      createAnalyticsCard(r.analytics),
       renderChatMarkdown(rawAnswer, shelf ? shelf.controller : null),
+      createGeneratedCodingCards(r.generated_worksheets, ctx.bai),
+      createQuizCard(r.generated_quiz),
       createChangesCard(r.changes, isUpdated),
       shelf ? shelf.element : null,
       h('div', { class: 'chat-bubble__foot' }, createCopyReplyButton(rawAnswer))
@@ -559,62 +662,225 @@
       h('div', { class: 'chat-avatar chat-avatar--bot', 'aria-hidden': 'true' }, 'AI'),
       h('div', { class: 'chat-turn__main' }, head, bubble)
     );
-
     $('chat-log').appendChild(turn);
-    if (r.plan) applyPlan(ctx, r);
+
+    if (!skipApplyPlan && r.plan && ctx.run) {
+      ctx.run.final = Object.assign({}, ctx.run.final || {}, {
+        thread_id: ctx.threadId,
+        plan: r.plan,
+        critic_report: r.critic_report,
+        verification: r.verification || [],
+      });
+      renderPlan(ctx.run, ctx.run.final);
+      setRunStatus('green', 'Hoàn tất · đã sửa qua chat');
+    }
     scrollToEnd();
     return turn;
   }
 
-  function renderErrorTurn(errMsg) {
-    const turn = h('article', { class: 'chat-turn chat-turn--bot' },
-      h('div', { class: 'chat-avatar chat-avatar--bot', 'aria-hidden': 'true' }, 'AI'),
-      h('div', { class: 'chat-turn__main' },
-        h('div', { class: 'chat-turn__head' },
-          h('span', { class: 'chat-turn__author' }, 'Trợ lý Tin học 10'),
-          badge('Lỗi kết nối', 'bad'),
-          h('span', { class: 'chat-turn__time' }, nowTimeLabel())
-        ),
-        h('div', { class: 'chat-bubble chat-bubble--bot chat-bubble--warn' },
-          h('p', { class: 'chat-md__p' }, 'Không gửi được tin nhắn. ' + (errMsg || 'Vui lòng thử lại.'))
-        )
-      )
-    );
-    $('chat-log').appendChild(turn);
-    scrollToEnd();
+  /* ---------------- Lưu & Chuyển đổi nhiều đoạn hội thoại SQLite ---------------- */
+
+  function renderThreadsSelect() {
+    const sel = $('chat-thread-select');
+    if (!sel) return;
+    clear(sel);
+    if (!chat.threads.length) {
+      sel.appendChild(h('option', { value: '' }, 'Hội thoại mới (tự lưu khi gửi)'));
+      $('chat-delete-thread').disabled = true;
+      return;
+    }
+    chat.threads.forEach((t) => {
+      const label = (t.title || 'Hội thoại') + ' (Bài ' + t.target_bai + ' · ' + (t.n_messages || 0) + ' tin)';
+      const opt = h('option', { value: t.id }, label);
+      if (t.id === chat.activeThreadId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    $('chat-delete-thread').disabled = !chat.activeThreadId;
   }
 
-  /* ---------------- cập nhật ngữ cảnh & gợi ý ---------------- */
+  async function refreshThreadsList(autoLoadFirst) {
+    try {
+      const data = await chatFetch(THREADS_API);
+      chat.threads = safeObjs(data && data.items);
+      if (autoLoadFirst && !chat.activeThreadId && chat.threads.length) {
+        chat.activeThreadId = chat.threads[0].id;
+        renderThreadsSelect();
+        await loadThreadMessages(chat.activeThreadId);
+        return;
+      }
+      renderThreadsSelect();
+    } catch (_) { /* giữ nguyên nếu offline/khởi động */ }
+  }
+
+  async function loadThreadMessages(threadId) {
+    if (!threadId) {
+      chat.activeThreadId = null;
+      chat.history = [];
+      chat.hasUserTurns = false;
+      chat.welcomeEl = null;
+      clear($('chat-log'));
+      ensureWelcomeTurn();
+      return;
+    }
+    try {
+      const thread = await chatFetch(THREADS_API + '/' + encodeURIComponent(threadId));
+      chat.activeThreadId = thread.id;
+      chat.history = [];
+      chat.hasUserTurns = false;
+      chat.welcomeEl = null;
+      clear($('chat-log'));
+      ensureWelcomeTurn();
+
+      const ctx = context();
+      safeObjs(thread.messages).forEach((m) => {
+        chat.history.push({ role: m.role, content: m.content });
+        if (m.role === 'user') {
+          addUserTurn(m.content, m.created_at);
+        } else {
+          const p = m.payload || {};
+          renderBotTurn(ctx, {
+            intent: m.intent || 'qa',
+            answer: m.content,
+            mode: p.mode || 'llm',
+            ok: p.ok !== false,
+            citations: p.citations || [],
+            changes: p.changes || [],
+            plan_updated: !!p.plan_updated,
+            generated_worksheets: p.generated_worksheets || [],
+            generated_quiz: p.generated_quiz || null,
+            analytics: p.analytics || null,
+            scope_bai: p.scope_bai,
+          }, m.created_at, true);
+        }
+      });
+      renderThreadsSelect();
+    } catch (_) {
+      ensureWelcomeTurn();
+    }
+  }
+
+  async function createNewThread() {
+    if (chat.busy) return;
+    const ctx = context();
+    try {
+      const created = await chatFetch(THREADS_API, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Hội thoại mới',
+          target_bai: ctx.bai,
+          scope_all: ctx.scopeAll,
+          lesson_thread_id: ctx.threadId,
+          assignment_id: ctx.assignmentId,
+        }),
+      });
+      chat.activeThreadId = created.id;
+      await refreshThreadsList(false);
+      await loadThreadMessages(created.id);
+      const input = $('chat-input');
+      if (input) input.focus();
+    } catch (_) {
+      chat.activeThreadId = null;
+      await loadThreadMessages(null);
+    }
+  }
+
+  async function deleteActiveThread() {
+    if (chat.busy || !chat.activeThreadId) return;
+    const tid = chat.activeThreadId;
+    try {
+      await chatFetch(THREADS_API + '/' + encodeURIComponent(tid), { method: 'DELETE' });
+      chat.activeThreadId = null;
+      await refreshThreadsList(true);
+      if (!chat.activeThreadId) await loadThreadMessages(null);
+    } catch (_) { /* bỏ qua */ }
+  }
+
+  /* ---------------- Menu lệnh nhanh `/` ---------------- */
+
+  function hideSlashMenu() {
+    const menu = $('chat-slash-menu');
+    if (menu) menu.hidden = true;
+    chat.slashMatches = [];
+  }
+
+  function updateSlashMenu() {
+    const input = $('chat-input');
+    const menu = $('chat-slash-menu');
+    if (!input || !menu) return;
+    const val = input.value;
+    if (!val.startsWith('/') || val.indexOf(' ') !== -1 || val.indexOf('\n') !== -1) {
+      hideSlashMenu();
+      return;
+    }
+    const q = val.toLowerCase();
+    const matches = SLASH_LIST.filter((it) => it.cmd.startsWith(q));
+    if (!matches.length) {
+      hideSlashMenu();
+      return;
+    }
+    chat.slashMatches = matches;
+    if (chat.slashActiveIdx >= matches.length) chat.slashActiveIdx = 0;
+
+    clear(menu);
+    matches.forEach((it, i) => {
+      menu.appendChild(h('button', {
+        type: 'button',
+        role: 'option',
+        class: 'chat-slash-item' + (i === chat.slashActiveIdx ? ' is-active' : ''),
+        onclick: () => applySlashItem(it),
+      },
+        h('span', { class: 'chat-slash-item__cmd' }, it.cmd),
+        h('span', { class: 'chat-slash-item__desc' }, it.desc)
+      ));
+    });
+    menu.hidden = false;
+  }
+
+  function applySlashItem(it) {
+    const input = $('chat-input');
+    if (!input) return;
+    input.value = it.template;
+    hideSlashMenu();
+    autoResizeInput();
+    input.focus();
+  }
+
+  /* ---------------- Ngữ cảnh, Gợi ý & Chế độ LLM ---------------- */
 
   function renderContext(force) {
     const ctx = context();
-    const key = [ctx.bai, ctx.threadId, ctx.hasPlan, ctx.isDemo, ctx.minutes].join('|');
+    const key = [ctx.bai, ctx.threadId, ctx.hasPlan, ctx.canEditPlan, ctx.assignmentId, ctx.scopeAll, ctx.minutes].join('|');
     if (!force && key === chat.lastCtxKey) return;
     chat.lastCtxKey = key;
 
     const lesson = findLesson(ctx.bai);
-    let text = 'Phạm vi học liệu: Bài 16 → Bài ' + ctx.bai + (lesson && lesson.title ? ' (' + lesson.title + ')' : '');
-    if (ctx.hasPlan) text += ' · Đang kết nối giáo án #' + ctx.threadId + ' (có thể sửa trực tiếp)';
-    else if (ctx.isDemo) text += ' · Phiên Demo (chỉ hỏi đáp)';
-    else text += ' · Chế độ hỏi đáp kiến thức';
-    $('chat-context').textContent = text;
+    $('chat-context').textContent = 'Bài ' + ctx.bai + (lesson && lesson.title ? ' – ' + lesson.title : '');
+    const scopeLabel = $('chat-scope-label');
+    if (scopeLabel) scopeLabel.textContent = ctx.scopeAll ? 'Mở rộng: Bài 16–29' : ('Khóa ≤ Bài ' + ctx.bai);
+
+    const chips = $('chat-ctx-chips');
+    if (chips) {
+      clear(chips);
+      chips.appendChild(badge('Bài ' + ctx.bai, 'info'));
+      if (ctx.hasPlan) chips.appendChild(badge(ctx.canEditPlan ? 'Giáo án (sửa được)' : 'Giáo án (chỉ đọc)', ctx.canEditPlan ? 'ok' : 'muted'));
+      if (ctx.assignment) chips.appendChild(badge('Đợt ' + ctx.assignment.code, 'ok'));
+    }
 
     const box = $('chat-suggestions');
-    clear(box);
-    suggestions(ctx).forEach((item) => {
-      const icon = item.kind === 'edit' ? '✏️ ' : '💬 ';
-      const cls = 'chat-suggest__chip' + (item.kind === 'edit' ? ' chat-suggest__chip--edit' : '');
-      box.appendChild(h('button', {
-        type: 'button',
-        class: cls,
-        disabled: chat.busy,
-        onclick: () => send(item.text),
-      }, icon + item.text));
-    });
-
-    if (!chat.hasUserTurns) {
-      ensureWelcomeTurn();
+    if (box) {
+      clear(box);
+      suggestions(ctx).forEach((item) => {
+        const cls = 'chat-suggest__chip' + (item.kind === 'edit' ? ' chat-suggest__chip--edit' : '');
+        box.appendChild(h('button', {
+          type: 'button',
+          class: cls,
+          disabled: chat.busy,
+          onclick: () => send(item.text),
+        }, item.text));
+      });
     }
+
+    if (!chat.hasUserTurns) ensureWelcomeTurn();
   }
 
   async function loadMode() {
@@ -624,11 +890,11 @@
       const data = await fetchJSON(API.health, 4000);
       const offline = !data || !data.llm || data.llm === 'offline';
       chip.className = 'chip ' + (offline ? 'chip--warn' : 'chip--info');
-      chip.textContent = offline ? 'Offline · trích dẫn & đổi phút' : 'LLM: ' + data.llm;
+      chip.textContent = offline ? 'Offline' : data.llm;
       if (dot) dot.className = 'chat-status-dot ' + (offline ? 'is-offline' : 'is-online');
     } catch (_) {
       chip.className = 'chip chip--muted';
-      chip.textContent = 'Chưa kết nối máy chủ';
+      chip.textContent = 'Mất kết nối';
       if (dot) dot.className = 'chat-status-dot';
     }
   }
@@ -637,67 +903,69 @@
     const input = $('chat-input');
     if (!input) return;
     input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+    input.style.height = Math.min(input.scrollHeight, 130) + 'px';
   }
 
-  function resetConversation() {
-    if (chat.busy) return;
-    chat.history = [];
-    chat.hasUserTurns = false;
-    chat.welcomeEl = null;
-    clear($('chat-log'));
-    const clearBtn = $('chat-clear');
-    if (clearBtn) clearBtn.hidden = true;
-    ensureWelcomeTurn();
-    const input = $('chat-input');
-    if (input) input.focus();
-  }
-
-  /* ---------------- gửi tin nhắn ---------------- */
+  /* ---------------- Gửi tin nhắn ---------------- */
 
   async function send(text) {
     const message = String(text || '').trim();
     if (!message || chat.busy) return;
+    hideSlashMenu();
     const ctx = context();
-    const firstWord = stripVN(message).trim().split(/\s+/)[0] || '';
-    const isLikelyEdit = ctx.hasPlan && EDIT_HINT_RE.test(firstWord) && message.indexOf('?') === -1;
 
     chat.busy = true;
     $('chat-send').disabled = true;
-    renderContext(true);
+
+    // Đảm bảo có chat_thread_id bền vững trong SQLite trước khi gửi
+    if (!chat.activeThreadId) {
+      try {
+        const created = await chatFetch(THREADS_API, {
+          method: 'POST',
+          body: JSON.stringify({
+            title: message.slice(0, 60),
+            target_bai: ctx.bai,
+            scope_all: ctx.scopeAll,
+            lesson_thread_id: ctx.threadId,
+            assignment_id: ctx.assignmentId,
+          }),
+        });
+        chat.activeThreadId = created.id;
+      } catch (_) { /* tiếp tục gửi không lưu nếu API chưa tạo được */ }
+    }
 
     addUserTurn(message);
-    const pending = addTypingTurn(isLikelyEdit);
+    let statusLabel = 'Đang tra cứu học liệu & soạn câu trả lời…';
+    if (message.startsWith('/sinhbaitap')) statusLabel = 'Đang sinh bài tập & kiểm định AST + Sandbox…';
+    else if (message.startsWith('/tracnghiem')) statusLabel = 'Đang sinh bộ câu hỏi trắc nghiệm chuẩn phạm vi…';
+    else if (message.startsWith('/phantichlop')) statusLabel = 'Đang tổng hợp dữ liệu bài nộp & phân tích lỗi lớp…';
+    else if (message.startsWith('/suagiaoan')) statusLabel = 'Đang chỉnh sửa giáo án & chạy kiểm định AST/Sandbox…';
 
-    const body = {
-      message,
-      target_bai: ctx.bai,
-      thread_id: ctx.threadId || undefined,
-      history: chat.history.slice(-MAX_HISTORY),
-    };
+    const pending = addTypingTurn(statusLabel);
 
     try {
-      const resp = await fetch(CHAT_API, {
+      const data = await chatFetch(CHAT_API, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          message,
+          target_bai: ctx.bai,
+          thread_id: ctx.threadId || undefined,
+          chat_thread_id: chat.activeThreadId || undefined,
+          assignment_id: ctx.assignmentId || undefined,
+          scope_all: ctx.scopeAll,
+          history: chat.history.slice(-MAX_HISTORY),
+        }),
       });
-      const raw = await resp.text();
-      const data = parseJSONSafe(raw);
-      if (!resp.ok) {
-        const detail = data && data.detail
-          ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail))
-          : raw;
-        throw new Error('Máy chủ báo lỗi ' + resp.status + ': ' + detail);
-      }
       pending.remove();
-      renderBotTurn(ctx, data || {});
+      if (data && data.chat_thread_id) chat.activeThreadId = data.chat_thread_id;
+      renderBotTurn(ctx, data || {}, null, false);
       chat.history.push({ role: 'user', content: message });
       chat.history.push({ role: 'assistant', content: String((data && data.answer) || '').slice(0, 2000) });
       chat.history = chat.history.slice(-MAX_HISTORY * 2);
+      refreshThreadsList(false);
     } catch (err) {
       pending.remove();
-      renderErrorTurn(err && err.message ? err.message : '');
+      renderBotTurn(ctx, { intent: 'qa', answer: 'Không gửi được tin nhắn. ' + (err && err.message ? err.message : ''), ok: false, mode: 'llm' }, null, true);
     } finally {
       chat.busy = false;
       $('chat-send').disabled = false;
@@ -705,11 +973,31 @@
     }
   }
 
+  /* ---------------- Khởi tạo ---------------- */
+
   function init() {
     if (!$('chat-section')) return;
     const form = $('chat-form');
     const input = $('chat-input');
-    const clearBtn = $('chat-clear');
+
+    $('chat-fab').addEventListener('click', () => setDrawerOpen(true));
+    $('chat-open-top-btn').addEventListener('click', () => setDrawerOpen(!chat.open));
+    $('chat-close-btn').addEventListener('click', () => setDrawerOpen(false));
+    $('chat-drawer-backdrop').addEventListener('click', () => setDrawerOpen(false));
+    $('chat-expand-btn').addEventListener('click', () => {
+      chat.wide = !chat.wide;
+      $('chat-section').classList.toggle('is-wide', chat.wide);
+      $('chat-expand-btn').textContent = chat.wide ? 'Thu gọn' : 'Mở rộng';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && chat.open) setDrawerOpen(false);
+    });
+
+    $('chat-thread-select').addEventListener('change', (e) => loadThreadMessages(e.target.value));
+    $('chat-new-thread').addEventListener('click', createNewThread);
+    $('chat-delete-thread').addEventListener('click', deleteActiveThread);
+    $('chat-scope-all').addEventListener('change', () => renderContext(true));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -719,23 +1007,63 @@
       send(text);
     });
 
-    input.addEventListener('input', autoResizeInput);
+    input.addEventListener('input', () => {
+      autoResizeInput();
+      updateSlashMenu();
+    });
+
     input.addEventListener('keydown', (e) => {
+      if (chat.slashMatches.length) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          chat.slashActiveIdx = (chat.slashActiveIdx + 1) % chat.slashMatches.length;
+          updateSlashMenu();
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          chat.slashActiveIdx = (chat.slashActiveIdx - 1 + chat.slashMatches.length) % chat.slashMatches.length;
+          updateSlashMenu();
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          applySlashItem(chat.slashMatches[chat.slashActiveIdx]);
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          hideSlashMenu();
+          return;
+        }
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         form.requestSubmit();
       }
     });
 
-    if (clearBtn) {
-      clearBtn.addEventListener('click', resetConversation);
-    }
-
     $('lesson-select').addEventListener('change', () => renderContext(true));
     setInterval(() => renderContext(false), 1000);
     ensureWelcomeTurn();
     renderContext(true);
     loadMode();
+    refreshThreadsList(true);
+
+    window.addEventListener('teacher-auth-changed', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      chat.threads = [];
+      chat.activeThreadId = null;
+      chat.history = [];
+      chat.hasUserTurns = false;
+      chat.welcomeEl = null;
+      clear($('chat-log'));
+      ensureWelcomeTurn();
+      renderThreadsSelect();
+      if (detail.teacher || !detail.authRequired) {
+        refreshThreadsList(true);
+      }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

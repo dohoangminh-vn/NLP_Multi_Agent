@@ -197,7 +197,9 @@ def client():
 
     from src.api.main import app
 
-    return TestClient(app)
+    c = TestClient(app)
+    c.post("/api/auth/teacher/login", json={"username": "admin", "password": "admin123"})
+    return c
 
 
 def _events(resp):

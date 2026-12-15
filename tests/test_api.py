@@ -17,6 +17,7 @@ from src.api.main import app, record_demo  # noqa: E402
 from src.tools.ast_guard import ROOT  # noqa: E402
 
 client = TestClient(app)
+client.post("/api/auth/teacher/login", json={"username": "admin", "password": "admin123"})
 BODY = {
     "target_bai": 20,
     "topic_name": "Câu lệnh lặp for",

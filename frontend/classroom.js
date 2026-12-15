@@ -1,0 +1,935 @@
+/**
+ * Phân hệ Giảng viên: Giao bài tập trực tuyến, theo dõi Bảng điểm, xem chi tiết bài làm
+ * (code + từng test case + AST Guard) và phản hồi thắc mắc của sinh viên.
+ * Tái sử dụng tiện ích DOM an toàn XSS của `app.js` ($, h, clear, badge, codeBlock, statTile, state…).
+ */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+
+  const VERDICT_BADGE = {
+    ACCEPTED: ['ACCEPTED · Đạt 100%', 'ok'],
+    SCOPE_VIOLATION: ['Vượt phạm vi AST', 'warn'],
+    PARTIAL: ['Đạt một phần', 'warn'],
+    WRONG_ANSWER: ['Sai kết quả', 'bad'],
+    SYNTAX_ERROR: ['Lỗi cú pháp', 'bad'],
+    RUNTIME_ERROR: ['Lỗi khi chạy', 'bad'],
+    TIMEOUT: ['Quá thời gian 2s', 'bad'],
+  };
+
+  const cls = {
+    view: 'planner', // 'planner' | 'classroom' | 'classes'
+    assignments: [],
+    selectedId: null,
+    dashboard: null,
+    activeTab: 'students', // 'students' | 'submissions' | 'questions'
+    studentSearch: '',
+    studentStateFilter: '',
+    subFilterStudent: '',
+    subFilterTier: '',
+    subFilterVerdict: '',
+    qFilterStatus: 'all', // 'all' | 'open'
+    pollTimer: null,
+    customWorksheets: null,
+    customTargetBai: null,
+  };
+
+  window.getActiveClassroomAssignment = function () {
+    return cls.dashboard && cls.dashboard.assignment ? cls.dashboard.assignment : null;
+  };
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('vi-VN', {
+        hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit',
+      });
+    } catch (_) {
+      return String(iso);
+    }
+  }
+
+  function studentPortalUrl(code) {
+    const url = new URL('student.html', window.location.href);
+    url.searchParams.set('code', code);
+    return url.toString();
+  }
+
+  async function clsFetch(url, options) {
+    const resp = await fetch(url, Object.assign({
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    }, options || {}));
+    const raw = await resp.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { detail: raw }; }
+    if (!resp.ok) {
+      if (resp.status === 404 || resp.status === 405) {
+        if (url.indexOf('/api/assignments') === 0 && (detailText(data) === 'Not Found' || resp.status === 405)) {
+          throw new Error('Máy chủ đang chạy image cũ chưa nạp API Bài tập. Hãy chạy `docker compose up -d --build` để cập nhật backend.');
+        }
+      }
+      const detail = detailText(data) || ('HTTP ' + resp.status);
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  function detailText(data) {
+    if (!data || !data.detail) return '';
+    return typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+  }
+
+  function clsNotify(kind, title, msg) {
+    const wrap = $('cls-alerts');
+    if (!wrap) return;
+    clear(wrap);
+    wrap.appendChild(h('div', { class: 'alert alert--' + (kind === 'error' ? 'error' : 'info') },
+      h('div', { class: 'alert__body' }, h('strong', null, title), msg ? ' ' + msg : null),
+      h('button', { type: 'button', class: 'alert__close', onclick: (e) => e.target.closest('.alert').remove() }, '×')
+    ));
+  }
+
+  /* ---------------- Chuyển đổi giữa Soạn Giáo Án, Bài tập & Quản lý Lớp ---------------- */
+
+  function switchMainView(view) {
+    cls.view = view;
+    const isPlanner = view === 'planner';
+    const isCls = view === 'classroom';
+    const isClasses = view === 'classes';
+    $('planner-view').hidden = !isPlanner;
+    $('classroom-view').hidden = !isCls;
+    if ($('classes-view')) $('classes-view').hidden = !isClasses;
+
+    $('nav-planner-btn').classList.toggle('is-active', isPlanner);
+    $('nav-planner-btn').setAttribute('aria-pressed', isPlanner ? 'true' : 'false');
+    $('nav-classroom-btn').classList.toggle('is-active', isCls);
+    $('nav-classroom-btn').setAttribute('aria-pressed', isCls ? 'true' : 'false');
+    if ($('nav-classes-btn')) {
+      $('nav-classes-btn').classList.toggle('is-active', isClasses);
+      $('nav-classes-btn').setAttribute('aria-pressed', isClasses ? 'true' : 'false');
+    }
+
+    if (isCls) {
+      loadAssignmentsList(true);
+    } else if (isClasses && typeof window.refreshTeacherClasses === 'function') {
+      window.refreshTeacherClasses();
+    }
+  }
+
+  function populateAssignClassSelect() {
+    const sel = $('assign-class-select');
+    if (!sel) return;
+    const prev = sel.value;
+    clear(sel);
+    sel.appendChild(h('option', { value: '' }, 'Không giới hạn theo lớp (mọi SV có mã đều vào được)'));
+    const classes = typeof window.getTeacherClasses === 'function' ? window.getTeacherClasses() : [];
+    classes.forEach((c) => {
+      const opt = h('option', { value: String(c.id), 'data-name': c.name }, c.name + ' (' + c.n_students + ' sinh viên)');
+      if (String(c.id) === prev) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ---------------- Modal Giao bài tập (từ Giáo án hoặc từ bài tập AI sinh trong Chat) ---------------- */
+
+  function populateAssignModal(worksheets, bai, titleText) {
+    const lesson = findLesson(bai);
+    $('assign-title-input').value = titleText || ('Bài tập Bài ' + bai + (lesson && lesson.title ? ' – ' + lesson.title : ''));
+    $('assign-create-error').hidden = true;
+    populateAssignClassSelect();
+
+    const checksBox = $('assign-ws-checkboxes');
+    clear(checksBox);
+    worksheets.forEach((ws, i) => {
+      const nTests = asArray(ws.test_cases).length;
+      const chk = h('input', { type: 'checkbox', value: String(i), checked: true });
+      checksBox.appendChild(h('label', { class: 'checkbox' },
+        chk,
+        h('span', null,
+          h('strong', null, 'Phiếu ' + textOrDash(ws.tier)),
+          ' (' + textOrDash(ws.bloom_level) + ' · ' + nTests + ' test case)'
+        )
+      ));
+    });
+
+    $('assign-modal').hidden = false;
+    $('assign-title-input').focus();
+  }
+
+  function openAssignModal() {
+    cls.customWorksheets = null;
+    cls.customTargetBai = null;
+    const run = state.run;
+    const plan = run && run.final && run.final.plan;
+    const worksheets = objs(plan && plan.worksheets);
+    if (!worksheets.length) {
+      showAlert('error', 'Chưa có phiếu học tập:', 'Hãy soạn xong giáo án (hoặc chạy xong kịch bản Demo) trước khi giao bài tập.');
+      return;
+    }
+    const bai = (run && run.lessonBai) || Number($('lesson-select').value) || DEFAULT_LESSON;
+    populateAssignModal(worksheets, bai, null);
+  }
+
+  window.openAssignModalWithWorksheets = function (worksheets, targetBai, suggestedTitle) {
+    const list = objs(worksheets);
+    if (!list.length) return;
+    cls.customWorksheets = list;
+    cls.customTargetBai = Number(targetBai) || DEFAULT_LESSON;
+    populateAssignModal(list, cls.customTargetBai, suggestedTitle);
+  };
+
+  function closeAssignModal() {
+    $('assign-modal').hidden = true;
+    cls.customWorksheets = null;
+    cls.customTargetBai = null;
+  }
+
+  async function submitCreateAssignment(e) {
+    e.preventDefault();
+    const errEl = $('assign-create-error');
+    errEl.hidden = true;
+
+    const run = state.run;
+    const plan = run && run.final && run.final.plan;
+    const worksheets = cls.customWorksheets || objs(plan && plan.worksheets);
+    const checked = Array.from($('assign-ws-checkboxes').querySelectorAll('input[type="checkbox"]:checked'))
+      .map((el) => Number(el.value));
+
+    if (!checked.length) {
+      errEl.textContent = 'Hãy chọn ít nhất 1 phiếu học tập để giao.';
+      errEl.hidden = false;
+      return;
+    }
+
+    const bai = cls.customTargetBai || (run && run.lessonBai) || Number($('lesson-select').value) || DEFAULT_LESSON;
+    const lesson = findLesson(bai);
+    $('assign-submit-btn').disabled = true;
+
+    const classSel = $('assign-class-select');
+    const selectedClassId = classSel && classSel.value ? Number(classSel.value) : null;
+
+    try {
+      const created = await clsFetch('/api/assignments', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: $('assign-title-input').value.trim(),
+          class_name: $('assign-class-input').value.trim(),
+          class_id: selectedClassId,
+          target_bai: bai,
+          topic_name: (lesson && lesson.title) || '',
+          thread_id: cls.customWorksheets ? null : ((run && run.threadId) || null),
+          worksheets,
+          selected_indices: checked,
+          teacher_note: $('assign-note-input').value.trim(),
+          settings: {
+            ast_mode: $('assign-ast-mode').value,
+            hide_edge_cases: $('assign-hide-edge').checked,
+            max_submissions: Number($('assign-maxsub-input').value) || 0,
+          },
+        }),
+      });
+      closeAssignModal();
+      cls.selectedId = created.id;
+      switchMainView('classroom');
+      clsNotify('info', 'Đã tạo đợt bài tập ' + created.code + '!', 'Sao chép đường link bên dưới để gửi cho cả lớp vào làm bài.');
+    } catch (err) {
+      errEl.textContent = err.message || 'Không tạo được đợt bài tập.';
+      errEl.hidden = false;
+    } finally {
+      $('assign-submit-btn').disabled = false;
+    }
+  }
+
+  /* ---------------- Danh sách Đợt bài tập & Bảng điều khiển ---------------- */
+
+  function updateGlobalUnreadBadge() {
+    const totalOpenQ = cls.assignments.reduce((s, a) => s + (Number(a.n_open_questions) || 0), 0);
+    const badgeEl = $('nav-unread-q');
+    if (!badgeEl) return;
+    if (totalOpenQ > 0) {
+      badgeEl.textContent = String(totalOpenQ);
+      badgeEl.hidden = false;
+    } else {
+      badgeEl.hidden = true;
+    }
+  }
+
+  async function loadAssignmentsList(loadDetailAfter) {
+    try {
+      const data = await clsFetch('/api/assignments');
+      cls.assignments = objs(data && data.items);
+      updateGlobalUnreadBadge();
+      renderAssignmentsSidebar();
+
+      if (loadDetailAfter) {
+        if (!cls.selectedId && cls.assignments.length) {
+          cls.selectedId = cls.assignments[0].id;
+        }
+        if (cls.selectedId) {
+          await loadAssignmentDetail(cls.selectedId);
+        } else {
+          $('cls-empty-state').hidden = false;
+          $('cls-detail-wrap').hidden = true;
+        }
+      }
+    } catch (err) {
+      if (cls.view === 'classroom') {
+        clsNotify('error', 'Không tải được danh sách bài tập:', err.message);
+      }
+    }
+  }
+
+  function renderAssignmentsSidebar() {
+    const box = $('cls-assignment-list');
+    if (!box) return;
+    clear(box);
+    if (!cls.assignments.length) {
+      box.appendChild(h('p', { class: 'muted' }, 'Chưa có đợt bài tập nào.'));
+      return;
+    }
+    cls.assignments.forEach((a) => {
+      const active = Number(a.id) === Number(cls.selectedId);
+      const btn = h('button', {
+        type: 'button',
+        class: 'cls-item' + (active ? ' is-selected' : ''),
+        onclick: () => {
+          cls.selectedId = a.id;
+          renderAssignmentsSidebar();
+          loadAssignmentDetail(a.id);
+        },
+      },
+        h('div', { class: 'cls-item__top' },
+          h('span', { class: 'mono', style: 'font-weight:800;color:var(--primary)' }, a.code),
+          h('div', { style: 'display:flex;gap:4px;align-items:center' },
+            a.n_open_questions > 0 ? badge(a.n_open_questions + ' hỏi', 'bad') : null,
+            badge(a.status === 'open' ? 'Mở' : 'Đóng', a.status === 'open' ? 'ok' : 'muted')
+          )
+        ),
+        h('div', { class: 'cls-item__title' }, a.title),
+        h('div', { class: 'cls-item__meta' },
+          a.class_name ? h('span', null, 'Lớp: ' + a.class_name) : null,
+          h('span', null, a.n_submitted_students + ' SV nộp (' + a.n_submissions + ' lượt)'),
+          a.avg_score != null ? h('span', null, 'TB: ' + a.avg_score) : null
+        )
+      );
+      box.appendChild(btn);
+    });
+  }
+
+  async function loadAssignmentDetail(assignmentId) {
+    try {
+      const dash = await clsFetch('/api/assignments/' + encodeURIComponent(assignmentId));
+      cls.dashboard = dash;
+      $('cls-empty-state').hidden = true;
+      $('cls-detail-wrap').hidden = false;
+      renderAssignmentHeader(dash);
+      renderActiveSubtab();
+    } catch (err) {
+      clsNotify('error', 'Không tải được chi tiết bài tập:', err.message);
+    }
+  }
+
+  function renderAssignmentHeader(dash) {
+    const a = dash.assignment;
+    const st = dash.stats;
+
+    const badges = $('cls-detail-badges');
+    clear(badges);
+    badges.appendChild(badge('Bài ' + a.target_bai + (a.topic_name ? ' · ' + a.topic_name : ''), 'info'));
+    if (a.class_name) badges.appendChild(badge('Lớp: ' + a.class_name, 'muted'));
+    badges.appendChild(a.status === 'open' ? badge('Đang mở nhận bài', 'ok') : badge('Đã đóng nhận bài', 'bad'));
+    badges.appendChild(badge(
+      a.settings && a.settings.ast_mode === 'strict' ? 'AST: Trừ 20% nếu vượt bài' : 'AST: Cảnh báo mềm',
+      'muted'
+    ));
+
+    $('cls-detail-title').textContent = a.title;
+    $('cls-detail-meta').textContent =
+      'Tạo lúc ' + fmtTime(a.created_at) +
+      (a.teacher_note ? ' · Lời dặn: ' + a.teacher_note : '');
+
+    $('cls-toggle-status-btn').textContent = a.status === 'open' ? 'Đóng nộp bài' : 'Mở lại nộp bài';
+    $('cls-share-code-val').textContent = a.code;
+    const shareUrl = studentPortalUrl(a.code);
+    $('cls-share-url').value = shareUrl;
+    $('cls-open-student-link').href = shareUrl;
+
+    const qTab = $('cls-tab-questions');
+    qTab.textContent = 'Thắc mắc của sinh viên' + (st.n_open_questions > 0 ? ' (' + st.n_open_questions + ' mới)' : ' (' + st.n_total_questions + ')');
+
+    const statsGrid = $('cls-stats-grid');
+    clear(statsGrid);
+    const hasRoster = Number(st.roster_size || 0) > 0;
+    appendChild(statsGrid, [
+      hasRoster
+        ? statTile('Đã nộp / Sĩ số lớp', st.n_submitted_students + ' / ' + st.roster_size, st.n_submitted_students > 0 ? 'ok' : null)
+        : statTile('SV vào làm / Đã nộp', st.n_submitted_students + ' / ' + st.n_active_students, st.n_submitted_students > 0 ? 'ok' : null),
+      hasRoster
+        ? statTile('Chưa vào làm', st.n_not_started + ' / ' + st.roster_size, st.n_not_started > 0 ? 'warn' : 'ok')
+        : null,
+      statTile('Tổng lượt nộp chấm', String(st.n_submissions)),
+      statTile('Thắc mắc chờ trả lời', st.n_open_questions + ' / ' + st.n_total_questions, st.n_open_questions > 0 ? 'bad' : 'ok'),
+    ]);
+    asArray(st.worksheet_summary).forEach((ws) => {
+      statsGrid.appendChild(statTile(
+        'Phiếu ' + ws.tier,
+        ws.n_accepted_students + '/' + ws.n_students + ' SV đạt 100%' + (ws.avg_score != null ? ' (TB ' + ws.avg_score + ')' : '')
+      ));
+    });
+  }
+
+  /* ---------------- 3 Sub-tabs Chi tiết ---------------- */
+
+  function selectSubtab(tabName) {
+    cls.activeTab = tabName;
+    document.querySelectorAll('#cls-subtabs [data-cls-tab]').forEach((btn) => {
+      const active = btn.getAttribute('data-cls-tab') === tabName;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    renderActiveSubtab();
+  }
+
+  function renderActiveSubtab() {
+    const box = $('cls-tab-content');
+    if (!box || !cls.dashboard) return;
+    clear(box);
+    if (cls.activeTab === 'students') renderStudentsTab(box, cls.dashboard);
+    else if (cls.activeTab === 'submissions') renderSubmissionsTab(box, cls.dashboard);
+    else renderQuestionsTab(box, cls.dashboard);
+  }
+
+  /* 1. Bảng điểm tổng hợp theo từng sinh viên */
+  function renderStudentsTab(box, dash) {
+    const worksheets = asArray(dash.assignment.worksheets);
+    const searchInput = h('input', {
+      type: 'search',
+      class: 'input input--sm',
+      placeholder: 'Tìm theo tên hoặc mã SV/HS…',
+      value: cls.studentSearch,
+      oninput: (e) => {
+        cls.studentSearch = e.target.value;
+        renderTableRows();
+      },
+    });
+    const stateFilter = h('select', {
+      class: 'input input--sm',
+      onchange: (e) => {
+        cls.studentStateFilter = e.target.value;
+        renderTableRows();
+      },
+    },
+      h('option', { value: '' }, 'Tất cả trạng thái'),
+      h('option', { value: 'submitted' }, 'Đã nộp bài'),
+      h('option', { value: 'in_progress' }, 'Đang chạy thử'),
+      h('option', { value: 'not_started' }, 'Chưa vào làm')
+    );
+    stateFilter.value = cls.studentStateFilter || '';
+    box.appendChild(h('div', { class: 'cls-filter-bar' }, searchInput, stateFilter));
+
+    if (!dash.students.length) {
+      box.appendChild(h('p', { class: 'muted' }, 'Chưa có sinh viên nào vào chạy thử hoặc nộp bài.'));
+      return;
+    }
+
+    const tbody = h('tbody');
+    function statePill(activityState) {
+      if (activityState === 'submitted') return h('span', { class: 'pill pill--ok' }, 'Đã nộp');
+      if (activityState === 'in_progress') return h('span', { class: 'pill pill--in-progress' }, 'Đang chạy thử');
+      return h('span', { class: 'pill pill--not-started' }, 'Chưa vào làm');
+    }
+
+    function renderTableRows() {
+      clear(tbody);
+      const q = cls.studentSearch.trim().toLowerCase();
+      const sf = cls.studentStateFilter || '';
+      const filtered = dash.students.filter((st) => {
+        if (sf && (st.activity_state || 'not_started') !== sf) return false;
+        if (q && !st.student_name.toLowerCase().includes(q) && !st.student_code.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.appendChild(h('tr', null, h('td', { colspan: String(7 + worksheets.length), class: 'muted' }, 'Không tìm thấy sinh viên phù hợp.')));
+        return;
+      }
+      filtered.forEach((st) => {
+        const wsCells = worksheets.map((_, idx) => {
+          const w = (st.worksheets && st.worksheets[idx]) || {};
+          if (w.final_best_score == null) return h('td', { class: 'muted' }, w.run_count ? ('Đang thử (' + w.run_count + ')') : '—');
+          const kind = w.final_best_score >= 8 ? 'ok' : (w.final_best_score > 0 ? 'warn' : 'bad');
+          return h('td', null,
+            badge(w.final_best_score + '/10', kind),
+            w.ast_pass === false ? ' ' : null,
+            w.ast_pass === false ? badge('AST!', 'warn', 'Có dùng lệnh vượt phạm vi bài') : null
+          );
+        });
+
+        tbody.appendChild(h('tr', null,
+          h('td', { class: 'mono', style: 'font-weight:700' }, st.student_code),
+          h('td', null, h('strong', null, st.student_name)),
+          h('td', null, statePill(st.activity_state)),
+          h('td', null, st.completed_worksheets + '/' + st.total_worksheets),
+          h('td', null, st.total_runs + ' chạy · ' + st.total_submits + ' nộp'),
+          wsCells,
+          h('td', null, st.average_score != null ? h('strong', null, String(st.average_score)) : '—'),
+          h('td', null,
+            st.total_submits > 0
+              ? h('button', {
+                  type: 'button',
+                  class: 'link-btn',
+                  onclick: () => {
+                    cls.subFilterStudent = st.student_code;
+                    selectSubtab('submissions');
+                  },
+                }, 'Xem code (' + st.total_submits + ')')
+              : h('span', { class: 'muted' }, 'Chưa nộp')
+          )
+        ));
+      });
+    }
+
+    renderTableRows();
+    const headRow = h('tr', null,
+      h('th', null, 'Mã SV/HS'),
+      h('th', null, 'Họ và tên'),
+      h('th', null, 'Trạng thái'),
+      h('th', null, 'Hoàn thành'),
+      h('th', null, 'Hoạt động'),
+      worksheets.map((ws, i) => h('th', null, 'Phiếu ' + (ws.tier || '#' + (i + 1)))),
+      h('th', null, 'Điểm TB'),
+      h('th', null, 'Chi tiết')
+    );
+    box.appendChild(h('div', { class: 'table-wrap' },
+      h('table', { class: 'table' }, h('thead', null, headRow), tbody)
+    ));
+  }
+
+  /* 2. Danh sách từng bài nộp + Xem toàn bộ Code + Test + Chấm nhận xét */
+  function renderSubmissionsTab(box, dash) {
+    const worksheets = asArray(dash.assignment.worksheets);
+
+    const studentFilter = h('input', {
+      type: 'search',
+      class: 'input input--sm',
+      placeholder: 'Lọc theo tên / mã SV…',
+      value: cls.subFilterStudent,
+      oninput: (e) => { cls.subFilterStudent = e.target.value; renderList(); },
+    });
+
+    const tierSelect = h('select', {
+      class: 'input input--sm',
+      onchange: (e) => { cls.subFilterTier = e.target.value; renderList(); },
+    }, h('option', { value: '' }, 'Tất cả phiếu'));
+    worksheets.forEach((ws, i) => {
+      const opt = h('option', { value: String(i) }, 'Phiếu ' + (ws.tier || '#' + (i + 1)));
+      if (cls.subFilterTier === String(i)) opt.selected = true;
+      tierSelect.appendChild(opt);
+    });
+
+    const verdictSelect = h('select', {
+      class: 'input input--sm',
+      onchange: (e) => { cls.subFilterVerdict = e.target.value; renderList(); },
+    },
+      h('option', { value: '' }, 'Mọi kết quả'),
+      Object.keys(VERDICT_BADGE).map((v) => {
+        const opt = h('option', { value: v }, VERDICT_BADGE[v][0]);
+        if (cls.subFilterVerdict === v) opt.selected = true;
+        return opt;
+      })
+    );
+
+    const clearFilterBtn = h('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm',
+      onclick: () => {
+        cls.subFilterStudent = '';
+        cls.subFilterTier = '';
+        cls.subFilterVerdict = '';
+        renderActiveSubtab();
+      },
+    }, 'Xoá bộ lọc');
+
+    box.appendChild(h('div', { class: 'cls-filter-bar' }, studentFilter, tierSelect, verdictSelect, clearFilterBtn));
+
+    const listWrap = h('div', { class: 'cls-sub-list' });
+    box.appendChild(listWrap);
+
+    function renderList() {
+      clear(listWrap);
+      const q = cls.subFilterStudent.trim().toLowerCase();
+      const items = asArray(dash.submissions).filter((s) => {
+        if (q && !s.student_name.toLowerCase().includes(q) && !s.student_code.toLowerCase().includes(q)) return false;
+        if (cls.subFilterTier !== '' && String(s.worksheet_index) !== cls.subFilterTier) return false;
+        if (cls.subFilterVerdict && s.verdict !== cls.subFilterVerdict) return false;
+        return true;
+      });
+
+      if (!items.length) {
+        listWrap.appendChild(h('p', { class: 'muted' }, 'Không có bài nộp nào khớp bộ lọc.'));
+        return;
+      }
+
+      items.forEach((sub) => {
+        const vmeta = VERDICT_BADGE[sub.verdict] || [sub.verdict, 'muted'];
+        const detailContainer = h('div', { hidden: true });
+        let renderedDetail = false;
+
+        const toggleBtn = h('button', {
+          type: 'button',
+          class: 'btn btn--ghost btn--sm',
+          onclick: () => {
+            detailContainer.hidden = !detailContainer.hidden;
+            toggleBtn.textContent = detailContainer.hidden ? 'Xem code & chi tiết test' : 'Thu gọn';
+            if (!renderedDetail) {
+              renderedDetail = true;
+              populateSubmissionDetail(detailContainer, sub);
+            }
+          },
+        }, 'Xem code & chi tiết test');
+
+        const card = h('article', { class: 'cls-sub-card' },
+          h('div', { class: 'cls-sub-head' },
+            h('div', { class: 'st-banner__badges', style: 'margin:0' },
+              h('strong', null, sub.student_name),
+              badge(sub.student_code, 'muted'),
+              badge('Phiếu ' + sub.tier, 'info'),
+              badge('Điểm: ' + sub.final_score + '/10' + (sub.teacher_score != null ? ' (GV sửa)' : ''), Number(sub.final_score) >= 8 ? 'ok' : 'warn'),
+              badge(sub.passed_count + '/' + sub.total_count + ' test', 'muted'),
+              badge(vmeta[0], vmeta[1]),
+              !sub.ast_pass ? badge('AST vượt bài', 'warn') : null
+            ),
+            h('div', { style: 'display:flex;align-items:center;gap:10px' },
+              h('span', { class: 'muted', style: 'font-size:12.5px' },
+                'Chạy thử ' + sub.run_count_at_submit + ' lần · ' + sub.duration_ms + 'ms · ' + fmtTime(sub.submitted_at)),
+              toggleBtn
+            )
+          ),
+          sub.teacher_comment ? h('p', { class: 'muted', style: 'font-size:13px' }, 'Nhận xét GV: ' + sub.teacher_comment) : null,
+          detailContainer
+        );
+        listWrap.appendChild(card);
+      });
+    }
+
+    renderList();
+  }
+
+  function populateSubmissionDetail(container, sub) {
+    clear(container);
+    const wrap = h('div', { style: 'display:flex;flex-direction:column;gap:12px;margin-top:6px' });
+
+    // 1. Mã nguồn đầy đủ của sinh viên
+    wrap.appendChild(h('div', null,
+      h('div', { class: 'sub-title', style: 'margin-bottom:6px' }, 'Mã nguồn sinh viên nộp (`solution.py`)'),
+      codeBlock(sub.code, '(Trống)')
+    ));
+
+    // 2. Cảnh báo AST Guard (nếu có)
+    const astAll = [].concat(sub.ast_messages || [], sub.ast_warnings || []);
+    if (astAll.length) {
+      wrap.appendChild(h('div', { class: 'note note--warn', style: 'margin:0' },
+        h('strong', null, 'Phát hiện từ AST Guard:'),
+        h('ul', { style: 'margin:4px 0 0;padding-left:18px' }, astAll.map((m) => h('li', null, m)))
+      ));
+    }
+
+    // 3. Bảng toàn bộ test case (giảng viên thấy đủ cả test biên ẩn)
+    const cases = asArray(sub.cases);
+    if (cases.length) {
+      const tbody = h('tbody');
+      cases.forEach((c, i) => {
+        tbody.appendChild(h('tr', { class: c.passed ? '' : 'row-bad' },
+          h('td', null, '#' + ((c.index != null ? c.index : i) + 1) + (c.is_edge_case ? ' (biên)' : '')),
+          h('td', null, badge(c.passed ? 'PASS' : c.status, c.passed ? 'ok' : 'bad')),
+          h('td', null, h('pre', { class: 'cell-code' }, c.stdin || '(trống)')),
+          h('td', null, h('pre', { class: 'cell-code' }, c.expected || '(trống)')),
+          h('td', null, c.error_type
+            ? h('span', { class: 'text-bad' }, c.error_type + (c.error_line ? ' (dòng ' + c.error_line + ')' : '') + ': ' + (c.error_msg || ''))
+            : h('pre', { class: 'cell-code' }, c.actual || '(trống)')
+          )
+        ));
+      });
+      wrap.appendChild(h('div', { class: 'table-wrap' },
+        h('table', { class: 'table' },
+          h('thead', null, h('tr', null,
+            h('th', null, 'Test'),
+            h('th', null, 'Kết quả'),
+            h('th', null, 'Input (stdin)'),
+            h('th', null, 'Output chuẩn'),
+            h('th', null, 'Output của SV / Lỗi')
+          )),
+          tbody
+        )
+      ));
+    }
+
+    // 4. Form nhận xét & điều chỉnh điểm của giảng viên
+    const scoreInput = h('input', {
+      type: 'number',
+      class: 'input input--sm',
+      min: '0',
+      max: '10',
+      step: '0.25',
+      placeholder: 'Tự động: ' + sub.auto_score,
+      value: sub.teacher_score != null ? String(sub.teacher_score) : '',
+    });
+    const commentInput = h('input', {
+      type: 'text',
+      class: 'input input--sm',
+      maxlength: '2000',
+      placeholder: 'Ghi nhận xét góp ý cho sinh viên (sinh viên sẽ thấy trong lịch sử nộp bài)…',
+      value: sub.teacher_comment || '',
+    });
+    const saveBtn = h('button', { type: 'button', class: 'btn btn--primary btn--sm' }, 'Lưu nhận xét');
+
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      try {
+        const rawScore = scoreInput.value.trim();
+        await clsFetch('/api/submissions/' + encodeURIComponent(sub.id) + '/review', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            teacher_score: rawScore === '' ? null : Number(rawScore),
+            teacher_comment: commentInput.value.trim(),
+          }),
+        });
+        clsNotify('info', 'Đã lưu nhận xét cho ' + sub.student_name + '!', '');
+        await loadAssignmentDetail(cls.selectedId);
+      } catch (err) {
+        clsNotify('error', 'Không lưu được nhận xét:', err.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    wrap.appendChild(h('div', { class: 'cls-review-box' },
+      h('div', { class: 'field' }, h('label', { class: 'field__label' }, 'Điểm GV (0–10)'), scoreInput),
+      h('div', { class: 'field' }, h('label', { class: 'field__label' }, 'Nhận xét của giảng viên'), commentInput),
+      saveBtn
+    ));
+
+    container.appendChild(wrap);
+  }
+
+  /* 3. Hộp thư Thắc mắc của sinh viên */
+  function renderQuestionsTab(box, dash) {
+    const filterSel = h('select', {
+      class: 'input input--sm',
+      onchange: (e) => { cls.qFilterStatus = e.target.value; renderQList(); },
+    },
+      h('option', { value: 'all', selected: cls.qFilterStatus === 'all' }, 'Tất cả câu hỏi (' + dash.questions.length + ')'),
+      h('option', { value: 'open', selected: cls.qFilterStatus === 'open' }, 'Chưa trả lời (' + dash.stats.n_open_questions + ')')
+    );
+    box.appendChild(h('div', { class: 'cls-filter-bar' }, filterSel));
+
+    const listWrap = h('div', { class: 'cls-sub-list' });
+    box.appendChild(listWrap);
+
+    function renderQList() {
+      clear(listWrap);
+      const qs = asArray(dash.questions).filter((q) => cls.qFilterStatus !== 'open' || q.status === 'open');
+      if (!qs.length) {
+        listWrap.appendChild(h('p', { class: 'muted' }, 'Không có thắc mắc nào trong mục này.'));
+        return;
+      }
+      qs.forEach((q) => {
+        const isOpen = q.status === 'open';
+        const replyInput = h('textarea', {
+          class: 'input textarea',
+          rows: '2',
+          maxlength: '3000',
+          placeholder: 'Nhập hướng dẫn / giải đáp gửi cho ' + q.student_name + '…',
+        });
+        replyInput.value = q.teacher_reply || '';
+        const sendBtn = h('button', { type: 'button', class: 'btn btn--primary btn--sm' },
+          isOpen ? 'Gửi phản hồi' : 'Cập nhật phản hồi'
+        );
+
+        sendBtn.addEventListener('click', async () => {
+          const text = replyInput.value.trim();
+          if (!text) return;
+          sendBtn.disabled = true;
+          try {
+            await clsFetch('/api/questions/' + encodeURIComponent(q.id) + '/reply', {
+              method: 'POST',
+              body: JSON.stringify({ teacher_reply: text }),
+            });
+            await loadAssignmentsList(false);
+            await loadAssignmentDetail(cls.selectedId);
+          } catch (err) {
+            clsNotify('error', 'Không gửi được phản hồi:', err.message);
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+
+        const aiNote = h('span', { class: 'cls-q-ai-note' });
+        const socraticBtn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm' }, 'Gợi ý sư phạm (AI)');
+        const detailedBtn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm' }, 'Giải chi tiết (AI)');
+
+        async function runSuggest(style, btn) {
+          socraticBtn.disabled = true;
+          detailedBtn.disabled = true;
+          const prevLabel = btn.textContent;
+          btn.textContent = 'Đang soạn gợi ý…';
+          aiNote.textContent = '';
+          try {
+            const res = await clsFetch('/api/questions/' + encodeURIComponent(q.id) + '/suggest-reply', {
+              method: 'POST',
+              body: JSON.stringify({ style }),
+            });
+            replyInput.value = res.suggested_reply || '';
+            replyInput.rows = Math.min(8, Math.max(3, (replyInput.value.split('\n').length || 3) + 1));
+            replyInput.focus();
+            const astInfo = asArray(res.ast_notes).length ? (' · AST phát hiện ' + res.ast_notes.length + ' lỗi cú pháp/phạm vi') : '';
+            aiNote.textContent = 'Đã điền bản nháp (' + (style === 'socratic' ? 'Sư phạm' : 'Chi tiết') + (res.mode === 'offline' ? ' · Offline' : '') + astInfo + ') — hãy kiểm tra rồi bấm Gửi.';
+          } catch (err) {
+            clsNotify('error', 'Không tạo được gợi ý AI:', err.message);
+          } finally {
+            socraticBtn.disabled = false;
+            detailedBtn.disabled = false;
+            btn.textContent = prevLabel;
+          }
+        }
+
+        socraticBtn.addEventListener('click', () => runSuggest('socratic', socraticBtn));
+        detailedBtn.addEventListener('click', () => runSuggest('detailed', detailedBtn));
+
+        const card = h('article', { class: 'cls-q-card' + (isOpen ? ' cls-q-card--open' : '') },
+          h('div', { class: 'cls-sub-head' },
+            h('div', { class: 'st-banner__badges', style: 'margin:0' },
+              h('strong', null, q.student_name),
+              badge(q.student_code, 'muted'),
+              badge('Phiếu ' + (q.tier || '#' + (q.worksheet_index + 1)), 'info'),
+              isOpen ? badge('Chờ trả lời', 'warn') : badge('Đã trả lời', 'ok')
+            ),
+            h('span', { class: 'muted', style: 'font-size:12.5px' }, fmtTime(q.created_at))
+          ),
+          h('div', { class: 'prewrap', style: 'font-size:14.5px;font-weight:500' }, q.question_text),
+          q.code_snapshot
+            ? h('details', { class: 'st-scope-details' },
+                h('summary', null, 'Xem đoạn code sinh viên đính kèm lúc đặt câu hỏi'),
+                h('div', { style: 'margin-top:8px' }, codeBlock(q.code_snapshot))
+              )
+            : null,
+          h('div', { class: 'cls-q-ai-bar' }, socraticBtn, detailedBtn, aiNote),
+          h('div', { class: 'cls-reply-form' }, replyInput, sendBtn)
+        );
+        listWrap.appendChild(card);
+      });
+    }
+
+    renderQList();
+  }
+
+  /* ---------------- Khởi tạo ---------------- */
+
+  function init() {
+    if (!$('nav-classroom-btn')) return;
+
+    $('nav-planner-btn').addEventListener('click', () => switchMainView('planner'));
+    $('nav-classroom-btn').addEventListener('click', () => switchMainView('classroom'));
+    if ($('nav-classes-btn')) {
+      $('nav-classes-btn').addEventListener('click', () => switchMainView('classes'));
+    }
+
+    if ($('assign-class-select')) {
+      $('assign-class-select').addEventListener('change', (e) => {
+        const sel = e.target;
+        const opt = sel.options[sel.selectedIndex];
+        const cname = opt ? opt.getAttribute('data-name') : '';
+        if (cname && $('assign-class-input')) {
+          $('assign-class-input').value = cname;
+        }
+      });
+    }
+
+    window.addEventListener('teacher-classes-updated', populateAssignClassSelect);
+    window.addEventListener('teacher-auth-changed', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      if (!detail.teacher && detail.authRequired) {
+        cls.assignments = [];
+        cls.selectedId = null;
+        cls.dashboard = null;
+        updateGlobalUnreadBadge();
+        renderAssignmentsSidebar();
+        $('cls-empty-state').hidden = false;
+        $('cls-detail-wrap').hidden = true;
+      } else {
+        cls.selectedId = null;
+        cls.dashboard = null;
+        loadAssignmentsList(cls.view === 'classroom');
+      }
+    });
+
+    if ($('assign-open-btn')) {
+      $('assign-open-btn').addEventListener('click', openAssignModal);
+    }
+    $('assign-modal-close').addEventListener('click', closeAssignModal);
+    $('assign-cancel-btn').addEventListener('click', closeAssignModal);
+    $('assign-modal').addEventListener('click', (e) => {
+      if (e.target === $('assign-modal')) closeAssignModal();
+    });
+    $('assign-create-form').addEventListener('submit', submitCreateAssignment);
+
+    $('cls-refresh-list').addEventListener('click', () => loadAssignmentsList(true));
+    $('cls-refresh-detail').addEventListener('click', () => {
+      if (cls.selectedId) loadAssignmentDetail(cls.selectedId);
+    });
+    if ($('cls-ai-analyze-btn')) {
+      $('cls-ai-analyze-btn').addEventListener('click', () => {
+        if (!cls.dashboard || typeof window.openTeacherChat !== 'function') return;
+        const a = cls.dashboard.assignment;
+        window.openTeacherChat({
+          presetMessage: '/phantichlop Phân tích kết quả, nhóm lỗi sai phổ biến và đề xuất kịch bản chữa bài cho đợt ' + a.code,
+          autoSend: true,
+        });
+      });
+    }
+
+    $('cls-copy-link-btn').addEventListener('click', async () => {
+      const btn = $('cls-copy-link-btn');
+      try {
+        await copyToClipboard($('cls-share-url').value);
+        btn.textContent = 'Đã chép link';
+        setTimeout(() => { btn.textContent = 'Sao chép link'; }, 1600);
+      } catch (_) {
+        btn.textContent = 'Lỗi chép';
+      }
+    });
+
+    $('cls-toggle-status-btn').addEventListener('click', async () => {
+      if (!cls.dashboard) return;
+      const cur = cls.dashboard.assignment.status;
+      const next = cur === 'open' ? 'closed' : 'open';
+      try {
+        await clsFetch('/api/assignments/' + encodeURIComponent(cls.selectedId), {
+          method: 'PATCH',
+          body: JSON.stringify({ status: next }),
+        });
+        await loadAssignmentsList(false);
+        await loadAssignmentDetail(cls.selectedId);
+      } catch (err) {
+        clsNotify('error', 'Không đổi được trạng thái:', err.message);
+      }
+    });
+
+    $('cls-export-csv-btn').addEventListener('click', () => {
+      if (!cls.selectedId) return;
+      window.location.href = '/api/assignments/' + encodeURIComponent(cls.selectedId) + '/export.csv';
+    });
+
+    document.querySelectorAll('#cls-subtabs [data-cls-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => selectSubtab(btn.getAttribute('data-cls-tab')));
+    });
+
+    // Tải nhẹ danh sách ban đầu để hiện badge số câu hỏi chưa trả lời trên thanh điều hướng
+    loadAssignmentsList(false);
+    cls.pollTimer = setInterval(() => {
+      if (document.hidden) return;
+      loadAssignmentsList(false);
+    }, 20000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
