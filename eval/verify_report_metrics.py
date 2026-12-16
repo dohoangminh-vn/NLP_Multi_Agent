@@ -259,17 +259,28 @@ def check_claim(claim: Claim, truth: Dict[str, float]) -> Check:
     return Check(claim.key, claim.text, actual, "PASS" if ok else "MISMATCH", claim.where, detail)
 
 
-def check_mlflow(payload: dict) -> List[Check]:
+def check_mlflow(payload: dict, tracking_uri: Optional[str] = None) -> List[Check]:
     runs = payload.get("mlflow_runs") or {}
     if not runs:
         return []
     try:
+        import os
         import mlflow  # type: ignore
     except ImportError:
         return [Check("mlflow", "-", None, "NOT_FOUND", "MLflow", "Chưa cài mlflow – bỏ qua đối soát MLflow")]
+    uri = tracking_uri or os.environ.get("MLFLOW_TRACKING_URI")
+    if not uri:
+        local_db = ROOT / "mlruns" / "mlflow.db"
+        if local_db.exists():
+            uri = f"sqlite:///{local_db.as_posix()}"
+    if uri:
+        mlflow.set_tracking_uri(uri)
     checks = []
     for cfg, run_id in runs.items():
-        logged = mlflow.get_run(run_id).data.metrics
+        try:
+            logged = mlflow.get_run(run_id).data.metrics
+        except Exception:
+            return [Check("mlflow", "-", None, "NOT_FOUND", "MLflow", f"Không tìm thấy run {run_id[:8]} trong MLflow cục bộ")]
         for k, v in (payload["summary"].get(cfg) or {}).items():
             if not isinstance(v, (int, float)) or isinstance(v, bool):
                 continue
@@ -279,12 +290,19 @@ def check_mlflow(payload: dict) -> List[Check]:
     return checks
 
 
-def run(results: Path, human: Optional[Path], docs: Sequence[Path], claims_file: Optional[Path], with_mlflow: bool = True) -> Tuple[List[Check], int]:
+def run(
+    results: Path,
+    human: Optional[Path],
+    docs: Sequence[Path],
+    claims_file: Optional[Path],
+    with_mlflow: bool = True,
+    tracking_uri: Optional[str] = None,
+) -> Tuple[List[Check], int]:
     truth, payload = load_truth(results, human)
     claims = collect_claims(docs, claims_file)
     checks = [check_claim(c, truth) for c in claims]
     if with_mlflow:
-        checks.extend(check_mlflow(payload))
+        checks.extend(check_mlflow(payload, tracking_uri=tracking_uri))
     doc_checks = [c for c in checks if not c.where.startswith("MLflow")]
     if not doc_checks:
         return checks, 2
@@ -299,6 +317,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--doc", action="append", default=[], help=".md/.txt/.docx/.pptx (lặp lại được)")
     ap.add_argument("--claims", default=None, help="File JSON danh sách claim")
     ap.add_argument("--no-mlflow", action="store_true")
+    ap.add_argument("--tracking-uri", default=None, help="MLflow tracking URI (mặc định tự dò mlruns/mlflow.db)")
     ap.add_argument("--render-table", action="store_true", help="In bảng Ablation chuẩn từ file log")
     ap.add_argument("--report", default=str(ROOT / "eval" / "results" / "verify_report.json"))
     args = ap.parse_args(argv)
@@ -307,7 +326,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.render_table:
         print(render_table(json.loads(results.read_text(encoding="utf-8"))["summary"]))
         return 0
-    checks, code = run(results, Path(args.human), [Path(d) for d in args.doc], Path(args.claims) if args.claims else None, not args.no_mlflow)
+    checks, code = run(
+        results,
+        Path(args.human),
+        [Path(d) for d in args.doc],
+        Path(args.claims) if args.claims else None,
+        not args.no_mlflow,
+        tracking_uri=args.tracking_uri,
+    )
     for c in checks:
         mark = {"PASS": "✔", "MISMATCH": "✘", "NOT_FOUND": "?", "UNPARSABLE": "?"}[c.status]
         print(f"{mark} {c.status:<10} {c.key:<40} claim={c.claimed:<10} {c.detail}  [{c.where}]")

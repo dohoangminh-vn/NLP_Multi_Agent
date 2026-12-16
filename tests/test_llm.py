@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.utils.llm import LangChainLLM, _transient_rate_limit_wait, judge_llm_from_env, llm_from_env
+from src.utils.llm import LangChainLLM, _transient_rate_limit_wait, judge_llm_from_env, llm_from_env, load_local_env
 
 
 class _FakeRateLimitError(Exception):
@@ -168,3 +168,20 @@ def test_judge_llm_from_env_uses_judge_overrides(monkeypatch):
 
     assert captured["model"] == "gemini-3.1-flash-lite"
     assert client.model_name == "google_genai:gemini-3.1-flash-lite"
+
+
+def test_load_local_env_skips_in_pytest_and_never_overrides(tmp_path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("TEST_DOTENV_A=from_file\nTEST_DOTENV_B=from_file\n", encoding="utf-8")
+    monkeypatch.delenv("TEST_DOTENV_A", raising=False)
+    monkeypatch.setenv("TEST_DOTENV_B", "already_set")
+
+    # Mặc định tự bỏ qua khi chạy trong pytest để không làm ảnh hưởng test offline
+    assert load_local_env(env_file) is False
+    assert "TEST_DOTENV_A" not in __import__("os").environ
+
+    # Khi cho phép tường minh, nạp giá trị mới nhưng không ghi đè biến đã có
+    assert load_local_env(env_file, allow_in_pytest=True) is True
+    assert __import__("os").environ["TEST_DOTENV_A"] == "from_file"
+    assert __import__("os").environ["TEST_DOTENV_B"] == "already_set"
+    monkeypatch.delenv("TEST_DOTENV_A", raising=False)

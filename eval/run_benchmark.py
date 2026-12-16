@@ -808,6 +808,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return human_eval_main(argv[1:])
     if argv[:1] == ["error-analysis"]:
         return error_analysis_main(argv[1:])
+    from src.utils.llm import load_local_env
+
+    load_local_env()
     ap = argparse.ArgumentParser(description="Ablation B1–B4 + MLflow")
     ap.add_argument("--configs", default=",".join(ALL_CONFIGS))
     ap.add_argument("--dataset", default=str(DEFAULT_DATASET))

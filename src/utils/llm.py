@@ -154,6 +154,26 @@ def llm_from_env(temperature: float = 0.0, *, provider_env: str = "LLM_PROVIDER"
     )
 
 
+def load_local_env(env_path: Optional[Union[str, os.PathLike]] = None, *, allow_in_pytest: bool = False) -> bool:
+    """Tự nạp file `.env` cục bộ (override=False) khi chạy app/CLI; tự bỏ qua trong pytest."""
+    import sys
+    from pathlib import Path
+
+    if os.environ.get("APP_SKIP_DOTENV", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    if not allow_in_pytest and ("pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST")):
+        return False
+    target = Path(env_path) if env_path is not None else Path(__file__).resolve().parents[2] / ".env"
+    if not target.exists():
+        return False
+    try:
+        from dotenv import load_dotenv
+
+        return bool(load_dotenv(dotenv_path=target, override=False))
+    except ImportError:
+        return False
+
+
 def judge_llm_from_env(temperature: float = 0.0) -> LangChainLLM:
     """Tạo LLM chấm độc lập từ JUDGE_LLM_PROVIDER / JUDGE_LLM_MODEL (fallback về LLM_PROVIDER / LLM_MODEL)."""
     if os.environ.get("JUDGE_LLM_MODEL"):

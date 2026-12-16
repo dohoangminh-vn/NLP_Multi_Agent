@@ -97,6 +97,9 @@ def _parse_cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()] or ["*"]
 
 
+from src.utils.llm import load_local_env
+
+load_local_env()
 LLM, LLM_NAME = _make_llm()
 GRAPH = build_graph(llm=LLM, checkpointer=_make_checkpointer())
 CHATBOT = LessonChatbot(llm=LLM)
