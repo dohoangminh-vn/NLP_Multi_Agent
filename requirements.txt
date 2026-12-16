@@ -13,8 +13,8 @@ pytest>=8
 
 # Gọi LLM thật: thêm provider tương ứng (chọn 1)
 langchain>=0.3
-# langchain-google-genai   # LLM_PROVIDER=google_genai
-# langchain-groq           # LLM_PROVIDER=groq
+langchain-google-genai   # LLM_PROVIDER=google_genai
+langchain-groq           # LLM_PROVIDER=groq
 # langchain-ollama         # LLM_PROVIDER=ollama
 
 # Tuỳ chọn
