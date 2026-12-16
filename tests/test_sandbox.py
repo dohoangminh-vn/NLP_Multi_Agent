@@ -33,6 +33,25 @@ def test_normalize_strips_each_line_and_trailing_blank():
     assert not outputs_match("a\n\nb", "a\nb")  # dòng trống ở giữa vẫn có nghĩa
 
 
+def test_outputs_match_float_tolerance_and_strict_integers():
+    # Sai số dấu phẩy động IEEE-754 (1 + 1/2 + 1/3 + 1/4)
+    assert outputs_match("2.083333333333333", "2.0833333333333335")
+    assert outputs_match("0.30000000000000004\n", "0.3")
+    # Số thực khác nhau thật phải vẫn FAIL
+    assert not outputs_match("2.08", "2.09")
+    # Số nguyên lớn không bị ép sang float làm mất độ chính xác
+    assert not outputs_match("10000000000000001", "10000000000000002")
+    # Kiểu int vs float khác định dạng vẫn giữ so khớp nghiêm ngặt
+    assert not outputs_match("2.0", "2")
+
+
+def test_run_code_normalizes_crlf_to_lf():
+    r = run_code("print(1)\nprint(2)")
+    assert r.returncode == 0
+    assert "\r" not in r.stdout
+    assert r.stdout == "1\n2\n"
+
+
 def test_pass_and_utf8():
     r = verify_worksheet(ws("ten = input()\nprint('Xin chào', ten)", [("Nguyễn Hoà Bình", "Xin chào Nguyễn Hoà Bình", False)]))
     assert r.passed, r.failure_messages()

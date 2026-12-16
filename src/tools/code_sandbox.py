@@ -15,7 +15,9 @@ không phải hàng rào chống mã độc có chủ đích. Khi deploy công k
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -247,8 +249,22 @@ def normalize_output(text: str) -> List[str]:
     return lines
 
 
+_FLOAT_TOKEN_RE = re.compile(r"^[+-]?(?:\d+\.\d*|\.\d+|\d+[eE][+-]?\d+|\d+\.\d*[eE][+-]?\d+)$")
+
+
+def _lines_match(actual_line: str, expected_line: str) -> bool:
+    if actual_line == expected_line:
+        return True
+    if _FLOAT_TOKEN_RE.match(actual_line) and _FLOAT_TOKEN_RE.match(expected_line):
+        fa, fe = float(actual_line), float(expected_line)
+        return math.isfinite(fa) and math.isfinite(fe) and math.isclose(fa, fe, rel_tol=1e-6, abs_tol=1e-9)
+    return False
+
+
 def outputs_match(actual: str, expected: str) -> bool:
-    return normalize_output(actual) == normalize_output(expected)
+    a_lines = normalize_output(actual)
+    e_lines = normalize_output(expected)
+    return len(a_lines) == len(e_lines) and all(_lines_match(a, e) for a, e in zip(a_lines, e_lines))
 
 
 def _preview(text: str, limit: int = 80) -> str:
@@ -304,8 +320,8 @@ def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S
             )
         except subprocess.TimeoutExpired as exc:
             return ExecutionResult(
-                stdout=(exc.stdout or b"").decode("utf-8", "replace"),
-                stderr=(exc.stderr or b"").decode("utf-8", "replace"),
+                stdout=(exc.stdout or b"").decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"),
+                stderr=(exc.stderr or b"").decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"),
                 returncode=None,
                 duration_s=time.perf_counter() - start,
                 timed_out=True,
@@ -314,8 +330,8 @@ def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S
             )
         duration = time.perf_counter() - start
 
-    stdout = proc.stdout.decode("utf-8", "replace")
-    stderr_raw = proc.stderr.decode("utf-8", "replace")
+    stdout = proc.stdout.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+    stderr_raw = proc.stderr.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
     result = ExecutionResult(stdout=stdout, stderr="", returncode=proc.returncode, duration_s=duration)
     kept = []
     for line in stderr_raw.splitlines():
