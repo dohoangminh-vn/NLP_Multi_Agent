@@ -58,6 +58,22 @@ class RAGConfig(BaseSettings):
         default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "review" / "sgk_layout.json"
     )
 
+    # Figure chunking parameters (Step 1 multimodal expansion; opt-in via flag)
+    figures_manifest_file: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "review" / "sgk_figures.json"
+    )
+    figures_output_dir: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "processed" / "figures"
+    )
+    figure_chunks_file: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "processed" / "figure_chunks.jsonl"
+    )
+    figures_report_file: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[2] / "data" / "processed" / "figures_report.json"
+    )
+    figure_render_dpi: int = Field(default=300, ge=72, le=600)
+    include_figures_in_index: bool = False
+
     # Index parameters
     bm25_index_dir: Path = Field(
         default_factory=lambda: Path(__file__).resolve().parents[2]

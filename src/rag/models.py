@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -37,6 +38,39 @@ class ChunkMetadata(BaseModel):
     page_number: int = Field(..., ge=1)
     loai_noi_dung: ContentType
     yccd_ids: list[str] = Field(default_factory=list)
+    modality: Literal["text", "figure"] = "text"
+    figure_id: str | None = None
+    image_path: str | None = None
+    figure_caption: str | None = None
+
+    @model_validator(mode="after")
+    def validate_modality_fields(self) -> ChunkMetadata:
+        """Enforce consistency between modality and figure-specific fields."""
+        if self.modality == "figure":
+            if not (self.figure_id and self.figure_id.strip()):
+                raise ValueError("figure_id is required when modality='figure'.")
+            if not (self.image_path and self.image_path.strip()):
+                raise ValueError("image_path is required when modality='figure'.")
+            if not (self.figure_caption and self.figure_caption.strip()):
+                raise ValueError("figure_caption is required when modality='figure'.")
+            _validate_relative_posix_path(self.image_path)
+        else:
+            if any(v is not None for v in (self.figure_id, self.image_path, self.figure_caption)):
+                raise ValueError(
+                    "figure_id, image_path, and figure_caption must be None when modality='text'."
+                )
+        return self
+
+
+def _validate_relative_posix_path(value: str) -> None:
+    """Reject absolute paths, Windows drive/backslash paths, and parent traversals."""
+    if "\\" in value or value.startswith("/"):
+        raise ValueError(f"image_path must be a relative POSIX path: {value!r}")
+    posix = PurePosixPath(value)
+    if posix.is_absolute() or Path(value).is_absolute() or ":" in posix.parts[0]:
+        raise ValueError(f"image_path must not be absolute or contain drive letters: {value!r}")
+    if ".." in posix.parts:
+        raise ValueError(f"image_path must not contain parent traversal '..': {value!r}")
 
 
 class DocumentChunk(BaseModel):
@@ -49,7 +83,12 @@ class DocumentChunk(BaseModel):
 
     def to_source_citation(self, quoted_text: str | None = None) -> SourceCitation:
         """Convert chunk into a standardized SourceCitation for AgentState."""
-        quote = quoted_text.strip() if quoted_text else self.content.strip()[:300]
+        if quoted_text is not None:
+            quote = quoted_text.strip()
+        elif self.metadata.modality == "figure" and self.metadata.figure_caption:
+            quote = self.metadata.figure_caption.strip()
+        else:
+            quote = self.content.strip()[:300]
         return SourceCitation(
             doc_name=self.metadata.doc_name,
             bai_so=self.metadata.bai_so,

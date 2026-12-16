@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from src.rag.models import DocumentChunk, ParsedPage
+
+if TYPE_CHECKING:
+    from src.rag.figures.models import BoundingBox, FigureCandidate
 
 
 @runtime_checkable
@@ -124,4 +127,47 @@ class VectorIndexRepository(Protocol):
 
     def clear(self) -> None:
         """Remove existing vectors before an explicitly requested rebuild."""
+        ...
+
+
+@runtime_checkable
+class FigureLocator(Protocol):
+    """Offline adapter for proposing candidate figure bounding boxes from a PDF."""
+
+    def locate_figures(
+        self,
+        pdf_path: Path,
+        start_page: int | None = None,
+        end_page: int | None = None,
+    ) -> list[FigureCandidate]:
+        """Scan PDF pages and return candidate figure regions without leaking library types."""
+        ...
+
+
+@runtime_checkable
+class FigureRenderer(Protocol):
+    """Adapter for rendering a PDF bounding box region to PNG bytes."""
+
+    def render_crop(
+        self,
+        pdf_path: Path,
+        pdf_page: int,
+        bbox: BoundingBox,
+        dpi: int = 300,
+    ) -> bytes:
+        """Render the cropped region on pdf_page at the requested DPI as PNG bytes."""
+        ...
+
+
+@runtime_checkable
+class XObjectFigureExtractor(Protocol):
+    """Optional interface for extracting raw embedded XObject images from a PDF page."""
+
+    def extract_xobject(
+        self,
+        pdf_path: Path,
+        pdf_page: int,
+        xobject_index: int,
+    ) -> bytes:
+        """Extract the embedded image at xobject_index on 1-based pdf_page as PNG bytes."""
         ...

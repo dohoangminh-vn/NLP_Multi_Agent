@@ -6,12 +6,14 @@ import argparse
 import json
 import logging
 from collections import Counter
+from collections.abc import Sequence
 
 from src.rag.chunking.curriculum_mapping import CurriculumSource, MappedCurriculumSource
 from src.rag.chunking.hierarchical_chunker import HierarchicalCurriculumChunker
 from src.rag.config import RAGConfig
 from src.rag.corpus_audit import CorpusManifest
 from src.rag.exceptions import IndexBuildError
+from src.rag.figures.chunk_builder import load_figure_chunks
 from src.rag.indexing import PersistentBM25Repository, QdrantVectorRepository
 from src.rag.interfaces import (
     BM25IndexRepository,
@@ -61,6 +63,7 @@ class IngestionPipeline:
         embeddings: EmbeddingProvider | None = None,
         curriculum: CurriculumSource | None = None,
         workbook: WorkbookSource | None = None,
+        extra_chunks: Sequence[DocumentChunk] = (),
     ) -> None:
         self.config = config
         self.parser = parser
@@ -70,6 +73,7 @@ class IngestionPipeline:
         self.embeddings = embeddings
         self.curriculum = curriculum
         self.workbook = workbook
+        self.extra_chunks = list(extra_chunks)
 
     def run(self, *, dry_run: bool = False, rebuild: bool = False) -> IngestionReport:
         """Read the manifest, create chunks and persist both indexes on success."""
@@ -116,13 +120,15 @@ class IngestionPipeline:
             chunks.extend(document_chunks)
             if not dry_run and isinstance(self.parser, DoclingDocumentParser):
                 self.parser.export_pages_to_processed(usable)
-        if len({chunk.chunk_id for chunk in chunks}) != len(chunks):
+        text_chunks = list(chunks)
+        all_chunks = [*text_chunks, *self.extra_chunks] if self.extra_chunks else text_chunks
+        if len({chunk.chunk_id for chunk in all_chunks}) != len(all_chunks):
             raise ValueError("Duplicate chunk IDs across source documents")
-        counts = Counter(chunk.metadata.bai_so for chunk in chunks)
-        types = Counter(chunk.metadata.loai_noi_dung for chunk in chunks)
+        counts = Counter(chunk.metadata.bai_so for chunk in all_chunks)
+        types = Counter(chunk.metadata.loai_noi_dung for chunk in all_chunks)
         report = IngestionReport(
             total_pages_parsed=total_pages,
-            total_chunks_created=len(chunks),
+            total_chunks_created=len(all_chunks),
             chunks_by_lesson={lesson: counts.get(lesson, 0) for lesson in range(16, 30)},
             chunks_by_type=dict(types),
             warnings=warnings,
@@ -131,16 +137,16 @@ class IngestionPipeline:
             return report
         if self.vector is None or self.embeddings is None:
             raise ValueError("Vector repository and embeddings are required for indexing")
-        vectors = self.embeddings.embed_texts([chunk.content for chunk in chunks])
+        vectors = self.embeddings.embed_texts([chunk.content for chunk in all_chunks])
         if rebuild:
             self.vector.clear()
-        self.vector.upsert_chunks(chunks, vectors)
+        self.vector.upsert_chunks(all_chunks, vectors)
         report.vector_indexed = True
-        self.bm25.build_index(chunks)
+        self.bm25.build_index(all_chunks)
         self.bm25.save(self.config.bm25_index_dir)
         report.bm25_indexed = True
         if isinstance(self.chunker, HierarchicalCurriculumChunker):
-            self.chunker.export_chunks_to_jsonl(chunks)
+            self.chunker.export_chunks_to_jsonl(text_chunks)
         self.config.processed_dir.mkdir(parents=True, exist_ok=True)
         (self.config.processed_dir / "ingestion_report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
         return report
@@ -154,13 +160,22 @@ def create_pipeline(config: RAGConfig, *, dry_run: bool = False) -> IngestionPip
     workbook = ReviewedWorkbook(config.workbook_review_dir, taxonomy, output_dir=config.processed_dir)
     chunker = HierarchicalCurriculumChunker(config, taxonomy)
     bm25 = PersistentBM25Repository(PyViVietnameseTokenizer())
+    extra_chunks = (
+        load_figure_chunks(config.figure_chunks_file)
+        if config.include_figures_in_index
+        else []
+    )
     if dry_run:
-        return IngestionPipeline(config, parser, chunker, bm25, curriculum=curriculum, workbook=workbook)
+        return IngestionPipeline(
+            config, parser, chunker, bm25, curriculum=curriculum, workbook=workbook, extra_chunks=extra_chunks
+        )
     embeddings = SentenceTransformerEmbeddingProvider(config.embedding_model_name)
     vector = QdrantVectorRepository(
         config.qdrant_storage_path, config.qdrant_collection_name, embeddings.dimension
     )
-    return IngestionPipeline(config, parser, chunker, bm25, vector, embeddings, curriculum, workbook)
+    return IngestionPipeline(
+        config, parser, chunker, bm25, vector, embeddings, curriculum, workbook, extra_chunks=extra_chunks
+    )
 
 
 def main() -> None:

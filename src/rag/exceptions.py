@@ -29,3 +29,11 @@ class SyllabusScopeViolationError(RAGException):
 
 class TaxonomyError(RAGException):
     """Raised when curriculum taxonomy resolution or validation fails."""
+
+
+class FigureManifestError(RAGException):
+    """Raised when figure manifest loading or domain validation fails."""
+
+
+class FigureExtractionError(RAGException):
+    """Raised when locating, rendering, or verifying figure PNG assets fails."""
