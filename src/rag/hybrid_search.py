@@ -112,10 +112,10 @@ class HybridSearcher:
         self.rrf_k = rrf_k
 
     @classmethod
-    def build_default(cls, neural: bool = False) -> "HybridSearcher":
+    def build_default(cls, neural: bool = False, chunks: Optional[List[Chunk]] = None) -> "HybridSearcher":
         if neural:
-            return cls(embedder=SentenceTransformerEmbedder(), reranker=CrossEncoderReranker())
-        return cls()
+            return cls(chunks=chunks, embedder=SentenceTransformerEmbedder(), reranker=CrossEncoderReranker())
+        return cls(chunks=chunks)
 
     def _allowed(self, target_bai: int, doc_types: Optional[Sequence[str]]) -> List[int]:
         return [i for i, c in enumerate(self.chunks) if c.bai_so <= target_bai and (not doc_types or c.doc_type in doc_types)]

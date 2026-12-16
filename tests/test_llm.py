@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.utils.llm import LangChainLLM, _transient_rate_limit_wait, llm_from_env
+from src.utils.llm import LangChainLLM, _transient_rate_limit_wait, judge_llm_from_env, llm_from_env
 
 
 class _FakeRateLimitError(Exception):
@@ -146,3 +146,25 @@ def test_llm_from_env_omits_temperature_for_gemini_4_fixed_sampling(monkeypatch)
     assert "temperature" not in captured["kwargs"]
     assert captured["kwargs"] == {"model_provider": "google_genai", "reasoning_effort": "low"}
     assert client.model_name == "google_genai:gemini-4-hydrogen"
+
+
+def test_judge_llm_from_env_uses_judge_overrides(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "google_genai")
+    monkeypatch.setenv("LLM_MODEL", "gemini-3.5-flash-lite")
+    monkeypatch.setenv("JUDGE_LLM_PROVIDER", "google_genai")
+    monkeypatch.setenv("JUDGE_LLM_MODEL", "gemini-3.1-flash-lite")
+    monkeypatch.delenv("LLM_MAX_TOKENS", raising=False)
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "low")
+
+    captured = {}
+
+    def _fake_init(model, **kwargs):
+        captured["model"] = model
+        captured["kwargs"] = kwargs
+        return SimpleNamespace(model_name=model)
+
+    with patch("langchain.chat_models.init_chat_model", side_effect=_fake_init):
+        client = judge_llm_from_env()
+
+    assert captured["model"] == "gemini-3.1-flash-lite"
+    assert client.model_name == "google_genai:gemini-3.1-flash-lite"

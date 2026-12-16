@@ -128,14 +128,14 @@ class LangChainLLM:
 _FIXED_SAMPLING_GEMINI_PREFIXES = ("gemini-4-", "gemini-3.5-", "gemini-3.6-", "gemini-3.7-", "gemini-3.8-")
 
 
-def llm_from_env(temperature: float = 0.0) -> LangChainLLM:
-    """VD: LLM_PROVIDER=google_genai LLM_MODEL=gemini-4-hydrogen  |  LLM_PROVIDER=groq LLM_MODEL=openai/gpt-oss-120b."""
+def llm_from_env(temperature: float = 0.0, *, provider_env: str = "LLM_PROVIDER", model_env: str = "LLM_MODEL") -> LangChainLLM:
+    """VD: LLM_PROVIDER=google_genai LLM_MODEL=gemini-3.5-flash-lite  |  LLM_PROVIDER=groq LLM_MODEL=openai/gpt-oss-120b."""
     from langchain.chat_models import init_chat_model
 
-    provider = os.environ.get("LLM_PROVIDER")
-    model = os.environ.get("LLM_MODEL")
+    provider = os.environ.get(provider_env) or os.environ.get("LLM_PROVIDER")
+    model = os.environ.get(model_env)
     if not model:
-        raise RuntimeError("Chưa đặt biến môi trường LLM_MODEL (và LLM_PROVIDER).")
+        raise RuntimeError(f"Chưa đặt biến môi trường {model_env} (và {provider_env}).")
     kwargs: dict = {"model_provider": provider}
     if not (provider == "google_genai" and model.startswith(_FIXED_SAMPLING_GEMINI_PREFIXES)):
         kwargs["temperature"] = temperature
@@ -152,6 +152,13 @@ def llm_from_env(temperature: float = 0.0) -> LangChainLLM:
         model_name=f"{provider}:{model}" if provider else model,
         max_rate_limit_retries=retries,
     )
+
+
+def judge_llm_from_env(temperature: float = 0.0) -> LangChainLLM:
+    """Tạo LLM chấm độc lập từ JUDGE_LLM_PROVIDER / JUDGE_LLM_MODEL (fallback về LLM_PROVIDER / LLM_MODEL)."""
+    if os.environ.get("JUDGE_LLM_MODEL"):
+        return llm_from_env(temperature=temperature, provider_env="JUDGE_LLM_PROVIDER", model_env="JUDGE_LLM_MODEL")
+    return llm_from_env(temperature=temperature)
 
 
 # ----------------------------------------------------------------------------

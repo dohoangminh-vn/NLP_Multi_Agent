@@ -118,6 +118,29 @@ QUERY_SPECS = [
 ]
 
 
+# Truy vấn bổ sung cho nguồn SBT và CT 2018 (đánh giá công bằng corpus 3 nguồn TV2)
+# (target_bai, câu hỏi, bài gold, doc_type gold, [cụm từ đối chiếu trong chunks.jsonl])
+MULTISOURCE_QUERY_SPECS = [
+    # 10 truy vấn SBT (Bài 16–29)
+    (16, "Bài tập SBT 16.1 trắc nghiệm ngôn ngữ lập trình là gì?", 16, "sbt", ["16.1. Ngôn ngữ lập trình là gì"]),
+    (17, "Bài tập SBT 17.1 các tên biến nào hợp lệ trong Python L234 1xY Ha_Noi?", 17, "sbt", ["17.1. Các tên biến nào dưới đây"]),
+    (18, "Bài tập SBT 18.5 lệnh x = input gõ số 5 rồi print(2*x) cho kết quả gì?", 18, "sbt", ["18.5. Khi thực hiện câu lệnh"]),
+    (19, "Bài tập SBT 19.1 viết biểu thức lôgic số x nhỏ hơn 50 hoặc trong khoảng (50; 100]", 19, "sbt", ["19.1. Em hãy viết biểu thức lôgic"]),
+    (20, "Bài tập SBT 20.1 viết câu lệnh range cho dãy số 0 đến 11 và -2 đến 8", 20, "sbt", ["20.1. Hãy viết câu lệnh range"]),
+    (22, "Bài tập SBT 22.1 danh sách A = [1, 2, 3, 10, Việt, True] lệnh print in gì?", 22, "sbt", ["22.1. Giả sử danh sách được xác định"]),
+    (23, "Bài tập SBT 23.2 đếm số phần tử lớn hơn 0 của danh sách số nguyên A", 23, "sbt", ["23.2. Cho A là một danh sách"]),
+    (25, "Bài tập SBT 25.7 viết chương trình xoá dấu cách thừa trong xâu kí tự S", 25, "sbt", ["25.7. Cho trước xâu kí tự S"]),
+    (27, "Bài tập SBT 27.3 hàm func(m, n) trả về 3*m + n khi gọi print(func(n,m))", 27, "sbt", ["27.3. Hàm func(m, n)"]),
+    (29, "Bài tập SBT 29.2 xác định loại lỗi của lệnh 123ab = {1,2,3]", 29, "sbt", ["29.2. Lệnh sau có lỗi không"]),
+    # 5 truy vấn YCCĐ CT GDPT 2018 (TT 32)
+    (20, "Yêu cầu cần đạt CT 2018 lập trình cơ bản các cấu trúc điều khiển", 20, "ct2018", ["các cấu trúc điều khiển"]),
+    (22, "Yêu cầu cần đạt CT 2018 lập trình cơ bản về kiểu mảng", 22, "ct2018", ["mảng"]),
+    (26, "Yêu cầu cần đạt CT 2018 viết chương trình sử dụng chương trình con trong thư viện chuẩn", 26, "ct2018", ["sử dụng chương trình con trong thư viện chuẩn"]),
+    (28, "Yêu cầu cần đạt CT 2018 đọc hiểu được chương trình đơn giản", 28, "ct2018", ["Đọc hiểu được chương trình đơn giản"]),
+    (29, "Yêu cầu cần đạt CT 2018 kiểm thử và gỡ lỗi được chương trình", 29, "ct2018", ["Kiểm thử và gỡ lỗi được chương trình"]),
+]
+
+
 def _n(t: str) -> str:
     return unicodedata.normalize("NFC", t).lower()
 
@@ -138,14 +161,27 @@ def build_queries() -> None:
         if not pages:
             raise SystemExit(f"Q{i}: không tìm thấy cụm {phrases} trong Bài {gold_bai} – sửa cụm từ")
         out.append({"qid": f"Q{i:02d}", "query": q, "target_bai": target, "gold_bai": gold_bai,
-                    "gold_pages": pages, "gold_phrases": phrases})
+                    "gold_doc_type": "sgk", "gold_pages": pages, "gold_phrases": phrases})
+
+    tv2_chunks = load_chunks(corpus="tv2")
+    for offset, (target, q, gold_bai, doc_type, phrases) in enumerate(MULTISOURCE_QUERY_SPECS, start=len(out) + 1):
+        pages = sorted({
+            c.page_number
+            for c in tv2_chunks
+            if c.doc_type == doc_type and c.bai_so == gold_bai and any(_n(ph) in _n(c.text) for ph in phrases)
+        })
+        if not pages:
+            raise SystemExit(f"Q{offset}: không tìm thấy cụm {phrases} trong {doc_type} Bài {gold_bai}")
+        out.append({"qid": f"Q{offset:02d}", "query": q, "target_bai": target, "gold_bai": gold_bai,
+                    "gold_doc_type": doc_type, "gold_pages": pages, "gold_phrases": phrases})
+
     path = QUERIES
-    path.write_text(json.dumps({"_meta": {"source": str(FIXED_PDF.name), "n": len(out),
-                                          "gold": "trang (trang in) chứa gold_phrases trong Bài gold_bai"}, "queries": out},
+    path.write_text(json.dumps({"_meta": {"source": f"{FIXED_PDF.name} + data/processed/chunks.jsonl (TV2)", "n": len(out),
+                                          "gold": "trang in (doc_type, bai_so, page_number) chứa gold_phrases"}, "queries": out},
                                ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(out)} truy vấn → {path}")
+    print(f"{len(out)} truy vấn (SGK={len(QUERY_SPECS)}, SBT+CT2018={len(MULTISOURCE_QUERY_SPECS)}) → {path}")
     for o in out:
-        print(o["qid"], o["target_bai"], o["gold_bai"], o["gold_pages"])
+        print(o["qid"], o["gold_doc_type"], o["target_bai"], o["gold_bai"], o["gold_pages"])
 
 
 def evaluate(searcher: HybridSearcher, queries, mode: str, rerank: bool, k: int = 5) -> dict:
@@ -153,23 +189,26 @@ def evaluate(searcher: HybridSearcher, queries, mode: str, rerank: bool, k: int 
     t0 = time.perf_counter()
     for q in queries:
         hits = searcher.search(q["query"], q["target_bai"], k=k, mode=mode, rerank=rerank)
-        # nhãn đúng là trang SGK → so khớp cả loại tài liệu (trang in SBT 101–130 trùng dải trang SGK)
+        # nhãn đúng so khớp cả loại tài liệu (trang in SBT 101–130 trùng dải trang SGK)
         ranked = [(h.chunk.doc_type, h.chunk.bai_so, h.chunk.page_number) for h in hits]
         gold = {(q.get("gold_doc_type", "sgk"), q["gold_bai"], p) for p in q["gold_pages"]}
         r = recall_at_k(ranked, gold, k)
         rec.append(r)
         hit.append(1.0 if gold.intersection(ranked) else 0.0)
         rr.append(reciprocal_rank(ranked, gold))
-        leaks += sum(1 for _, b, _ in ranked if b > q["target_bai"])
-        per.append({"qid": q["qid"], "recall_at_5": r, "rr": rr[-1], "top": [f"{d}-B{b}-tr{p}" for d, b, p in ranked]})
+        q_leaks = sum(1 for _, b, _ in ranked if b > q["target_bai"])
+        leaks += q_leaks
+        per.append({"qid": q["qid"], "doc_type": q.get("gold_doc_type", "sgk"), "recall_at_5": r,
+                    "hit_at_5": hit[-1], "rr": rr[-1], "leaks": q_leaks,
+                    "top": [f"{d}-B{b}-tr{p}" for d, b, p in ranked]})
     return {"recall_at_5": round(mean(rec), 4), "hit_at_5": round(mean(hit), 4), "mrr": round(mean(rr), 4),
-            "leaks": leaks, "ms_per_query": round(1000 * (time.perf_counter() - t0) / len(queries), 2), "per_query": per}
+            "leaks": leaks, "ms_per_query": round(1000 * (time.perf_counter() - t0) / max(1, len(queries)), 2), "per_query": per}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--neural", action="store_true")
-    ap.add_argument("--build-queries", action="store_true", help="Sinh lại eval/retrieval_queries.json từ QUERY_SPECS")
+    ap.add_argument("--build-queries", action="store_true", help="Sinh lại eval/retrieval_queries.json từ QUERY_SPECS + MULTISOURCE_QUERY_SPECS")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--corpus", choices=["sgk", "tv2", "both"], default="both",
                     help="sgk = chỉ SGK (pipeline nhánh khanh) · tv2 = SGK + SBT + CT2018 (corpus TV2) · both = so sánh")
@@ -177,13 +216,37 @@ def main(argv=None) -> int:
     if args.build_queries:
         build_queries()
         return 0
-    queries = json.loads(QUERIES.read_text(encoding="utf-8"))["queries"]
+    all_queries = json.loads(QUERIES.read_text(encoding="utf-8"))["queries"]
+    sgk_queries = [q for q in all_queries if q.get("gold_doc_type", "sgk") == "sgk"]
     corpora = ["sgk", "tv2"] if args.corpus == "both" else [args.corpus]
-    payload = {"meta": {"n_queries": len(queries), "gold": "trang in SGK của bài gold (doc_type=sgk)"}, "corpora": {}}
+    payload = {
+        "meta": {
+            "n_queries": len(all_queries),
+            "n_sgk_queries": len(sgk_queries),
+            "n_multisource_queries": len(all_queries) - len(sgk_queries),
+            "neural": bool(args.neural),
+            "gold": "trang in (doc_type, bai_so, page_number)",
+        },
+        "corpora": {},
+    }
+    shared_embedder = None
+    shared_reranker = None
+    if args.neural:
+        from src.rag.hybrid_search import CrossEncoderReranker
+        from src.rag.ingest import SentenceTransformerEmbedder
+
+        shared_embedder = SentenceTransformerEmbedder()
+        shared_reranker = CrossEncoderReranker()
+
     for corpus in corpora:
         chunks = load_chunks(corpus=corpus)
+        avail_types = {c.doc_type for c in chunks}
+        active_queries = [q for q in all_queries if q.get("gold_doc_type", "sgk") in avail_types]
         plain = HybridSearcher(chunks, tokenizer=PlainTokenizer())
-        vn = HybridSearcher.build_default(neural=args.neural) if args.neural else HybridSearcher(chunks, tokenizer=VnTokenizer())
+        if args.neural:
+            vn = HybridSearcher(chunks, tokenizer=VnTokenizer(), embedder=shared_embedder, reranker=shared_reranker)
+        else:
+            vn = HybridSearcher(chunks, tokenizer=VnTokenizer())
         configs = {
             "bm25_plain": (plain, "bm25", False),
             "bm25_vnseg": (vn, "bm25", False),
@@ -191,15 +254,37 @@ def main(argv=None) -> int:
             "hybrid": (vn, "hybrid", False),
             "hybrid_rerank": (vn, "hybrid", True),
         }
-        results = {name: evaluate(s, queries, mode, rr) for name, (s, mode, rr) in configs.items()}
-        meta = {"n_chunks": len(chunks), "doc_types": sorted({c.doc_type for c in chunks}), "tokenizer": vn.tok.name,
-                "embedder": vn.embedder.name, "reranker": getattr(vn.reranker, "name", "none")}
+        results = {name: evaluate(s, active_queries, mode, rr) for name, (s, mode, rr) in configs.items()}
+        meta = {"n_chunks": len(chunks), "n_queries": len(active_queries), "doc_types": sorted(avail_types),
+                "tokenizer": vn.tok.name, "embedder": vn.embedder.name, "reranker": getattr(vn.reranker, "name", "none")}
         summary = {k: {m: v[m] for m in ("recall_at_5", "hit_at_5", "mrr", "leaks", "ms_per_query")} for k, v in results.items()}
-        payload["corpora"][corpus] = {"meta": meta, "summary": summary, "details": results}
-        print(f"\n== corpus={corpus} " + json.dumps(meta, ensure_ascii=False))
-        print(f"{'Cấu hình':<15} {'Recall@5':>9} {'Hit@5':>7} {'MRR':>7} {'Leak':>5} {'ms/q':>7}")
+        corpus_entry = {"meta": meta, "summary": summary, "details": results}
+        # Phân tách theo loại nguồn (SGK / SBT / CT2018) trực tiếp từ per_query (không chạy lại reranker)
+        if len(avail_types) > 1:
+            by_type = {}
+            for dt in sorted(avail_types):
+                dt_sum = {}
+                for name, res in results.items():
+                    sub_pq = [p for p in res["per_query"] if p.get("doc_type", "sgk") == dt]
+                    if sub_pq:
+                        dt_sum[name] = {
+                            "recall_at_5": round(mean([p["recall_at_5"] for p in sub_pq]), 4),
+                            "hit_at_5": round(mean([p["hit_at_5"] for p in sub_pq]), 4),
+                            "mrr": round(mean([p["rr"] for p in sub_pq]), 4),
+                            "leaks": sum(int(p.get("leaks", 0)) for p in sub_pq),
+                        }
+                if dt_sum:
+                    by_type[dt] = dt_sum
+            corpus_entry["by_doc_type"] = by_type
+        payload["corpora"][corpus] = corpus_entry
+        print(f"\n== corpus={corpus} " + json.dumps(meta, ensure_ascii=False), flush=True)
+        print(f"{'Cấu hình':<15} {'Recall@5':>9} {'Hit@5':>7} {'MRR':>7} {'Leak':>5} {'ms/q':>7}", flush=True)
         for k, v in summary.items():
-            print(f"{k:<15} {v['recall_at_5']:>9.3f} {v['hit_at_5']:>7.3f} {v['mrr']:>7.3f} {v['leaks']:>5} {v['ms_per_query']:>7.1f}")
+            print(f"{k:<15} {v['recall_at_5']:>9.3f} {v['hit_at_5']:>7.3f} {v['mrr']:>7.3f} {v['leaks']:>5} {v['ms_per_query']:>7.1f}", flush=True)
+        if "by_doc_type" in corpus_entry:
+            for dt, sub_sum in corpus_entry["by_doc_type"].items():
+                hr = sub_sum["hybrid_rerank"]
+                print(f"  [{dt}] hybrid_rerank: Recall@5={hr['recall_at_5']:.3f} Hit@5={hr['hit_at_5']:.3f} MRR={hr['mrr']:.3f} Leak={hr['leaks']}", flush=True)
     # giữ khoá "summary" ở mức trên = corpus mặc định của hệ thống (để verify_report_metrics đối soát)
     main_corpus = "tv2" if "tv2" in payload["corpora"] else corpora[0]
     payload["summary"] = payload["corpora"][main_corpus]["summary"]
