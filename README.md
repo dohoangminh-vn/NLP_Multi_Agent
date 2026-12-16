@@ -4,19 +4,25 @@ Hệ thống LangGraph gồm các bước: truy hồi SGK (Hybrid RAG) → phân
 
 Kế hoạch chi tiết: [ke_hoach_multi_agent_giao_vien.md](ke_hoach_multi_agent_giao_vien.md) · **Hướng dẫn sử dụng** (giáo viên + nhóm nghiên cứu): [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md).
 
-## Chạy nhanh
+## Chạy nhanh (v1)
+
+Cần **Python 3.11+** (khuyên dùng Python 3.12).
 
 ```bash
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1   |   macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.rag.ingest                      # PDF SGK → data/processed (chunk + index) + data/yccd_taxonomy.json
-uvicorn src.api.main:app --port 8000          # mở http://localhost:8000
+copy .env.example .env                        # điền GOOGLE_API_KEY (hoặc để trống LLM_MODEL để chạy offline)
+python -m src.rag.ingest                      # PDF SGK → data/processed (chunk + index)
+uvicorn src.api.main:app --port 8000          # tự nạp .env · mở http://localhost:8000
 pytest -q
 ```
 
-* Chưa đặt `LLM_MODEL` thì hệ thống chạy **chế độ offline**: khung và giáo án được dựng tất định từ SGK cùng ngân hàng phiếu đã kiểm định. Chế độ này dùng để dựng UI và demo, **không** dùng để báo cáo số liệu.
-* Gọi LLM thật: `LLM_PROVIDER=google_genai LLM_MODEL=gemini-2.0-flash` (hoặc `groq`, `ollama`…), cài thêm gói `langchain-<provider>` tương ứng.
-* Chạy bằng Docker: `docker compose up --build`. MLflow chạy riêng bằng `docker compose --profile eval up mlflow`.
-* Nút "Demo offline (mock)" trên giao diện phát lại kịch bản Bài 20 (thẻ đỏ → xanh). Muốn phát lại một phiên chạy thật, ghi trước bằng `python -m src.api.main record --bai 20 --name bai20_real` (lưu vào `tests/mocks/demo_cache/`) rồi phát qua `/api/demo/stream?scenario=bai20_real`.
+* **Chế độ offline:** Để trống `LLM_MODEL` trong `.env` thì khung và giáo án được dựng tất định từ SGK + ngân hàng phiếu đã kiểm định (dùng để dựng UI/demo, **không** dùng báo cáo số liệu).
+* **Gọi LLM thật:** Khuyên dùng Google AI Studio (`LLM_PROVIDER=google_genai`, `LLM_MODEL=gemini-3.5-flash-lite` — trung bình ~20–25s/giáo án, 1M context; hoặc `gemini-4-hydrogen`). Ngoài ra hỗ trợ Groq (`LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`, kèm `LLM_MAX_TOKENS=3600` cho gói free 8.000 TPM) và Ollama. Xem mẫu đầy đủ tại [.env.example](.env.example).
+* **Đăng nhập & Cổng học sinh:** Trang Giảng viên tại `http://localhost:8000` (mặc định `admin` / `admin123`, tạo lớp & cấp tài khoản học sinh tại tab *Quản lý lớp học*). Cổng Làm bài tập trực tuyến cho học sinh tại `http://localhost:8000/student.html` (chấm code Python tự động bằng AST + Sandbox).
+* **Chạy bằng Docker:** `docker compose up --build`. MLflow chạy riêng bằng `docker compose --profile eval up mlflow`.
+* **Demo dự phòng không cần mạng:** Nút "Demo offline (mock)" phát lại kịch bản Bài 20 (thẻ đỏ → xanh). Đã ghi sẵn phiên chạy thật với `gemini-3.5-flash-lite` tại `tests/mocks/demo_cache/bai20_real.json` (phát qua `/api/demo/stream?scenario=bai20_real`; ghi mới bằng `python -m src.api.main record --bai 20 --mode 90m_full --name bai20_real`).
 
 ## Cấu trúc mã nguồn
 
@@ -46,19 +52,22 @@ multi-agent-cs-lesson-planner/
 │   │   ├── detail_designer.py     # (TV3) Node sinh chi tiết 5512 + 3 phiếu + Revision Mode
 │   │   ├── critic.py              # (TV4) Node kiểm định tổng hợp (AST + Sandbox + kiểm tra tất định + LLM Critic)
 │   │   └── chatbot.py             # Trợ lý chat: hỏi đáp SGK có trích dẫn + sửa giáo án (kiểm định lại sau mỗi lần sửa)
+│   ├── classroom/                 # Xác thực GV/HS (scrypt), quản lý lớp, lịch dạy, chấm bài tự động (SQLite)
 │   ├── graph/workflow.py          # (TV1) StateGraph 6 node, HITL Checkpointer, Reflection Loop
 │   ├── utils/
 │   │   ├── docx_exporter.py       # (TV3) Xuất file Word theo Phụ lục IV – CV 5512
-│   │   └── llm.py                 # Lớp LLM trung lập provider + đếm token (dùng chung)
-│   └── api/main.py                # (TV5) FastAPI SSE, HITL resume, xuất DOCX, ghi/phát cache demo
-├── frontend/                      # (TV5) Web UI (Slider 100%, Live Trace, Citations, HITL) + chat.js (khung trợ lý)
+│   │   └── llm.py                 # Lớp LLM trung lập provider + cross-model judge + retry 429/413 + tự nạp .env
+│   └── api/                       # (TV5) FastAPI SSE, HITL resume, xuất DOCX, auth_routes, classroom_routes
+├── frontend/                      # (TV5) Web UI GV (Live Trace, Citations, HITL, Chatbot, Lớp học, Lịch) + Cổng HS (student.html)
 ├── eval/
-│   ├── retrieval_queries.json     # (TV2) 45 truy vấn chuẩn (nhãn trang suy từ cụm từ SGK)
-│   ├── retrieval_eval.py          # (TV2) Recall@5, Hit@5, MRR; --build-queries
+│   ├── retrieval_queries.json     # (TV2) 60 truy vấn chuẩn (45 SGK + 10 SBT + 5 CT 2018)
+│   ├── retrieval_eval.py          # (TV2) Recall@5, Hit@5, MRR; --neural; --build-queries
 │   ├── test_dataset.json          # (TV4 + TV2) 14 bài × 2 hồ sơ lớp = 28 ca
 │   ├── baselines.py               # (TV4) B1, B2, B3, B4
 │   ├── run_benchmark.py           # (TV4) Bộ chấm thống nhất + Ablation + MLflow; human-eval; error-analysis
-│   └── verify_report_metrics.py   # (TV4) Kiểm toán số liệu báo cáo khớp 100% log
+│   ├── plot_results.py            # Sinh biểu đồ vector Q1 (.pdf + .png) từ eval/results/*.json
+│   ├── verify_report_metrics.py   # (TV4) Kiểm toán số liệu báo cáo khớp 100% log
+│   └── results/                   # benchmark_results.json, ablation_table.md, error_analysis.md, retrieval_metrics*.json, figures/
 ├── tests/
 │   ├── mocks/                     # (TV1) Mock từng node + luồng SSE mẫu (build_mocks.py), giáo án mẫu Bài 20
 │   ├── test_schemas.py            # (TV1) Pydantic contract + Profiler/Outline/Designer
@@ -80,28 +89,48 @@ Ngoài cây trong kế hoạch, repo chỉ có thêm: file cấu hình (`require
 * `data/yccd_taxonomy.json` là taxonomy YCCĐ theo TT32 của TV2 + TV3. `ingest.py` không ghi đè file này; mục "Sau bài này em sẽ" trích từ SGK được lưu riêng ở `data/processed/sgk_objectives.json` làm dự phòng.
 * Retriever lấy SGK của bài mục tiêu làm nguồn chính, cộng thêm tối đa 2 **đề bài tập SBT** và 1 đoạn **YCCĐ CT 2018** của chính bài đó (vẫn lọc cứng `bai_so <= k`).
 
-## Trạng thái hiện tại (đã chạy kiểm chứng)
+## Trạng thái hiện tại & Kết quả Thực nghiệm Chính thức (v1)
 
-* Toàn bộ `pytest` đều đạt, gồm: chạy offline trọn luồng cả 14 bài, HITL dừng/tiếp tục, vòng sửa lỗi, API SSE, xuất DOCX, B3/B4 trên đồ thị thật.
-* Truy hồi trên 45 truy vấn chuẩn ([eval/results/retrieval_metrics.json](eval/results/retrieval_metrics.json)); nhãn đúng = trang in SGK chứa câu trả lời:
+* Toàn bộ bộ test `pytest` đều đạt (Schema, AST Guard, Code Sandbox kèm dung sai IEEE-754, Critic, RAG, LangGraph HITL, FastAPI SSE, Chatbot, Auth/Classroom, DOCX exporter, Eval, LLM provider) và kiểm tra CI `build_mocks.py` sạch trên cả Linux và Windows.
 
-| Cấu hình | Chỉ SGK (179 chunk): Recall@5 / Hit@5 / MRR | Corpus TV2 (860 chunk): Recall@5 / Hit@5 / MRR | Lọt bài sau |
-|---|---|---|---|
-| BM25 (không tách từ) | 0.902 / 0.978 / 0.857 | 0.872 / 0.956 / 0.878 | 0 |
-| BM25 + pyvi | 0.913 / 0.978 / 0.857 | 0.865 / 0.956 / 0.865 | 0 |
-| Dense (n-gram ký tự, *không phải mô hình nơ-ron*) | 0.869 / 0.933 / 0.848 | 0.850 / 0.933 / 0.856 | 0 |
-| Hybrid | 0.891 / 0.956 / 0.854 | 0.861 / 0.956 / 0.869 | 0 |
-| Hybrid + reranker từ vựng | 0.913 / 0.978 / 0.830 | 0.878 / 0.956 / 0.869 | 0 |
+### 1. Đánh giá Tầng Truy hồi (60 truy vấn: 45 SGK + 10 SBT + 5 CT 2018)
 
-  Trên corpus TV2, MRR tăng nhưng Recall@5 giảm nhẹ. Phần lớn mức giảm đến từ thước đo: nhãn đúng mới chỉ có trang SGK, nên chunk SBT cùng chủ đề lọt vào top-5 không được tính. Cần bổ sung nhãn SBT/CT 2018 vào `eval/retrieval_queries.json` trước khi kết luận. Chưa chạy dense/cross-encoder nơ-ron (`--neural`; TV2 dùng `bkai-foundation-models/vietnamese-bi-encoder`).
+Kết quả từ [eval/results/retrieval_metrics.json](eval/results/retrieval_metrics.json) (lexical) và [eval/results/retrieval_metrics_neural.json](eval/results/retrieval_metrics_neural.json) (neural `intfloat/multilingual-e5-small` + `BAAI/bge-reranker-v2-m3`) trên corpus mặc định TV2 (860 chunks):
 
-## Việc còn lại cần cả nhóm
+| Cấu hình truy hồi (Corpus TV2 – 860 chunks, 60 truy vấn) | Recall@5 ↑ | Hit@5 ↑ | MRR ↑ | Lọt bài sau ↓ |
+|---|---:|---:|---:|---:|
+| BM25 thuần (không tách từ) | 0.904 | 0.967 | 0.900 | 0 |
+| BM25 + `pyvi` | 0.899 | 0.967 | 0.899 | 0 |
+| Dense char n-gram (TF-IDF, phi nơ-ron) | 0.887 | 0.950 | 0.872 | 0 |
+| Hybrid + Reranker từ vựng | 0.908 | 0.967 | 0.893 | 0 |
+| Dense Neural (`intfloat/multilingual-e5-small`) | 0.896 | 0.950 | 0.885 | 0 |
+| Hybrid Neural (`pyvi` BM25 + `e5-small` RRF) | 0.926 | 0.983 | 0.906 | 0 |
+| **Hybrid Neural + Cross-Encoder (`BAAI/bge-reranker-v2-m3`)** | **0.957** | **1.000** | **0.911** | **0** |
 
-1. **Chạy Ablation B1–B4 bằng LLM thật** (xem mục "Lệnh chạy" bên dưới). Chưa có số liệu Ablation nào.
-2. TV3 đối chiếu `data/syllabus_rules.json` (v1.1, đã kiểm bằng code thật trong SGK) và ngân hàng phiếu với SGV.
-3. Mở file `.docx` xuất ra bằng Microsoft Word để duyệt định dạng; hiện mới kiểm qua XML và QuickLook.
-4. Thử giao diện trên trình duyệt thật; hiện mới kiểm bằng jsdom.
-5. Human Eval (5–6 giáo án B2 vs B4) và kiểm toán số liệu trước Gate 4.
+* Phân tách theo nguồn của **Hybrid Neural + Cross-Encoder**: SGK `0.943 / 1.000 / 0.904` (45 q) · SBT `1.000 / 1.000 / 0.950` (10 q) · CT 2018 `1.000 / 1.000 / 0.900` (5 q) — **60/60 truy vấn Hit@5 = 100%, 0% rò rỉ**. Trên corpus chỉ-SGK (179 chunks, 45 q), cấu hình này đạt `0.939 / 0.978 / 0.880`.
+
+![So sánh tầng truy hồi Lexical vs Neural](eval/results/figures/fig2_retrieval_comparison.png)
+
+### 2. Thực nghiệm Ablation B1–B4 (28 ca · Base `gemini-3.5-flash-lite` · Cross-Model Judge `gemini-3.1-flash-lite`)
+
+Chạy đủ 14 bài × 2 hồ sơ lớp = 28 ca (`bypass_hitl=True`, cùng RAG reference cho Judge, log MLflow tại `mlruns/mlflow.db`). Nguồn sự thật: [eval/results/benchmark_results.json](eval/results/benchmark_results.json) và [eval/results/error_analysis.md](eval/results/error_analysis.md).
+
+| Cấu hình | Recall@5 | MRR | Faithfulness | Citation Precision | YCCĐ Coverage | Out-of-Scope Rate | Code Pass Rate | Differentiation | Latency (s) | Tokens/ca | Token Cost (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| B1 | – | – | 0.420 | 0.143 | 0.946 | 7.1% | 91.7% | 0.875 | 8.84 | 3,398 | 0.1794 |
+| B2 | 0.726 | 1.000 | 0.787 | 0.857 | 0.889 | 9.3% | 81.0% | 0.808 | 11.37 | 4,634 | 0.2022 |
+| B3 | 0.726 | 1.000 | 0.866 | 0.964 | 1.000 | 1.2% | 96.4% | 0.942 | 19.93 | 13,835 | 0.3724 |
+| B4 | 0.726 | 1.000 | 0.929 | 0.982 | 1.000 | 0.0% | 97.6% | 0.942 | 24.64 | 15,831 | 0.4261 |
+
+* **Đóng góp Neuro-Symbolic (B3 vs B4):** LLM Critic thuần (`B3`) bỏ sót lỗi code với tỷ lệ `[[B3.critic_miss_rate=14.3%]]` (4/28 ca báo ĐẠT nhưng vẫn sót lỗi Sandbox hoặc dùng `map()` vượt chương trình), trong khi `B4` giảm xuống `[[B4.critic_miss_rate=0.0%]]`, `[[B4.out_of_scope_rate=0.0%]]` trên toàn bộ 84 phiếu, `[[B4.code_pass_rate=97.6%]]`, `[[B4.faithfulness=0.929]]`, `[[B4.citation_precision=0.982]]` với tổng chi phí 28 giáo án chỉ `[[B4.token_cost_usd=0.4261]]` USD (~\$0,015/giáo án).
+
+![So sánh Ablation B1–B4](eval/results/figures/fig1_ablation_b1_b4.png)
+
+## Việc còn lại trước bảo vệ cuối kỳ
+
+1. Thu kết quả chấm mù **Human Eval** (đã xuất sẵn 12 giáo án ẩn danh 6 cặp B2 vs B4) rồi chạy `human-eval analyze` tính Cohen's κ / Spearman ρ.
+2. Duyệt trực tiếp 2–3 file `.docx` trên Microsoft Word và TV3 đối chiếu lần cuối `data/syllabus_rules.json` với SGV.
+3. Ghép báo cáo cuối kỳ (`report/bao_cao.md`), cập nhật số liệu thật vào slide bảo vệ, quay video dự phòng và tổ chức Cross-Module Q&A cả nhóm trước khi merge lên `main`.
 
 ## Hợp đồng API & SSE (TV1 ↔ TV5)
 
@@ -213,21 +242,22 @@ graph.add_node("critic", critic)                # nhận state (dict | AgentStat
 ### Lệnh chạy
 
 ```bash
-# Chạy thử trước tích hợp (B3/B4 dùng vòng Designer↔Critic mô phỏng)
-LLM_PROVIDER=groq LLM_MODEL=llama-3.3-70b-versatile \
-python -m eval.run_benchmark --fallback-loop --limit 3 --retriever src.agents.retriever:build_benchmark_retriever
-
-# Chính thức: cùng 1 model cho cả 4 cấu hình
+# Chạy chính thức 28 ca (tự nạp .env; dùng JUDGE_LLM_MODEL khác để giảm self-bias)
 python -m eval.run_benchmark --configs B1,B2,B3,B4 \
-  --retriever src.agents.retriever:build_benchmark_retriever --graph src.graph.workflow:build_graph \
-  --judge-llm <module>:<factory_model_khác> --price-in 0.10 --price-out 0.40
+  --retriever src.agents.retriever:build_benchmark_retriever \
+  --reference src.agents.retriever:build_benchmark_retriever \
+  --graph src.graph.workflow:build_graph \
+  --judge-llm src.utils.llm:judge_llm_from_env \
+  --price-in 0.30 --price-out 2.50 --tracking-uri sqlite:///mlruns/mlflow.db
 
-python -m eval.run_benchmark error-analysis                       # → eval/results/error_analysis.md
-python -m eval.run_benchmark human-eval export --n 6 --configs B2,B4   # gửi pack/ + RUBRIC.md cho người chấm, giữ kín key.json
+python -m eval.run_benchmark error-analysis                            # → eval/results/error_analysis.md
+python -m eval.run_benchmark human-eval export --n 6 --configs B2,B4   # gửi pack/ + RUBRIC.md, giữ kín key.json
 python -m eval.run_benchmark human-eval analyze --ratings eval/human_eval/ratings_*.csv
-python -m eval.retrieval_eval                                     # → eval/results/retrieval_metrics.json
-python -m eval.verify_report_metrics --render-table               # bảng chuẩn để dán vào báo cáo
-python -m eval.verify_report_metrics --doc report/bao_cao.md --doc slides/slide.pptx
+python -m eval.retrieval_eval                                          # → eval/results/retrieval_metrics.json (60 truy vấn)
+python -m eval.retrieval_eval --neural --out eval/results/retrieval_metrics_neural.json
+python -m eval.plot_results                                            # → eval/results/figures/*.pdf & *.png
+python -m eval.verify_report_metrics --render-table                    # bảng chuẩn để dán vào báo cáo
+python -m eval.verify_report_metrics --doc README.md                   # kiểm toán khớp 100% với log thực nghiệm
 ```
 
-Trong báo cáo, số liệu nằm ngoài bảng thì đánh dấu theo dạng `[[B4.out_of_scope_rate=0%]]` hoặc `[[human_eval.overall.kappa=0.71]]` để script kiểm toán bắt được.
+Trong báo cáo, số liệu nằm ngoài bảng thì đánh dấu theo cú pháp `[[<khoá>=<giá_trị>]]` (ví dụ `[[B4.out_of_scope_rate=0%]]`) để script kiểm toán `verify_report_metrics.py` đối soát tự động.
