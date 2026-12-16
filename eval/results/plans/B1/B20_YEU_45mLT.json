@@ -1,0 +1,166 @@
+{
+ "case_id": "B20_YEU_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 20,
+  "topic_name": "Câu lệnh lặp for",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được câu lệnh lặp với số lần biết trước `for` trong Python; biết cách kết hợp hàm `range()` với vòng lặp `for` để giải quyết các bài toán tính toán đơn giản.",
+  "general_competencies": "Năng lực tự chủ và tự học để hoàn thành các nhiệm vụ học tập; năng lực giao tiếp và hợp tác khi làm việc nhóm trên phòng máy.",
+  "cs_competencies": "NLc: Giải quyết vấn đề bằng máy tính; NLa: Sử dụng và quản lý các phương tiện công nghệ thông tin.",
+  "qualities": "Chăm chỉ, trung thực trong học tập; có trách nhiệm khi sử dụng thiết bị phòng máy chung.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy tính, máy chiếu, phòng máy tính (2 học sinh/1 máy có cài sẵn Python).",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú và đặt vấn đề về sự cần thiết của cấu trúc lặp trong lập trình.",
+    "content": "Học sinh quan sát tình huống xuất bản câu thông báo \"Chao ban\" 5 lần trên màn hình và nhận diện hạn chế của việc viết 5 câu lệnh `print` giống nhau.",
+    "expected_product": "Câu trả lời của học sinh nhận diện được việc lặp lại câu lệnh thủ công và nhu cầu cần một cấu trúc lặp tự động.",
+    "step1_transfer": "GV đặt vấn đề: 'Em hãy viết chương trình in ra màn hình dòng chữ \"Chao ban\" 5 lần. Nếu đổi thành 100 lần thì em phải viết thế nào?'",
+    "step2_execute": "HS suy nghĩ cá nhân, thảo luận nhanh với bạn cùng máy.",
+    "step3_report": "Đại diện 1-2 HS trả lời, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét và dẫn dắt vào bài mới: Để thực hiện các công việc lặp lại nhiều lần một cách tự động, Python cung cấp câu lệnh lặp `for`.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "1. Câu lệnh lặp for",
+      "page_number": 98,
+      "quoted_text": "Hoạt động: Trong thực tế, có những công việc phải thực hiện lặp đi lặp lại nhiều lần..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu cú pháp và cách hoạt động của câu lệnh lặp `for` kết hợp với hàm `range()` trong Python.",
+    "content": "Tìm hiểu cú pháp `for <biến> in range(<giới_hạn>):` và cách sử dụng hàm `range(start, stop, step)`.",
+    "expected_product": "Ghi chép được cú pháp chuẩn và giải thích được hoạt động của vòng lặp `for`.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK mục 1, 2 trang 98, 99 để tìm hiểu cú pháp lệnh `for` và hàm `range()`.",
+    "step2_execute": "HS đọc tài liệu, thử gõ các ví dụ đơn giản vào Python trên máy tính.",
+    "step3_report": "HS trình bày cú pháp và ý nghĩa của các thành phần trong lệnh `for`, lấy ví dụ minh họa.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Chốt cú pháp `for i in range(...)` và lưu ý về giá trị bắt đầu, kết thúc, bước nhảy của hàm `range()`.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "1. Câu lệnh lặp for",
+      "page_number": 98,
+      "quoted_text": "Python sử dụng câu lệnh for để lặp với số lần biết trước. Cú pháp: for <biến_lập> in range(...):"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành viết các chương trình cơ bản sử dụng vòng lặp `for` trên máy tính theo phân hóa năng lực.",
+    "content": "Học sinh giải quyết các phiếu học tập tương ứng với mức độ Cơ bản, Đạt chuẩn, Nâng cao trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu trong phiếu học tập.",
+    "step1_transfer": "GV giao Phiếu học tập số 1 (Cơ bản), số 2 (Đạt chuẩn), số 3 (Nâng cao) cho các nhóm tương ứng với tỉ lệ 50% - 40% - 10%.",
+    "step2_execute": "HS làm việc trên máy tính theo cặp (2 HS/1 máy), viết code và kiểm tra kết quả.",
+    "step3_report": "HS trình bày kết quả, chiếu màn hình code chạy thử trước lớp.",
+    "step4_conclude": "GV nhận xét, sửa lỗi phổ biến cho học sinh (lỗi cú pháp thụ lề, sai cận của `range`).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Luyện tập",
+      "page_number": 100,
+      "quoted_text": "Viết chương trình tính tổng các số từ 1 đến 100..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng vòng lặp `for` để giải quyết bài toán thực tế.",
+    "content": "Giải bài toán tính tiền mua hàng hoặc tính tổng tiền tiết kiệm tích lũy sau một số tháng.",
+    "expected_product": "Đoạn chương trình Python hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "GV nêu bài toán: Viết chương trình nhập vào số tiền gửi tiết kiệm ban đầu và số tháng gửi, tính tổng số tiền nhận được biết lãi suất cố định đơn giản hoặc tính tổng tiền qua các tháng.",
+    "step2_execute": "HS độc lập hoặc thảo luận nhóm viết code giải bài toán vận dụng.",
+    "step3_report": "Nêu ý tưởng và chia sẻ đoạn code hoàn chỉnh.",
+    "step4_conclude": "GV đánh giá cao các ý tưởng sáng tạo, tổng kết bài học và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Vận dụng",
+      "page_number": 100,
+      "quoted_text": "Vận dụng vòng lặp for giải các bài toán thực tế..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình in ra các số từ 1 đến n (với n nhập từ bàn phím).",
+    "starter_code": "n = int(input())\nfor i in range(1, ___):\n    print(___)",
+    "solution_code": "n = int(input())\nfor i in range(1, n + 1):\n    print(i)",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "1\n2\n3\n4\n5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình tính tổng các số chẵn từ 1 đến n (với n nhập từ bàn phím).",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(2, n + 1, 2):\n    s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "6",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số nguyên dương n, kiểm tra và đếm xem có bao nhiêu số từ 1 đến n chia hết cho cả 3 và 5.",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "n = int(input())\ncount = 0\nfor i in range(1, n + 1):\n    if i % 3 == 0:\n        if i % 5 == 0:\n            count = count + 1\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "30",
+      "expected_stdout": "2\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "14",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

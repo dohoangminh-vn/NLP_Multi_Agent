@@ -1,0 +1,237 @@
+{
+ "case_id": "B29_YEU_45mTH",
+ "config": "B2",
+ "request": {
+  "target_bai": 29,
+  "topic_name": "Nhận biết lỗi chương trình",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Học sinh nhận biết và phân biệt được ba loại lỗi chương trình trong Python: Lỗi cú pháp (Syntax Error), Lỗi ngoại lệ/Lỗi trong khi thực hiện (Runtime/Exceptions Error), và Lỗi lôgic ([3] SGK Tin học 10 - Kết nối tri thức với cuộc sống – Bài 29 – Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình – tr.142). Hiểu được nguyên nhân gây ra lỗi và cách khắc phục cơ bản.",
+  "general_competencies": "Năng lực tự chủ và tự học khi làm việc với máy tính, năng lực giao tiếp và hợp tác trong nhóm khi thảo luận tìm lỗi chương trình, năng lực giải quyết vấn đề khi gỡ lỗi.",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực trong học tập; cẩn thận, tỉ mỉ khi viết mã nguồn và kiểm thử chương trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (2 học sinh/1 máy), máy chiếu, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về việc chương trình chạy bị lỗi hoặc cho kết quả sai khác với mong đợi.",
+    "content": "Giáo viên đưa ra một đoạn code Python tính tổng có lỗi cú pháp hoặc lỗi phạm vi hàm range() dẫn đến kết quả sai, yêu cầu học sinh quan sát và nêu nhận xét.",
+    "expected_product": "Học sinh nhận ra chương trình không chạy được hoặc ra kết quả sai và nêu câu hỏi tại sao.",
+    "step1_transfer": "GV yêu cầu HS quan sát tình huống chương trình tính tổng từ 1 đến 3 nhưng cho kết quả bằng 3 thay vì 6 do dùng range(3) [2].",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi nhanh với bạn cùng bàn.",
+    "step3_report": "Đại diện HS trình bày ý kiến trước lớp.",
+    "step4_conclude": "GV nhận định, dẫn dắt vào bài học mới: Nhận biết lỗi chương trình.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 29,
+      "section_title": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+      "page_number": 142,
+      "quoted_text": "Chương trình cho kết quả là 3 mà kết quả đúng là 1 + 2 + 3 = 6. Lí do là hàm range(3) trả lại vùng giá trị là 0, 1, 2 chứ không phải là 1, 2, 3."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu và phân biệt được 3 loại lỗi: Lỗi cú pháp, Lỗi ngoại lệ và Lỗi lôgic.",
+    "content": "GV giảng giải kết hợp sách giáo khoa về 3 loại lỗi chương trình trong Python và lấy ví dụ minh hoạ.",
+    "expected_product": "Ghi nhận được khái niệm và ví dụ của 3 loại lỗi chương trình.",
+    "step1_transfer": "GV giao nhiệm vụ đọc nội dung mục 1, 2, 3 trang 142 SGK và phân loại các lỗi trong Python.",
+    "step2_execute": "HS đọc SGK, thảo luận nhóm đôi tìm hiểu: 1. Lỗi cú pháp (Syntax Error); 2. Lỗi ngoại lệ (Exceptions Error); 3. Lỗi lôgic.",
+    "step3_report": "Các nhóm trình bày đặc điểm nhận dạng và ví dụ của từng loại lỗi.",
+    "step4_conclude": "GV chuẩn hoá kiến thức: Lỗi cú pháp (dừng ngay, báo Syntax Error), Lỗi ngoại lệ (dừng khi thực hiện, báo mã lỗi), Lỗi lôgic (chạy xong nhưng kết quả sai) [3].",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 29,
+      "section_title": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+      "page_number": 142,
+      "quoted_text": "1. Lỗi khi có lệnh viết sai cú pháp hoặc sai cấu trúc ngôn ngữ Python quy định. Chương trình sẽ lập tức dừng và thông báo lỗi Syntax Error. 2. Lỗi khi không thể thực hiện một lệnh trong chương trình. Chương trình dừng lại và thông báo một mã lỗi. Lỗi này gọi lỗi ngoại lệ (Exceptions Error)... 3. Chương trình chạy không lỗi ngoại lệ, nhưng kết quả đưa ra sai, không chính xác. Đây là lỗi lôgic bên trong chương trình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành nhận diện lỗi trên máy tính với 3 mức độ Cơ bản, Đạt chuẩn, Nâng cao.",
+    "content": "Học sinh thực hành làm các phiếu học tập trên máy tính theo nhóm 2 học sinh/1 máy.",
+    "expected_product": "Mã nguồn Python chạy đúng các test cases theo yêu cầu của phiếu học tập.",
+    "step1_transfer": "GV phân công các phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) tương ứng với năng lực học sinh trong phòng máy.",
+    "step2_execute": "HS thực hành trên máy tính, viết và kiểm thử code Python theo yêu cầu của phiếu học tập.",
+    "step3_report": "HS nộp sản phẩm qua hệ thống hoặc trình bày kết quả chạy chương trình trên màn hình.",
+    "step4_conclude": "GV nhận xét chung, chiếu code mẫu và giải thích các trường hợp sinh lỗi.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 29,
+      "section_title": "LUYỆN TẬP",
+      "page_number": 144,
+      "quoted_text": "1. Các lệnh sau có sinh lỗi chương trình không? Nếu có thì mã lỗi là gì?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng kiến thức nhận biết lỗi để đọc hiểu và sửa lỗi cho một đoạn chương trình thực tế nhập dữ liệu và tính toán cơ bản.",
+    "content": "Giải quyết bài toán kiểm tra dữ liệu đầu vào bằng lệnh input() và ép kiểu int(), phòng tránh lỗi ngoại lệ ValueError.",
+    "expected_product": "Chương trình hoàn chỉnh không bị lỗi ngoại lệ khi nhập đúng số nguyên.",
+    "step1_transfer": "GV yêu cầu học sinh viết chương trình nhập vào một số nguyên đại diện cho tuổi và in ra màn hình, lưu ý trường hợp người dùng nhập chữ cái gây ra lỗi ValueError.",
+    "step2_execute": "HS viết code cá nhân trên máy tính, kiểm tra các trường hợp nhập dữ liệu khác nhau.",
+    "step3_report": "Đại diện HS chia sẻ đoạn code và cách xử lý lỗi của mình.",
+    "step4_conclude": "GV nhận xét, nhấn mạnh tầm quan trọng của việc kiểm tra và gỡ lỗi chương trình trong lập trình [8].",
+    "citations": [
+     {
+      "doc_name": "Chương trình GDPT 2018 môn Tin học",
+      "bai_so": 29,
+      "section_title": "Chủ đề F",
+      "page_number": 45,
+      "quoted_text": "Kiểm thử và gỡ lỗi được chương trình."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành chương trình phân biệt lỗi cú pháp và lỗi ngoại lệ theo lý thuyết bài học. Chương trình nhận một chuỗi mô tả từ bàn phím và in ra thông báo tương ứng.",
+    "starter_code": "s = input()\nif s == 'syntax':\n    print('SyntaxError')\nelse:\n    print('___')",
+    "solution_code": "s = input()\nif s == 'syntax':\n    print('SyntaxError')\nelse:\n    print('ValueError')",
+    "test_cases": [
+     {
+      "stdin_data": "syntax",
+      "expected_stdout": "SyntaxError\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "runtime",
+      "expected_stdout": "ValueError\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một chuỗi biểu thị số nguyên, chuyển đổi sang kiểu số nguyên bằng hàm int() và in ra bình phương của số đó. Nếu chuỗi không phải số, hàm int() sẽ sinh lỗi ValueError.",
+    "starter_code": "s = input()\nx = int(s)\nprint(x * x)",
+    "solution_code": "s = input()\nx = int(s)\nprint(x * x)",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "25\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Phân tích đoạn code nhập vào một dãy các số cách nhau bằng dấu cách, dùng phương thức .split() để tách thành danh sách các chuỗi. Sau đó dùng vòng lặp for tính tổng giá trị các số đó. Xử lý trường hợp danh sách rỗng (trường hợp biên).",
+    "starter_code": "line = input()\ndata = line.split()\ntotal = 0\nfor x in data:\n    total = total + int(x)\nprint(total)",
+    "solution_code": "line = input()\ndata = line.split()\ntotal = 0\nfor x in data:\n    total = total + int(x)\nprint(total)",
+    "test_cases": [
+     {
+      "stdin_data": "1 2 3",
+      "expected_stdout": "6\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+   "page_number": 142,
+   "quoted_text": "Khi chạy chương trình sẽ báo lỗi:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+   "page_number": 142,
+   "quoted_text": "Chương trình cho kết quả là 3 mà kết quả đúng là 1 + 2 + 3 = 6. Lí do là hàm range(3) trả lại vùng giá trị là 0, 1, 2 chứ không phải là 1, 2, 3.\n\nGiải thích:\n\n–  Với trường hợp 1, chương trình dừng và thông báo lỗi Syntax Error (lỗi cú pháp).\n\n–  Với trường hợp 2, khi người dùng nhập dữ liệu sai, hàm int() không thể thực hiện được, chương trình dừng lại và báo lỗi. Mã lỗi là ValueError. Đây là lỗi Runtime (lỗi trong khi đang thực hiện) hay còn gọi là lỗi ngoại lệ (Exceptions error)."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+   "page_number": 142,
+   "quoted_text": "1.  Lỗi khi có lệnh viết sai cú pháp hoặc sai cấu trúc ngôn ngữ Python quy định. Chương trình sẽ lập tức dừng và thông báo lỗi Syntax Error.\n\n2.  Lỗi khi không thể thực hiện một lệnh trong chương trình. Chương trình dừng lại và thông báo một mã lỗi. Lỗi này gọi lỗi ngoại lệ (Exceptions Error), mã lỗi trả lại gọi là mã lỗi ngoại lệ.\n\n3.  Chương trình chạy không lỗi ngoại lệ, nhưng kết quả đưa ra sai, không chính xác. Đây là lỗi lôgic bên trong chương trình."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "LUYỆN TẬP",
+   "page_number": 144,
+   "quoted_text": "1.  Các lệnh sau có sinh lỗi chương trình không? Nếu có thì mã lỗi là gì?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "LUYỆN TẬP",
+   "page_number": 144,
+   "quoted_text": "lệnh này có thể sinh lỗi ngoại lệ không? Nếu có thì là những lỗi gì?"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "Bài tập 29.1",
+   "page_number": 60,
+   "quoted_text": "A. Lỗi cú pháp. B. Lỗi ngoại lệ. C. Lỗi khác. D. Không có lỗi."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 29,
+   "section_title": "Bài tập 29.3",
+   "page_number": 60,
+   "quoted_text": "29.3. Lỗi ngoại lệ trong Python là lối gì? A. Lỗi khi viết một câu lệnh sai cú pháp của ngôn ngữ lập trình. B. Lỗi khi truy cập một biến chưa được khai báo. C. Lỗi khi không thể thực hiện một lệnh nào đó của chương trình. D. Lỗi khi chương trình biên dịch sang tệp exe."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 29,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Kiểm thử và gỡ lỗi được chương trình."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 28,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Đọc hiểu được chương trình đơn giản."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+   "page_number": 100,
+   "quoted_text": "Nhiệm vụ 2. Viết chương trình nhập họ tên, sau đó nhập tuổi của học sinh. Chương trình đưa ra thông báo, ví dụ: Bạn Nguyễn Hoà Bình 15 tuổi.\n\nHướng dẫn. Cần thực hiện hai lệnh nhập dữ liệu, một lệnh nhập tên học sinh, lệnh thứ hai nhập tuổi, sau đó thông báo ra màn hình. Chú ý khi nhập tuổi cần chuyển đổi dữ liệu."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

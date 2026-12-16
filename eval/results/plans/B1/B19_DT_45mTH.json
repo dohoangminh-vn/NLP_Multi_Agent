@@ -1,0 +1,166 @@
+{
+ "case_id": "B19_DT_45mTH",
+ "config": "B1",
+ "request": {
+  "target_bai": 19,
+  "topic_name": "Câu lệnh rẽ nhánh if",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và viết được câu lệnh rẽ nhánh dạng thiếu và dạng đủ `if`, `if...else` trong Python; vận dụng được để giải quyết các bài toán có điều kiện đơn giản.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu và làm việc trên máy tính), năng lực giao tiếp và hợp tác (trao đổi nhóm khi luyện tập).",
+  "cs_competencies": "NLc (Giải quyết vấn đề bằng máy tính), NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin).",
+  "qualities": "Chăm chỉ (tích cực thực hành luyện tập lập trình), trung thực (tự làm bài, không sao chép).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (1 HS/1 máy), máy chiếu, phần mềm Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, dẫn dắt học sinh vào bài toán cần sự rẽ nhánh trong lập trình.",
+    "content": "GV đưa ra bài toán thực tế: Nhập vào điểm số môn Tin học, nếu điểm lớn hơn hoặc bằng 5 thì thông báo \"Đạt\", ngược lại thông báo \"Chưa đạt\". Làm thế nào để viết chương trình Python thực hiện việc này?",
+    "expected_product": "Học sinh nhận thấy cấu trúc tuần tự thông thường chưa đủ để giải quyết việc kiểm tra điều kiện.",
+    "step1_transfer": "GV đặt câu hỏi nêu vấn đề, yêu cầu HS suy nghĩ cá nhân.",
+    "step2_execute": "HS suy nghĩ, thảo luận nhanh để tìm hướng giải quyết.",
+    "step3_report": "Một số HS phát biểu ý kiến, đưa ra phỏng đoán.",
+    "step4_conclude": "GV nhận xét, ghi nhận ý kiến và dẫn dắt vào bài mới: Bài 19 – Câu lệnh rẽ nhánh if.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "1. Câu lệnh rẽ nhánh if",
+      "page_number": 95,
+      "quoted_text": "Trong lập trình, các bài toán thực tế thường đòi hỏi việc rẽ nhánh phụ thuộc vào điều kiện có đúng hay không."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu cú pháp và cách hoạt động của câu lệnh rẽ nhánh dạng thiếu và dạng đủ `if`, `if...else` trong Python.",
+    "content": "Tìm hiểu cú pháp câu lệnh `if` dạng thiếu và dạng đủ; các phép so sánh và phép toán lôgic dùng trong biểu thức điều kiện.",
+    "expected_product": "Ghi chép được cú pháp và hiểu rõ cách máy tính thực thi câu lệnh `if`.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK mục 1, 2 (trang 95, 96) tìm hiểu cú pháp `if <điều kiện>:` và `if...else:`.",
+    "step2_execute": "HS đọc sách, quan sát ví dụ trên bảng/máy chiếu để tìm hiểu cú pháp và ngữ nghĩa.",
+    "step3_report": "HS trình bày lại cú pháp và giải thích ý nghĩa của các thành phần trong câu lệnh `if`.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, chốt cú pháp chuẩn và lưu ý về tính thụ lề (indentation) trong Python.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "1. Cấu trúc rẽ nhánh",
+      "page_number": 95,
+      "quoted_text": "Cú pháp dạng thiếu: if <điều kiện>: <khối lệnh>\nCú pháp dạng đủ: if <điều kiện>: <khối lệnh 1> else: <khối lệnh 2>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Thực hành viết chương trình sử dụng câu lệnh `if` trên máy tính với các mức độ khác nhau.",
+    "content": "HS nhận Phiếu học tập tương ứng với năng lực (Cơ bản, Đạt chuẩn, Nâng cao) và thực hành lập trình trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng các test cases theo yêu cầu của phiếu học tập.",
+    "step1_transfer": "GV giao nhiệm vụ, phân phát Phiếu học tập theo tỉ lệ 30% Cơ bản, 50% Đạt chuẩn, 20% Nâng cao.",
+    "step2_execute": "HS mở Python, viết code theo nội dung Phiếu học tập và kiểm tra kết quả.",
+    "step3_report": "HS nộp bài thực hành trên máy hoặc báo cáo kết quả chạy thử.",
+    "step4_conclude": "GV nhận xét chung, gọi 1 HS lên bảng sửa bài, chiếu solution mẫu.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "Luyện tập",
+      "page_number": 98,
+      "quoted_text": "Viết chương trình nhập vào một số nguyên và kiểm tra số đó là số chẵn hay số lẻ."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng câu lệnh rẽ nhánh để giải quyết bài toán thực tế có điều kiện phức tạp hơn.",
+    "content": "Giải bài toán: Nhập vào số tiền mua hàng, nếu tổng tiền lớn hơn hoặc bằng 500000 thì giảm giá 10% (in ra số tiền phải trả sau khi giảm), ngược lại giữ nguyên số tiền.",
+    "expected_product": "Đoạn chương trình Python hoàn chỉnh giải quyết bài toán vận dụng.",
+    "step1_transfer": "GV nêu yêu cầu bài toán vận dụng cho toàn lớp.",
+    "step2_execute": "HS độc lập suy nghĩ, viết code Python trên máy.",
+    "step3_report": "HS trình bày giải pháp và kết quả chạy chương trình.",
+    "step4_conclude": "GV đánh giá, tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 19,
+      "section_title": "Vận dụng",
+      "page_number": 98,
+      "quoted_text": "Giải quyết các bài toán thực tế đòi hỏi cấu trúc rẽ nhánh."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình nhập vào một số nguyên a và kiểm tra xem a có lớn hơn 0 hay không:\n\na = int(input())\n__ a > 0:\n    print('So duong')\nelse:\n    __:\n        print('Khong phai so duong')",
+    "starter_code": "a = int(input())\n# Điền tiếp code vào đây",
+    "solution_code": "a = int(input())\nif a > 0:\n    print('So duong')\nelse:\n    print('Khong phai so duong')",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "So duong\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3",
+      "expected_stdout": "Khong phai so duong\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào số nguyên n. Kiểm tra nếu n chia hết cho 2 thì in ra 'Chan', ngược lại in ra 'Le'.",
+    "starter_code": "n = int(input())\n",
+    "solution_code": "n = int(input())\nif n % 2 == 0:\n    print('Chan')\nelse:\n    print('Le')",
+    "test_cases": [
+     {
+      "stdin_data": "4",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7",
+      "expected_stdout": "Le\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào 3 số nguyên a, b, c. Tìm và in ra số lớn nhất trong 3 số đó.",
+    "starter_code": "a = int(input())\nb = int(input())\nc = int(input())\n",
+    "solution_code": "a = int(input())\nb = int(input())\nc = int(input())\nmax_val = a\nif b > max_val:\n    max_val = b\nif c > max_val:\n    max_val = c\nprint(max_val)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n7\n5",
+      "expected_stdout": "7\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10\n10\n5",
+      "expected_stdout": "10\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

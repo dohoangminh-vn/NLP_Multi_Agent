@@ -1,0 +1,256 @@
+{
+ "case_id": "B22_YEU_90",
+ "config": "B4",
+ "request": {
+  "target_bai": 22,
+  "topic_name": "Kiểu dữ liệu danh sách",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được kiểu dữ liệu danh sách (list), cú pháp khởi tạo `<tên list> = [<v1>, <v2>,..., <vn>]`, truy cập phần tử qua chỉ số từ 0, sử dụng hàm len() để tính độ dài danh sách và duyệt danh sách bằng vòng lặp kết hợp range().",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động nghiên cứu SGK, thực hành theo cặp), năng lực giao tiếp và hợp tác (phân công vai trò gõ máy và kiểm tra lỗi trong nhóm 2 học sinh).",
+  "cs_competencies": "NLa/NLc: Sử dụng được kiểu dữ liệu danh sách trong lập trình cơ bản, biết cách truy cập, duyệt phần tử và xử lý dữ liệu với danh sách theo SGK Tin học 10 Kết nối tri thức.",
+  "qualities": "Chăm chỉ trong thực hành lập trình, cẩn thận khi truy cập chỉ số của danh sách để tránh lỗi vượt quá phạm vi (IndexError), trung thực trong quá trình làm việc nhóm.",
+  "teaching_materials": "SGK Tin học 10 Kết nối tri thức với cuộc sống (Bài 22), SBT Tin học 10, máy tính đã cài sẵn Python, máy chiếu/bảng phụ.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Đặt vấn đề quản lý điểm số nhiều học sinh để gợi nhu cầu sử dụng kiểu dữ liệu danh sách.",
+    "content": "Giáo viên yêu cầu học sinh viết chương trình nhập điểm cho 50 học sinh. Nếu dùng 50 biến riêng lẻ, chương trình sẽ rất cồng kềnh. Từ đó dẫn dắt vào kiểu dữ liệu danh sách (list).",
+    "expected_product": "Học sinh nhận thấy sự bất cập của việc dùng nhiều biến rời rạc và thấy được sự cần thiết của kiểu dữ liệu danh sách.",
+    "step1_transfer": "GV đặt câu hỏi: 'Nếu cần lưu trữ điểm số của 50 học sinh trong lớp, các em sẽ khai báo bao nhiêu biến? Có cách nào lưu trong một tên biến duy nhất không?'",
+    "step2_execute": "HS suy nghĩ cá nhân, thảo luận theo cặp bàn về cách quản lý dữ liệu số lượng lớn.",
+    "step3_report": "Đại diện một số cặp trình bày ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét và giới thiệu bài học mới: Kiểu dữ liệu danh sách (list).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "Ví dụ 1. Quan sát các lệnh sau để tìm hiểu kiểu dữ liệu danh sách.",
+      "page_number": 111,
+      "quoted_text": "Có thể truy cập từng phần tử của danh sách thông qua chỉ số. Chỉ số của list đánh số từ 0."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 33,
+    "goal": "Tìm hiểu cú pháp khởi tạo list, cách truy cập phần tử qua chỉ số từ 0, dùng hàm len() và duyệt list bằng vòng lặp for.",
+    "content": "GV hướng dẫn học sinh tìm hiểu SGK về cách khởi tạo list, truy cập phần tử, dùng hàm len() và lệnh duyệt for kết hợp range().",
+    "expected_product": "Ghi chép và nắm vững cú pháp tạo list, truy cập chỉ số từ 0, hàm len() và duyệt phần tử list.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK trang 111-113 để tìm hiểu cú pháp khởi tạo danh sách, cách truy cập phần tử, hàm len() và lệnh for.",
+    "step2_execute": "HS đọc tài liệu, quan sát ví dụ mẫu trong SGK và gõ thử các lệnh cơ bản vào Python.",
+    "step3_report": "HS lên bảng trình bày lại cú pháp khởi tạo list và cách dùng vòng lặp for duyệt danh sách.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Cú pháp tạo list `<tên list> = [<v1>, ..., <vn>]`, chỉ số bắt đầu từ 0, hàm `len()` tính độ dài, duyệt qua các phần tử bằng `for i in range(len(A)):`.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "Ví dụ 1. Quan sát các lệnh sau để tìm hiểu kiểu dữ liệu danh sách.",
+      "page_number": 111,
+      "quoted_text": "<tên list> = [<v1>, <v2>,..., <vn>]"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "Ví dụ 2. Duyệt và in một phần của danh sách.",
+      "page_number": 113,
+      "quoted_text": "Có thể duyệt lần lượt các phần tử của danh sách bằng lệnh for kết hợp với vùng giá trị của lệnh range()."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 32,
+    "goal": "Thực hành trên máy theo cặp (1 gõ, 1 kiểm tra) với 3 phiếu phân hóa về khởi tạo, truy cập và duyệt danh sách.",
+    "content": "Học sinh thực hiện 3 phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) theo hình thức phân hóa nhóm đối tượng, đổi vai trò gõ máy và kiểm tra code.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng yêu cầu của 3 phiếu học tập.",
+    "step1_transfer": "GV phân phát phiếu học tập cho các nhóm theo tỷ lệ năng lực, hướng dẫn quy tắc làm việc theo cặp (1 HS gõ, 1 HS kiểm tra và đổi vai).",
+    "step2_execute": "HS làm việc theo cặp trên máy tính, viết code, chạy thử và ghi nhận kết quả.",
+    "step3_report": "Các nhóm báo cáo kết quả, đại diện nhóm lên chạy thử chương trình trước lớp.",
+    "step4_conclude": "GV nhận xét, sửa lỗi phổ biến (như lỗi chỉ số âm, lỗi vượt quá độ dài list) và chốt kiến thức.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "THỰC HÀNH",
+      "page_number": 114,
+      "quoted_text": "Nhiệm vụ 2. Nhập một dãy số từ bàn phím. Tính tổng, trung bình của dãy và in dãy số trên một hàng ngang."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Giải bài toán nhập một dãy số từ bàn phím, tính tổng, trung bình và in ra màn hình.",
+    "content": "Giải quyết Nhiệm vụ 2 trong SGK trang 114: Nhập n số nguyên vào danh sách, tính tổng, trung bình và in ra màn hình.",
+    "expected_product": "Chương trình Python hoàn chỉnh tính tổng và trung bình của một dãy số nhập từ bàn phím.",
+    "step1_transfer": "GV yêu cầu các cặp học sinh hoàn thành bài toán tổng hợp: Nhập n số nguyên vào danh sách, tính tổng, trung bình và in kết quả.",
+    "step2_execute": "HS thảo luận viết code, sử dụng vòng lặp để nhập liệu và tính toán dựa trên kiến thức đã học.",
+    "step3_report": "Trình chiếu code của một vài nhóm, các nhóm khác nhận xét và góp ý.",
+    "step4_conclude": "GV tổng kết bài học, đánh giá tinh thần làm việc nhóm và tuyên dương các nhóm hoàn thành tốt.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "THỰC HÀNH",
+      "page_number": 114,
+      "quoted_text": "Hướng dẫn. Tương tự nhiệm vụ 1, chỉ khác là nhập số nguyên nên dùng lệnh int() để chuyển đổi dữ liệu."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào hai chỗ trống ___ để chương trình nhập n số nguyên vào danh sách A rồi tính tổng các phần tử bằng cách duyệt chỉ số.\nĐầu vào: dòng đầu là n (n ≥ 0), n dòng tiếp theo mỗi dòng một số nguyên.\nĐầu ra: tổng các phần tử của A.",
+    "starter_code": "n = int(input())\nA = []\nfor i in range(n):\n    x = int(input())\n    A.append(x)\ns = 0\nfor i in range(len(A)):\n    s = s + ___\nprint(s)",
+    "solution_code": "n = int(input())\nA = []\nfor i in range(n):\n    x = int(input())\n    A.append(x)\ns = 0\nfor i in range(len(A)):\n    s = s + A[i]\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n5\n10\n15",
+      "expected_stdout": "30",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập n số nguyên (n ≥ 1) vào danh sách A, in ra giá trị lớn nhất và chỉ số ĐẦU TIÊN của nó trong A (chỉ số bắt đầu từ 0).\nĐầu vào: dòng đầu là n, n dòng tiếp theo mỗi dòng một số nguyên.\nĐầu ra: dòng 1 là giá trị lớn nhất, dòng 2 là chỉ số đầu tiên của nó.",
+    "starter_code": "# Viết chương trình của bạn ở đây",
+    "solution_code": "n = int(input())\nA = []\nfor i in range(n):\n    x = int(input())\n    A.append(x)\nmax_val = A[0]\nmax_idx = 0\nfor i in range(1, len(A)):\n    if A[i] > max_val:\n        max_val = A[i]\n        max_idx = i\nprint(max_val)\nprint(max_idx)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n3\n9\n5\n9",
+      "expected_stdout": "9\n1",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n100",
+      "expected_stdout": "100\n0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Cần xoá mọi số âm khỏi danh sách A bằng lệnh del rồi in A. Chương trình mẫu bị lỗi IndexError (và có thể bỏ sót số âm đứng liền nhau). Hãy giải thích: sau khi del A[i], độ dài và chỉ số của các phần tử phía sau thay đổi thế nào? Sửa lại bằng vòng lặp while: chỉ tăng i khi không xoá.\nĐầu vào: dòng đầu là n (n ≥ 0), n dòng tiếp theo mỗi dòng một số nguyên.\nĐầu ra: danh sách A sau khi xoá, in bằng print(A).",
+    "starter_code": "# Viết chương trình dùng while để xoá số âm không bị lỗi chỉ số\nn = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\ni = 0\nwhile i < len(A):\n    if A[i] < 0:\n        del A[i]\n    else:\n        i = i + 1\nprint(A)",
+    "solution_code": "n = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\ni = 0\nwhile i < len(A):\n    if A[i] < 0:\n        del A[i]\n    else:\n        i = i + 1\nprint(A)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n-1\n2\n-3\n4\n5",
+      "expected_stdout": "[2, 4, 5]",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "3\n-2\n-4\n-6",
+      "expected_stdout": "[]",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 1. Quan sát các lệnh sau để tìm hiểu kiểu dữ liệu danh sách.",
+   "page_number": 111,
+   "quoted_text": "Có thể truy cập từng phần tử của danh sách thông qua chỉ số. Chỉ số của list đánh số từ 0.\n\nKiểu dữ liệu danh sách trong Python được khởi tạo như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 111,
+   "quoted_text": "•   Biết được kiểu dữ liệu danh sách (list), cách khởi tạo và truy cập từng phần tử của danh sách.\n\n•   Biết và thực hiện được cách duyệt các phần tử của danh sách bằng lệnh for.\n\n•  Thực hành được một số phương thức đơn giản trên dữ  liệu danh sách."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 1. Quan sát các lệnh sau để tìm hiểu kiểu dữ liệu danh sách.",
+   "page_number": 111,
+   "quoted_text": "```python\n<tên list> = [<v1>, <v2>,..., <vn>]\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 3. Quan sát các lệnh sau để biết cách tạo danh sách rỗng (có độ dài 0) và các",
+   "page_number": 112,
+   "quoted_text": "Các phép ghép hai danh sách.\n\n• List là kiểu dữ liệu danh sách (dãy, mảng) trong Python. Tạo list bằng lệnh gán với các phần tử trong cặp dấu ngoặc []. Các phần tử của danh sách có thể có các kiểu dữ liệu khác nhau. Truy cập hoặc thay đổi giá trị của từng phần tử thông qua chỉ số:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 2. Quan sát các lệnh sau để biết cách thay đổi hoặc xoá phần tử của danh sách.",
+   "page_number": 111,
+   "quoted_text": "Lệnh len() tính độ dài của danh sách."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "THỰC HÀNH",
+   "page_number": 114,
+   "quoted_text": "Nhiệm vụ 2. Nhập một dãy số từ bàn phím. Tính tổng, trung bình của dãy và in dãy số trên một hàng ngang.\n\nHướng dẫn. Tương tự nhiệm vụ 1, chỉ khác là nhập số nguyên nên dùng lệnh int() để chuyển đổi dữ liệu."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Ví dụ 2. Duyệt và in một phần của danh sách.",
+   "page_number": 113,
+   "quoted_text": "Hai ví dụ trên cho thấy dùng lệnh for kết hợp với lệnh range() để duyệt từng phần tử của danh sách.\n\nCó thể duyệt lần lượt các phần tử của danh sách bằng lệnh for kết hợp với vùng giá trị của lệnh range().\n\n1. Giải thích các lệnh ở mỗi câu sau thực hiện công việc gì?\n\na)      >>> S = 0\n\nb)     >>> C = 0"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Bài tập 22.6",
+   "page_number": 47,
+   "quoted_text": "22.6. Cho một danh sách A. Viết chương trình tạo danh sách B có các phần tử là các phần tử của A theo trình tự ngược lại."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "Bài tập 22.4",
+   "page_number": 47,
+   "quoted_text": "22.4. Em hãy viết các câu lệnh xoá phần tử đầu tiên và phần tử cuối cùng trong danh sách A cho trước."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 22,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "mảng"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}
