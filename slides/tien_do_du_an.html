@@ -181,85 +181,59 @@
       .progress-fill { transition: none !important; }
     }
 
-    /* Cover Slide — Academic White */
+    /* Cover Slide — Minimalist White Academic Title */
     .slide.cover {
       background: var(--color-surface);
       color: var(--color-foreground);
-      flex-direction: row;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 76px 92px 44px;
     }
     .slide.cover::before { background: var(--color-primary); }
 
-    .cover-left {
+    .cover-main {
       flex: 1;
-      padding: 54px 48px 38px 56px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--color-surface);
-    }
-    .cover-right {
-      width: 400px;
-      background: var(--color-background);
-      border-left: 2px solid var(--color-primary);
-      padding: 48px 28px 36px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 12px;
+      max-width: 920px;
     }
-    .cover-kicker {
-      font-family: var(--typography-font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--color-primary);
-      text-transform: uppercase;
-      margin-bottom: 4px;
+    .cover-rule {
+      width: 76px;
+      height: 4px;
+      background: var(--color-primary);
+      border-radius: 2px;
+      margin: 18px 0;
     }
     .cover h1 {
       font-family: var(--typography-font-heading);
-      font-size: 38px;
-      line-height: 1.18;
+      font-size: 46px;
+      line-height: 1.15;
       font-weight: 800;
       letter-spacing: -0.025em;
-      margin: 16px 0 14px;
+      margin: 18px 0 0;
       color: var(--color-primary);
     }
     .cover-sub {
-      font-size: 15.5px;
+      font-size: 17px;
       line-height: 1.5;
       color: var(--color-muted);
-      max-width: 680px;
-    }
-    .cover-kpi {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border-soft);
-      border-left: 4px solid var(--color-primary);
-      border-radius: 9px;
-      padding: 12px 15px;
-    }
-    .cover-kpi.teal { border-left-color: var(--color-secondary); }
-    .cover-kpi .k-num {
-      font-family: var(--typography-font-heading);
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--color-primary);
-      margin-bottom: 2px;
-    }
-    .cover-kpi.teal .k-num { color: var(--primitive-teal-700); }
-    .cover-kpi .k-desc {
-      font-size: 12px;
-      color: var(--color-muted);
-      line-height: 1.38;
+      max-width: 820px;
     }
     .cover-foot {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--color-muted);
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding-top: 12px;
+      justify-content: space-between;
+      padding-top: 16px;
       border-top: 1px solid var(--color-border-soft);
+    }
+    .cover-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     /* Pills & Badges */
@@ -342,6 +316,7 @@
 
     /* Grid Helpers */
     .cols-2    { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .cols-2.compact { flex: 0 0 auto; }
     .cols-asym { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; flex: 1; min-height: 0; }
     .cols-3    { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .cols-4    { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -655,23 +630,24 @@
       border: 1px solid var(--color-border-soft);
       border-top: 3px solid var(--color-primary);
       border-radius: 9px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-start;
+      gap: 9px;
     }
     .qa-card.teal { border-top-color: var(--color-secondary); }
-    .qa-q { font-size: 12.5px; font-weight: 800; color: var(--color-primary); line-height: 1.3; }
-    .qa-a { font-size: 12px; color: var(--color-text); line-height: 1.38; }
+    .qa-q { font-size: 12.6px; font-weight: 800; color: var(--color-primary); line-height: 1.32; }
+    .qa-a { font-size: 12.1px; color: var(--color-text); line-height: 1.42; }
     .qa-proof {
+      margin-top: auto;
       font-size: 11px;
       color: var(--color-muted);
       background: var(--color-background);
       border: 1px solid var(--color-border-soft);
       border-radius: 6px;
-      padding: 5px 8px;
-      line-height: 1.32;
+      padding: 6px 8px;
+      line-height: 1.35;
     }
     .qa-card code { white-space: nowrap; }
     .flow-arrow {
@@ -761,10 +737,11 @@
       cursor: pointer;
       transition: background 0.15s ease;
     }
-    button:hover { background: var(--primitive-slate-200); }
+    button:hover:not(:disabled) { background: var(--primitive-slate-200); }
+    button:disabled { opacity: 0.42; cursor: default; }
     button:focus-visible { outline: 2px solid var(--color-primary-bright); outline-offset: 2px; }
     button.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-surface); }
-    button.primary:hover { background: var(--primitive-blue-800); }
+    button.primary:hover:not(:disabled) { background: var(--primitive-blue-800); }
 
     .notes-drawer {
       display: none;
@@ -808,47 +785,29 @@
   <div class="stage-wrap" id="stageWrap">
 
     <!-- ==================== SLIDE 1: COVER ==================== -->
-    <section class="slide cover active" data-notes="Giới thiệu tổng quan đề tài NLP: Ứng dụng Multi-Agent hỗ trợ giáo viên thiết kế giáo án bám sát đề cương CT GDPT 2018 & SGK Tin học 10 (Bài 16–29), tối ưu theo trình độ phân hóa lớp học. Bộ slide theo mạch: Vấn đề -> Khoảng trống & Câu hỏi đặt ra -> Giải pháp đã có & Điểm mạnh/yếu -> Kiến trúc đề xuất, Ví dụ E2E & Thực nghiệm.">
-      <div class="cover-left anim-up">
-        <div>
-          <span class="pill pill-soft">ĐỒ ÁN XỬ LÝ NGÔN NGỮ TỰ NHIÊN (NLP) · BÁO CÁO TIẾN ĐỘ</span>
-          <h1>Multi-Agent Hỗ trợ Thiết kế<br/>Giáo án Phân hóa Tin học 10</h1>
-          <p class="cover-sub">
-            Bám sát đề cương CT GDPT 2018 &amp; SGK Tin học 10 Kết nối tri thức (Bài 16–29)<br/>
-            Chuẩn 4 bước Công văn 5512 · 3 Phiếu phân hóa Bloom · Kiểm định Neuro-Symbolic
-          </p>
-          <div class="pill-row">
-            <span class="pill pill-navy">LangGraph 6-Node + HITL</span>
-            <span class="pill pill-teal">VN Hybrid RAG (bai_so ≤ k)</span>
-            <span class="pill pill-amber">AST 3 Tầng + Sandbox 2s</span>
-          </div>
-        </div>
-        <div class="cover-foot">
-          <span>Nhóm 5 thành viên (Minh · Việt · Hòa · Khánh · Mạnh)</span>
-          <span>·</span>
-          <span>4 công trình nền tảng (2025–2026)</span>
-          <span>·</span>
-          <span>Nhánh tích hợp <code>manh</code></span>
+    <section class="slide cover active" data-notes="Giới thiệu tổng quan đề tài NLP: Ứng dụng Multi-Agent hỗ trợ giáo viên thiết kế giáo án bám sát đề cương CT GDPT 2018 & SGK Tin học 10 (Bài 16–29), tối ưu theo trình độ phân hóa lớp học.">
+      <div class="cover-main anim-up">
+        <span class="pill pill-soft">ĐỒ ÁN XỬ LÝ NGÔN NGỮ TỰ NHIÊN (NLP)</span>
+        <h1>Multi-Agent Hỗ trợ Thiết kế<br/>Giáo án Phân hóa Tin học 10</h1>
+        <div class="cover-rule"></div>
+        <p class="cover-sub">
+          Bám sát CT GDPT 2018 &amp; SGK Kết nối tri thức · Chuẩn Công văn 5512 · Kiểm định Neuro-Symbolic
+        </p>
+        <div class="pill-row">
+          <span class="pill pill-soft">LangGraph 6-Node + HITL</span>
+          <span class="pill pill-teal-soft">VN Hybrid RAG (bai_so &le; k)</span>
+          <span class="pill pill-amber-soft">AST 3 Tầng + Sandbox 2s</span>
         </div>
       </div>
-      <div class="cover-right anim-stagger">
-        <div class="cover-kicker">Chỉ số Kiểm chứng Hiện tại</div>
-        <div class="cover-kpi">
-          <div class="k-num">4 Bài báo Nền tảng</div>
-          <div class="k-desc">FACET (2025, 2026) · EduPlanner (2025) · AgentLesson (2025/2026) đã trích xuất &amp; đối chiếu</div>
+      <div class="cover-foot">
+        <div class="cover-meta">
+          <span><strong>Nhóm 5 thành viên:</strong> Minh · Việt · Hòa · Khánh · Mạnh</span>
+          <span>·</span>
+          <span>Phạm vi: Chủ đề F (Python, Bài 16–29)</span>
+          <span>·</span>
+          <span>Cơ sở: 4 bài báo (2025–2026)</span>
         </div>
-        <div class="cover-kpi teal">
-          <div class="k-num">860 Chunks Sạch</div>
-          <div class="k-desc">SGK (499) + SBT (343) + CT2018 (18) · 28 mã YCCĐ · 42 phiếu mẫu kiểm định</div>
-        </div>
-        <div class="cover-kpi teal">
-          <div class="k-num">97.8% Hit@5 · 0% Rò rỉ</div>
-          <div class="k-desc">45 truy vấn chuẩn (SGK); 95.6% Hit@5 trên corpus 3 nguồn tích lũy</div>
-        </div>
-        <div class="cover-kpi">
-          <div class="k-num">382 Tests Pass</div>
-          <div class="k-desc">12,900 dòng mã (Python 7,027 + Frontend 3,976 + Test 1,897) · Sẵn sàng chạy B1–B4</div>
-        </div>
+        <span style="font-family:var(--typography-font-mono);font-weight:700;color:var(--color-primary);">1 / 15</span>
       </div>
     </section>
 
@@ -1050,26 +1009,26 @@
             <tr>
               <td><strong>FACET (2025)</strong><br/><code>arXiv:2508.11401</code></td>
               <td>3 Agents tuần tự;<br/>4 hồ sơ <i>K</i> × <i>M</i></td>
-              <td class="ok" style="font-weight:500;color:var(--color-text);">Kết hợp nhận thức + động lực; 5 GV chấm <em>Suitability</em> <strong>5.05/6</strong>, <em>Structure</em> <strong>4.95/6</strong>.</td>
-              <td class="bad" style="font-weight:500;color:var(--color-text);">Mẫu nhỏ (<code>n=5</code>) ngoài lớp thật; prompt tĩnh thiếu chuẩn đề cương và RAG giáo trình.</td>
+              <td>Kết hợp nhận thức + động lực; 5 GV chấm <em>Suitability</em> <strong>5.05/6</strong>, <em>Structure</em> <strong>4.95/6</strong>.</td>
+              <td>Mẫu nhỏ (<code>n=5</code>) ngoài lớp thật; prompt tĩnh thiếu chuẩn đề cương và RAG giáo trình.</td>
             </tr>
             <tr>
               <td><strong>FACET (2026)</strong><br/><code>arXiv:2601.22788v4</code></td>
               <td>4 Agents + 3 HITL;<br/>Local 120B + LaTeX</td>
-              <td class="ok" style="font-weight:500;color:var(--color-text);">An toàn dữ liệu nội bộ; hỗ trợ dyslexia/ADHD; khảo sát <code>N=30</code> HT &amp; <code>N=70</code> GV (91.4% ủng hộ).</td>
-              <td class="bad" style="font-weight:500;color:var(--color-text);">Chưa cài RAG (§3.2); phiếu nâng cao <strong>WS3</strong> tụt còn <code>3.10–3.87</code>; font đọc <strong>WS5</strong> đạt <code>3.30</code>.</td>
+              <td>An toàn dữ liệu nội bộ; hỗ trợ dyslexia/ADHD; khảo sát <code>N=30</code> HT &amp; <code>N=70</code> GV (91.4% ủng hộ).</td>
+              <td>Chưa cài RAG (§3.2); phiếu nâng cao <strong>WS3</strong> tụt còn <code>3.10–3.87</code>; font đọc <strong>WS5</strong> đạt <code>3.30</code>.</td>
             </tr>
             <tr class="hl-teal">
               <td><strong>EduPlanner (2025)</strong><br/><code>arXiv:2504.05370v1</code></td>
               <td>Skill-Tree (N1–N5) +<br/>Đối kháng + CIDPP</td>
-              <td class="ok" style="font-weight:500;color:var(--color-text);">Vượt GPT-4 (<strong>88 vs 49</strong>); tăng vọt tính phù hợp phân hóa <em>Pertinence</em> (<strong>31.0 → 83.7</strong>).</td>
-              <td class="bad" style="font-weight:500;color:var(--color-text);">Skill-Tree đóng khung Toán học; chi phí/độ trễ hàng đợi GPT-4 cao; không RAG/AST code.</td>
+              <td>Vượt GPT-4 (<strong>88 vs 49</strong>); tăng vọt tính phù hợp phân hóa <em>Pertinence</em> (<strong>31.0 → 83.7</strong>).</td>
+              <td>Skill-Tree đóng khung Toán học; chi phí/độ trễ hàng đợi GPT-4 cao; không RAG/AST code.</td>
             </tr>
             <tr>
               <td><strong>AgentLesson (2025)</strong><br/>Springer BESC</td>
               <td>Writer ↔ Evaluator;<br/>9 bước Gagné</td>
-              <td class="ok" style="font-weight:500;color:var(--color-text);">Bảo toàn mạch sư phạm chuẩn 9 sự kiện dạy học qua phản biện đa vòng.</td>
-              <td class="bad" style="font-weight:500;color:var(--color-text);">Chưa phân hóa theo đa trình độ lớp; không kiểm thử code hay truy hồi SGK <em>(paywall)</em>.</td>
+              <td>Bảo toàn mạch sư phạm chuẩn 9 sự kiện dạy học qua phản biện đa vòng.</td>
+              <td>Chưa phân hóa theo đa trình độ lớp; không kiểm thử code hay truy hồi SGK <em>(paywall)</em>.</td>
             </tr>
           </tbody>
         </table>
@@ -1440,7 +1399,7 @@
           </div>
         </div>
 
-        <div class="cols-2 anim-up">
+        <div class="cols-2 compact anim-up">
           <div class="card primary" style="padding:13px 16px;">
             <div class="card-title" style="font-size:13.5px;"><span class="bar"></span>Tại sao đây là minh chứng đắt giá cho môn NLP?</div>
             <ul class="bullets" style="gap:6px;">
@@ -1455,6 +1414,10 @@
               <li><strong>Truy xuất nguồn (Ground Truth):</strong> Mỗi <code>Activity5512</code> giữ danh sách <code>SourceCitation</code> gắn tới từng trang in.</li>
             </ul>
           </div>
+        </div>
+        <div class="takeaway">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div><strong>Điểm nhấn vận hành:</strong> Mọi bản nháp hoặc yêu cầu chỉnh sửa qua Chatbot đều đi qua vòng kiểm định AST + Sandbox trước khi xuất ra tệp Word cho giáo viên.</div>
         </div>
       </div>
       <div class="footer"><span>Đồ án NLP · Kịch bản E2E (§2.2 kế hoạch) kết nối API FastAPI SSE &amp; LangGraph</span><span class="page-num">11 / 15</span></div>
@@ -1615,7 +1578,7 @@
           <div class="qa-card">
             <div class="qa-q">1. 3–4 trang SGK nhét prompt là xong, cần gì Hybrid RAG?</div>
             <div class="qa-a">Ghép 3 nguồn <strong>CT2018 + SGK + SBT</strong> (860 chunks) và nhắc kiến thức bài trước có giới hạn thay vì nhồi hết sách.</div>
-            <div class="qa-proof"><strong>Minh chứng:</strong> Lọc cứng <code>bai_so &le; k</code> · <code>Hit@5 = 97.8%</code>, <code>0%</code> rò rỉ</div>
+            <div class="qa-proof"><strong>Minh chứng:</strong> Lọc <code>bai_so &le; k</code> · <code>Hit@5=97.8% · 0% rò rỉ</code></div>
           </div>
 
           <div class="qa-card teal">
@@ -1703,7 +1666,7 @@
           </tbody>
         </table>
 
-        <div class="cols-2 anim-stagger">
+        <div class="cols-2 compact anim-stagger">
           <div class="card teal" style="padding:11px 15px; gap:6px;">
             <div class="card-title" style="font-size:13.2px;"><span class="bar teal"></span>4 Mốc Bàn giao (Handoff Gates) &amp; Nước rút</div>
             <ul class="bullets teal" style="gap:4px;">
@@ -1764,16 +1727,21 @@
       slides.forEach(s => { s.style.transform = `scale(${scale})`; });
     }
 
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
     function show(idx) {
       cur = Math.max(0, Math.min(slides.length - 1, idx));
       slides.forEach((s, i) => s.classList.toggle('active', i === cur));
       counter.textContent = `${cur + 1} / ${slides.length}`;
       progressBar.style.width = `${((cur + 1) / slides.length) * 100}%`;
       notesText.textContent = slides[cur].dataset.notes || '';
+      prevBtn.disabled = cur === 0;
+      nextBtn.disabled = cur === slides.length - 1;
     }
 
-    document.getElementById('prevBtn').onclick = () => show(cur - 1);
-    document.getElementById('nextBtn').onclick = () => show(cur + 1);
+    prevBtn.onclick = () => show(cur - 1);
+    nextBtn.onclick = () => show(cur + 1);
     document.getElementById('notesBtn').onclick = () => notesDrawer.classList.toggle('show');
     document.getElementById('fsBtn').onclick = () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen();
