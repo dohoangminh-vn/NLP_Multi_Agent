@@ -1,0 +1,69 @@
+{
+ "seed": 2025,
+ "configs": [
+  "B2",
+  "B4"
+ ],
+ "items": {
+  "ITEM_01": {
+   "case_id": "B24_KHA_45mLT",
+   "config": "B4",
+   "slot": "A"
+  },
+  "ITEM_02": {
+   "case_id": "B23_YEU_45mTH",
+   "config": "B2",
+   "slot": "A"
+  },
+  "ITEM_03": {
+   "case_id": "B18_KHA_45mLT",
+   "config": "B2",
+   "slot": "A"
+  },
+  "ITEM_04": {
+   "case_id": "B23_YEU_45mTH",
+   "config": "B4",
+   "slot": "B"
+  },
+  "ITEM_05": {
+   "case_id": "B26_KHA_90",
+   "config": "B4",
+   "slot": "B"
+  },
+  "ITEM_06": {
+   "case_id": "B24_KHA_45mLT",
+   "config": "B2",
+   "slot": "B"
+  },
+  "ITEM_07": {
+   "case_id": "B24_DT_90",
+   "config": "B2",
+   "slot": "B"
+  },
+  "ITEM_08": {
+   "case_id": "B18_KHA_45mLT",
+   "config": "B4",
+   "slot": "B"
+  },
+  "ITEM_09": {
+   "case_id": "B26_KHA_90",
+   "config": "B2",
+   "slot": "A"
+  },
+  "ITEM_10": {
+   "case_id": "B17_KHA_90",
+   "config": "B4",
+   "slot": "A"
+  },
+  "ITEM_11": {
+   "case_id": "B17_KHA_90",
+   "config": "B2",
+   "slot": "B"
+  },
+  "ITEM_12": {
+   "case_id": "B24_DT_90",
+   "config": "B4",
+   "slot": "A"
+  }
+ }
+}
