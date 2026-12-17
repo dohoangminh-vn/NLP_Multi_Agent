@@ -1,4 +1,4 @@
-# **KẾ HOẠCH PHÂN CÔNG TRIỂN KHAI DỰ ÁN v2.0 (NHÓM 5 NGƯỜI — MỤC TIÊU 10 ĐIỂM NLP)**
+# **KẾ HOẠCH PHÂN CÔNG TRIỂN KHAI DỰ ÁN v2.0 (NHÓM 5 NGƯỜI)**
 
 **Tên đề tài:** Hệ thống Multi-Agent hỗ trợ giáo viên thiết kế hoạt động giảng dạy bám sát đề cương, giáo trình và tối ưu theo trình độ phân hóa lớp học (Môn Tin học THPT).  
 **Phạm vi MVP (Phiên bản chuẩn 10 điểm):** **Chủ đề F – Giải quyết vấn đề với sự trợ giúp của máy tính** (Lập trình Python – Bộ học liệu *Chương trình GDPT 2018 + SGK + SBT/SGV Tin học 10 Kết nối tri thức với cuộc sống*, gồm 14 bài lập trình cốt lõi từ **Bài 16 đến Bài 29**), xuất kế hoạch bài dạy chuẩn **Phụ lục IV – Công văn 5512/BGDĐT-GDTrH** kèm **trích dẫn nguồn chính xác đến từng trang/mục SGK** và **3 Phiếu học tập phân hóa theo thang đo Bloom**. Hỗ trợ linh hoạt chế độ **1 tiết (45 phút – Tiết Lý thuyết hoặc Tiết Thực hành)** và **Trọn bài 2 tiết (90 phút)** đúng Phân phối chương trình THPT.  
