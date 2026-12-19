@@ -1,0 +1,90 @@
+{
+ "case_id": "B28_YEU_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 28,
+  "topic_name": "Phạm vi của biến",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": null,
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Hoạt động 2 Phạm vi của biến khi khai báo bên ngoài hàm",
+   "page_number": 137,
+   "quoted_text": "Quan sát các lệnh sau, tìm hiểu phạm vi có hiệu lực của biến khi khai báo bên ngoài một hàm."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "Hướng dẫn. Với mỗi việc trên được viết thành một hàm. Toàn bộ chương trình có thể như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "– Nếu c = 0, danh sách B là các từ được chuyển thành chữ in hoa.\n\n– Nếu c = 1, danh sách B là các từ được chuyển thành chữ in thường.\n\n– Nếu c = 2, danh sách B là các từ được chuyển viết chữ hoa kí tự đầu của mỗi từ.\n\nHướng dẫn. Chúng ta cần sử dụng các lệnh sau:\n\nStr.upper() – chuyển kí tự của xâu thành chữ in hoa.\n\nStr.lower() – chuyển kí tự của xâu thành chữ in thường.\n\nStr.title() – chuyển kí tự đầu mỗi từ của xâu thành chữ in hoa, các kí tự khác chuyển về chữ thường."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "```python\ndef Tach_tu(Str, c):\n    A = Str.split()\n    for k in range(len(A)):\n        if c == 0:\n            A[k] = A[k].upper()\n        if c == 1:\n            A[k] = A[k].lower()\n        if c == 2:\n            A[k] = A[k].title()\n    return A\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 136,
+   "quoted_text": "•  Biết và trình bày được ý nghĩa của phạm vi hoạt động của biến trong chương trình và hàm.\n\n1. Một biến được định nghĩa trong chương trình chính (bên ngoài các hàm) thì sẽ được sử dụng như thế nào bên trong các hàm?\n\n2. Một biến được khai báo bên trong một hàm thì có sử dụng được ở bên ngoài hàm đó hay không?\n\nBài này sẽ giúp em tìm câu trả lời cho các câu hỏi trên."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Ví dụ 2. Bên trong hàm có thể truy cập để sử dụng giá trị của biến đã khai báo trước",
+   "page_number": 138,
+   "quoted_text": "global t  Biến t được khai báo với từ khoá global."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Bài tập 28.3",
+   "page_number": 58,
+   "quoted_text": "28.3. Trong Python biến được khai báo và sử dụng bên trong một hàm được gọi là gì? A. Biến địa phương. B. Biến riêng. C. Biến tổng thể. D. Biến thông thường."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Bài tập 28.5",
+   "page_number": 58,
+   "quoted_text": "28.5. Khi khai báo hàm có tham số, các tham số này có thể coi là một biến địa phương của hàm hay không?"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 28,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Đọc hiểu được chương trình đơn giản."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 131,
+   "quoted_text": "•  Biết cách thiết lập các tham số của hàm. Hiểu được cách truyền giá trị thông qua đối số hàm.\n\n•   Biết viết chương trình có sử dụng chương trình con.\n\nQuan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument).\n\nTham số Đối số"
+  }
+ ],
+ "critic_history": [],
+ "error": "JSON sai schema LessonPlan5512: 1 validation error for LessonPlan5512\nworksheets.1.test_cases\n  Input should be a valid list [type=list_type, input_value='[\\n  {\\n   \"stdin_data\":...e_case\": false\\n  }\\n ]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
+}

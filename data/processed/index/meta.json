@@ -1,0 +1,6 @@
+{
+ "fingerprint": "47d03a7c5351471b",
+ "n_chunks": 860,
+ "tokenizer": "pyvi",
+ "embedder": "char-ngram-tfidf"
+}

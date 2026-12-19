@@ -1,0 +1,166 @@
+{
+ "case_id": "B18_DT_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 18,
+  "topic_name": "Các lệnh vào ra đơn giản",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được lệnh nhập dữ liệu input() và lệnh xuất dữ liệu print() trong Python; biết cách chuyển đổi kiểu dữ liệu cơ bản (int, float, str) để viết các chương trình giao tiếp đơn giản với người dùng.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu và thực hành trên máy tính), năng lực giao tiếp và hợp tác (trao đổi nhóm trong các bài tập thực hành).",
+  "cs_competencies": "NLc (Giải quyết vấn đề với sự trợ giúp của máy tính), NLd (Ứng dụng công nghệ thông tin và truyền thông trong học tập và đời sống).",
+  "qualities": "Chăm chỉ, trung thực trong học tập thực hành lập trình; có trách nhiệm khi sử dụng phòng máy.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy chiếu, phòng máy tính (1 HS/1 máy) có cài đặt môi trường lập trình Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, dẫn dắt học sinh vào bài học mới về cách tương tác giữa người dùng và chương trình máy tính.",
+    "content": "Học sinh quan sát một đoạn hội thoại mẫu hoặc một chương trình Python đơn giản yêu cầu nhập tên và in lời chào, từ đó nhận ra sự cần thiết của lệnh vào/ra.",
+    "expected_product": "Câu trả lời của học sinh về cách chương trình nhận thông tin từ bàn phím và hiển thị kết quả lên màn hình.",
+    "step1_transfer": "GV đặt câu hỏi: 'Làm thế nào để máy tính có thể hỏi tên của em và chào em trên màn hình?' và yêu cầu HS quan sát SGK.",
+    "step2_execute": "HS suy nghĩ cá nhân, thảo luận nhanh với bạn bên cạnh để tìm câu trả lời.",
+    "step3_report": "Đại diện một số HS phát biểu ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, ghi nhận ý kiến và dẫn dắt vào Bài 18: Các lệnh vào ra đơn giản.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Lệnh vào ra đơn giản",
+      "page_number": 93,
+      "quoted_text": "Để chương trình có thể giao tiếp với người dùng, ta cần các lệnh vào ra dữ liệu."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Nắm vững cú pháp và cách sử dụng hàm input() để nhập dữ liệu, hàm print() để xuất dữ liệu và các hàm chuyển đổi kiểu dữ liệu int(), float(), str().",
+    "content": "Tìm hiểu về lệnh in dữ liệu ra màn hình print(), lệnh nhận dữ liệu từ bàn phím input() và việc ép kiểu dữ liệu.",
+    "expected_product": "Ghi chép của HS và các ví dụ mã lệnh Python đúng cú pháp về input(), print() và ép kiểu.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK mục 1, 2 (trang 93-95), tìm hiểu cú pháp và ví dụ về print(), input(), int(), float().",
+    "step2_execute": "HS đọc sách, quan sát ví dụ, gõ thử các lệnh đơn giản vào môi trường Python trên máy cá nhân.",
+    "step3_report": "HS trình bày lại cú pháp và ý nghĩa của lệnh input(), print() và giải thích tại sao cần ép kiểu dữ liệu khi tính toán.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Chốt cú pháp print(*objects, sep=' ', end='\\n'), input([prompt]), và lưu ý input() luôn trả về kiểu str nên cần ép kiểu số khi cần tính toán.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Lệnh vào ra dữ liệu đơn giản",
+      "page_number": 93,
+      "quoted_text": "Hàm input() dùng để nhập dữ liệu từ bàn phím... Hàm print() dùng để in dữ liệu ra màn hình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành viết các chương trình cơ bản có sử dụng lệnh input(), print() và chuyển đổi kiểu dữ liệu để giải quyết các bài toán tính toán đơn giản.",
+    "content": "Học sinh giải quyết các bài tập theo phân hóa (Cơ bản, Đạt chuẩn, Nâng cao) trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập tương ứng với tỉ lệ 30% Cơ bản, 50% Đạt chuẩn, 20% Nâng cao.",
+    "step1_transfer": "GV phân phối các Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) tương ứng với đối tượng học sinh trong lớp.",
+    "step2_execute": "HS độc lập làm bài trên máy tính, viết code, chạy thử và kiểm tra với các test case.",
+    "step3_report": "HS nộp sản phẩm hoặc trình bày đoạn code giải quyết bài toán trước lớp.",
+    "step4_conclude": "GV nhận xét chung, chiếu đoạn code mẫu chuẩn và lưu ý các lỗi thường gặp (quên ép kiểu, sai cú pháp print).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Luyện tập",
+      "page_number": 96,
+      "quoted_text": "Viết chương trình nhập vào độ dài cạnh của hình vuông và in ra chu vi, diện tích."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức về lệnh vào ra và tính toán cơ bản để giải quyết bài toán thực tế ngoài đời sống.",
+    "content": "Giải bài toán thực tế: Tính tiền mua hàng hoặc tính số tiền thừa khi đi siêu thị dựa trên dữ liệu nhập từ bàn phím.",
+    "expected_product": "Đoạn chương trình Python hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "GV nêu bài toán: 'Viết chương trình nhập vào đơn giá một quyển sách và số lượng mua, sau đó tính tổng số tiền phải trả và in ra màn hình.'",
+    "step2_execute": "HS thảo luận nhóm đôi, thiết kế thuật toán và viết chương trình Python.",
+    "step3_report": "Đại diện nhóm trình bày sản phẩm, chạy thử chương trình với dữ liệu do các nhóm khác cung cấp.",
+    "step4_conclude": "GV đánh giá, tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Vận dụng",
+      "page_number": 96,
+      "quoted_text": "Viết chương trình giải quyết một số bài toán thực tế sử dụng lệnh vào ra."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình nhập vào tên của bạn và in lời chào 'Xin chao ' kèm theo tên đó.",
+    "starter_code": "ten = ___()\nprint('Xin chao', ___)",
+    "solution_code": "ten = input()\nprint('Xin chao', ten)",
+    "test_cases": [
+     {
+      "stdin_data": "An",
+      "expected_stdout": "Xin chao An\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Binh",
+      "expected_stdout": "Xin chao Binh\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào chiều dài và chiều rộng của hình chữ nhật (số nguyên), sau đó in ra diện tích của hình chữ nhật đó.",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "dai = int(input())\nrong = int(input())\ndt = dai * rong\nprint(dt)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n3",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10\n10",
+      "expected_stdout": "100\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số tiền tổng hóa đơn (số thực) và số tiền khách đưa (số thực). In ra số tiền thối lại cho khách (lấy giá trị số thực). Xử lý trường hợp tiền khách đưa nhỏ hơn tổng hóa đơn.",
+    "starter_code": "# Viết code của bạn ở đây",
+    "solution_code": "tong = float(input())\ndua = float(input())\nthoi = dua - tong\nprint(thoi)",
+    "test_cases": [
+     {
+      "stdin_data": "150.5\n200.0",
+      "expected_stdout": "49.5\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "100.0\n100.0",
+      "expected_stdout": "0.0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

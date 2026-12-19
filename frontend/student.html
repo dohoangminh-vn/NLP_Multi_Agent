@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cổng Làm Bài Tập Lập Trình – Tin học 10</title>
+  <meta name="description" content="Không gian làm bài tập Python trực tuyến, chấm tự động AST + Sandbox và trao đổi thắc mắc với giảng viên.">
+  <link rel="stylesheet" href="styles.css?v=20261215f">
+  <link rel="stylesheet" href="student.css?v=20261215f">
+</head>
+<body class="st-body">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__logo brand__logo--student" aria-hidden="true">PY</div>
+        <div>
+          <h1 class="brand__title" id="st-header-title">Cổng Làm Bài Tập Lập Trình</h1>
+          <p class="brand__sub" id="st-header-sub">Chấm bài tự động Python · Kiểm định cú pháp SGK Tin học 10</p>
+        </div>
+      </div>
+      <div class="st-topbar-right">
+        <span id="st-user-badge" class="chip chip--info" hidden></span>
+        <button type="button" class="btn btn--ghost btn--sm" id="st-back-dash-btn" hidden>Danh sách bài tập</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="st-pwd-open-btn" hidden>Đổi mật khẩu</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="st-logout-btn" hidden>Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="st-container">
+    <div id="st-alerts" class="alerts" aria-live="polite"></div>
+
+    <!-- ============ MÀN HÌNH 1: ĐĂNG NHẬP TÀI KHOẢN SINH VIÊN ============ -->
+    <section class="panel st-join-card" id="st-login-section" aria-labelledby="st-login-title">
+      <div class="st-join-hero">
+        <div class="st-join-icon" aria-hidden="true">&lt;/&gt;</div>
+        <h2 id="st-login-title">Đăng nhập Cổng Sinh viên</h2>
+        <p class="muted">Sử dụng Mã sinh viên/học sinh và mật khẩu do giảng viên cấp để xem bài tập của lớp và nộp bài chấm tự động.</p>
+      </div>
+
+      <p class="note note--info" id="st-pending-code-note" hidden></p>
+
+      <form id="st-login-form" class="form auth-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="st-login-code">Mã sinh viên / học sinh</label>
+          <input type="text" id="st-login-code" class="input" maxlength="60" autocomplete="username" required
+            placeholder="VD: 24020001">
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="st-login-pass">Mật khẩu</label>
+          <div class="pwd-field">
+            <input type="password" id="st-login-pass" class="input pwd-field__input" maxlength="128" autocomplete="current-password" required
+              placeholder="Nhập mật khẩu do giảng viên cấp">
+            <button type="button" class="pwd-toggle" data-pwd-target="st-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+
+        <div class="auth-error-box" id="st-login-error" role="alert" hidden></div>
+        <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="st-login-submit">Đăng nhập</button>
+        <p class="field__note" style="text-align:center">Quên mật khẩu? Hãy báo giảng viên đặt lại mật khẩu trong mục Quản lý lớp học.</p>
+      </form>
+    </section>
+
+    <!-- ============ MÀN HÌNH 2: DANH SÁCH BÀI TẬP CỦA LỚP ============ -->
+    <section id="st-dashboard-section" class="st-dash" hidden>
+      <div id="st-must-change-pwd-banner" class="alert alert--info" hidden>
+        <div class="alert__body">
+          <strong>Lưu ý bảo mật:</strong> Bạn đang dùng mật khẩu mặc định do giảng viên cấp. Hãy đổi sang mật khẩu riêng của bạn.
+        </div>
+        <button type="button" class="btn btn--primary btn--sm" id="st-banner-pwd-btn">Đổi mật khẩu ngay</button>
+      </div>
+
+      <section class="panel" aria-labelledby="st-dash-title">
+        <div class="panel__head panel__head--wrap">
+          <div>
+            <h2 class="panel__title" id="st-dash-title">Bài tập được giao cho lớp của bạn</h2>
+            <p class="panel__meta" id="st-dash-sub">Chọn một đợt bài tập bên dưới để bắt đầu làm bài.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="st-dash-refresh">Làm mới</button>
+        </div>
+        <div id="st-class-assignments" class="st-assign-grid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="st-manual-title">
+        <div class="panel__head">
+          <div>
+            <h3 class="panel__title" id="st-manual-title">Mở bài tập bằng mã tham gia</h3>
+            <p class="panel__meta">Nếu giảng viên gửi riêng một mã bài tập (VD: B20-XXXX), nhập tại đây.</p>
+          </div>
+        </div>
+        <form id="st-manual-code-form" class="st-manual-form" novalidate>
+          <input type="text" id="st-manual-code-input" class="input st-code-field" maxlength="32" placeholder="VD: B20-K7M9" autocomplete="off" required>
+          <button type="submit" class="btn btn--primary" id="st-manual-code-submit">Mở bài tập</button>
+        </form>
+        <p class="field__error" id="st-manual-error" role="alert" hidden></p>
+      </section>
+    </section>
+
+    <!-- ============ MÀN HÌNH 3: KHÔNG GIAN LÀM BÀI TẬP ============ -->
+    <section id="st-workspace" hidden>
+      <!-- Thanh thông tin đợt bài & chọn phiếu -->
+      <div class="panel st-banner">
+        <div class="st-banner__top">
+          <div>
+            <div class="st-banner__badges" id="st-assignment-badges"></div>
+            <h2 class="st-banner__title" id="st-assignment-title">Bài tập</h2>
+            <p class="st-banner__note" id="st-assignment-note" hidden></p>
+          </div>
+          <div class="st-progress-box" id="st-overall-progress"></div>
+        </div>
+        <div class="st-ws-tabs" id="st-ws-tabs" role="tablist" aria-label="Danh sách phiếu bài tập"></div>
+      </div>
+
+      <!-- Bố cục 2 cột: Đề bài + Thắc mắc (Trái) | Code Editor + Kết quả chấm (Phải) -->
+      <div class="st-grid">
+        <!-- CỘT TRÁI -->
+        <div class="st-col">
+          <section class="panel" aria-labelledby="st-problem-title">
+            <div class="panel__head panel__head--wrap">
+              <div>
+                <h3 class="panel__title" id="st-problem-title">Đề bài</h3>
+                <p class="panel__meta" id="st-problem-meta"></p>
+              </div>
+              <span id="st-ws-best-pill" class="pill pill--muted">Chưa nộp</span>
+            </div>
+
+            <div id="st-problem-body" class="st-problem-body"></div>
+
+            <details class="st-scope-details">
+              <summary>Quy ước phạm vi cú pháp Python được phép dùng</summary>
+              <pre class="st-scope-pre" id="st-scope-text"></pre>
+            </details>
+
+            <div class="st-samples-section">
+              <div class="st-subhead">
+                <h4>Bộ Test mẫu đối chiếu</h4>
+                <span class="muted" id="st-hidden-test-note"></span>
+              </div>
+              <div id="st-public-tests"></div>
+            </div>
+          </section>
+
+          <!-- Hộp thư gửi thắc mắc cho giảng viên -->
+          <section class="panel" aria-labelledby="st-qa-title">
+            <div class="panel__head panel__head--wrap">
+              <div>
+                <h3 class="panel__title" id="st-qa-title">Gửi thắc mắc cho giảng viên</h3>
+                <p class="panel__meta">Gặp vướng mắc về đề bài hoặc lỗi code? Gửi câu hỏi để giảng viên hỗ trợ.</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="st-qa-refresh">Làm mới</button>
+            </div>
+
+            <form id="st-qa-form" class="st-qa-form" novalidate>
+              <textarea id="st-qa-input" class="input textarea" rows="3" maxlength="2000"
+                placeholder="Mô tả chỗ bạn đang thắc mắc hoặc lỗi chưa hiểu ở phiếu này…"></textarea>
+              <div class="st-qa-actions">
+                <label class="checkbox">
+                  <input type="checkbox" id="st-qa-attach-code" checked>
+                  <span>Đính kèm đoạn code hiện tại để giảng viên dễ xem</span>
+                </label>
+                <button type="submit" class="btn btn--ghost" id="st-qa-send">Gửi thắc mắc</button>
+              </div>
+            </form>
+
+            <div id="st-qa-list" class="st-qa-list"></div>
+          </section>
+        </div>
+
+        <!-- CỘT PHẢI -->
+        <div class="st-col">
+          <section class="panel st-editor-panel" aria-labelledby="st-editor-title">
+            <div class="st-editor-head">
+              <div class="st-editor-head__left">
+                <h3 class="panel__title" id="st-editor-title">Bài làm Python (`solution.py`)</h3>
+                <span class="st-autosave" id="st-autosave-status">Tự động lưu nháp</span>
+              </div>
+              <div class="st-editor-head__right">
+                <button type="button" class="btn btn--ghost btn--sm" id="st-reset-code">Khôi phục code khung</button>
+              </div>
+            </div>
+
+            <p class="field__note st-input-tip">Mẹo: dùng <code>input()</code> không kèm chuỗi nhắc (ví dụ <code>n = int(input())</code>) để kết quả in ra khớp chính xác với đáp án mẫu.</p>
+
+            <div class="st-code-editor">
+              <div class="st-line-numbers" id="st-line-numbers" aria-hidden="true">1</div>
+              <textarea id="st-code-area" class="st-code-textarea" spellcheck="false" autocapitalize="off"
+                autocomplete="off" autocorrect="off" placeholder="# Viết chương trình Python của bạn tại đây..."></textarea>
+            </div>
+
+            <div class="st-custom-io">
+              <label class="checkbox">
+                <input type="checkbox" id="st-use-custom-stdin">
+                <span>Chạy thử với dữ liệu <code>stdin</code> tự nhập</span>
+              </label>
+              <div id="st-custom-stdin-wrap" hidden>
+                <textarea id="st-custom-stdin" class="input textarea mono" rows="2" maxlength="4096"
+                  placeholder="Nhập dữ liệu đầu vào (mỗi lần gọi input() là 1 dòng)…"></textarea>
+              </div>
+            </div>
+
+            <div class="st-run-bar">
+              <div class="st-run-stats" id="st-run-stats">Chạy thử: 0 · Đã nộp: 0</div>
+              <div class="st-run-buttons">
+                <button type="button" class="btn btn--ghost" id="st-run-btn">Chạy thử (Run)</button>
+                <button type="button" class="btn btn--primary" id="st-submit-btn">Nộp bài chấm điểm</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Khu vực hiển thị kết quả Chạy thử / Chấm bài -->
+          <section class="panel" id="st-result-panel" hidden aria-labelledby="st-result-title">
+            <div class="panel__head panel__head--wrap">
+              <h3 class="panel__title" id="st-result-title">Kết quả kiểm tra</h3>
+              <span id="st-result-pill" class="pill"></span>
+            </div>
+            <div id="st-result-body"></div>
+          </section>
+
+          <!-- Lịch sử các lần nộp của sinh viên ở phiếu đang chọn -->
+          <section class="panel" aria-labelledby="st-history-title">
+            <div class="panel__head panel__head--wrap">
+              <h3 class="panel__title" id="st-history-title">Lịch sử nộp bài của bạn (phiếu này)</h3>
+              <span class="muted" id="st-history-count"></span>
+            </div>
+            <div id="st-history-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ HỘP THOẠI ĐỔI MẬT KHẨU SINH VIÊN ============ -->
+  <div class="modal-backdrop" id="st-pwd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="st-pwd-modal-title">
+    <div class="modal-card panel" style="max-width:440px">
+      <div class="panel__head">
+        <h2 class="panel__title" id="st-pwd-modal-title">Đổi mật khẩu tài khoản</h2>
+        <button type="button" class="alert__close" id="st-pwd-close" aria-label="Đóng">×</button>
+      </div>
+      <form id="st-pwd-form" class="form auth-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="st-pwd-old">Mật khẩu hiện tại</label>
+          <div class="pwd-field">
+            <input type="password" id="st-pwd-old" class="input pwd-field__input" autocomplete="current-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-old" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="st-pwd-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <div class="pwd-field">
+            <input type="password" id="st-pwd-new" class="input pwd-field__input" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-new" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="st-pwd-confirm">Nhập lại mật khẩu mới</label>
+          <div class="pwd-field">
+            <input type="password" id="st-pwd-confirm" class="input pwd-field__input" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-confirm" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+        <div class="auth-error-box" id="st-pwd-error" role="alert" hidden></div>
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="st-pwd-cancel">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="st-pwd-submit">Lưu mật khẩu mới</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">Cổng bài tập lập trình Tin học 10 · Mọi dữ liệu hiển thị an toàn dạng văn bản thuần.</footer>
+  <script src="student.js?v=20261215f" defer></script>
+</body>
+</html>

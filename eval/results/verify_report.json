@@ -1,0 +1,1061 @@
+{
+ "exit_code": 0,
+ "checks": [
+  {
+   "key": "B1.faithfulness",
+   "claimed": "0.420",
+   "actual": 0.4196,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 0.41960 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B1.citation_precision",
+   "claimed": "0.143",
+   "actual": 0.1429,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 0.14290 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B1.yccd_coverage",
+   "claimed": "0.946",
+   "actual": 0.9464,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 0.94640 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B1.out_of_scope_rate",
+   "claimed": "7.1%",
+   "actual": 0.0714,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 7.140% (dung sai ±0.05)"
+  },
+  {
+   "key": "B1.code_pass_rate",
+   "claimed": "91.7%",
+   "actual": 0.9167,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 91.670% (dung sai ±0.05)"
+  },
+  {
+   "key": "B1.differentiation_score",
+   "claimed": "0.875",
+   "actual": 0.875,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 0.87500 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B1.latency_s_mean",
+   "claimed": "8.84",
+   "actual": 8.8374,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 8.8374 (dung sai ±0.005)"
+  },
+  {
+   "key": "B1.tokens_per_case",
+   "claimed": "3,398",
+   "actual": 3397.5714,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 3397.571 (dung sai ±0.5)"
+  },
+  {
+   "key": "B1.token_cost_usd",
+   "claimed": "0.1794",
+   "actual": 0.1794,
+   "status": "PASS",
+   "where": "README.md:dòng 120",
+   "detail": "thực tế = 0.179400 (dung sai ±5.0001e-05)"
+  },
+  {
+   "key": "B2.recall_at_5",
+   "claimed": "0.726",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.72620 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.mrr",
+   "claimed": "1.000",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 1.00000 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.faithfulness",
+   "claimed": "0.787",
+   "actual": 0.787,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.78700 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.citation_precision",
+   "claimed": "0.857",
+   "actual": 0.8571,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.85710 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.yccd_coverage",
+   "claimed": "0.889",
+   "actual": 0.8889,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.88890 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.out_of_scope_rate",
+   "claimed": "9.3%",
+   "actual": 0.0933,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 9.330% (dung sai ±0.05)"
+  },
+  {
+   "key": "B2.code_pass_rate",
+   "claimed": "81.0%",
+   "actual": 0.8095,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 80.950% (dung sai ±0.05)"
+  },
+  {
+   "key": "B2.differentiation_score",
+   "claimed": "0.808",
+   "actual": 0.808,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.80800 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B2.latency_s_mean",
+   "claimed": "11.37",
+   "actual": 11.3689,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 11.3689 (dung sai ±0.005)"
+  },
+  {
+   "key": "B2.tokens_per_case",
+   "claimed": "4,634",
+   "actual": 4633.9286,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 4633.929 (dung sai ±0.5)"
+  },
+  {
+   "key": "B2.token_cost_usd",
+   "claimed": "0.2022",
+   "actual": 0.2022,
+   "status": "PASS",
+   "where": "README.md:dòng 121",
+   "detail": "thực tế = 0.202200 (dung sai ±5.0001e-05)"
+  },
+  {
+   "key": "B3.recall_at_5",
+   "claimed": "0.726",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 0.72620 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.mrr",
+   "claimed": "1.000",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 1.00000 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.faithfulness",
+   "claimed": "0.866",
+   "actual": 0.8661,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 0.86610 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.citation_precision",
+   "claimed": "0.964",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 0.96430 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.yccd_coverage",
+   "claimed": "1.000",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 1.00000 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.out_of_scope_rate",
+   "claimed": "1.2%",
+   "actual": 0.0119,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 1.190% (dung sai ±0.05)"
+  },
+  {
+   "key": "B3.code_pass_rate",
+   "claimed": "96.4%",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 96.430% (dung sai ±0.05)"
+  },
+  {
+   "key": "B3.differentiation_score",
+   "claimed": "0.942",
+   "actual": 0.942,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 0.94200 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B3.latency_s_mean",
+   "claimed": "19.93",
+   "actual": 19.9337,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 19.9337 (dung sai ±0.005)"
+  },
+  {
+   "key": "B3.tokens_per_case",
+   "claimed": "13,835",
+   "actual": 13835.3571,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 13835.357 (dung sai ±0.5)"
+  },
+  {
+   "key": "B3.token_cost_usd",
+   "claimed": "0.3724",
+   "actual": 0.3724,
+   "status": "PASS",
+   "where": "README.md:dòng 122",
+   "detail": "thực tế = 0.372400 (dung sai ±5.0001e-05)"
+  },
+  {
+   "key": "B4.recall_at_5",
+   "claimed": "0.726",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.72620 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.mrr",
+   "claimed": "1.000",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 1.00000 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.faithfulness",
+   "claimed": "0.929",
+   "actual": 0.9286,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.92860 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.citation_precision",
+   "claimed": "0.982",
+   "actual": 0.9821,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.98210 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.yccd_coverage",
+   "claimed": "1.000",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 1.00000 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.out_of_scope_rate",
+   "claimed": "0.0%",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.000% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.code_pass_rate",
+   "claimed": "97.6%",
+   "actual": 0.9762,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 97.620% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.differentiation_score",
+   "claimed": "0.942",
+   "actual": 0.942,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.94200 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.latency_s_mean",
+   "claimed": "24.64",
+   "actual": 24.6442,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 24.6442 (dung sai ±0.005)"
+  },
+  {
+   "key": "B4.tokens_per_case",
+   "claimed": "15,831",
+   "actual": 15830.8571,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 15830.857 (dung sai ±0.5)"
+  },
+  {
+   "key": "B4.token_cost_usd",
+   "claimed": "0.4261",
+   "actual": 0.4261,
+   "status": "PASS",
+   "where": "README.md:dòng 123",
+   "detail": "thực tế = 0.426100 (dung sai ±5.0001e-05)"
+  },
+  {
+   "key": "B3.critic_miss_rate",
+   "claimed": "14.3%",
+   "actual": 0.1429,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 14.290% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.critic_miss_rate",
+   "claimed": "0.0%",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.000% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.out_of_scope_rate",
+   "claimed": "0.0%",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.000% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.code_pass_rate",
+   "claimed": "97.6%",
+   "actual": 0.9762,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 97.620% (dung sai ±0.05)"
+  },
+  {
+   "key": "B4.faithfulness",
+   "claimed": "0.929",
+   "actual": 0.9286,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.92860 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.citation_precision",
+   "claimed": "0.982",
+   "actual": 0.9821,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.98210 (dung sai ±0.000500001)"
+  },
+  {
+   "key": "B4.token_cost_usd",
+   "claimed": "0.4261",
+   "actual": 0.4261,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.426100 (dung sai ±5.0001e-05)"
+  },
+  {
+   "key": "B4.out_of_scope_rate",
+   "claimed": "0%",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "README.md",
+   "detail": "thực tế = 0.000% (dung sai ±0.5)"
+  },
+  {
+   "key": "B1.n_cases",
+   "claimed": "28",
+   "actual": 28.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.json_valid_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.out_of_scope_rate",
+   "claimed": "0.0714",
+   "actual": 0.0714,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.code_pass_rate",
+   "claimed": "0.9167",
+   "actual": 0.9167,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.test_case_pass_rate",
+   "claimed": "0.9509",
+   "actual": 0.9509,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.duration_match_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.citation_precision",
+   "claimed": "0.1429",
+   "actual": 0.1429,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.citation_leak_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.faithfulness",
+   "claimed": "0.4196",
+   "actual": 0.4196,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.yccd_coverage",
+   "claimed": "0.9464",
+   "actual": 0.9464,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.differentiation_score",
+   "claimed": "0.875",
+   "actual": 0.875,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.latency_s_mean",
+   "claimed": "8.8374",
+   "actual": 8.8374,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.latency_s_p95",
+   "claimed": "14.0321",
+   "actual": 14.0321,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.tokens_per_case",
+   "claimed": "3397.5714",
+   "actual": 3397.5714,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.total_tokens",
+   "claimed": "95132.0",
+   "actual": 95132.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.token_cost_usd",
+   "claimed": "0.1794",
+   "actual": 0.1794,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.avg_iterations",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B1.judge_ok_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 73e0fa21",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.n_cases",
+   "claimed": "28",
+   "actual": 28.0,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.json_valid_rate",
+   "claimed": "0.9643",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.out_of_scope_rate",
+   "claimed": "0.0933",
+   "actual": 0.0933,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.code_pass_rate",
+   "claimed": "0.8095",
+   "actual": 0.8095,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.test_case_pass_rate",
+   "claimed": "0.9504",
+   "actual": 0.9504,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.duration_match_rate",
+   "claimed": "0.8929",
+   "actual": 0.8929,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.citation_precision",
+   "claimed": "0.8571",
+   "actual": 0.8571,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.citation_leak_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.faithfulness",
+   "claimed": "0.787",
+   "actual": 0.787,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.yccd_coverage",
+   "claimed": "0.8889",
+   "actual": 0.8889,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.differentiation_score",
+   "claimed": "0.808",
+   "actual": 0.808,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.recall_at_5",
+   "claimed": "0.7262",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.mrr",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.latency_s_mean",
+   "claimed": "11.3689",
+   "actual": 11.3689,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.latency_s_p95",
+   "claimed": "19.3426",
+   "actual": 19.3426,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.tokens_per_case",
+   "claimed": "4633.9286",
+   "actual": 4633.9286,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.total_tokens",
+   "claimed": "129750.0",
+   "actual": 129750.0,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.token_cost_usd",
+   "claimed": "0.2022",
+   "actual": 0.2022,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.avg_iterations",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B2.judge_ok_rate",
+   "claimed": "0.9643",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "MLflow run d1778007",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.n_cases",
+   "claimed": "28",
+   "actual": 28.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.json_valid_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.out_of_scope_rate",
+   "claimed": "0.0119",
+   "actual": 0.0119,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.code_pass_rate",
+   "claimed": "0.9643",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.test_case_pass_rate",
+   "claimed": "0.9865",
+   "actual": 0.9865,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.duration_match_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.citation_precision",
+   "claimed": "0.9643",
+   "actual": 0.9643,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.citation_leak_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.faithfulness",
+   "claimed": "0.8661",
+   "actual": 0.8661,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.yccd_coverage",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.differentiation_score",
+   "claimed": "0.942",
+   "actual": 0.942,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.recall_at_5",
+   "claimed": "0.7262",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.mrr",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.latency_s_mean",
+   "claimed": "19.9337",
+   "actual": 19.9337,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.latency_s_p95",
+   "claimed": "30.0724",
+   "actual": 30.0724,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.tokens_per_case",
+   "claimed": "13835.3571",
+   "actual": 13835.3571,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.total_tokens",
+   "claimed": "387390.0",
+   "actual": 387390.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.token_cost_usd",
+   "claimed": "0.3724",
+   "actual": 0.3724,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.avg_iterations",
+   "claimed": "1.0714",
+   "actual": 1.0714,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.critic_claimed_pass_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.critic_miss_rate",
+   "claimed": "0.1429",
+   "actual": 0.1429,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B3.judge_ok_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 1ef89704",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.n_cases",
+   "claimed": "28",
+   "actual": 28.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.json_valid_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.out_of_scope_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.code_pass_rate",
+   "claimed": "0.9762",
+   "actual": 0.9762,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.test_case_pass_rate",
+   "claimed": "0.9912",
+   "actual": 0.9912,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.duration_match_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.citation_precision",
+   "claimed": "0.9821",
+   "actual": 0.9821,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.citation_leak_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.faithfulness",
+   "claimed": "0.9286",
+   "actual": 0.9286,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.yccd_coverage",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.differentiation_score",
+   "claimed": "0.942",
+   "actual": 0.942,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.recall_at_5",
+   "claimed": "0.7262",
+   "actual": 0.7262,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.mrr",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.latency_s_mean",
+   "claimed": "24.6442",
+   "actual": 24.6442,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.latency_s_p95",
+   "claimed": "46.5573",
+   "actual": 46.5573,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.tokens_per_case",
+   "claimed": "15830.8571",
+   "actual": 15830.8571,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.total_tokens",
+   "claimed": "443264.0",
+   "actual": 443264.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.token_cost_usd",
+   "claimed": "0.4261",
+   "actual": 0.4261,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.avg_iterations",
+   "claimed": "1.2857",
+   "actual": 1.2857,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.critic_claimed_pass_rate",
+   "claimed": "0.9286",
+   "actual": 0.9286,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.critic_miss_rate",
+   "claimed": "0.0",
+   "actual": 0.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  },
+  {
+   "key": "B4.judge_ok_rate",
+   "claimed": "1.0",
+   "actual": 1.0,
+   "status": "PASS",
+   "where": "MLflow run 135ef609",
+   "detail": "JSON vs MLflow"
+  }
+ ]
+}
