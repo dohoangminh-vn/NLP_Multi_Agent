@@ -331,3 +331,136 @@ def load_production_retriever(
         top_k=top_k,
     )
     return retriever, vector
+
+
+class _SearchHitAdapter:
+    """Thin hit adapter exposing .to_citation() for chatbot/workflow consumers."""
+
+    def __init__(self, chunk: DocumentChunk, score: float) -> None:
+        self.chunk = chunk
+        self.score = score
+
+    def to_citation(self) -> dict[str, object]:
+        return _export_citation(self.chunk).model_dump()
+
+
+class _ChatbotSearchAdapter:
+    """Adapter exposing search(query, max_bai, k=5) over a CurriculumSearch backend."""
+
+    def __init__(self, search: CurriculumSearch) -> None:
+        self._search = search
+
+    def search(
+        self,
+        query: str,
+        max_bai: int,
+        k: int = 5,
+    ) -> list[_SearchHitAdapter]:
+        hits = self._search.search(query, target_bai=max_bai, top_k=k)
+        out: list[_SearchHitAdapter] = []
+        for chunk, score in hits:
+            chunk.validate_scope(max_bai)
+            out.append(_SearchHitAdapter(chunk, score))
+        return out
+
+
+class WorkflowRetrieverAdapter:
+    """Adapter bridging CurriculumRetriever to TV1 workflow.py and TV5 chatbot.py contracts."""
+
+    def __init__(
+        self,
+        retriever: CurriculumRetriever,
+        search: CurriculumSearch,
+    ) -> None:
+        self._retriever = retriever
+        self.searcher = _ChatbotSearchAdapter(search)
+        self.last_meta: dict[str, object] = {}
+
+    def retrieve(self, request: object) -> list[object]:
+        from src.schemas import SourceCitation as SchemaSourceCitation
+
+        target_bai = (
+            int(request["target_bai"])
+            if isinstance(request, Mapping)
+            else int(request.target_bai)
+        )
+        topic_name = (
+            str(request.get("topic_name", ""))
+            if isinstance(request, Mapping)
+            else str(getattr(request, "topic_name", ""))
+        )
+        query = f"Bài {target_bai} {topic_name}".strip()
+        result = self._retriever.retrieve(target_bai, query)
+        missing: list[str] = list(result.coverage.missing_yccd_ids)
+        if result.coverage.missing_example:
+            missing.append("example")
+        if result.coverage.missing_context:
+            missing.append("context")
+        if result.coverage.missing_visual:
+            missing.append("visual")
+        if result.coverage.missing_exercise:
+            missing.append("exercise")
+        self.last_meta = {
+            "rewrites": max(0, result.attempts - 1),
+            "attempts": result.attempts,
+            "grade_ok": result.coverage.is_complete,
+            "missing": missing,
+        }
+        return [
+            SchemaSourceCitation.model_validate(citation.model_dump())
+            for citation in result.retrieved_chunks
+        ]
+
+    def __call__(self, state: Mapping[str, object]) -> dict[str, object]:
+        import json
+
+        request = state["request"]
+        return {
+            "retrieved_chunks": self.retrieve(request),
+            "retrieval_meta": json.dumps(self.last_meta, ensure_ascii=False),
+        }
+
+
+_SHARED_WORKFLOW_RETRIEVER: WorkflowRetrieverAdapter | None = None
+
+
+def build_benchmark_retriever() -> WorkflowRetrieverAdapter:
+    """Factory bridging TV1 workflow/chatbot/benchmark to TV2's CurriculumRetriever."""
+    global _SHARED_WORKFLOW_RETRIEVER
+    if _SHARED_WORKFLOW_RETRIEVER is not None:
+        return _SHARED_WORKFLOW_RETRIEVER
+
+    from src.rag.figures.chunk_builder import load_figure_chunks
+    from src.rag.indexing import PersistentBM25Repository
+    from src.rag.taxonomy import TaxonomyRepository
+    from src.rag.tokenizers import PyViVietnameseTokenizer
+
+    cfg = RAGConfig.for_production_runtime()
+    taxonomy = TaxonomyRepository.from_json_file(cfg.taxonomy_file)
+    bm25 = PersistentBM25Repository(PyViVietnameseTokenizer())
+    if (cfg.bm25_index_dir / "bm25_index.pkl").is_file():
+        bm25.load(cfg.bm25_index_dir)
+    else:
+        corpus_path = (
+            cfg.grouped_chunks_file
+            if cfg.grouped_chunks_file.is_file()
+            else (cfg.processed_dir / "chunks.jsonl")
+        )
+        chunks = [
+            DocumentChunk.model_validate_json(line)
+            for line in corpus_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        if cfg.include_figures_in_index and cfg.figure_chunks_file.is_file():
+            chunks.extend(load_figure_chunks(cfg.figure_chunks_file))
+        bm25.build_index(chunks)
+
+    retriever = build_curriculum_retriever(
+        cfg,
+        bm25,
+        taxonomy,
+        max_attempts=3,
+        top_k=5,
+    )
+    _SHARED_WORKFLOW_RETRIEVER = WorkflowRetrieverAdapter(retriever, bm25)
+    return _SHARED_WORKFLOW_RETRIEVER

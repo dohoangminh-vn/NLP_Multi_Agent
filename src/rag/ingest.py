@@ -7,6 +7,7 @@ import json
 import logging
 from collections import Counter
 from collections.abc import Sequence
+from pathlib import Path
 
 from src.rag.chunking.curriculum_mapping import CurriculumSource, MappedCurriculumSource
 from src.rag.chunking.hierarchical_chunker import HierarchicalCurriculumChunker
@@ -181,6 +182,30 @@ def create_pipeline(config: RAGConfig, *, dry_run: bool = False) -> IngestionPip
     return IngestionPipeline(
         config, parser, chunker, bm25, vector, embeddings, curriculum, workbook, extra_chunks=extra_chunks
     )
+
+
+def load_yccd(bai: int, path: Path | str | None = None) -> list[dict[str, object]]:
+    """Return YCCD items as {code, text, keywords} dicts for workflow agents.
+
+    Compatibility adapter over TaxonomyRepository for TV1/TV3/TV4 consumers.
+    """
+    cfg = RAGConfig()
+    taxonomy_path = Path(path) if path is not None else cfg.taxonomy_file
+    if not taxonomy_path.is_file():
+        return []
+    try:
+        repo = TaxonomyRepository.from_json_file(taxonomy_path)
+        lesson = repo.get_lesson(bai)
+    except (KeyError, ValueError, OSError):
+        return []
+    return [
+        {
+            "code": item.yccd_id,
+            "text": item.description,
+            "keywords": list(item.keywords),
+        }
+        for item in lesson.yccd_items
+    ]
 
 
 def build_grouped_corpus_and_reindex(

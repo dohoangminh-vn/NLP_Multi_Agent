@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from pydantic import BaseModel, Field
@@ -60,6 +61,33 @@ def score_query(query: RetrievalQuery, chunks: list[DocumentChunk]) -> tuple[flo
         if rank <= RECALL_DEPTH and key in gold:
             seen.add(key)
     return len(seen) / len(gold), 1 / first_rank if first_rank else 0.0
+
+
+def recall_at_k(
+    ranked_relevance: Sequence[object],
+    gold: Iterable[object],
+    k: int = 5,
+) -> float | None:
+    """Recall@k = |gold ∩ top-k| / |gold| over ranked item identifiers."""
+    gold_set = set(gold)
+    if not gold_set:
+        return None
+    hit = gold_set.intersection(ranked_relevance[:k])
+    return len(hit) / len(gold_set)
+
+
+def reciprocal_rank(
+    ranked: Sequence[object],
+    gold: Iterable[object],
+) -> float | None:
+    """Reciprocal rank of the first gold item (0.0 if absent, None if gold is empty)."""
+    gold_set = set(gold)
+    if not gold_set:
+        return None
+    for rank, item in enumerate(ranked, start=1):
+        if item in gold_set:
+            return 1.0 / rank
+    return 0.0
 
 
 def evaluate(queries: list[RetrievalQuery], search) -> dict[str, float]:
