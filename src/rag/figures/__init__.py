@@ -1,5 +1,6 @@
 """Textbook figure extraction and figure chunking package."""
 
+from src.rag.figures.catalog import ManifestFigureCatalog
 from src.rag.figures.chunk_builder import FigureChunkBuilder, load_figure_chunks
 from src.rag.figures.docling_locator import DoclingFigureLocator
 from src.rag.figures.extraction_service import FigureExtractionService, build_figure_chunk_id
@@ -27,6 +28,7 @@ __all__ = [
     "FigureManifest",
     "FigureManifestRepository",
     "FigureRecord",
+    "ManifestFigureCatalog",
     "PdfiumFigureRenderer",
     "build_figure_chunk_id",
     "load_figure_chunks",

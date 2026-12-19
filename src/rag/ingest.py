@@ -22,7 +22,7 @@ from src.rag.interfaces import (
     EmbeddingProvider,
     VectorIndexRepository,
 )
-from src.rag.models import DocumentChunk, IngestionReport
+from src.rag.models import DocumentChunk, IngestionReport, ParsedPage
 from src.rag.parsers.docling_parser import DoclingDocumentParser
 from src.rag.parsers.reviewed_workbook import ReviewedWorkbook, WorkbookSource
 from src.rag.taxonomy import TaxonomyRepository
@@ -146,7 +146,12 @@ class IngestionPipeline:
         self.bm25.save(self.config.bm25_index_dir)
         report.bm25_indexed = True
         if isinstance(self.chunker, HierarchicalCurriculumChunker):
-            self.chunker.export_chunks_to_jsonl(text_chunks)
+            target_jsonl = (
+                self.config.grouped_chunks_file
+                if self.config.group_examples_atomically
+                else (self.config.processed_dir / "chunks.jsonl")
+            )
+            self.chunker.export_chunks_to_jsonl(text_chunks, output_path=target_jsonl)
         self.config.processed_dir.mkdir(parents=True, exist_ok=True)
         (self.config.processed_dir / "ingestion_report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
         return report
@@ -178,11 +183,93 @@ def create_pipeline(config: RAGConfig, *, dry_run: bool = False) -> IngestionPip
     )
 
 
+def build_grouped_corpus_and_reindex(
+    config: RAGConfig | None = None,
+    *,
+    rebuild: bool = True,
+) -> IngestionReport:
+    """Build chunks_grouped.jsonl from verified processed pages and rebuild live indexes.
+
+    Leaves data/processed/chunks.jsonl completely untouched (preserving Week 2 SHA-256)
+    while indexing grouped SGK chunks + CT2018/SBT chunks + reviewed figure chunks into
+    the live BM25 and Qdrant runtime stores.
+    """
+    cfg = config or RAGConfig.for_production_runtime()
+    taxonomy = TaxonomyRepository.from_json_file(cfg.taxonomy_file)
+    legacy_path = cfg.processed_dir / "chunks.jsonl"
+    legacy_chunks = [
+        DocumentChunk.model_validate_json(line)
+        for line in legacy_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    non_sgk_chunks = [c for c in legacy_chunks if c.metadata.doc_type != "sgk"]
+
+    sgk_pages: list[ParsedPage] = []
+    for meta_path in sorted(cfg.processed_dir.glob("sgk_p*.json")):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta["markdown_content"] = meta_path.with_suffix(".md").read_text(encoding="utf-8")
+        sgk_pages.append(ParsedPage.model_validate(meta))
+    usable_pages = [p for p in sgk_pages if p.bai_so is not None]
+
+    chunker = HierarchicalCurriculumChunker(
+        config=cfg,
+        taxonomy_provider=taxonomy,
+        group_examples_atomically=True,
+    )
+    grouped_sgk_chunks = chunker.chunk_pages(usable_pages)
+    text_chunks = [*non_sgk_chunks, *grouped_sgk_chunks]
+    chunker.export_chunks_to_jsonl(text_chunks, output_path=cfg.grouped_chunks_file)
+
+    extra_chunks = (
+        load_figure_chunks(cfg.figure_chunks_file)
+        if cfg.include_figures_in_index
+        else []
+    )
+    all_chunks = [*text_chunks, *extra_chunks]
+    if len({c.chunk_id for c in all_chunks}) != len(all_chunks):
+        raise ValueError("Duplicate chunk IDs in grouped runtime corpus.")
+
+    embeddings = SentenceTransformerEmbeddingProvider(cfg.embedding_model_name)
+    bm25 = PersistentBM25Repository(PyViVietnameseTokenizer())
+    vector = QdrantVectorRepository(
+        cfg.qdrant_storage_path, cfg.qdrant_collection_name, embeddings.dimension
+    )
+    try:
+        if rebuild:
+            vector.clear()
+        vectors = embeddings.embed_texts([c.content for c in all_chunks])
+        vector.upsert_chunks(all_chunks, vectors)
+        bm25.build_index(all_chunks)
+        bm25.save(cfg.bm25_index_dir)
+    finally:
+        vector.close()
+
+    counts = Counter(c.metadata.bai_so for c in all_chunks)
+    types = Counter(c.metadata.loai_noi_dung for c in all_chunks)
+    return IngestionReport(
+        total_pages_parsed=len(usable_pages),
+        total_chunks_created=len(all_chunks),
+        chunks_by_lesson={lesson: counts.get(lesson, 0) for lesson in range(16, 30)},
+        chunks_by_type=dict(types),
+        bm25_indexed=True,
+        vector_indexed=True,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest Topic F curriculum PDFs")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument(
+        "--grouped-runtime",
+        action="store_true",
+        help="Build chunks_grouped.jsonl + figures into live indexes without touching chunks.jsonl",
+    )
     args = parser.parse_args()
+    if args.grouped_runtime:
+        report = build_grouped_corpus_and_reindex(rebuild=args.rebuild or True)
+        print(json.dumps(report.model_dump(mode="json"), ensure_ascii=False, indent=2))
+        return
     pipeline = create_pipeline(RAGConfig(), dry_run=args.dry_run)
     try:
         report = pipeline.run(dry_run=args.dry_run, rebuild=args.rebuild)

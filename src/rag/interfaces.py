@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from src.rag.models import DocumentChunk, ParsedPage
 
 if TYPE_CHECKING:
+    from src.agents.retriever import CoverageReport
     from src.rag.figures.models import BoundingBox, FigureCandidate
+    from src.rag.taxonomy import LessonTaxonomy
 
 
 @runtime_checkable
@@ -170,4 +173,40 @@ class XObjectFigureExtractor(Protocol):
         xobject_index: int,
     ) -> bytes:
         """Extract the embedded image at xobject_index on 1-based pdf_page as PNG bytes."""
+        ...
+
+
+@runtime_checkable
+class LessonFigureCatalog(Protocol):
+    """Read-only catalog for querying reviewed textbook figures by lesson number."""
+
+    def has_figures(self, bai_so: int) -> bool:
+        """Return True when the lesson has at least one reviewed figure in the catalog."""
+        ...
+
+    def list_figure_hints(self, bai_so: int) -> tuple[str, ...]:
+        """Return immutable figure captions/hints for the given lesson."""
+        ...
+
+
+@runtime_checkable
+class EvidenceGrader(Protocol):
+    """Strategy for grading retrieved curriculum chunks against lesson requirements."""
+
+    def grade(self, chunks: list[DocumentChunk], lesson: LessonTaxonomy) -> CoverageReport:
+        """Evaluate evidence coverage for a target lesson."""
+        ...
+
+
+@runtime_checkable
+class QueryRewriteStrategy(Protocol):
+    """Strategy for generating targeted follow-up retrieval queries for missing evidence."""
+
+    def rewrite(
+        self,
+        lesson: LessonTaxonomy,
+        coverage: CoverageReport,
+        attempted_queries: Collection[str] | None = None,
+    ) -> str:
+        """Generate a follow-up query targeting missing evidence components."""
         ...

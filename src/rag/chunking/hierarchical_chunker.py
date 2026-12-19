@@ -8,6 +8,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.rag.chunking.example_grouper import (
+    StructureAwareBlockGrouper,
+    classify_section_heading,
+    is_inline_prompt_heading,
+)
 from src.rag.config import RAGConfig
 from src.rag.exceptions import ChunkingError
 from src.rag.interfaces import DocumentChunker
@@ -46,10 +51,24 @@ class HierarchicalCurriculumChunker(DocumentChunker):
         taxonomy_provider: TaxonomyProvider | None = None,
         max_chunk_size: int | None = None,
         chunk_overlap: int | None = None,
+        group_examples_atomically: bool | None = None,
+        max_grouped_chunk_size: int | None = None,
     ) -> None:
         self.config = config or RAGConfig()
         self.max_chunk_size = max_chunk_size or self.config.default_chunk_size
         self.chunk_overlap = chunk_overlap or self.config.default_chunk_overlap
+        self.group_examples_atomically = (
+            self.config.group_examples_atomically
+            if group_examples_atomically is None
+            else group_examples_atomically
+        )
+        self.max_grouped_chunk_size = (
+            max_grouped_chunk_size or self.config.max_grouped_chunk_size
+        )
+        self._block_grouper = StructureAwareBlockGrouper(
+            max_chunk_size=self.max_chunk_size,
+            max_grouped_chunk_size=self.max_grouped_chunk_size,
+        )
         self._taxonomy_provider = taxonomy_provider
 
         # Lazy initialize taxonomy repository if not injected
@@ -120,6 +139,19 @@ class HierarchicalCurriculumChunker(DocumentChunker):
         blocks = self._parse_blocks(text)
         if not blocks:
             return []
+
+        if self.group_examples_atomically:
+            return self._chunk_blocks_grouped(
+                blocks=blocks,
+                page=page,
+                bai_so=bai_so,
+                ten_bai=ten_bai,
+                initial_muc=(
+                    (inherited_muc if inherited_bai_so == bai_so else "") or "Nội dung chung"
+                ),
+                yccd_ids=yccd_ids,
+                chunk_counter_start=chunk_counter_start,
+            )
 
         chunks: list[DocumentChunk] = []
         current_muc = (inherited_muc if inherited_bai_so == bai_so else "") or "Nội dung chung"
@@ -230,6 +262,67 @@ class HierarchicalCurriculumChunker(DocumentChunker):
             )
             chunks.append(chunk)
 
+        return chunks
+
+    def _chunk_blocks_grouped(
+        self,
+        *,
+        blocks: list[_MarkdownBlock],
+        page: ParsedPage,
+        bai_so: int,
+        ten_bai: str,
+        initial_muc: str,
+        yccd_ids: list[str],
+        chunk_counter_start: int,
+    ) -> list[DocumentChunk]:
+        """Chunk blocks using StructureAwareBlockGrouper within each heading section."""
+        chunks: list[DocumentChunk] = []
+        current_muc = initial_muc
+        section_type: ContentType | None = None
+        section_blocks: list[_MarkdownBlock] = []
+        counter = chunk_counter_start
+
+        def flush_section() -> None:
+            nonlocal counter, section_blocks
+            if not section_blocks:
+                return
+            units = self._block_grouper.group_section_blocks(
+                section_blocks,
+                section_content_type=section_type,
+                classify_fn=self._classify_content_type,
+            )
+            for unit in units:
+                chunks.append(
+                    self._build_chunk(
+                        content=unit.content,
+                        page=page,
+                        bai_so=bai_so,
+                        ten_bai=ten_bai,
+                        muc=current_muc,
+                        loai_noi_dung=unit.loai_noi_dung,
+                        yccd_ids=yccd_ids,
+                        index=counter,
+                    )
+                )
+                counter += 1
+            section_blocks = []
+
+        for block in blocks:
+            if block.block_type == "heading":
+                if is_inline_prompt_heading(block.heading_text):
+                    section_blocks.append(
+                        _MarkdownBlock(block_type="text", content=block.heading_text)
+                    )
+                    continue
+                flush_section()
+                current_muc = block.heading_text
+                section_type = classify_section_heading(
+                    block.heading_text, self._classify_content_type
+                )
+                continue
+            section_blocks.append(block)
+
+        flush_section()
         return chunks
 
     def _resolve_lesson(

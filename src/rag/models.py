@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from src.rag.exceptions import SyllabusScopeViolationError
 
@@ -16,7 +22,9 @@ ContentType = Literal["ly_thuyet", "vi_du", "bai_tap", "yccd"]
 class SourceCitation(BaseModel):
     """Citation referencing a specific section and page of curriculum material.
 
-    Matches the SourceCitation contract specified in thietke.md Section 4.1.
+    Matches the SourceCitation contract specified in thietke.md Section 4.1,
+    with optional additive figure fields (omitted when None on serialization
+    to remain 100% backward-compatible with text-only consumers).
     """
 
     doc_name: str = Field(..., min_length=1)
@@ -24,6 +32,19 @@ class SourceCitation(BaseModel):
     section_title: str = Field(..., min_length=1)
     page_number: int = Field(..., ge=1)
     quoted_text: str = Field(..., min_length=1)
+    image_path: str | None = None
+    figure_caption: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_backward_compatible(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("image_path") is None:
+            data.pop("image_path", None)
+        if data.get("figure_caption") is None:
+            data.pop("figure_caption", None)
+        return data
 
 
 class ChunkMetadata(BaseModel):
@@ -95,6 +116,10 @@ class DocumentChunk(BaseModel):
             section_title=self.metadata.muc,
             page_number=self.metadata.page_number,
             quoted_text=quote,
+            image_path=self.metadata.image_path if self.metadata.modality == "figure" else None,
+            figure_caption=(
+                self.metadata.figure_caption if self.metadata.modality == "figure" else None
+            ),
         )
 
     def validate_scope(self, target_bai: int) -> None:

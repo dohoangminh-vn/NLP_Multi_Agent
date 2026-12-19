@@ -52,6 +52,14 @@ class RAGConfig(BaseSettings):
     # Chunking parameters
     default_chunk_size: int = 500
     default_chunk_overlap: int = 50
+    group_examples_atomically: bool = False
+    max_grouped_chunk_size: int = Field(default=1600, ge=300)
+    grouped_chunks_file: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[2]
+        / "data"
+        / "processed"
+        / "chunks_grouped.jsonl"
+    )
     parser_batch_pages: int = Field(default=6, ge=1)
     sgk_printed_page_offset: int = Field(default=1, ge=0)
     textbook_layout_file: Path = Field(
@@ -73,6 +81,8 @@ class RAGConfig(BaseSettings):
     )
     figure_render_dpi: int = Field(default=300, ge=72, le=600)
     include_figures_in_index: bool = False
+    require_visual_evidence: bool = False
+    require_exercise_evidence: bool = False
 
     # Index parameters
     bm25_index_dir: Path = Field(
@@ -94,3 +104,14 @@ class RAGConfig(BaseSettings):
     # Domain bounds (Topic F: Lessons 16-29)
     min_lesson: int = 16
     max_lesson: int = 29
+
+    @classmethod
+    def for_production_runtime(cls, **overrides: object) -> RAGConfig:
+        """Return runtime configuration using grouped examples and reviewed figure chunks."""
+        defaults: dict[str, object] = {
+            "group_examples_atomically": True,
+            "include_figures_in_index": True,
+            "require_visual_evidence": True,
+        }
+        defaults.update(overrides)
+        return cls(**defaults)
