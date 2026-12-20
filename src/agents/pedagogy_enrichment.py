@@ -175,3 +175,10 @@ class JsonPedagogicalEnrichmentRepository:
         """Return all reviewed enrichment records sorted by lesson number."""
         loaded = self._ensure_loaded()
         return tuple(loaded[k] for k in sorted(loaded))
+
+
+class NullPedagogicalEnrichmentProvider:
+    """Null Object provider disabling 5-component enrichment (used by V0/V1)."""
+
+    def get_enrichment(self, bai_so: int) -> LessonEnrichment | None:
+        return None

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from src.agents.pedagogy_enrichment import LessonEnrichment
-from src.schemas import Activity5512, WorksheetItem
+from src.schemas import Activity5512, LessonPlan5512, SourceCitation, WorksheetItem
 
 
 class ActivityEnrichmentBuilder:
@@ -220,3 +220,176 @@ class ActivityEnrichmentBuilder:
             f"- Nhóm Nâng cao (hoàn thành sớm): {diff.advanced_fast_finisher_prompt}"
         ).strip()
         return activity.model_copy(update=updates)
+
+    def merge_missing_components(
+        self,
+        plan: LessonPlan5512,
+        enrichment: LessonEnrichment | None,
+        retrieved_chunks: Sequence[SourceCitation] = (),
+        *,
+        emphasis: str = "",
+    ) -> LessonPlan5512:
+        """Preserve LLM prose while attaching missing figure citations and 5 components (V2)."""
+        if enrichment is None:
+            return plan
+
+        updated_activities: list[Activity5512] = []
+        for act in plan.activities:
+            name = act.activity_name.strip().lower()
+            if name.startswith("hình thành kiến thức"):
+                updated_activities.append(
+                    self._merge_knowledge_activity(
+                        act,
+                        enrichment,
+                        retrieved_chunks=retrieved_chunks,
+                        emphasis=emphasis,
+                    )
+                )
+            elif name.startswith("luyện tập"):
+                updated_activities.append(self._merge_practice_activity(act, enrichment))
+            else:
+                updated_activities.append(act)
+        return plan.model_copy(update={"activities": updated_activities})
+
+    def _merge_knowledge_activity(
+        self,
+        activity: Activity5512,
+        enrichment: LessonEnrichment,
+        *,
+        retrieved_chunks: Sequence[SourceCitation],
+        emphasis: str,
+    ) -> Activity5512:
+        mis = enrichment.misconception
+        diff = enrichment.differentiation
+
+        # 1. Preserve figure citations from retrieved_chunks matching enrichment.bai_so
+        citations = list(activity.citations)
+        existing_img_paths = {c.image_path for c in citations if c.image_path}
+        for chunk in retrieved_chunks:
+            if (
+                chunk.bai_so == enrichment.bai_so
+                and chunk.image_path
+                and chunk.image_path not in existing_img_paths
+            ):
+                citations.append(chunk)
+                existing_img_paths.add(chunk.image_path)
+
+        content = activity.content.strip()
+        expected_product = activity.expected_product.strip()
+        step1 = activity.step1_transfer.strip()
+        step2 = activity.step2_execute.strip()
+        step4 = activity.step4_conclude.strip()
+
+        # 2. Ensure sub-tasks & inline :::figure blocks
+        if "nhiệm vụ 2.1" not in content.lower():
+            sub_blocks: list[str] = []
+            for sub in enrichment.sub_tasks:
+                q_lines = "\n".join(f"- Câu hỏi: {q}" for q in sub.discussion_questions)
+                fig_lines = "\n".join(
+                    f":::figure {img_path} | {sub.task_code} – {sub.title}"
+                    for img_path in sub.all_image_paths
+                )
+                blk = f"{sub.task_code}. {sub.title} ({sub.sgk_section}):\n{q_lines}"
+                if fig_lines:
+                    blk = f"{blk}\n{fig_lines}"
+                sub_blocks.append(blk)
+            content = (content + "\n\n" + "\n\n".join(sub_blocks)).strip()
+
+            ans_blocks = [
+                f"Đáp án {sub.task_code}:\n"
+                + "\n".join(f"- {a}" for a in sub.expected_answers)
+                for sub in enrichment.sub_tasks
+            ]
+            expected_product = (expected_product + "\n\n" + "\n\n".join(ans_blocks)).strip()
+        else:
+            # Ensure inline figures are present even if LLM generated Nhiệm vụ 2.1
+            for sub in enrichment.sub_tasks:
+                for img_path in sub.all_image_paths:
+                    if img_path not in content:
+                        content = (
+                            content
+                            + f"\n:::figure {img_path} | {sub.task_code} – {sub.title}"
+                        ).strip()
+
+        if "nhiệm vụ 2.1" not in step1.lower():
+            step1_tasks = ["GV giao nhiệm vụ theo mục SGK" + (f" ({emphasis}):" if emphasis else ":")]
+            for sub in enrichment.sub_tasks:
+                qs = "; ".join(sub.discussion_questions)
+                step1_tasks.append(f"- {sub.task_code} ({sub.title}): {qs}")
+                for img_path in sub.all_image_paths:
+                    step1_tasks.append(f":::figure {img_path} | {sub.task_code} – {sub.title}")
+            step1 = (step1 + "\n" + "\n".join(step1_tasks)).strip()
+
+        # 3. Ensure misconception & counter-example + 3-step trace table
+        if "phản ví dụ" not in content.lower():
+            content = (
+                content
+                + f"\n\nTình huống ngộ nhận & Phản ví dụ – {mis.title}:\n"
+                + f"{mis.misconception_summary}\n"
+                + f"```python\n{mis.buggy_code}\n```\n"
+                + f"Bảng chạy tay 3 bước phát hiện lỗi:\n{mis.trace_table_markdown}"
+            ).strip()
+            expected_product = (
+                expected_product + f"\n\nKhắc phục phản ví dụ: {mis.fix_explanation}"
+            ).strip()
+
+        if enrichment.visual_table_markdown and "|" not in expected_product:
+            expected_product = (
+                expected_product + "\n\n" + enrichment.visual_table_markdown.strip()
+            ).strip()
+
+        # 4. Ensure classroom differentiation cues in Step 2
+        if "nhóm cơ bản" not in step2.lower() or "nhóm nâng cao" not in step2.lower():
+            step2 = (
+                step2
+                + "\nĐiều chỉnh phân hóa tại lớp của GV:\n"
+                + f"- Nhóm Cơ bản ({diff.basic_struggle}): {diff.basic_hint}\n"
+                + f"- Nhóm Nâng cao (hoàn thành sớm): {diff.advanced_fast_finisher_prompt}"
+            ).strip()
+
+        # 5. Ensure :::board summary box + 2 Exit Checks in Step 4
+        if ":::board" not in step4.lower():
+            step4 = (
+                ":::board\n"
+                "Kiến thức trọng tâm ghi bảng:\n"
+                f"{enrichment.board_summary}\n"
+                ":::\n"
+                + step4
+            ).strip()
+        if "exit check" not in step4.lower():
+            exit_lines = "\n".join(
+                f"Câu {idx}: {item.question}\n  → Đáp án dự kiến: {item.expected_answer}"
+                for idx, item in enumerate(enrichment.exit_checks, start=1)
+            )
+            step4 = (
+                step4
+                + "\nKiểm tra nhanh (Exit Check) trước khi phát 3 Phiếu học tập:\n"
+                + exit_lines
+            ).strip()
+
+        return activity.model_copy(
+            update={
+                "content": content,
+                "expected_product": expected_product,
+                "step1_transfer": step1,
+                "step2_execute": step2,
+                "step4_conclude": step4,
+                "citations": citations,
+            }
+        )
+
+    def _merge_practice_activity(
+        self,
+        activity: Activity5512,
+        enrichment: LessonEnrichment,
+    ) -> Activity5512:
+        diff = enrichment.differentiation
+        step2 = activity.step2_execute.strip()
+        if "nhóm cơ bản" not in step2.lower() or "nhóm nâng cao" not in step2.lower():
+            step2 = (
+                step2
+                + "\nKịch bản hỗ trợ phân hóa tại lớp:\n"
+                + f"- Nhóm Cơ bản ({diff.basic_struggle}): {diff.basic_hint}\n"
+                + f"- Nhóm Nâng cao (hoàn thành sớm): {diff.advanced_fast_finisher_prompt}"
+            ).strip()
+        return activity.model_copy(update={"step2_execute": step2})

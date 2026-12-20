@@ -231,7 +231,14 @@ class DetailDesigner:
         plan = self._ask(user)
         if plan is None:
             return previous  # giữ bản hợp lệ gần nhất
-        return enforce_outline(plan, outline)
+        plan = enforce_outline(plan, outline)
+        enrichment = self.enrichment_provider.get_enrichment(req.target_bai)
+        return self._enricher.merge_missing_components(
+            plan,
+            enrichment,
+            retrieved_chunks=chunks,
+            emphasis=profile.get("emphasis", ""),
+        )
 
     # ---------------- offline ----------------
 

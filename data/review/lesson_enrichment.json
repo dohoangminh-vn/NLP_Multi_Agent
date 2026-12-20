@@ -204,36 +204,36 @@
         },
         {
           "task_code": "Nhiệm vụ 2.2",
-          "title": "Rẽ nhánh nhiều trường hợp với if-elif-else",
-          "sgk_section": "2. Câu lệnh if lồng nhau và if-elif-else",
+          "title": "Rẽ nhánh dạng đủ if-else và rẽ nhánh lồng nhau",
+          "sgk_section": "2. Câu lệnh rẽ nhánh dạng đủ và lồng nhau",
           "discussion_questions": [
-            "Trong cấu trúc `if ... elif ... else`, khi điều kiện `if` đầu tiên đã đúng thì các nhánh `elif` phía sau có được kiểm tra nữa không?",
+            "Trong cấu trúc `if ... else:` lồng nhau, khi điều kiện `if` bên ngoài đã đúng thì nhánh `else:` phía sau có được kiểm tra nữa không?",
             "Quan sát Hình 19.3, khi `<Điều kiện>` nhận giá trị Đúng và Sai thì luồng thực thi lần lượt chạy khối lệnh nào?"
           ],
           "expected_answers": [
-            "Không, Python thực hiện xong nhánh đúng đầu tiên rồi thoát khỏi cả khối `if-elif-else`.",
+            "Không, Python thực hiện xong nhánh `if` đúng rồi thoát khỏi cả khối `if-else`.",
             "Nhánh Đúng thực hiện Khối lệnh 1, nhánh Sai thực hiện Khối lệnh 2 rồi hợp nhất luồng thực thi."
           ],
           "image_path": "data/processed/figures/sgk_b19_p0103_fig19_3.png"
         }
       ],
       "misconception": {
-        "title": "Dùng nhiều câu lệnh if độc lập hoặc đặt điều kiện hẹp sau điều kiện rộng",
-        "misconception_summary": "HS viết `if diem >= 5:` trước `elif diem >= 8:` nên mọi học sinh điểm 9.0 đều bị xếp loại Khá thay vì Giỏi.",
-        "buggy_code": "diem = 9.0\nif diem >= 5.0:\n    xeploai = \"Kha\"\nelif diem >= 8.0:\n    xeploai = \"Gioi\"\nelse:\n    xeploai = \"Chua dat\"\nprint(xeploai)",
-        "fix_explanation": "Đặt điều kiện chặt nhất lên trước (`if diem >= 8.0:` rồi mới `elif diem >= 5.0:`).",
-        "trace_table_markdown": "| Bước | Giá trị `diem` | Điều kiện kiểm tra | Kết quả nhánh | `xeploai` |\n| --- | --- | --- | --- | --- |\n| 1 | `9.0` | `diem >= 5.0` | `True` (vào nhánh 1) | `\"Kha\"` |\n| 2 | `9.0` | `elif diem >= 8.0` | Bị bỏ qua hoàn toàn | `\"Kha\"` |\n| 3 | `9.0` | `print(xeploai)` | In ra `Kha` (sai!) | `\"Kha\"` |"
+        "title": "Đặt điều kiện rộng trước điều kiện hẹp trong if-else lồng nhau",
+        "misconception_summary": "HS viết `if diem >= 5.0:` ở nhánh ngoài trước khi kiểm tra `diem >= 8.0` trong nhánh `else:`, nên học sinh điểm 9.0 bị xếp loại Khá thay vì Giỏi.",
+        "buggy_code": "diem = 9.0\nif diem >= 5.0:\n    xeploai = \"Kha\"\nelse:\n    if diem >= 8.0:\n        xeploai = \"Gioi\"\n    else:\n        xeploai = \"Chua dat\"\nprint(xeploai)",
+        "fix_explanation": "Đặt điều kiện chặt nhất lên trước (`if diem >= 8.0:` rồi mới lồng `if diem >= 5.0:` trong nhánh `else:`).",
+        "trace_table_markdown": "| Bước | Giá trị `diem` | Điều kiện kiểm tra | Kết quả nhánh | `xeploai` |\n| --- | --- | --- | --- | --- |\n| 1 | `9.0` | `diem >= 5.0` | `True` (vào nhánh 1) | `\"Kha\"` |\n| 2 | `9.0` | Nhánh `else:` (`diem >= 8.0`) | Bị bỏ qua hoàn toàn | `\"Kha\"` |\n| 3 | `9.0` | `print(xeploai)` | In ra `Kha` (sai!) | `\"Kha\"` |"
       },
       "differentiation": {
         "basic_struggle": "HS nhóm Cơ bản hay quên dấu `:` cuối dòng `if`/`else` hoặc quên thụt lề 4 dấu cách.",
         "basic_hint": "Nhắc HS nhìn sơ đồ Hình 19.1: sau `if <điều kiện>:` nhấn Enter, IDLE tự thụt lề; kiểm tra mũi tên Đúng/Sai.",
-        "advanced_fast_finisher_prompt": "Viết lại phân loại học lực bằng `if-elif-else` cho trường hợp biên `diem == 8.0` và `diem == 5.0` rồi kiểm tra bằng tay."
+        "advanced_fast_finisher_prompt": "Viết lại phân loại học lực bằng `if-else` lồng nhau cho trường hợp biên `diem == 8.0` và `diem == 5.0` rồi kiểm tra bằng tay."
       },
-      "board_summary": "Câu lệnh `if <điều kiện>: <khối lệnh>` chỉ chạy khối lệnh khi biểu thức lôgic đúng (`True`). Với nhiều nhánh loại trừ nhau, dùng `if ... elif ... else` theo thứ tự từ điều kiện hẹp đến rộng.",
+      "board_summary": "Câu lệnh `if <điều kiện>: <khối lệnh>` chỉ chạy khối lệnh khi biểu thức lôgic đúng (`True`). Với nhiều trường hợp loại trừ nhau, dùng `if ... else:` lồng nhau theo thứ tự từ điều kiện hẹp đến rộng.",
       "exit_checks": [
         {
-          "question": "Với `n = 10`, đoạn `if n > 5: print('A')` và `elif n > 8: print('B')` in ra gì?",
-          "expected_answer": "Chỉ in ra `A` vì nhánh `if` đầu đã đúng nên `elif` bị bỏ qua."
+          "question": "Với `n = 10`, đoạn `if n > 5: print('A')` và `else: if n > 8: print('B')` (lồng trong `else`) in ra gì?",
+          "expected_answer": "Chỉ in ra `A` vì nhánh `if` đầu đã đúng nên nhánh `else:` bị bỏ qua."
         },
         {
           "question": "Biểu thức `5 <= x <= 10` khi `x = 12` trả về giá trị gì?",
