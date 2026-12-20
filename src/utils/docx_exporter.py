@@ -21,7 +21,6 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
-from typing import Optional, Union
 
 from docx import Document
 from docx.enum.section import WD_ORIENT
@@ -32,6 +31,12 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 from src.schemas import Activity5512, LessonPlan5512, LessonRequest, WorksheetItem
+from src.utils.docx_rich_blocks import (
+    BoardSummaryBoxRenderer,
+    FigureBlockRenderer,
+    MarkdownTableBlockRenderer,
+    RichBlockParser,
+)
 
 __all__ = ["export_lesson_docx", "save_lesson_docx"]
 
@@ -220,18 +225,56 @@ def _add_code_block(container, code: str | list[str]) -> None:
             _add_run(par, line, font=CODE_FONT, size=CODE_SIZE, code=True)
 
 
-def _add_rich_text(container, text: str, *, italic=None, size=BODY_SIZE, placeholder=True) -> None:
-    """In văn bản nhiều dòng + khối code ```…```."""
-    segments = _split_segments(text)
-    if not segments:
+def _add_rich_text(
+    container,
+    text: str,
+    *,
+    italic=None,
+    size=BODY_SIZE,
+    placeholder=True,
+    max_table_width=None,
+    max_figure_width_cm: float = 11.0,
+) -> None:
+    """In văn bản nhiều dòng, khối code ```…```, bảng Markdown con, ảnh và hộp ghi bảng."""
+    if max_table_width is None:
+        max_table_width = Cm(15.5)
+    blocks = RichBlockParser().parse(text)
+    if not blocks:
         if placeholder:
             _add_run(_new_par(container), PLACEHOLDER, size=size, italic=italic)
         return
-    for kind, lines in segments:
-        if kind == "code":
-            _add_code_block(container, lines)
+    table_renderer = MarkdownTableBlockRenderer(
+        add_run_fn=_add_run,
+        new_par_fn=_new_par,
+        shade_fn=_shade,
+        set_cell_width_fn=_set_cell_width,
+        header_fill=HEADER_FILL,
+    )
+    board_renderer = BoardSummaryBoxRenderer(
+        add_run_fn=_add_run,
+        new_par_fn=_new_par,
+        shade_fn=_shade,
+        ppr_after_shd=_PPR_AFTER_SHD,
+    )
+    figure_renderer = FigureBlockRenderer(add_run_fn=_add_run, new_par_fn=_new_par)
+    for block in blocks:
+        if block.kind == "code":
+            _add_code_block(container, list(block.lines))
             continue
-        for line in lines:
+        if block.kind == "markdown_table":
+            table_renderer.render(container, block.lines, max_width=max_table_width)
+            continue
+        if block.kind == "board_box":
+            board_renderer.render(container, block.lines)
+            continue
+        if block.kind == "figure":
+            img_path = block.lines[0]
+            caption = block.lines[1] if len(block.lines) > 1 and block.lines[1] else None
+            figure_renderer.render(
+                container, img_path, caption=caption, max_width_cm=max_figure_width_cm
+            )
+            continue
+        for line in block.lines:
             if not line.strip():
                 continue
             _add_run(_new_par(container), line.rstrip(), size=size, italic=italic)
@@ -239,7 +282,7 @@ def _add_rich_text(container, text: str, *, italic=None, size=BODY_SIZE, placeho
 
 def _has_block_content(text: str) -> bool:
     t = (text or "").strip()
-    return "\n" in t or "```" in t
+    return "\n" in t or "```" in t or ":::board" in t or ":::figure" in t
 
 
 def _labeled(container, label: str, text: str, *, label_italic=False) -> None:
@@ -253,7 +296,9 @@ def _labeled(container, label: str, text: str, *, label_italic=False) -> None:
     _add_rich_text(container, body)
 
 
-def _heading(doc, text: str, *, center=False, size=BODY_SIZE, space_before=Pt(6), page_break=False):
+def _heading(doc, text: str, *, center=False, size=BODY_SIZE, space_before=None, page_break=False):
+    if space_before is None:
+        space_before = Pt(6)
     par = doc.add_paragraph()
     if page_break:
         par.paragraph_format.page_break_before = True
@@ -309,10 +354,10 @@ def _make_table(doc, n_rows: int, widths: list) -> object:
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     for row in table.rows:
-        for cell, w in zip(row.cells, widths):
+        for cell, w in zip(row.cells, widths, strict=False):
             _set_cell_width(cell, w)
     grid = table._tbl.tblGrid
-    for gc, w in zip(grid.findall(qn("w:gridCol")), widths):
+    for gc, w in zip(grid.findall(qn("w:gridCol")), widths, strict=False):
         gc.set(qn("w:w"), str(int(w.twips)))
     return table
 
@@ -448,6 +493,13 @@ def _write_activity(doc, idx: int, act: Activity5512) -> None:
     par.paragraph_format.keep_with_next = True
     _add_run(par, "d) Tổ chức thực hiện:", bold=True)
 
+    fig_cits = [c for c in act.citations if getattr(c, "image_path", None)]
+    figure_renderer = (
+        FigureBlockRenderer(add_run_fn=_add_run, new_par_fn=_new_par)
+        if fig_cits
+        else None
+    )
+
     table = _make_table(doc, 1 + len(STEP_LABELS), [Cm(10.0), Cm(6.0)])
     _mark_header_row(table.rows[0])
     _header_cell(table.cell(0, 0), "Hoạt động của GV – HS")
@@ -460,9 +512,36 @@ def _write_activity(doc, idx: int, act: Activity5512) -> None:
         if text and not _has_block_content(text):
             _add_run(par, " " + text)
         elif text:
-            _add_rich_text(cell, text)
+            _add_rich_text(
+                cell,
+                text,
+                max_table_width=Cm(9.2),
+                max_figure_width_cm=9.0,
+            )
+        if r == 1 and figure_renderer is not None:
+            inline_paths = {
+                b.lines[0]
+                for b in RichBlockParser().parse(text)
+                if b.kind == "figure" and b.lines
+            }
+            for c in fig_cits:
+                if c.image_path not in inline_paths:
+                    figure_renderer.render(
+                        cell,
+                        c.image_path,
+                        c.figure_caption or c.quoted_text,
+                        max_width_cm=9.0,
+                    )
     product_cell = table.cell(1, 1).merge(table.cell(len(STEP_LABELS), 1))
-    _add_rich_text(product_cell, act.expected_product)
+    _add_rich_text(product_cell, act.expected_product, max_table_width=Cm(5.4))
+    if figure_renderer is not None:
+        for c in fig_cits:
+            figure_renderer.render(
+                product_cell,
+                c.image_path,
+                c.figure_caption or c.quoted_text,
+                max_width_cm=5.4,
+            )
 
     for j, c in enumerate(act.citations):
         par = _new_par(doc, space_after=Pt(0))
@@ -506,7 +585,7 @@ def _write_worksheets(doc, plan: LessonPlan5512) -> None:
             _add_code_block(doc, ws.starter_code)
 
 
-def _find_verification(verification: Optional[list[dict]], idx: int, ws: WorksheetItem) -> Optional[dict]:
+def _find_verification(verification: list[dict] | None, idx: int, ws: WorksheetItem) -> dict | None:
     if not verification:
         return None
     tier = (ws.tier or "").strip().casefold()
@@ -553,7 +632,7 @@ def _write_test_table(doc, ws: WorksheetItem) -> None:
                  "Có" if tc.is_edge_case else "Không")
 
 
-def _write_answer_key(doc, plan: LessonPlan5512, verification: Optional[list[dict]]) -> None:
+def _write_answer_key(doc, plan: LessonPlan5512, verification: list[dict] | None) -> None:
     _heading(doc, "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM (dành cho GV)", center=True, page_break=True)
     if not plan.worksheets:
         par = _new_par(doc)
@@ -637,7 +716,7 @@ def export_lesson_docx(
 def save_lesson_docx(
     request: LessonRequest,
     plan: LessonPlan5512,
-    path: Union[str, Path],
+    path: str | Path,
     verification: list[dict] | None = None,
     school: str = "",
     teacher: str = "",

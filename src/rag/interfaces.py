@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 from src.rag.models import DocumentChunk, ParsedPage
 
 if TYPE_CHECKING:
+    from src.agents.pedagogy_enrichment import LessonEnrichment
     from src.agents.retriever import CoverageReport
     from src.rag.figures.models import BoundingBox, FigureCandidate
     from src.rag.taxonomy import LessonTaxonomy
@@ -209,4 +210,13 @@ class QueryRewriteStrategy(Protocol):
         attempted_queries: Collection[str] | None = None,
     ) -> str:
         """Generate a follow-up query targeting missing evidence components."""
+        ...
+
+
+@runtime_checkable
+class PedagogicalEnrichmentProvider(Protocol):
+    """Read-only provider for verified per-lesson pedagogical enrichment data."""
+
+    def get_enrichment(self, bai_so: int) -> LessonEnrichment | None:
+        """Return verified 5-component pedagogical enrichment for bai_so, or None."""
         ...

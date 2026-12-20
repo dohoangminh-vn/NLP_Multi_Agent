@@ -9,8 +9,11 @@ YÊU CẦU CẦN ĐẠT:
 
 {scope}
 
-TÀI LIỆU NGUỒN (chỉ dùng kiến thức trong đây; trích dẫn đúng trang):
+TÀI LIỆU NGUỒN (chỉ dùng kiến thức trong đây; trích dẫn đúng trang và giữ nguyên image_path/figure_caption nếu có):
 {context}
+
+GỢI Ý SƯ PHẠM ĐÃ KIỂM CHỨNG (5 thành phần Rubric Mức 5 cho Hoạt động 2 & 3):
+{enrichment}
 
 PHIẾU THAM KHẢO VỀ VĂN PHONG VÀ ĐỘ KHÓ (không chép nguyên):
 {fewshot}

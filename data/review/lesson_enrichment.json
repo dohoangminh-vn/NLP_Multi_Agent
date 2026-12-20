@@ -1,0 +1,819 @@
+{
+  "version": "1.0",
+  "lessons": [
+    {
+      "bai_so": 16,
+      "ten_bai": "Ngôn ngữ lập trình bậc cao và Python",
+      "visual_table_markdown": "| Chế độ làm việc | Đặc điểm chính | Khi nào nên dùng |\n| --- | --- | --- |\n| Chế độ gõ lệnh trực tiếp (Interactive) | Thực hiện từng lệnh ngay sau khi nhấn Enter | Thử nhanh phép tính, kiểm tra 1 lệnh đơn lẻ |\n| Chế độ soạn thảo (Script) | Lưu nhiều lệnh thành tệp `.py` rồi chạy toàn bộ | Viết chương trình nhiều dòng, lưu dùng lại |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Tìm hiểu ngôn ngữ lập trình bậc cao và môi trường Python IDLE",
+          "sgk_section": "1. Ngôn ngữ lập trình bậc cao và Python",
+          "discussion_questions": [
+            "Vì sao người lập trình thường dùng ngôn ngữ bậc cao như Python thay vì viết trực tiếp bằng mã máy?",
+            "Quan sát Hình 16.1 và Hình 16.2, dấu nhắc `>>>` xuất hiện ở chế độ nào của Python?"
+          ],
+          "expected_answers": [
+            "Ngôn ngữ bậc cao gần với ngôn ngữ tự nhiên, dễ đọc, dễ viết và ít phụ thuộc phần cứng.",
+            "Dấu nhắc `>>>` xuất hiện ở chế độ gõ lệnh trực tiếp (Interactive/Shell)."
+          ],
+          "image_paths": [
+            "data/processed/figures/sgk_b16_p0086_fig16_1.png",
+            "data/processed/figures/sgk_b16_p0087_fig16_2.png"
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo",
+          "sgk_section": "2. Hai chế độ làm việc của Python",
+          "discussion_questions": [
+            "Khi đóng cửa sổ Shell ở chế độ gõ lệnh trực tiếp, các lệnh vừa gõ có tự động lưu thành chương trình không?",
+            "Để lưu chương trình dài nhiều dòng và chạy lại nhiều lần ta chọn chế độ nào?"
+          ],
+          "expected_answers": [
+            "Không, chế độ trực tiếp chỉ thực thi từng lệnh và không lưu thành tệp chương trình.",
+            "Chọn chế độ soạn thảo (File → New File), lưu tệp `.py` rồi nhấn F5 (Run Module)."
+          ],
+          "image_paths": [
+            "data/processed/figures/sgk_b16_p0088_fig16_3.png",
+            "data/processed/figures/sgk_b16_p0090_fig16_4.png"
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Nhầm lẫn giữa biểu thức số học và xâu kí tự trong lệnh print()",
+        "misconception_summary": "HS mới học Python thường đặt dấu nháy kép quanh phép tính `5 + 3` vì nghĩ mọi thứ trong `print(...)` đều cần nháy kép.",
+        "buggy_code": "print(\"5 + 3\")\nprint(\"Ket qua =\", \"5 + 3\")",
+        "fix_explanation": "Bỏ dấu nháy kép quanh `5 + 3` khi muốn Python tính giá trị biểu thức: `print(5 + 3)`.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Kết quả in ra | Nhận xét |\n| --- | --- | --- | --- |\n| 1 | `print(\"5 + 3\")` | `5 + 3` | Python in nguyên văn chuỗi trong ngoặc kép |\n| 2 | `print(\"Ket qua =\", \"5 + 3\")` | `Ket qua = 5 + 3` | Không thực hiện phép cộng |\n| 3 | `print(\"Ket qua =\", 5 + 3)` | `Ket qua = 8` | Python tính `5 + 3 = 8` rồi mới in |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ nhầm cửa sổ Shell (`>>>`) với cửa sổ soạn thảo tệp `.py`.",
+        "basic_hint": "Chỉ rõ trên Hình 16.2 (cửa sổ Shell có dấu nhắc `>>>` chạy ngay) và Hình 16.3 (cửa sổ soạn thảo tệp Bai1.py không có `>>>`).",
+        "advanced_fast_finisher_prompt": "Thử viết chương trình 3 dòng trong cửa sổ soạn thảo tính `(12 + 8) * 3` và quan sát sự khác nhau khi có/không có dấu nháy kép."
+      },
+      "board_summary": "Python là ngôn ngữ lập trình bậc cao có 2 chế độ: gõ lệnh trực tiếp (dấu nhắc `>>>`) và soạn thảo chương trình (lưu tệp `.py`, chạy bằng F5). Lệnh `print(...)` in chuỗi nguyên văn nếu đặt trong dấu nháy, hoặc tính giá trị nếu là biểu thức.",
+      "exit_checks": [
+        {
+          "question": "Dấu nhắc `>>>` trong Python IDLE cho biết ta đang ở chế độ nào?",
+          "expected_answer": "Chế độ gõ lệnh trực tiếp (Interactive Mode)."
+        },
+        {
+          "question": "Lệnh `print(\"2 + 3\")` và `print(2 + 3)` cho kết quả khác nhau như thế nào?",
+          "expected_answer": "`print(\"2 + 3\")` in ra `2 + 3`, còn `print(2 + 3)` in ra `5`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 17,
+      "ten_bai": "Biến và lệnh gán",
+      "visual_table_markdown": "| Kiểu dữ liệu | Phép toán ví dụ | Kết quả trong Python |\n| --- | --- | --- |\n| `int` (số nguyên) | `7 // 2`, `7 % 2` | `3`, `1` |\n| `float` (số thực) | `7 / 2` | `3.5` |\n| `str` (xâu kí tự) | `\"Tin \" + \"10\"` | `\"Tin 10\"` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Khái niệm biến và quy tắc thực hiện lệnh gán",
+          "sgk_section": "1. Biến và lệnh gán",
+          "discussion_questions": [
+            "Trong lệnh `x = x + 1`, dấu `=` có nghĩa là đẳng thức toán học hay lệnh gán giá trị mới?",
+            "Nếu thực hiện `a = 5` rồi `a = 9`, giá trị của `a` sau cùng là bao nhiêu?"
+          ],
+          "expected_answers": [
+            "Là lệnh gán: tính giá trị biểu thức vế phải `x + 1` rồi lưu đè vào biến `x` ở vế trái.",
+            "Giá trị cuối cùng của `a` là `9` (giá trị cũ `5` bị ghi đè)."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Quy tắc đặt tên biến hợp lệ và từ khóa Python",
+          "sgk_section": "2. Tên biến và từ khóa",
+          "discussion_questions": [
+            "Vì sao tên biến `1lop` và `for` đều không hợp lệ trong Python?",
+            "Tên `_diem_tb` có hợp lệ không? Giải thích."
+          ],
+          "expected_answers": [
+            "`1lop` bắt đầu bằng chữ số; `for` trùng với từ khóa của Python.",
+            "Hợp lệ, vì chỉ gồm chữ cái, chữ số, dấu gạch dưới `_` và không bắt đầu bằng chữ số."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Hoán đổi giá trị hai biến không dùng biến trung gian bị mất dữ liệu",
+        "misconception_summary": "HS thường viết `a = b` rồi `b = a` vì tưởng hai biến tự đổi chỗ cho nhau, dẫn tới mất giá trị ban đầu của `a`.",
+        "buggy_code": "a = 5\nb = 10\na = b\nb = a\nprint(a, b)",
+        "fix_explanation": "Dùng biến tạm `tam = a; a = b; b = tam` hoặc gán đồng thời `a, b = b, a`.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Biến `a` | Biến `b` |\n| --- | --- | --- | --- |\n| 1 | `a = 5; b = 10` | `5` | `10` |\n| 2 | `a = b` | `10` (mất 5) | `10` |\n| 3 | `b = a` | `10` | `10` (sai, không phải 5) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay nhầm phép chia `/` (ra số thực) với `//` (chia lấy phần nguyên) và `%` (chia lấy phần dư).",
+        "basic_hint": "Cho HS tính nhẩm `17 // 5 = 3` (thương nguyên) và `17 % 5 = 2` (số dư) rồi kiểm chứng trên Shell.",
+        "advanced_fast_finisher_prompt": "Thử hoán đổi 3 biến `a, b, c = b, c, a` và kiểm tra kết quả khi chạy tay 3 bước."
+      },
+      "board_summary": "Biến dùng để lưu dữ liệu và có thể thay đổi giá trị qua lệnh gán `<tên biến> = <biểu thức>`. Tên biến chỉ gồm chữ cái, số, `_`, không bắt đầu bằng số và không trùng từ khóa Python.",
+      "exit_checks": [
+        {
+          "question": "Sau hai lệnh `x = 4` và `x = x * 2 + 1`, giá trị của `x` là bao nhiêu?",
+          "expected_answer": "`9`."
+        },
+        {
+          "question": "Trong các tên `diem_toan`, `2a`, `if`, `_tong`, tên nào hợp lệ?",
+          "expected_answer": "`diem_toan` và `_tong` hợp lệ; `2a` sai vì bắt đầu bằng số, `if` sai vì là từ khóa."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 18,
+      "ten_bai": "Các lệnh vào ra đơn giản",
+      "visual_table_markdown": "| Hàm chuyển kiểu | Đầu vào mẫu | Giá trị trả về |\n| --- | --- | --- |\n| `input()` | Người dùng gõ `15` | Xâu `\"15\"` (`str`) |\n| `int(\"15\")` | Xâu `\"15\"` | Số nguyên `15` (`int`) |\n| `float(\"3.5\")` | Xâu `\"3.5\"` | Số thực `3.5` (`float`) |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Tìm hiểu kiểu dữ liệu trả về của hàm input()",
+          "sgk_section": "1. Nhập dữ liệu từ bàn phím bằng input()",
+          "discussion_questions": [
+            "Khi người dùng gõ số `25` vào lệnh `n = input()`, kiểu dữ liệu của `n` là số nguyên hay xâu kí tự?",
+            "Nếu muốn dùng `n` để tính `n + 1`, cần làm thêm bước gì?"
+          ],
+          "expected_answers": [
+            "Là xâu kí tự (`str`), tức `\"25\"`.",
+            "Cần chuyển đổi sang số bằng `int(n)` hoặc viết `n = int(input())`."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Chuyển đổi kiểu dữ liệu với int(), float(), str() và xuất với print()",
+          "sgk_section": "2. Chuyển đổi kiểu dữ liệu và in kết quả",
+          "discussion_questions": [
+            "Khi nhập điểm trung bình có phần thập phân như `8.5`, nên dùng `int(input())` hay `float(input())`?",
+            "Hàm `print()` phân cách nhiều giá trị bằng dấu gì mặc định?"
+          ],
+          "expected_answers": [
+            "Dùng `float(input())` vì `int(\"8.5\")` sẽ báo lỗi ValueError.",
+            "Mặc định phân cách bằng một dấu cách (`sep=' '`)."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Cộng trực tiếp hai kết quả từ input() mà không ép kiểu số",
+        "misconception_summary": "HS viết `a = input(); b = input(); print(a + b)` vì nghĩ gõ số `2` và `3` thì máy tự hiểu là cộng số học ra `5`.",
+        "buggy_code": "a = \"2\"\nb = \"3\"\ntong = a + b\nprint(tong)",
+        "fix_explanation": "Ép kiểu bằng `int(input())` hoặc `float(input())` trước khi cộng: `int(a) + int(b)`.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Giá trị `a` | Giá trị `b` | `tong` |\n| --- | --- | --- | --- | --- |\n| 1 | `a = \"2\"` (nhập từ `input()`) | `\"2\"` (`str`) | - | - |\n| 2 | `b = \"3\"` (nhập từ `input()`) | `\"2\"` | `\"3\"` (`str`) | - |\n| 3 | `tong = a + b` | `\"2\"` | `\"3\"` | `\"23\"` (nối xâu, không phải `5`) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay quên cặp ngoặc đóng thứ hai khi viết lồng `int(input())`.",
+        "basic_hint": "Gợi ý tách 2 dòng cho dễ đọc: `s = input()` rồi `n = int(s)` trước khi gộp thành 1 dòng.",
+        "advanced_fast_finisher_prompt": "Thử giải thích điều gì xảy ra nếu dùng `int(\"7.5\")` và cách sửa an toàn khi nhập số đo chiều cao."
+      },
+      "board_summary": "Hàm `input()` luôn trả về xâu kí tự (`str`). Muốn tính toán số học phải chuyển kiểu bằng `int(...)` (số nguyên) hoặc `float(...)` (số thực). Hàm `print(...)` xuất dữ liệu ra màn hình.",
+      "exit_checks": [
+        {
+          "question": "Nếu nhập `4` và `6` cho hai lệnh `x = input()` và `y = input()`, `print(x + y)` in ra gì?",
+          "expected_answer": "In ra `46` (nối hai xâu `\"4\"` và `\"6\"`)."
+        },
+        {
+          "question": "Để nhập bán kính `r = 2.5` tính chu vi hình tròn, dùng `int(input())` hay `float(input())`?",
+          "expected_answer": "Dùng `float(input())`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 19,
+      "ten_bai": "Câu lệnh điều kiện If",
+      "visual_table_markdown": "| Toán tử | Ý nghĩa | Biểu thức mẫu | Kết quả (`a=5, b=3`) |\n| --- | --- | --- | --- |\n| `==`, `!=` | Bằng, khác | `a == b` | `False` |\n| `>`, `<`, `>=`, `<=` | So sánh thứ tự | `a >= 5` | `True` |\n| `and`, `or`, `not` | Kết hợp lôgic | `a > 0 and b > 0` | `True` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Tìm hiểu biểu thức lôgic và cấu trúc rẽ nhánh if / if-else",
+          "sgk_section": "1. Biểu thức lôgic và câu lệnh if",
+          "discussion_questions": [
+            "Biểu thức lôgic trong Python chỉ nhận những giá trị nào?",
+            "Quan sát Hình 19.1–19.2, khối lệnh bên trong `if` được nhận biết bằng quy tắc gì?"
+          ],
+          "expected_answers": [
+            "Chỉ nhận 1 trong 2 giá trị `True` hoặc `False` (kiểu `bool`).",
+            "Viết thụt lề vào 4 khoảng trắng thẳng hàng sau dấu hai chấm `:`."
+          ],
+          "image_paths": [
+            "data/processed/figures/sgk_b19_p0101_fig19_1.png",
+            "data/processed/figures/sgk_b19_p0102_fig19_2.png"
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Rẽ nhánh nhiều trường hợp với if-elif-else",
+          "sgk_section": "2. Câu lệnh if lồng nhau và if-elif-else",
+          "discussion_questions": [
+            "Trong cấu trúc `if ... elif ... else`, khi điều kiện `if` đầu tiên đã đúng thì các nhánh `elif` phía sau có được kiểm tra nữa không?",
+            "Quan sát Hình 19.3, khi `<Điều kiện>` nhận giá trị Đúng và Sai thì luồng thực thi lần lượt chạy khối lệnh nào?"
+          ],
+          "expected_answers": [
+            "Không, Python thực hiện xong nhánh đúng đầu tiên rồi thoát khỏi cả khối `if-elif-else`.",
+            "Nhánh Đúng thực hiện Khối lệnh 1, nhánh Sai thực hiện Khối lệnh 2 rồi hợp nhất luồng thực thi."
+          ],
+          "image_path": "data/processed/figures/sgk_b19_p0103_fig19_3.png"
+        }
+      ],
+      "misconception": {
+        "title": "Dùng nhiều câu lệnh if độc lập hoặc đặt điều kiện hẹp sau điều kiện rộng",
+        "misconception_summary": "HS viết `if diem >= 5:` trước `elif diem >= 8:` nên mọi học sinh điểm 9.0 đều bị xếp loại Khá thay vì Giỏi.",
+        "buggy_code": "diem = 9.0\nif diem >= 5.0:\n    xeploai = \"Kha\"\nelif diem >= 8.0:\n    xeploai = \"Gioi\"\nelse:\n    xeploai = \"Chua dat\"\nprint(xeploai)",
+        "fix_explanation": "Đặt điều kiện chặt nhất lên trước (`if diem >= 8.0:` rồi mới `elif diem >= 5.0:`).",
+        "trace_table_markdown": "| Bước | Giá trị `diem` | Điều kiện kiểm tra | Kết quả nhánh | `xeploai` |\n| --- | --- | --- | --- | --- |\n| 1 | `9.0` | `diem >= 5.0` | `True` (vào nhánh 1) | `\"Kha\"` |\n| 2 | `9.0` | `elif diem >= 8.0` | Bị bỏ qua hoàn toàn | `\"Kha\"` |\n| 3 | `9.0` | `print(xeploai)` | In ra `Kha` (sai!) | `\"Kha\"` |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay quên dấu `:` cuối dòng `if`/`else` hoặc quên thụt lề 4 dấu cách.",
+        "basic_hint": "Nhắc HS nhìn sơ đồ Hình 19.1: sau `if <điều kiện>:` nhấn Enter, IDLE tự thụt lề; kiểm tra mũi tên Đúng/Sai.",
+        "advanced_fast_finisher_prompt": "Viết lại phân loại học lực bằng `if-elif-else` cho trường hợp biên `diem == 8.0` và `diem == 5.0` rồi kiểm tra bằng tay."
+      },
+      "board_summary": "Câu lệnh `if <điều kiện>: <khối lệnh>` chỉ chạy khối lệnh khi biểu thức lôgic đúng (`True`). Với nhiều nhánh loại trừ nhau, dùng `if ... elif ... else` theo thứ tự từ điều kiện hẹp đến rộng.",
+      "exit_checks": [
+        {
+          "question": "Với `n = 10`, đoạn `if n > 5: print('A')` và `elif n > 8: print('B')` in ra gì?",
+          "expected_answer": "Chỉ in ra `A` vì nhánh `if` đầu đã đúng nên `elif` bị bỏ qua."
+        },
+        {
+          "question": "Biểu thức `5 <= x <= 10` khi `x = 12` trả về giá trị gì?",
+          "expected_answer": "`False`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 20,
+      "ten_bai": "Câu lệnh lặp For",
+      "visual_table_markdown": "| Biểu thức `range(...)` | Dãy số nguyên sinh ra | Số lần lặp |\n| --- | --- | --- |\n| `range(5)` | `0, 1, 2, 3, 4` | `5` lần |\n| `range(1, 5)` | `1, 2, 3, 4` | `4` lần |\n| `range(1, 6)` | `1, 2, 3, 4, 5` | `5` lần |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Tìm hiểu hàm range() và cấu trúc câu lệnh lặp for",
+          "sgk_section": "1. Câu lệnh lặp for và hàm range()",
+          "discussion_questions": [
+            "Hàm `range(n)` sinh ra dãy số bắt đầu từ giá trị nào và kết thúc ở giá trị nào?",
+            "Quan sát Hình 20.1, biến chạy `i` nhận từng giá trị trong `range(...)` theo thứ tự nào?"
+          ],
+          "expected_answers": [
+            "Bắt đầu từ `0` và kết thúc ở `n - 1` (không bao gồm `n`).",
+            "Nhận lần lượt từ đầu đến cuối dãy, mỗi giá trị ứng với 1 lần thực hiện khối lệnh lặp."
+          ],
+          "image_path": "data/processed/figures/sgk_b20_p0105_fig20_1.png"
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Vận dụng for với range(start, stop) tính tổng và đếm",
+          "sgk_section": "2. Một số ví dụ với câu lệnh lặp for",
+          "discussion_questions": [
+            "Để tính tổng các số nguyên từ `1` đến `n` (kể cả `n`), cần viết `range(1, n)` hay `range(1, n + 1)`?",
+            "Biến tích lũy tổng `s` cần được khởi tạo bằng `0` ở trong hay trước vòng lặp `for`?"
+          ],
+          "expected_answers": [
+            "Phải viết `range(1, n + 1)` vì `range` dừng trước cận trên `stop`.",
+            "Phải khởi tạo `s = 0` trước vòng lặp `for`; nếu đặt trong vòng lặp, `s` bị reset về `0` ở mỗi bước."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Lỗi lệch 1 đơn vị (off-by-one): dùng range(1, n) khi muốn lặp tới n",
+        "misconception_summary": "HS viết `for i in range(1, n):` khi đề yêu cầu tính tổng từ `1` đến `n`, khiến giá trị `n` bị bỏ sót.",
+        "buggy_code": "n = 4\ns = 0\nfor i in range(1, n):\n    s = s + i\nprint(s)",
+        "fix_explanation": "Sửa `range(1, n)` thành `range(1, n + 1)` để biến `i` nhận đủ giá trị `1, 2, 3, 4` (tổng = `10`).",
+        "trace_table_markdown": "| Bước lặp | Giá trị `i` | Phép tính `s = s + i` | Giá trị `s` sau bước |\n| --- | --- | --- | --- |\n| 1 | `1` | `0 + 1` | `1` |\n| 2 | `2` | `1 + 2` | `3` |\n| 3 | `3` | `3 + 3` | `6` (dừng, thiếu `i = 4`!) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản thường quên khởi tạo `s = 0` trước vòng `for` hoặc nhầm `range(n)` đếm từ `1`.",
+        "basic_hint": "Cho HS đối chiếu sơ đồ Hình 20.1 và viết ra giấy dãy số mà `range(1, 5)` sinh ra trước khi gõ máy.",
+        "advanced_fast_finisher_prompt": "Thử kết hợp `for` với `if` để chỉ cộng các số chia hết cho `3` trong đoạn `[1, n]`."
+      },
+      "board_summary": "Câu lệnh `for <biến> in range(start, stop): <khối lệnh>` lặp với số lần biết trước; `range(start, stop)` sinh các số nguyên từ `start` đến `stop - 1`.",
+      "exit_checks": [
+        {
+          "question": "Hàm `range(2, 6)` sinh ra những số nguyên nào?",
+          "expected_answer": "`2, 3, 4, 5`."
+        },
+        {
+          "question": "Nếu đặt `s = 0` vào bên trong thân vòng `for i in range(1, 5): s = 0; s = s + i`, cuối cùng `s` bằng mấy?",
+          "expected_answer": "`4` (vì `s` bị đặt lại `0` trước mỗi phép cộng)."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 21,
+      "ten_bai": "Câu lệnh lặp While",
+      "visual_table_markdown": "| Bước | Giá trị `k` | Kiểm tra `k <= 3` | Giá trị `s` sau bước |\n| --- | --- | --- | --- |\n| Khởi tạo | `1` | - | `0` |\n| Lần 1 | `1` | `True` | `1` (`k` tăng thành `2`) |\n| Lần 2 | `2` | `True` | `3` (`k` tăng thành `3`) |\n| Lần 3 | `3` | `True` | `6` (`k` tăng thành `4`) |\n| Kết thúc | `4` | `False` → Thoát | `6` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Đọc hiểu sơ đồ khối câu lệnh lặp while (Hình 21.1)",
+          "sgk_section": "1. Câu lệnh lặp while",
+          "discussion_questions": [
+            "Quan sát Hình 21.1, Python kiểm tra `<Điều kiện>` trước hay thực hiện `<Khối lệnh>` trước?",
+            "Trong bảng chạy tay A/B tr. 108, điều gì làm vòng lặp dừng lại ở bước cuối?"
+          ],
+          "expected_answers": [
+            "Kiểm tra `<Điều kiện>` trước; nếu Đúng (`True`) mới thực hiện `<Khối lệnh>` rồi quay lại kiểm tra tiếp.",
+            "Giá trị biến điều kiện vượt ngưỡng làm `<Điều kiện>` trở thành Sai (`False`) và thoát theo nhánh Sai."
+          ],
+          "image_path": "data/processed/figures/sgk_b21_p0108_fig21_1.png"
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Phân biệt khi nào dùng for và khi nào dùng while",
+          "sgk_section": "2. So sánh vòng lặp for và while",
+          "discussion_questions": [
+            "Bài toán \"nhập các số nguyên đến khi gặp số 0 thì dừng\" có biết trước số lần lặp không? Nên dùng `for` hay `while`?",
+            "Điều kiện bắt buộc để vòng lặp `while` không chạy vô hạn là gì?"
+          ],
+          "expected_answers": [
+            "Không biết trước số lần nhập nên dùng `while` (hoặc `while True` kết hợp `break`).",
+            "Trong khối lệnh lặp phải có lệnh cập nhật biến tham gia điều kiện để điều kiện tiến tới `False`."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Quên tăng biến đếm k trong thân vòng lặp while gây lặp vô hạn",
+        "misconception_summary": "HS viết `while k <= 3:` để tính tổng `1 + 2 + 3` nhưng quên câu lệnh `k = k + 1`, khiến điều kiện luôn `True` mãi mãi.",
+        "buggy_code": "k = 1\ns = 0\nwhile k <= 3:\n    s = s + k\nprint(s)",
+        "fix_explanation": "Thêm `k = k + 1` trong thân vòng `while` (hoặc dùng thêm biến đếm giới hạn) để điều kiện `k <= 3` trở thành `False` khi `k = 4`.",
+        "trace_table_markdown": "| Bước | Giá trị `k` | Điều kiện `k <= 3` | Giá trị `s` |\n| --- | --- | --- | --- |\n| 1 | `1` | `True` | `1` (không tăng `k`) |\n| 2 | `1` | `True` | `2` (vẫn `k = 1`!) |\n| 3 | `1` | `True` | `3` (lặp vô hạn, không tới `print`) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay quên cập nhật biến điều kiện hoặc nhầm `<` với `<=` ở giá trị biên.",
+        "basic_hint": "Chỉ vào mũi tên quay vòng trên Hình 21.1: yêu cầu HS khoanh tròn dòng lệnh làm thay đổi biến điều kiện và chạy tay 3 bước đầu.",
+        "advanced_fast_finisher_prompt": "Thử thay điều kiện `k <= 3` thành `k < 3` rồi giải thích vì sao kết quả giảm đi `3`."
+      },
+      "board_summary": "Câu lệnh `while <điều kiện>: <khối lệnh>` lặp với số lần chưa biết trước khi điều kiện còn đúng (`True`). Luôn bảo đảm biến điều kiện được cập nhật trong thân lặp để tránh lặp vô hạn.",
+      "exit_checks": [
+        {
+          "question": "Nếu ngay từ đầu điều kiện của `while` đã là `False` thì khối lệnh bên trong chạy mấy lần?",
+          "expected_answer": "`0` lần (thoát ngay lập tức)."
+        },
+        {
+          "question": "Vì sao vòng `while` dễ bị lặp vô hạn hơn vòng `for ... in range(...)`?",
+          "expected_answer": "Vì `while` không tự động tăng biến đếm; người lập trình phải tự cập nhật biến điều kiện."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 22,
+      "ten_bai": "Kiểu dữ liệu danh sách",
+      "visual_table_markdown": "| Danh sách `A = [10, 20, 30, 40]` | Phần tử 1 | Phần tử 2 | Phần tử 3 | Phần tử 4 |\n| --- | --- | --- | --- | --- |\n| Giá trị | `10` | `20` | `30` | `40` |\n| Chỉ số (index) | `0` | `1` | `2` | `3` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Khởi tạo danh sách và quy tắc đánh chỉ số từ 0",
+          "sgk_section": "1. Kiểu dữ liệu danh sách (list)",
+          "discussion_questions": [
+            "Với `A = [10, 20, 30, 40]`, phần tử đầu tiên và phần tử cuối cùng có chỉ số là bao nhiêu?",
+            "Hàm `len(A)` trả về chỉ số lớn nhất hay tổng số phần tử của `A`?"
+          ],
+          "expected_answers": [
+            "Phần tử đầu tiên có chỉ số `0` (`A[0] = 10`), phần tử cuối cùng có chỉ số `3` (`A[3] = 40`).",
+            "`len(A)` trả về tổng số phần tử (`4`), lớn hơn chỉ số lớn nhất 1 đơn vị."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Duyệt danh sách và thêm phần tử bằng append()",
+          "sgk_section": "2. Duyệt danh sách và phương thức append()",
+          "discussion_questions": [
+            "Phương thức `A.append(x)` chèn phần tử `x` vào đầu hay cuối danh sách `A`?",
+            "Để duyệt toàn bộ chỉ số của `A`, viết `range(len(A))` hay `range(1, len(A))`?"
+          ],
+          "expected_answers": [
+            "Thêm `x` vào cuối danh sách `A`.",
+            "Viết `range(len(A))` để chạy từ `0` đến `len(A) - 1`."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Truy cập phần tử cuối bằng A[len(A)] gây lỗi IndexError",
+        "misconception_summary": "HS quen đếm từ 1 nên nghĩ danh sách có `len(A)` phần tử thì phần tử cuối là `A[len(A)]`.",
+        "buggy_code": "A = [10, 20, 30]\ncuoi = A[len(A)]\nprint(cuoi)",
+        "fix_explanation": "Chỉ số hợp lệ của `A` chỉ từ `0` đến `len(A) - 1`, nên phần tử cuối là `A[len(A) - 1]`.",
+        "trace_table_markdown": "| Bước | Biểu thức | Giá trị / Kết quả | Ghi chú |\n| --- | --- | --- | --- |\n| 1 | `A = [10, 20, 30]` | `len(A) = 3` | Chỉ số hợp lệ là `0, 1, 2` |\n| 2 | `A[len(A)]` | Tương đương `A[3]` | Vượt quá chỉ số lớn nhất `2` |\n| 3 | Truy xuất `A[3]` | `IndexError` | Phải sửa thành `A[len(A) - 1]` (`30`) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ nhầm `A[1]` là phần tử đầu tiên và viết `range(1, len(A))`.",
+        "basic_hint": "Vẽ bảng chỉ số `0, 1, 2...` ngay dưới từng phần tử để HS đối chiếu trước khi truy cập `A[i]`.",
+        "advanced_fast_finisher_prompt": "Thử viết vòng lặp tạo danh sách gồm các số chẵn từ `2` đến `10` bằng `append()` rồi in ra."
+      },
+      "board_summary": "Danh sách (`list`) chứa dãy phần tử trong cặp `[...]`, đánh chỉ số từ `0` đến `len(A) - 1`. Có thể thêm phần tử vào cuối bằng `A.append(x)` và duyệt theo chỉ số bằng `for i in range(len(A)):`.",
+      "exit_checks": [
+        {
+          "question": "Cho `B = [5, 8, 12]`. Giá trị của `B[1]` và `len(B)` lần lượt là bao nhiêu?",
+          "expected_answer": "`B[1] = 8` và `len(B) = 3`."
+        },
+        {
+          "question": "Sau khi gọi `B.append(20)`, danh sách `B` trở thành gì?",
+          "expected_answer": "`[5, 8, 12, 20]`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 23,
+      "ten_bai": "Một số lệnh làm việc với dữ liệu danh sách",
+      "visual_table_markdown": "| Lệnh / Phương thức | Tác dụng chính | Ví dụ trên `A = [1, 2, 3]` |\n| --- | --- | --- |\n| `x in A` | Kiểm tra `x` có trong `A` không | `2 in A` → `True` |\n| `A.insert(k, x)` | Chèn `x` vào vị trí `k` | `A.insert(1, 9)` → `[1, 9, 2, 3]` |\n| `A.remove(x)` | Xóa phần tử đầu tiên có giá trị `x` | `A.remove(2)` → `[1, 3]` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Duyệt danh sách và kiểm tra thành viên với toán tử in",
+          "sgk_section": "1. Duyệt danh sách với toán tử in",
+          "discussion_questions": [
+            "So với `for i in range(len(A))`, câu lệnh `for x in A:` cho phép truy cập trực tiếp giá trị phần tử hay chỉ số?",
+            "Biểu thức `10 in [1, 2, 3, 4, 5]` trả về kết quả gì?"
+          ],
+          "expected_answers": [
+            "`for x in A:` truy cập trực tiếp giá trị từng phần tử `x` trong `A`.",
+            "Trả về `False`."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Thêm, chèn và xóa phần tử bằng insert(), remove(), clear()",
+          "sgk_section": "2. Một số phương thức thường dùng với danh sách",
+          "discussion_questions": [
+            "Phương thức `A.remove(x)` xóa theo chỉ số hay theo giá trị phần tử?",
+            "Nếu `A = [2, 5, 2]` và gọi `A.remove(2)`, kết quả còn lại là gì?"
+          ],
+          "expected_answers": [
+            "`remove(x)` xóa theo giá trị (xóa phần tử đầu tiên bằng `x`).",
+            "Còn lại `[5, 2]` (chỉ xóa số `2` đầu tiên)."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Vừa duyệt for x in A vừa gọi A.remove(x) làm bỏ sót phần tử",
+        "misconception_summary": "HS xóa phần tử ngay trên danh sách đang duyệt, khiến các phần tử phía sau bị dồn chỉ số lên và bị vòng lặp bỏ qua.",
+        "buggy_code": "A = [2, 2, 3, 4]\nfor x in A:\n    if x == 2:\n        A.remove(x)\nprint(A)",
+        "fix_explanation": "Duyệt danh sách để lọc các phần tử cần giữ vào danh sách mới (hoặc dùng vòng `while 2 in A: A.remove(2)`).",
+        "trace_table_markdown": "| Bước duyệt | Chỉ số nội bộ | Phần tử `x` lấy được | Danh sách `A` sau bước |\n| --- | --- | --- | --- |\n| 1 | `0` | `2` (xóa `2` đầu) | `[2, 3, 4]` (số `2` thứ 2 dồn về chỉ số `0`) |\n| 2 | `1` | `3` (nhảy cóc `2` ở chỉ số `0`!) | `[2, 3, 4]` |\n| 3 | `2` | `4` (kết thúc) | `[2, 3, 4]` (vẫn sót một số `2`!) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay nhầm `remove(x)` (xóa theo giá trị) với xóa theo vị trí chỉ số.",
+        "basic_hint": "Cho HS đối chiếu `A.remove(10)` trên `A = [10, 20]` (xóa `10`, không phải xóa chỉ số `10`).",
+        "advanced_fast_finisher_prompt": "Viết đoạn lệnh xóa mọi phần tử âm trong `A` bằng cách tạo danh sách kết quả `B = []` an toàn."
+      },
+      "board_summary": "Toán tử `in` kiểm tra phần tử thuộc danh sách và dùng trong `for x in A:`. Phương thức `insert(k, x)` chèn tại vị trí `k`, `remove(x)` xóa giá trị `x` đầu tiên, `clear()` làm rỗng danh sách.",
+      "exit_checks": [
+        {
+          "question": "Với `A = [3, 6, 9]`, sau lệnh `A.insert(1, 5)`, `A` có các phần tử nào?",
+          "expected_answer": "`[3, 5, 6, 9]`."
+        },
+        {
+          "question": "Vì sao không nên gọi `A.remove(x)` ngay bên trong vòng `for x in A:`?",
+          "expected_answer": "Vì danh sách bị co lại làm dồn chỉ số, khiến vòng lặp nhảy cóc phần tử kế tiếp."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 24,
+      "ten_bai": "Xâu kí tự",
+      "visual_table_markdown": "| Xâu `s = \"Python\"` | P | y | t | h | o | n |\n| --- | --- | --- | --- | --- | --- | --- |\n| Chỉ số | `0` | `1` | `2` | `3` | `4` | `5` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Xâu kí tự như một dãy kí tự và quy tắc chỉ số",
+          "sgk_section": "1. Xâu kí tự là gì?",
+          "discussion_questions": [
+            "Khoảng trắng trong xâu `\"Tin 10\"` có được tính là một kí tự trong `len(s)` không?",
+            "Với `s = \"Python\"`, `s[0]` và `s[5]` cho kết quả gì?"
+          ],
+          "expected_answers": [
+            "Có, khoảng trắng cũng là một kí tự nên `len(\"Tin 10\") == 6`.",
+            "`s[0] == 'P'` và `s[5] == 'n'`."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Duyệt xâu và kiểm tra xâu con với toán tử in",
+          "sgk_section": "2. Duyệt xâu và toán tử in",
+          "discussion_questions": [
+            "Biểu thức `\"10\" in \"Tin học 10\"` trả về `True` hay `False`?",
+            "Tính chất bất biến (immutable) của xâu kí tự khác danh sách ở điểm nào?"
+          ],
+          "expected_answers": [
+            "Trả về `True` vì `\"10\"` là xâu con liên tiếp trong `\"Tin học 10\"`.",
+            "Không thể gán thay đổi trực tiếp từng kí tự như `s[0] = 'A'`."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Gán trực tiếp s[0] = 'A' vì tưởng xâu kí tự thay đổi tại chỗ như danh sách",
+        "misconception_summary": "HS thấy xâu cũng dùng `s[0]` giống danh sách nên viết `s[0] = 'p'` để đổi chữ cái đầu, gây lỗi TypeError.",
+        "buggy_code": "s = \"Python\"\ns[0] = \"p\"\nprint(s)",
+        "fix_explanation": "Xâu kí tự là bất biến; muốn đổi kí tự đầu cần tạo xâu mới, ví dụ duyệt ghép hoặc cộng xâu.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Trạng thái `s` | Kết quả |\n| --- | --- | --- | --- |\n| 1 | `s = \"Python\"` | `\"Python\"` (kiểu `str`) | Khởi tạo thành công |\n| 2 | `s[0] == \"P\"` | Đọc kí tự chỉ số `0` | Hợp lệ (`\"P\"`) |\n| 3 | `s[0] = \"p\"` | Sửa tại chỗ phần tử xâu | `TypeError` (xâu là bất biến) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay quên đếm dấu cách và dấu câu khi tính độ dài `len(s)`.",
+        "basic_hint": "Cho HS viết từng kí tự vào từng ô bảng (kể cả ô dấu cách) rồi đánh số `0, 1, 2...` ở dưới.",
+        "advanced_fast_finisher_prompt": "Viết đoạn lệnh đếm số chữ số (`'0' <= ch <= '9'`) xuất hiện trong một xâu bất kì."
+      },
+      "board_summary": "Xâu kí tự (`str`) là dãy các kí tự đặt trong nháy đơn/kép, đánh chỉ số từ `0`. Dùng `len(s)` lấy độ dài, `for ch in s:` để duyệt, `sub in s` kiểm tra xâu con. Xâu kí tự không cho phép sửa trực tiếp `s[i] = ...`.",
+      "exit_checks": [
+        {
+          "question": "Giá trị của `len(\"A B C\")` là bao nhiêu?",
+          "expected_answer": "`5` (gồm 3 chữ cái và 2 dấu cách)."
+        },
+        {
+          "question": "Biểu thức `\"tin\" in \"Tin học 10\"` trả về `True` hay `False`?",
+          "expected_answer": "`False` vì Python phân biệt chữ hoa (`T`) và chữ thường (`t`)."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 25,
+      "ten_bai": "Một số lệnh làm việc với xâu kí tự",
+      "visual_table_markdown": "| Phương thức xâu | Ý nghĩa | Ví dụ (`s = \"tin hoc 10\"`) |\n| --- | --- | --- |\n| `s.find(sub)` | Vị trí đầu tiên của `sub` (`-1` nếu không thấy) | `s.find(\"hoc\")` → `4` |\n| `s.split()` | Tách xâu thành danh sách các từ | `s.split()` → `[\"tin\", \"hoc\", \"10\"]` |\n| `\"-\".join(lst)` | Nối các phần tử danh sách thành xâu | `\"-\".join([\"a\", \"b\"])` → `\"a-b\"` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Tìm kiếm xâu con với phương thức find()",
+          "sgk_section": "1. Tìm kiếm xâu con",
+          "discussion_questions": [
+            "Khi xâu con không tồn tại trong `s`, hàm `s.find(sub)` trả về giá trị gì?",
+            "Nếu viết `if s.find(\"java\"):` thay vì `if s.find(\"java\") != -1:`, chuyện gì xảy ra khi không tìm thấy?"
+          ],
+          "expected_answers": [
+            "Trả về `-1`.",
+            "Vì `-1` khác `0` nên Python coi là `True`, dẫn tới hiểu nhầm là đã tìm thấy."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Tách xâu thành danh sách với split() và ghép bằng join()",
+          "sgk_section": "2. Tách và ghép xâu kí tự",
+          "discussion_questions": [
+            "Kết quả của `\"10 20 30\".split()` là kiểu dữ liệu gì?",
+            "Nếu muốn ghép danh sách `[\"An\", \"Bình\"]` thành `\"An, Bình\"`, gọi `join` như thế nào?"
+          ],
+          "expected_answers": [
+            "Là một danh sách các xâu `[\"10\", \"20\", \"30\"]` (kiểu `list`).",
+            "Viết `\", \".join([\"An\", \"Bình\"])`."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Kiểm tra tìm thấy xâu con bằng if s.find(sub): mà quên so sánh != -1",
+        "misconception_summary": "HS nghĩ `s.find(sub)` trả về `False` khi không tìm thấy, nên viết `if s.find(\"java\"):` mà không biết `-1` trong Python mang giá trị lôgic `True`.",
+        "buggy_code": "s = \"tin hoc 10\"\nif s.find(\"java\"):\n    print(\"Tim thay\")",
+        "fix_explanation": "Luôn so sánh tường minh `if s.find(\"java\") != -1:` (hoặc dùng `if \"java\" in s:`).",
+        "trace_table_markdown": "| Bước | Biểu thức thực thi | Giá trị trả về | Đánh giá `if` |\n| --- | --- | --- | --- |\n| 1 | `s = \"tin hoc 10\"` | `\"tin hoc 10\"` | Khởi tạo |\n| 2 | `s.find(\"java\")` | `-1` (không có `\"java\"`) | `-1 != 0` nên Python coi là `True` |\n| 3 | `print(\"Tim thay\")` | In ra `Tim thay` | Sai lôgic hoàn toàn! |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ nhầm thứ tự của `join`: viết `ds.join(\", \")` thay vì `\", \".join(ds)`.",
+        "basic_hint": "Nhắc mẹo nhớ: `\"dấu nối\".join(danh_sách)` — đặt kí tự ngăn cách đứng trước dấu chấm.",
+        "advanced_fast_finisher_prompt": "Dùng `split()` tách một câu nhập vào và đếm xem trong câu có bao nhiêu từ dài hơn `3` kí tự."
+      },
+      "board_summary": "Các phương thức thường dùng: `find(sub)` trả vị trí hoặc `-1`; `split()` tách xâu thành `list`; `sep.join(list)` nối `list` thành xâu; `replace(cu, moi)` trả về xâu mới (cần gán lại).",
+      "exit_checks": [
+        {
+          "question": "`\"python\".find(\"java\")` trả về kết quả gì?",
+          "expected_answer": "`-1`."
+        },
+        {
+          "question": "Kết quả của `\"-\".join([\"2026\", \"10\", \"01\"])` là gì?",
+          "expected_answer": "`\"2026-10-01\"`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 26,
+      "ten_bai": "Hàm trong Python",
+      "visual_table_markdown": "| Thành phần hàm | Vai trò | Ví dụ |\n| --- | --- | --- |\n| `def ten_ham(tham_so):` | Khai báo tên và đầu vào của hàm | `def inc(n):` |\n| Thân hàm (thụt lề) | Các lệnh thực hiện nhiệm vụ của hàm | `    return n + 1` |\n| `return <giá trị>` | Trả kết quả về nơi gọi hàm và kết thúc hàm | `kq = inc(3)` → `4` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Sử dụng hàm có sẵn và thiết lập hàm tự định nghĩa bằng def",
+          "sgk_section": "1. Hàm thiết kế sẵn và 2. Thiết lập hàm tự định nghĩa",
+          "discussion_questions": [
+            "Từ khóa nào dùng để bắt đầu định nghĩa một hàm mới trong Python?",
+            "Nếu chỉ viết `def chao(): print(\"Xin chào\")` mà không có lệnh gọi `chao()`, màn hình có in gì không?"
+          ],
+          "expected_answers": [
+            "Từ khóa `def`.",
+            "Không, thân hàm chỉ chạy khi hàm được gọi."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Phân biệt hàm có giá trị trả lại (return) và hàm không trả giá trị",
+          "sgk_section": "2. Thiết lập các hàm tự định nghĩa",
+          "discussion_questions": [
+            "Trong Ví dụ 1 và 2 tr. 128, điểm khác biệt giữa `return n + 1` và `return` (trống) là gì?",
+            "Nếu muốn dùng kết quả hàm trong biểu thức `2 * f(5)`, hàm `f` bắt buộc phải dùng `print` hay `return`?"
+          ],
+          "expected_answers": [
+            "`return n + 1` trả về giá trị số để tính toán tiếp; `return` trống chỉ kết thúc hàm (trả về `None`).",
+            "Bắt buộc phải dùng `return` để trả giá trị số về cho biểu thức."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Dùng print() thay cho return trong hàm rồi gán kết quả cho biến",
+        "misconception_summary": "HS viết `print(n * n)` trong hàm `binh_phuong(n)` rồi gọi `kq = binh_phuong(4) + 1`, gây lỗi vì hàm trả về `None`.",
+        "buggy_code": "def binh_phuong(n):\n    print(n * n)\n\nkq = binh_phuong(4)\nprint(\"kq =\", kq)",
+        "fix_explanation": "Thay `print(n * n)` trong hàm bằng `return n * n` để hàm trả giá trị `16` về cho biến `kq`.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Kết quả hiển thị | Giá trị biến `kq` |\n| --- | --- | --- | --- |\n| 1 | `def binh_phuong(n):` | Chưa chạy | - |\n| 2 | `kq = binh_phuong(4)` | In `16` trong hàm | `None` (không có `return`) |\n| 3 | `print(\"kq =\", kq)` | `kq = None` (sai mục đích!) | `None` |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ quên dấu `:` sau `def ten_ham():` hoặc quên lời gọi hàm ở bên ngoài.",
+        "basic_hint": "Nhắc HS kiểm tra đủ 2 phần: định nghĩa hàm (`def ...:`) và lời gọi hàm (`ten_ham(...)`).",
+        "advanced_fast_finisher_prompt": "Viết hàm `la_so_chan(n)` dùng `return n % 2 == 0` rồi dùng nó để đếm số chẵn trong danh sách."
+      },
+      "board_summary": "Định nghĩa hàm bằng `def <tên_hàm>(<tham_số>):`. Lệnh `return <giá trị>` trả kết quả về nơi gọi và thoát hàm; nếu không có `return <giá trị>`, hàm trả về `None`.",
+      "exit_checks": [
+        {
+          "question": "Sự khác nhau giữa `print(x)` và `return x` ở cuối một hàm là gì?",
+          "expected_answer": "`print(x)` chỉ hiện lên màn hình, còn `return x` trả giá trị cho nơi gọi để tính toán tiếp."
+        },
+        {
+          "question": "Các lệnh sau `return` trong cùng khối hàm có được thực hiện không?",
+          "expected_answer": "Không, hàm kết thúc ngay khi gặp lệnh `return`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 27,
+      "ten_bai": "Tham số của hàm",
+      "visual_table_markdown": "| Khái niệm | Vị trí xuất hiện | Ví dụ (`def cong(a, b):`) |\n| --- | --- | --- |\n| Tham số (parameter) | Trong dòng khai báo `def` | `a`, `b` |\n| Đối số (argument) | Trong lời gọi hàm | `cong(3, 5)` → `3`, `5` |\n| Giá trị mặc định | Gán sẵn trên tham số | `def chao(ten=\"Bạn\"):` |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Phân biệt tham số hình thức và đối số truyền vào khi gọi hàm",
+          "sgk_section": "1. Tham số và đối số của hàm",
+          "discussion_questions": [
+            "Khi khai báo `def hieu(a, b): return a - b`, gọi `hieu(10, 3)` và `hieu(3, 10)` có cho cùng kết quả không?",
+            "Số lượng đối số truyền vào khi gọi hàm có bắt buộc khớp với số tham số (khi không có giá trị mặc định) không?"
+          ],
+          "expected_answers": [
+            "Không, vì đối số vị trí gán theo đúng thứ tự: `10 - 3 = 7` khác `3 - 10 = -7`.",
+            "Có, nếu thiếu hoặc thừa đối số Python sẽ báo `TypeError`."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Cách truyền giá trị mặc định cho tham số",
+          "sgk_section": "2. Giá trị mặc định của tham số",
+          "discussion_questions": [
+            "Tham số có giá trị mặc định phải đặt ở đầu hay cuối danh sách tham số?",
+            "Khi đã truyền đối số mới cho tham số có giá trị mặc định, hàm dùng giá trị nào?"
+          ],
+          "expected_answers": [
+            "Phải đặt sau các tham số không có giá trị mặc định.",
+            "Dùng giá trị đối số mới truyền vào."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Nhầm lẫn thứ tự đối số vị trí khi gọi hàm có nhiều tham số",
+        "misconception_summary": "HS định nghĩa `def tinh_luong(gio, don_gia):` nhưng khi gọi lại truyền ngược `(don_gia, gio)` hoặc nghĩ tên biến đối số tự khớp tên tham số.",
+        "buggy_code": "def hieu(a, b):\n    return a - b\n\na = 2\nb = 10\nprint(hieu(b, a))",
+        "fix_explanation": "Đối số vị trí gán theo đúng thứ tự từ trái sang phải (`hieu(b, a)` gán `a=10, b=2`), không phụ thuộc tên biến bên ngoài.",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | Tham số `a` trong hàm | Tham số `b` trong hàm | Kết quả |\n| --- | --- | --- | --- | --- |\n| 1 | `a = 2; b = 10` (ngoài hàm) | - | - | - |\n| 2 | Gọi `hieu(b, a)` | Nhận `b` ngoài → `10` | Nhận `a` ngoài → `2` | - |\n| 3 | `return a - b` | `10` | `2` | `8` (không phải `-8`) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ đặt tham số mặc định đứng trước tham số thường (ví dụ `def f(a=1, b):`).",
+        "basic_hint": "Nhắc quy tắc: mọi tham số có dấu `=` phải đứng ở cuối danh sách tham số.",
+        "advanced_fast_finisher_prompt": "Viết hàm `luy_thua(co_so, mu=2)` tính bình phương mặc định nếu không truyền `mu`, hoặc tính `co_so**mu` khi truyền đủ 2 đối số."
+      },
+      "board_summary": "Tham số nằm trong khai báo `def`, đối số là giá trị thực truyền vào lúc gọi hàm theo đúng thứ tự vị trí. Tham số có giá trị mặc định phải đặt sau các tham số không có giá trị mặc định.",
+      "exit_checks": [
+        {
+          "question": "Với `def nhan(x, y=2): return x * y`, lệnh `nhan(5)` trả về mấy?",
+          "expected_answer": "`10` (vì `y` nhận giá trị mặc định `2`)."
+        },
+        {
+          "question": "Khai báo `def tinh(a=0, b):` có hợp lệ không? Vì sao?",
+          "expected_answer": "Không hợp lệ (`SyntaxError`) vì tham số mặc định `a=0` không được đứng trước tham số thường `b`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 28,
+      "ten_bai": "Phạm vi của biến",
+      "visual_table_markdown": "| Loại biến | Nơi khai báo | Phạm vi sử dụng |\n| --- | --- | --- |\n| Biến cục bộ (local) | Bên trong thân hàm | Chỉ tồn tại và dùng được trong hàm đó |\n| Biến toàn cục (global) | Bên ngoài mọi hàm | Đọc được ở ngoài và trong hàm (muốn sửa phải dùng `global`) |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Phân biệt biến cục bộ (local) và biến toàn cục (global)",
+          "sgk_section": "1. Biến cục bộ và biến toàn cục",
+          "discussion_questions": [
+            "Nếu khai báo biến `tam = 5` bên trong hàm `f()`, câu lệnh `print(tam)` bên ngoài hàm có chạy được không?",
+            "Khi trong hàm có biến cùng tên với biến toàn cục và thực hiện phép gán `x = 100`, biến `x` bên ngoài có bị đổi theo không?"
+          ],
+          "expected_answers": [
+            "Không, Python báo `NameError` vì `tam` là biến cục bộ chỉ tồn tại trong hàm `f()`.",
+            "Không, Python tạo một biến cục bộ `x` riêng bên trong hàm, biến `x` toàn cục vẫn giữ nguyên."
+          ]
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Cách đọc và thay đổi biến toàn cục với từ khóa global",
+          "sgk_section": "2. Sử dụng từ khóa global",
+          "discussion_questions": [
+            "Chỉ đọc giá trị biến toàn cục trong hàm có cần từ khóa `global` không?",
+            "Khi muốn gán giá trị mới cho biến toàn cục ở bên trong hàm, cần thêm dòng khai báo nào?"
+          ],
+          "expected_answers": [
+            "Không cần `global` khi chỉ đọc.",
+            "Cần khai báo `global <tên biến>` ở đầu thân hàm."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Gán biến cùng tên trong hàm nhưng tưởng đã cập nhật biến toàn cục",
+        "misconception_summary": "HS viết `dem = 0` bên ngoài rồi viết `dem = 10` bên trong hàm `cap_nhat()` mà không dùng `global` (hoặc không `return`), nên biến `dem` bên ngoài vẫn là `0`.",
+        "buggy_code": "dem = 0\ndef cap_nhat():\n    dem = 10\n\ncap_nhat()\nprint(dem)",
+        "fix_explanation": "Nếu cần sửa biến toàn cục, thêm `global dem` trong hàm (hoặc tốt hơn là trả giá trị qua `return` rồi gán lại).",
+        "trace_table_markdown": "| Bước | Lệnh thực thi | `dem` toàn cục | `dem` cục bộ trong hàm |\n| --- | --- | --- | --- |\n| 1 | `dem = 0` | `0` | Chưa có |\n| 2 | `cap_nhat()` chạy `dem = 10` | Vẫn `0` | `10` (tạo mới rồi hủy khi thoát hàm) |\n| 3 | `print(dem)` | `0` (in ra `0`, không phải `10`!) | Đã hủy |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản hay nhầm biến khai báo trong hàm vẫn dùng được ở chương trình chính.",
+        "basic_hint": "Vẽ 2 khung: 'Vùng chương trình chính' và 'Hộp riêng của hàm' để HS thấy biến trong hộp sẽ biến mất khi hàm kết thúc.",
+        "advanced_fast_finisher_prompt": "So sánh 2 cách thiết kế: dùng `global` để sửa biến ngoài so với dùng tham số + `return`, cách nào dễ kiểm thử và ít lỗi hơn?"
+      },
+      "board_summary": "Biến khai báo trong hàm là biến cục bộ (chỉ dùng trong hàm). Biến khai báo ngoài mọi hàm là biến toàn cục; muốn gán thay đổi giá trị biến toàn cục trong hàm phải khai báo `global <tên biến>`.",
+      "exit_checks": [
+        {
+          "question": "Đoạn `x = 5; def f(): x = 9; f(); print(x)` in ra bao nhiêu?",
+          "expected_answer": "In ra `5` (vì `x = 9` chỉ tạo biến cục bộ trong `f()`)."
+        },
+        {
+          "question": "Nếu muốn hàm `f()` đổi biến toàn cục `x` thành `9`, cần thêm lệnh gì?",
+          "expected_answer": "Thêm `global x` bên trong thân hàm `f()` trước lệnh `x = 9`."
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "bai_so": 29,
+      "ten_bai": "Nhận biết lỗi chương trình",
+      "visual_table_markdown": "| Loại lỗi | Thời điểm phát hiện | Ví dụ điển hình |\n| --- | --- | --- |\n| Lỗi cú pháp (`SyntaxError`) | Trước khi chạy chương trình | Thiếu `:`, sai thụt lề, thiếu ngoặc |\n| Lỗi ngoại lệ (Runtime) | Trong lúc đang chạy | Chia cho `0` (`ZeroDivisionError`), sai chỉ số (`IndexError`) |\n| Lỗi lôgic (Logic error) | Chạy xong, kết quả sai | Sai công thức, sai dấu `<` / `<=`, quên cập nhật biến |",
+      "sub_tasks": [
+        {
+          "task_code": "Nhiệm vụ 2.1",
+          "title": "Phân loại 3 nhóm lỗi: cú pháp, ngoại lệ khi chạy và lỗi lôgic",
+          "sgk_section": "1. Phân loại lỗi chương trình",
+          "discussion_questions": [
+            "Quan sát Hình 29.1, Python báo `SyntaxError` vào thời điểm nào?",
+            "Trong 3 loại lỗi, loại lỗi nào chương trình vẫn chạy bình thường từ đầu đến cuối nhưng cho đáp án sai?"
+          ],
+          "expected_answers": [
+            "Trước khi chương trình thực thi (lúc biên dịch/phân tích cú pháp).",
+            "Lỗi lôgic (Logic error)."
+          ],
+          "image_path": "data/processed/figures/sgk_b29_p0141_fig29_1.png"
+        },
+        {
+          "task_code": "Nhiệm vụ 2.2",
+          "title": "Kĩ thuật truy vết bằng chạy tay và chèn print() để tìm lỗi lôgic",
+          "sgk_section": "2. Kiểm thử và gỡ lỗi chương trình",
+          "discussion_questions": [
+            "Vì sao nên kiểm thử chương trình bằng cả dữ liệu bình thường lẫn trường hợp biên (như `0`, danh sách 1 phần tử)?",
+            "Cách đơn giản nhất để kiểm tra giá trị trung gian bên trong vòng lặp khi tìm lỗi lôgic là gì?"
+          ],
+          "expected_answers": [
+            "Vì lỗi lôgic hay ẩn ở trường hợp biên (như chia cho `0` hoặc `range` thiếu phần tử cuối).",
+            "Chèn lệnh `print(...)` in biến tại các bước hoặc lập bảng chạy tay theo dõi từng vòng lặp."
+          ]
+        }
+      ],
+      "misconception": {
+        "title": "Lỗi lôgic do thiếu ngoặc trong biểu thức tính trung bình cộng",
+        "misconception_summary": "HS thấy chương trình chạy không hiện thông báo lỗi đỏ nên tưởng đã đúng, dù `a + b / 2` cho sai kết quả trung bình cộng.",
+        "buggy_code": "a = 6\nb = 4\ntb = a + b / 2\nprint(\"Trung binh =\", tb)",
+        "fix_explanation": "Phép chia `/` ưu tiên hơn `+`; phải thêm ngoặc `(a + b) / 2` để được `(6 + 4) / 2 = 5.0`.",
+        "trace_table_markdown": "| Bước | Biểu thức thực thi | Giá trị tính được | So với mong đợi (`5.0`) |\n| --- | --- | --- | --- |\n| 1 | `a = 6; b = 4` | `a = 6, b = 4` | Đầu vào hợp lệ |\n| 2 | `b / 2` (ưu tiên cao hơn `+`) | `2.0` | Không có thông báo lỗi Python |\n| 3 | `tb = a + 2.0` | `8.0` | Sai lôgic (`8.0 != 5.0`) |"
+      },
+      "differentiation": {
+        "basic_struggle": "HS nhóm Cơ bản dễ nhầm giữa `SyntaxError` (không chạy được) và `ZeroDivisionError`/`IndexError` (chạy tới dòng lỗi mới dừng).",
+        "basic_hint": "Cho HS nhìn dòng thông báo lỗi ở Hình 29.1: đọc tên lỗi ở dòng cuối (`SyntaxError` hay `ZeroDivisionError`) và số dòng `line ...`.",
+        "advanced_fast_finisher_prompt": "Tự thiết kế 3 bộ test (1 thường, 2 biên) để bắt lỗi một hàm tìm số lớn nhất khởi tạo sai `max_val = 0` khi đầu vào toàn số âm."
+      },
+      "board_summary": "Chương trình có 3 loại lỗi: lỗi cú pháp (báo trước khi chạy), lỗi ngoại lệ khi chạy (dừng giữa chừng như chia cho 0, vượt chỉ số) và lỗi lôgic (chạy xong nhưng sai kết quả — cần chạy tay và test biên để phát hiện).",
+      "exit_checks": [
+        {
+          "question": "Lỗi nào khó phát hiện nhất vì Python không báo lỗi đỏ trên màn hình?",
+          "expected_answer": "Lỗi lôgic (Logic error)."
+        },
+        {
+          "question": "Đoạn `A = [1, 2]; print(A[5])` thuộc loại lỗi gì?",
+          "expected_answer": "Lỗi ngoại lệ khi chạy (Runtime error – `IndexError`)."
+        }
+      ],
+      "reviewed": true
+    }
+  ]
+}
