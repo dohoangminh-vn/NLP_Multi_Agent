@@ -1,5 +1,8 @@
 # Lõi (chạy được chế độ offline + toàn bộ test)
 pydantic>=2.5
+pydantic-settings>=2.7.0
+qdrant-client>=1.12.0
+rank-bm25>=0.2.2
 langgraph>=1.0
 langchain-core>=0.3
 fastapi>=0.110
