@@ -1,0 +1,102 @@
+{
+  "source_sha256": "c9784688e87f2f8b6118d188452e61193fee1921a4d3dfa0a4abddfe8ba97901",
+  "dpi": 300,
+  "total_manifest_figures": 10,
+  "total_reviewed_figures": 10,
+  "extracted_count": 10,
+  "skipped_unreviewed_count": 0,
+  "excluded_count": 0,
+  "artifacts": [
+    {
+      "figure_id": "fig16_1",
+      "chunk_id": "sgk_b16_p0086_fig16_1",
+      "image_path": "data/processed/figures/sgk_b16_p0086_fig16_1.png",
+      "width_px": 1750,
+      "height_px": 750,
+      "sha256": "9e18d0b91e3c7e719a5ec1f0aab06ceeb2051967f0bf64169e618c129016402b",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig16_2",
+      "chunk_id": "sgk_b16_p0087_fig16_2",
+      "image_path": "data/processed/figures/sgk_b16_p0087_fig16_2.png",
+      "width_px": 1501,
+      "height_px": 538,
+      "sha256": "3854fd825d3eeea8916e375af04cf770592eb3515f2267cdceca907033c3aedb",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig16_3",
+      "chunk_id": "sgk_b16_p0088_fig16_3",
+      "image_path": "data/processed/figures/sgk_b16_p0088_fig16_3.png",
+      "width_px": 709,
+      "height_px": 231,
+      "sha256": "645abda092c3af4f72b0c8a2d4a5b05d8a6f2160287cb50987bf8265c3a7ca76",
+      "extraction_mode": "xobject"
+    },
+    {
+      "figure_id": "fig16_4",
+      "chunk_id": "sgk_b16_p0090_fig16_4",
+      "image_path": "data/processed/figures/sgk_b16_p0090_fig16_4.png",
+      "width_px": 807,
+      "height_px": 278,
+      "sha256": "aed1d65d2fc77dd33bdcaed1f4f611f5b46b44b273bce45ce66dd3b6d9fc913c",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig19_1",
+      "chunk_id": "sgk_b19_p0101_fig19_1",
+      "image_path": "data/processed/figures/sgk_b19_p0101_fig19_1.png",
+      "width_px": 599,
+      "height_px": 582,
+      "sha256": "0b0abccf2aca8f3903db1f50a0378068afcb2fc489a128addde2110dc7ad2b10",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig19_2",
+      "chunk_id": "sgk_b19_p0102_fig19_2",
+      "image_path": "data/processed/figures/sgk_b19_p0102_fig19_2.png",
+      "width_px": 490,
+      "height_px": 546,
+      "sha256": "d4cc775fd4dd91f10070c09de4c3b49e93b5c4783d553e30de0761df4828cf88",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig19_3",
+      "chunk_id": "sgk_b19_p0103_fig19_3",
+      "image_path": "data/processed/figures/sgk_b19_p0103_fig19_3.png",
+      "width_px": 610,
+      "height_px": 546,
+      "sha256": "89081463e95fdce78c51521fe638709067d9c3b2c2b9ae57ac283250cee55ccf",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig20_1",
+      "chunk_id": "sgk_b20_p0105_fig20_1",
+      "image_path": "data/processed/figures/sgk_b20_p0105_fig20_1.png",
+      "width_px": 649,
+      "height_px": 605,
+      "sha256": "e9f83038e08976225742b48c4978ee557bdb5d05704750bc0cc75833c62a6bcd",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig21_1",
+      "chunk_id": "sgk_b21_p0108_fig21_1",
+      "image_path": "data/processed/figures/sgk_b21_p0108_fig21_1.png",
+      "width_px": 1722,
+      "height_px": 359,
+      "sha256": "8bda0c3d351304c35b0c18be0d3eeff7fc8abda3d94705c569cfcfaef91e5821",
+      "extraction_mode": "crop"
+    },
+    {
+      "figure_id": "fig29_1",
+      "chunk_id": "sgk_b29_p0141_fig29_1",
+      "image_path": "data/processed/figures/sgk_b29_p0141_fig29_1.png",
+      "width_px": 806,
+      "height_px": 397,
+      "sha256": "625d5ae4952014061f48dd6cb23ff7f65f8bcc6dff3a84578820d9e7780fbbab",
+      "extraction_mode": "crop"
+    }
+  ],
+  "warnings": []
+}
