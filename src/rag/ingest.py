@@ -161,7 +161,7 @@ class IngestionPipeline:
 def create_pipeline(config: RAGConfig, *, dry_run: bool = False) -> IngestionPipeline:
     """Assemble concrete adapters at one application boundary."""
     taxonomy = TaxonomyRepository.from_json_file(config.taxonomy_file)
-    parser = DoclingDocumentParser(config, taxonomy=taxonomy)
+    parser = DoclingDocumentParser(config, taxonomy=taxonomy, use_docling_native=not dry_run)
     curriculum = MappedCurriculumSource(config.curriculum_mapping_file, taxonomy)
     workbook = ReviewedWorkbook(config.workbook_review_dir, taxonomy, output_dir=config.processed_dir)
     chunker = HierarchicalCurriculumChunker(config, taxonomy)

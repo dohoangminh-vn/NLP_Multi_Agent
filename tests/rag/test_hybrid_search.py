@@ -199,8 +199,14 @@ def test_reranker_rejects_bad_scores_and_future_lesson() -> None:
 
 
 def test_cross_encoder_adapter_scores_original_query_passage_pairs() -> None:
-    with patch("sentence_transformers.CrossEncoder") as model_type:
-        model_type.return_value.predict.return_value = [0.4, 0.8]
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    model_type = MagicMock()
+    model_type.return_value.predict.return_value = [0.4, 0.8]
+    fake_st = SimpleNamespace(CrossEncoder=model_type)
+    with patch.dict(sys.modules, {"sentence_transformers": fake_st}):
         reranker = CrossEncoderReranker("example-model")
         assert reranker.score("vòng lặp for", ["đoạn if", "đoạn for"]) == [0.4, 0.8]
         assert reranker.score("vòng lặp for", []) == []
