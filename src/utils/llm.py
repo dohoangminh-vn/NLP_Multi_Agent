@@ -36,18 +36,81 @@ class LLMClient(Protocol):
 # ----------------------------------------------------------------------------
 
 
+_RETRY_AFTER_RE = re.compile(r"try again in\s+(?:(\d+)m)?(\d+(?:\.\d+)?)s", re.I)
+_LIMIT_REQ_RE = re.compile(r"Limit\s+(\d+),\s*Requested\s+(\d+)", re.I)
+
+
+def _transient_rate_limit_wait(exc: Exception, attempt: int, max_wait_s: float = 75.0) -> Optional[float]:
+    """Trả về số giây nên chờ nếu là lỗi rate-limit 429 tạm thời (TPM/RPM), ngược lại trả None."""
+    msg = str(exc)
+    low = msg.lower()
+    is_429 = (
+        getattr(exc, "status_code", None) == 429
+        or type(exc).__name__ == "RateLimitError"
+        or "rate_limit" in low
+        or "resource_exhausted" in low
+        or "error code: 429" in low
+    )
+    if not is_429 or "request too large" in low:
+        return None
+    m = _RETRY_AFTER_RE.search(msg)
+    if m:
+        wait = int(m.group(1) or 0) * 60 + float(m.group(2)) + 1.0
+        return wait if wait <= max_wait_s else None
+    return min(max_wait_s, 5.0 * (2**attempt))
+
+
+def _clamped_max_tokens(exc: Exception, current_max_tokens: Optional[int], min_tokens: int = 1024) -> Optional[int]:
+    """Nếu provider từ chối 413 do `prompt + max_tokens > TPM limit`, tính lại `max_tokens` đủ vừa khung."""
+    if not current_max_tokens or current_max_tokens <= min_tokens:
+        return None
+    msg = str(exc)
+    if getattr(exc, "status_code", None) != 413 and "request too large" not in msg.lower():
+        return None
+    m = _LIMIT_REQ_RE.search(msg)
+    if not m:
+        return None
+    limit, requested = int(m.group(1)), int(m.group(2))
+    overflow = requested - limit
+    if overflow <= 0:
+        return None
+    reduced = current_max_tokens - overflow - 64
+    return reduced if reduced >= min_tokens else None
+
+
 class LangChainLLM:
     """Bọc `BaseChatModel` của LangChain. Token lấy từ `usage_metadata` nếu provider trả về."""
 
-    def __init__(self, chat_model, model_name: str = ""):
+    def __init__(self, chat_model, model_name: str = "", max_rate_limit_retries: int = 3):
         self.chat_model = chat_model
         self.model_name = model_name or getattr(chat_model, "model_name", "") or getattr(chat_model, "model", "") or "unknown"
+        self.max_rate_limit_retries = max(0, int(max_rate_limit_retries))
 
     def complete(self, system: str, user: str) -> LLMResponse:
         from langchain_core.messages import HumanMessage, SystemMessage
 
+        messages = [SystemMessage(content=system), HumanMessage(content=user)]
+        model = self.chat_model
+        current_max = getattr(self.chat_model, "max_tokens", None)
+        clamped_once = False
         start = time.perf_counter()
-        msg = self.chat_model.invoke([SystemMessage(content=system), HumanMessage(content=user)])
+        attempt = 0
+        while True:
+            try:
+                msg = model.invoke(messages)
+                break
+            except Exception as exc:
+                if not clamped_once and hasattr(self.chat_model, "bind"):
+                    reduced = _clamped_max_tokens(exc, current_max)
+                    if reduced is not None:
+                        model = self.chat_model.bind(max_tokens=reduced)
+                        clamped_once = True
+                        continue
+                wait = _transient_rate_limit_wait(exc, attempt) if attempt < self.max_rate_limit_retries else None
+                if wait is None:
+                    raise
+                time.sleep(wait)
+                attempt += 1
         latency = time.perf_counter() - start
         usage = getattr(msg, "usage_metadata", None) or {}
         content = msg.content
@@ -62,16 +125,60 @@ class LangChainLLM:
         )
 
 
-def llm_from_env(temperature: float = 0.0) -> LangChainLLM:
-    """VD: LLM_PROVIDER=google_genai LLM_MODEL=gemini-2.0-flash  |  LLM_PROVIDER=groq LLM_MODEL=llama-3.3-70b-versatile."""
+_FIXED_SAMPLING_GEMINI_PREFIXES = ("gemini-4-", "gemini-3.5-", "gemini-3.6-", "gemini-3.7-", "gemini-3.8-")
+
+
+def llm_from_env(temperature: float = 0.0, *, provider_env: str = "LLM_PROVIDER", model_env: str = "LLM_MODEL") -> LangChainLLM:
+    """VD: LLM_PROVIDER=google_genai LLM_MODEL=gemini-3.5-flash-lite  |  LLM_PROVIDER=groq LLM_MODEL=openai/gpt-oss-120b."""
     from langchain.chat_models import init_chat_model
 
-    provider = os.environ.get("LLM_PROVIDER")
-    model = os.environ.get("LLM_MODEL")
+    provider = os.environ.get(provider_env) or os.environ.get("LLM_PROVIDER")
+    model = os.environ.get(model_env)
     if not model:
-        raise RuntimeError("Chưa đặt biến môi trường LLM_MODEL (và LLM_PROVIDER).")
-    chat = init_chat_model(model, model_provider=provider, temperature=temperature)
-    return LangChainLLM(chat, model_name=f"{provider}:{model}" if provider else model)
+        raise RuntimeError(f"Chưa đặt biến môi trường {model_env} (và {provider_env}).")
+    kwargs: dict = {"model_provider": provider}
+    if not (provider == "google_genai" and model.startswith(_FIXED_SAMPLING_GEMINI_PREFIXES)):
+        kwargs["temperature"] = temperature
+    max_tokens = (os.environ.get("LLM_MAX_TOKENS") or "").strip()
+    if max_tokens:
+        kwargs["max_tokens"] = int(max_tokens)
+    reasoning_effort = (os.environ.get("LLM_REASONING_EFFORT") or "").strip()
+    if reasoning_effort:
+        kwargs["reasoning_effort"] = reasoning_effort
+    retries = int((os.environ.get("LLM_RATE_LIMIT_RETRIES") or "3").strip() or "3")
+    chat = init_chat_model(model, **kwargs)
+    return LangChainLLM(
+        chat,
+        model_name=f"{provider}:{model}" if provider else model,
+        max_rate_limit_retries=retries,
+    )
+
+
+def load_local_env(env_path: Optional[Union[str, os.PathLike]] = None, *, allow_in_pytest: bool = False) -> bool:
+    """Tự nạp file `.env` cục bộ (override=False) khi chạy app/CLI; tự bỏ qua trong pytest."""
+    import sys
+    from pathlib import Path
+
+    if os.environ.get("APP_SKIP_DOTENV", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    if not allow_in_pytest and ("pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST")):
+        return False
+    target = Path(env_path) if env_path is not None else Path(__file__).resolve().parents[2] / ".env"
+    if not target.exists():
+        return False
+    try:
+        from dotenv import load_dotenv
+
+        return bool(load_dotenv(dotenv_path=target, override=False))
+    except ImportError:
+        return False
+
+
+def judge_llm_from_env(temperature: float = 0.0) -> LangChainLLM:
+    """Tạo LLM chấm độc lập từ JUDGE_LLM_PROVIDER / JUDGE_LLM_MODEL (fallback về LLM_PROVIDER / LLM_MODEL)."""
+    if os.environ.get("JUDGE_LLM_MODEL"):
+        return llm_from_env(temperature=temperature, provider_env="JUDGE_LLM_PROVIDER", model_env="JUDGE_LLM_MODEL")
+    return llm_from_env(temperature=temperature)
 
 
 # ----------------------------------------------------------------------------
@@ -158,13 +265,18 @@ class ScriptedLLM:
 
 # ----------------------------------------------------------------------------
 
-_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
+# Fence chỉ được nhận khi ``` đứng ĐẦU DÒNG (mở và đóng). Trong JSON hợp lệ, xuống dòng bên trong chuỗi
+# luôn bị escape thành `\n`, nên khối ```python lồng trong một trường "content" không bao giờ đứng đầu
+# dòng thật → không còn bị nhầm là dấu đóng của khối ```json bên ngoài (trước đây trả về object con).
+_FENCE = re.compile(r"^[ \t]*```[ \t]*(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```[ \t]*$", re.S | re.I | re.M)
 
 
 def extract_json(text: str) -> Optional[dict]:
     """Lấy object JSON đầu tiên trong câu trả lời LLM (chịu được ```json fences``` và chữ thừa)."""
     if not text:
         return None
+    # Fence nằm gọn trên 1 dòng (```json {...}```) không khớp `_FENCE`; khi đó lần quét ngoặc trên
+    # toàn văn bản (candidate cuối) vẫn tìm đúng object ngoài cùng vì bỏ qua ký tự nằm trong chuỗi.
     candidates = [m.group(1) for m in _FENCE.finditer(text)] + [text]
     for cand in candidates:
         cand = cand.strip()

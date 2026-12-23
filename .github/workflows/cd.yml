@@ -1,0 +1,104 @@
+name: Enterprise CD (GHCR Release)
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Môi trường phát hành"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - staging
+          - production
+
+concurrency:
+  group: cd-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-scan-publish:
+    name: "Build, Scan & Publish Docker Image to GHCR"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Chuẩn hoá tên image chữ thường cho GHCR
+        id: meta_repo
+        run: |
+          echo "image=${REGISTRY}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Đăng nhập GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sinh Docker Tags & OCI Metadata chuẩn SemVer
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.meta_repo.outputs.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build Image cục bộ để quét bảo mật trước khi phát hành
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ steps.meta_repo.outputs.image }}:scan-candidate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Quét lỗ hổng Container Image (Trivy CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          image-ref: ${{ steps.meta_repo.outputs.image }}:scan-candidate
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Push Production Image lên GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      - name: Xuất hướng dẫn Rollout & Rollback lên Summary
+        run: |
+          cat << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ### Phát hành Image thành công lên GHCR
+          - **Image**: `${{ steps.meta_repo.outputs.image }}`
+          - **Commit SHA**: `${{ github.sha }}`
+
+          #### Cập nhật không gián đoạn (Zero-Rebuild) trên máy chủ chạy Cloudflare Tunnel:
+          ```bash
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public pull
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public up -d
+          ```
+          *(Hoặc bật thêm `--profile autodeploy` một lần để Watchtower tự động cập nhật mỗi khi có bản build mới trên GHCR.)*
+          EOF

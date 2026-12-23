@@ -4,6 +4,6 @@
   "page_number": 128,
   "bai_so": 26,
   "ten_bai": "Hàm trong Python",
-  "has_tables": true,
-  "has_code_blocks": false
+  "has_tables": false,
+  "has_code_blocks": true
 }

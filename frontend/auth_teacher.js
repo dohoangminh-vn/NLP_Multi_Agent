@@ -32,6 +32,11 @@
   const FIELD_LABELS = {
     username: 'Tên đăng nhập',
     full_name: 'Họ và tên',
+    email: 'Email',
+    phone: 'Số điện thoại',
+    department: 'Chức danh / Bộ môn',
+    organization: 'Trường / Đơn vị công tác',
+    avatar_url: 'Ảnh đại diện',
     password: 'Mật khẩu',
     invite_code: 'Mã mời giảng viên',
     student_code: 'Mã sinh viên',
@@ -84,14 +89,42 @@
     return data;
   }
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function makeSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+    }
+    return el;
+  }
+
+  function setEyeIcon(btn, showing) {
+    clear(btn);
+    const svg = makeSvgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    if (showing) {
+      svg.appendChild(makeSvgEl('path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '12', cy: '12', r: '3' }));
+    } else {
+      svg.appendChild(makeSvgEl('path', { d: 'M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94' }));
+      svg.appendChild(makeSvgEl('path', { d: 'M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19' }));
+      svg.appendChild(makeSvgEl('path', { d: 'M14.12 14.12a3 3 0 01-4.24-4.24' }));
+      svg.appendChild(makeSvgEl('line', { x1: '1', y1: '1', x2: '23', y2: '23' }));
+    }
+    btn.appendChild(svg);
+    btn.setAttribute('aria-pressed', String(Boolean(showing)));
+    btn.setAttribute('aria-label', showing ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+    btn.setAttribute('title', showing ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  }
+
   function resetPasswordToggles(root) {
     const scope = root || document;
     scope.querySelectorAll('.pwd-toggle[data-pwd-target]').forEach((btn) => {
       const input = $(btn.getAttribute('data-pwd-target'));
       if (input) input.type = 'password';
-      btn.textContent = 'Hiện';
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', 'Hiện mật khẩu');
+      setEyeIcon(btn, false);
     });
   }
 
@@ -100,14 +133,13 @@
     scope.querySelectorAll('.pwd-toggle[data-pwd-target]').forEach((btn) => {
       if (btn.dataset.pwdBound === '1') return;
       btn.dataset.pwdBound = '1';
+      setEyeIcon(btn, false);
       btn.addEventListener('click', () => {
         const input = $(btn.getAttribute('data-pwd-target'));
         if (!input) return;
-        const showing = input.type === 'text';
-        input.type = showing ? 'password' : 'text';
-        btn.textContent = showing ? 'Hiện' : 'Ẩn';
-        btn.setAttribute('aria-pressed', String(!showing));
-        btn.setAttribute('aria-label', showing ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+        const willShow = input.type !== 'text';
+        input.type = willShow ? 'text' : 'password';
+        setEyeIcon(btn, willShow);
         input.focus();
         try {
           const end = input.value.length;
@@ -162,6 +194,9 @@
 
   const state = {
     authRequired: true,
+    authConfig: { google_client_id: '', invite_required: true, methods: ['password'], remember_days: 30, student_portal_url: '' },
+    googleInitDone: false,
+    pendingAvatarUrl: null,
     teacher: null,
     classes: [],
     selectedClassId: null,
@@ -170,6 +205,132 @@
     searchQuery: '',
     lessons: [],
   };
+
+  function isSafeAvatarUrl(url) {
+    const s = String(url || '').trim();
+    if (!s) return false;
+    if (/^https?:\/\//i.test(s)) return true;
+    return /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+  }
+
+  function renderAvatarNode(el, teacher) {
+    if (!el) return;
+    clear(el);
+    const url = teacher && teacher.avatar_url ? String(teacher.avatar_url).trim() : '';
+    if (isSafeAvatarUrl(url)) {
+      el.appendChild(h('img', { src: url, alt: teacher.full_name || teacher.username || 'Ảnh đại diện' }));
+    } else {
+      el.textContent = teacher ? teacherInitials(teacher.full_name || teacher.username) : 'GV';
+    }
+  }
+
+  function applyAuthConfigUi() {
+    const inviteWrap = $('auth-reg-invite-wrap');
+    const inviteInput = $('auth-reg-invite');
+    if (inviteWrap) inviteWrap.hidden = !state.authConfig.invite_required;
+    if (inviteInput) inviteInput.required = Boolean(state.authConfig.invite_required);
+
+    const clientId = String(state.authConfig.google_client_id || '').trim();
+    if (clientId) {
+      initGoogleIdentity(clientId);
+    }
+    const studentBase = String(state.authConfig.student_portal_url || '').trim();
+    if (studentBase) {
+      const sideLink = $('nav-student-portal-link');
+      if (sideLink) sideLink.setAttribute('href', studentBase);
+    }
+  }
+
+  function loadGoogleGsiScript() {
+    return new Promise((resolve, reject) => {
+      if (global.google && global.google.accounts && global.google.accounts.id) {
+        resolve();
+        return;
+      }
+      const existing = document.querySelector('script[data-gis-sdk="1"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Không tải được Google Sign-In SDK.')), { once: true });
+        return;
+      }
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client';
+      sc.async = true;
+      sc.defer = true;
+      sc.dataset.gisSdk = '1';
+      sc.onload = () => resolve();
+      sc.onerror = () => reject(new Error('Không tải được Google Sign-In SDK.'));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function handleGoogleCredential(response) {
+    const errEl = $('auth-login-error');
+    const noteEl = $('auth-google-note');
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
+    if (!response || !response.credential) return;
+    const remember_me = $('auth-login-remember') ? Boolean($('auth-login-remember').checked) : true;
+    const postGoogle = (invite_code) => apiJson('/api/auth/teacher/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: response.credential, remember_me, invite_code }),
+    });
+    try {
+      let invite = $('auth-reg-invite') ? ($('auth-reg-invite').value || '').trim() : '';
+      let data;
+      try {
+        data = await postGoogle(invite);
+      } catch (err) {
+        // 403 = tài khoản Google chưa có trong hệ thống → tạo mới cần mã mời giảng viên (giống đăng ký mật khẩu).
+        if (err.status !== 403) throw err;
+        const entered = global.prompt('Tài khoản Google này chưa có trong hệ thống.\nNhập mã mời giảng viên để tạo tài khoản mới:', invite);
+        if (entered === null || !entered.trim()) throw err;
+        invite = entered.trim();
+        data = await postGoogle(invite);
+      }
+      state.teacher = data.teacher;
+      updateTeacherUi();
+      broadcastAuthChange();
+      await Promise.all([loadTeacherLessons(), loadClasses()]);
+    } catch (err) {
+      if (errEl) { errEl.textContent = err.message || 'Đăng nhập Google thất bại.'; errEl.hidden = false; }
+    }
+  }
+
+  async function initGoogleIdentity(clientId) {
+    if (state.googleInitDone || !clientId) return;
+    const mount = $('auth-google-mount');
+    const fallbackBtn = $('auth-google-btn');
+    if (!mount) return;
+    try {
+      await loadGoogleGsiScript();
+      if (!global.google || !global.google.accounts || !global.google.accounts.id) return;
+      global.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleCredential,
+        auto_select: false,
+      });
+      clear(mount);
+      global.google.accounts.id.renderButton(mount, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'signin_with',
+        width: Math.min(360, Math.max(240, mount.parentElement ? mount.parentElement.clientWidth - 4 : 320)),
+        locale: 'vi',
+      });
+      mount.hidden = false;
+      if (fallbackBtn) fallbackBtn.hidden = true;
+      state.googleInitDone = true;
+    } catch (err) {
+      const noteEl = $('auth-google-note');
+      if (noteEl) {
+        noteEl.textContent = 'Không thể tải nút đăng nhập Google (kiểm tra kết nối mạng).';
+        noteEl.hidden = false;
+      }
+    }
+  }
 
   function showRosterAlert(kind, msg) {
     const box = $('roster-alerts');
@@ -210,15 +371,27 @@
     if (firstInput) firstInput.focus();
   }
 
+  function teacherInitials(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'GV';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
   function updateTeacherUi() {
     const overlay = $('teacher-auth-overlay');
     const chip = $('teacher-user-chip');
+    const avatar = $('teacher-avatar-chip');
     const logoutBtn = $('teacher-logout-btn');
     if (state.teacher) {
       if (overlay) overlay.hidden = true;
       if (chip) {
         chip.hidden = false;
-        chip.textContent = `GV: ${state.teacher.full_name} (${state.teacher.username})`;
+        chip.textContent = state.teacher.full_name || state.teacher.username;
+      }
+      if (avatar) {
+        avatar.hidden = false;
+        renderAvatarNode(avatar, state.teacher);
       }
       if (logoutBtn) logoutBtn.hidden = false;
     } else {
@@ -227,8 +400,152 @@
         chip.hidden = true;
         chip.textContent = '';
       }
+      if (avatar) {
+        avatar.hidden = true;
+        clear(avatar);
+      }
       if (logoutBtn) logoutBtn.hidden = true;
     }
+    renderAccountView();
+    renderDashboardOverview();
+  }
+
+  function renderAccountView() {
+    const t = state.teacher;
+    const avatarEl = $('acc-avatar');
+    const nameEl = $('acc-display-name');
+    const handleEl = $('acc-handle');
+    const emailEl = $('acc-email-val');
+    const deptEl = $('acc-dept-val');
+    const phoneEl = $('acc-phone-val');
+    const orgEl = $('acc-org-val');
+    const methodsEl = $('acc-methods-val');
+    const editBtn = $('acc-edit-btn');
+    const pwdBtn = $('acc-open-pwd-btn');
+    const logoutBtn = $('acc-logout-btn');
+
+    if (!t) {
+      if (avatarEl) renderAvatarNode(avatarEl, null);
+      if (nameEl) nameEl.textContent = 'Chưa đăng nhập';
+      if (handleEl) handleEl.textContent = '@guest';
+      if (emailEl) emailEl.textContent = '—';
+      if (deptEl) deptEl.textContent = '—';
+      if (phoneEl) phoneEl.textContent = '—';
+      if (orgEl) orgEl.textContent = '—';
+      if (methodsEl) methodsEl.textContent = '—';
+      if (editBtn) editBtn.disabled = true;
+      if (pwdBtn) pwdBtn.disabled = true;
+      if (logoutBtn) logoutBtn.disabled = true;
+      return;
+    }
+
+    if (editBtn) editBtn.disabled = false;
+    if (pwdBtn) pwdBtn.disabled = false;
+    if (logoutBtn) logoutBtn.disabled = false;
+
+    if (avatarEl) renderAvatarNode(avatarEl, t);
+    if (nameEl) nameEl.textContent = t.full_name || t.username || 'Giảng viên';
+    if (handleEl) handleEl.textContent = '@' + (t.username || 'teacher');
+    if (emailEl) emailEl.textContent = t.email || 'Chưa cập nhật';
+    if (deptEl) deptEl.textContent = t.department || 'Giảng viên Tin học 10';
+    if (phoneEl) phoneEl.textContent = t.phone || 'Chưa cập nhật';
+    if (orgEl) orgEl.textContent = t.organization || 'Chưa cập nhật';
+
+    if (methodsEl) {
+      const idents = ['Tên đăng nhập'];
+      if (t.email) idents.push('Email');
+      if (t.phone) idents.push('SĐT');
+      const parts = ['Mật khẩu (' + idents.join(' / ') + ')'];
+      if (t.google_linked) parts.push('Google (đã liên kết)');
+      else if (state.authConfig.google_client_id) parts.push('Google (sẵn sàng)');
+      methodsEl.textContent = parts.join(' · ');
+    }
+  }
+
+  function openAccountEditModal() {
+    if (!state.teacher) return;
+    const t = state.teacher;
+    state.pendingAvatarUrl = null;
+    if ($('acc-edit-name')) $('acc-edit-name').value = t.full_name || '';
+    if ($('acc-edit-email')) $('acc-edit-email').value = t.email || '';
+    if ($('acc-edit-phone')) $('acc-edit-phone').value = t.phone || '';
+    if ($('acc-edit-dept')) $('acc-edit-dept').value = t.department || '';
+    if ($('acc-edit-org')) $('acc-edit-org').value = t.organization || '';
+    if ($('acc-edit-error')) { $('acc-edit-error').hidden = true; $('acc-edit-error').textContent = ''; }
+    clearInvalid($('acc-edit-form'));
+    if ($('acc-edit-modal')) $('acc-edit-modal').hidden = false;
+    if ($('acc-edit-name')) $('acc-edit-name').focus();
+  }
+
+  function closeAccountEditModal() {
+    state.pendingAvatarUrl = null;
+    if ($('acc-edit-modal')) $('acc-edit-modal').hidden = true;
+  }
+
+  function openAccountPwdModal() {
+    if (!state.teacher) return;
+    const form = $('acc-pwd-form');
+    if (form) {
+      form.reset();
+      clearInvalid(form);
+      resetPasswordToggles(form);
+    }
+    if ($('acc-pwd-error')) { $('acc-pwd-error').hidden = true; $('acc-pwd-error').textContent = ''; }
+    if ($('acc-pwd-modal')) $('acc-pwd-modal').hidden = false;
+    if ($('acc-pwd-old')) $('acc-pwd-old').focus();
+  }
+
+  function closeAccountPwdModal() {
+    const form = $('acc-pwd-form');
+    if (form) {
+      form.reset();
+      resetPasswordToggles(form);
+    }
+    if ($('acc-pwd-modal')) $('acc-pwd-modal').hidden = true;
+  }
+
+  function compressAvatarFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\/(png|jpeg|jpg|webp)$/i.test(file.type || '')) {
+        reject(new Error('Chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP.'));
+        return;
+      }
+      if (file.size > 6 * 1024 * 1024) {
+        reject(new Error('Ảnh gốc quá lớn (tối đa 6 MB).'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Tệp ảnh không hợp lệ.'));
+        img.onload = () => {
+          const size = 240;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function doTeacherLogout() {
+    try {
+      await apiJson('/api/auth/teacher/logout', { method: 'POST' });
+    } catch (_) {}
+    state.teacher = null;
+    clearLocalData();
+    updateTeacherUi();
+    broadcastAuthChange();
+    if (typeof global.switchMainView === 'function') global.switchMainView('dashboard');
   }
 
   function broadcastAuthChange() {
@@ -239,9 +556,22 @@
 
   async function checkTeacherAuth() {
     try {
-      const health = await apiJson('/api/health');
+      const [health, cfg] = await Promise.all([
+        apiJson('/api/health').catch(() => null),
+        apiJson('/api/auth/config').catch(() => null),
+      ]);
       if (health && typeof health.auth_required === 'boolean') {
         state.authRequired = health.auth_required;
+      }
+      if (cfg && typeof cfg === 'object') {
+        state.authConfig = {
+          google_client_id: String(cfg.google_client_id || ''),
+          invite_required: cfg.invite_required !== false,
+          methods: Array.isArray(cfg.methods) ? cfg.methods : ['password'],
+          remember_days: Number(cfg.remember_days || 30),
+          student_portal_url: String(cfg.student_portal_url || '').replace(/\/+$/, ''),
+        };
+        applyAuthConfigUi();
       }
     } catch (_) {}
 
@@ -280,6 +610,7 @@
     if (!state.teacher && state.authRequired) {
       state.lessons = [];
       renderTeacherLessons();
+      renderDashboardOverview();
       return;
     }
     try {
@@ -289,6 +620,7 @@
       state.lessons = [];
     }
     renderTeacherLessons();
+    renderDashboardOverview();
   }
 
   function renderTeacherLessons() {
@@ -311,9 +643,11 @@
       }, 'Mở lại');
       const delBtn = h('button', {
         type: 'button',
-        class: 'btn btn--danger-ghost btn--sm',
-        onclick: () => deleteSavedLesson(item.thread_id),
-      }, 'Xoá');
+        class: 'ico-del-btn has-tip',
+        'aria-label': 'Xoá giáo án này',
+        'data-tip': 'Xoá giáo án',
+        onclick: () => deleteSavedLesson(item.thread_id, `Bài ${item.target_bai} – ${item.topic_name || 'Giáo án Tin học 10'}`),
+      }, makeBtnIcon(['M18 6L6 18', 'M6 6l12 12']));
       list.appendChild(h(
         'div',
         { class: 'lesson-history-item' },
@@ -342,8 +676,12 @@
     }
   }
 
-  async function deleteSavedLesson(threadId) {
-    if (!global.confirm('Xoá giáo án này khỏi lịch sử của bạn?')) return;
+  async function deleteSavedLesson(threadId, label) {
+    const ok = await confirmDeleteDialog(
+      `Bạn có chắc chắn muốn xoá giáo án "${label || 'này'}" khỏi lịch sử của bạn không?`,
+      'Xoá giáo án?'
+    );
+    if (!ok) return;
     try {
       await apiJson(`/api/teacher/lessons/${encodeURIComponent(threadId)}`, { method: 'DELETE' });
       await loadTeacherLessons();
@@ -387,7 +725,232 @@
       renderClassDetail();
     }
     global.dispatchEvent(new CustomEvent('teacher-classes-updated', { detail: { classes: state.classes } }));
+    renderDashboardOverview();
     return state.classes;
+  }
+
+  // =====================================================================
+  // Bảng điều khiển Tổng quan (Dashboard 1:1 Dribbble Soft-UI)
+  // =====================================================================
+
+  function formatDashDateHeader(d) {
+    return `${d.getDate()} Tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
+  }
+
+  function greetingByHour(hr) {
+    if (hr < 12) return 'Chào buổi sáng,';
+    if (hr < 18) return 'Chào buổi chiều,';
+    return 'Chào buổi tối,';
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function makeBtnIcon(paths) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'btn-ico');
+    svg.setAttribute('aria-hidden', 'true');
+    paths.forEach((d) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+
+  function formatEventDateShort(iso) {
+    const parts = String(iso || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return iso || '—';
+    return `${pad2(parts[2])} Thg ${parts[1]}, ${parts[0]}`;
+  }
+
+  function makeBookmarkFlag(kind, label) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'bm-ico');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M5 4.2A2.2 2.2 0 0 1 7.2 2h9.6A2.2 2.2 0 0 1 19 4.2V21a1 1 0 0 1-1.52.85L12 18.2l-5.48 3.65A1 1 0 0 1 5 21V4.2z');
+    svg.appendChild(p);
+    return h('span', {
+      class: 'bm-flag bm-flag--' + kind + ' has-tip',
+      role: 'img',
+      tabindex: '0',
+      'aria-label': label,
+      'data-tip': label,
+    }, svg);
+  }
+
+  function makeRowIconBtn(paths, label, onClick, isPrimary) {
+    return h('button', {
+      type: 'button',
+      class: 'dash-ico-btn has-tip' + (isPrimary ? ' is-primary' : ''),
+      'aria-label': label,
+      'data-tip': label,
+      onclick: onClick,
+    }, makeBtnIcon(paths));
+  }
+
+  function renderDashboardOverview() {
+    if (!$('dashboard-view')) return;
+    const now = new Date();
+    if ($('dash-date-eyebrow')) $('dash-date-eyebrow').textContent = formatDashDateHeader(now);
+    if ($('dash-greeting-prefix')) $('dash-greeting-prefix').textContent = greetingByHour(now.getHours());
+    if ($('dash-greeting-name')) {
+      const tName = state.teacher ? (state.teacher.full_name || state.teacher.username) : 'Giảng viên';
+      $('dash-greeting-name').textContent = ' ' + tName + '!';
+    }
+
+    // KPI 1: Giáo án đã soạn
+    const nLessons = state.lessons.length;
+    if ($('dash-kpi-lessons')) $('dash-kpi-lessons').textContent = nLessons < 10 && nLessons > 0 ? '0' + nLessons : String(nLessons);
+    if ($('dash-kpi-lessons-sub')) {
+      $('dash-kpi-lessons-sub').textContent = nLessons > 0
+        ? `Mới nhất: Bài ${state.lessons[0].target_bai}`
+        : 'Chuẩn Công văn 5512';
+    }
+
+    // KPI 2: Lớp & Sinh viên
+    const nClasses = state.classes.length;
+    const totalStudents = state.classes.reduce((acc, c) => acc + (Number(c.n_students) || 0), 0);
+    if ($('dash-kpi-classes')) $('dash-kpi-classes').textContent = nClasses < 10 && nClasses > 0 ? '0' + nClasses : String(nClasses);
+    if ($('dash-kpi-classes-sub')) $('dash-kpi-classes-sub').textContent = `${totalStudents} sinh viên`;
+
+    // KPI 3: Bài nộp & Thắc mắc
+    const assigns = typeof global.getTeacherAssignmentsSummary === 'function' ? global.getTeacherAssignmentsSummary() : [];
+    const totalSubs = assigns.reduce((acc, a) => acc + (Number(a.n_submissions) || 0), 0);
+    const openQs = assigns.reduce((acc, a) => acc + (Number(a.n_open_questions) || 0), 0);
+    if ($('dash-kpi-subs')) $('dash-kpi-subs').textContent = totalSubs < 10 && totalSubs > 0 ? '0' + totalSubs : String(totalSubs);
+    if ($('dash-kpi-subs-sub')) {
+      $('dash-kpi-subs-sub').textContent = openQs > 0 ? `${openQs} thắc mắc mới` : `${assigns.length} đợt bài tập`;
+    }
+
+    // Lịch dạy sắp tới
+    const upBox = $('dash-upcoming-rows');
+    if (upBox) {
+      clear(upBox);
+      const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+      const events = typeof global.getTeacherScheduleEvents === 'function' ? global.getTeacherScheduleEvents() : [];
+      const upcoming = events
+        .filter((e) => e.event_date >= todayIso)
+        .sort((a, b) => (a.event_date !== b.event_date ? (a.event_date < b.event_date ? -1 : 1) : (a.start_time || '').localeCompare(b.start_time || '')))
+        .slice(0, 4);
+
+      if (!upcoming.length) {
+        upBox.appendChild(h('div', { class: 'dash-row' },
+          h('div', { class: 'dash-row__marks' }, makeBookmarkFlag('sky', 'Lịch giảng dạy')),
+          h('div', { class: 'dash-row__info' },
+            h('div', { class: 'dash-row__title', text: 'Chưa có lịch dạy hoặc sự kiện nào sắp tới' }),
+            h('div', { class: 'dash-row__meta', text: 'Thêm thời khoá biểu, tiết thực hành hoặc hạn nộp bài để quản lý tập trung.' })
+          ),
+          h('div', { class: 'dash-row__actions' },
+            makeRowIconBtn(['M12 5v14', 'M5 12h14'], 'Thêm lịch dạy', () => {
+              if (typeof global.switchMainView === 'function') global.switchMainView('schedule');
+              if (typeof global.openScheduleAddModal === 'function') global.openScheduleAddModal();
+            }, true)
+          )
+        ));
+      } else {
+        const savedBaiSet = new Set(state.lessons.map((l) => Number(l.target_bai)));
+        upcoming.forEach((ev) => {
+          const marks = h('div', { class: 'dash-row__marks' });
+          if (ev.event_type === 'deadline') {
+            marks.appendChild(makeBookmarkFlag('red', 'Hạn nộp bài'));
+          } else if (ev.target_bai && savedBaiSet.has(Number(ev.target_bai))) {
+            marks.appendChild(makeBookmarkFlag('done', 'Đã soạn giáo án'));
+          } else {
+            marks.appendChild(makeBookmarkFlag('sky', 'Sắp dạy'));
+          }
+          if (ev.is_highlighted) {
+            marks.appendChild(makeBookmarkFlag('dark', 'Sự kiện nổi bật'));
+          }
+
+          const meta = h('div', { class: 'dash-row__meta' });
+          const dateLabel = formatEventDateShort(ev.event_date);
+          if (ev.start_time && ev.end_time) {
+            meta.appendChild(h('span', { text: `${dateLabel} · ${ev.start_time} – ${ev.end_time}` }));
+          } else if (ev.start_time) {
+            meta.appendChild(h('span', { text: `${dateLabel} · ${ev.start_time}` }));
+          } else {
+            meta.appendChild(h('span', { text: `${dateLabel} · Cả ngày` }));
+          }
+          if (ev.class_name) {
+            meta.appendChild(h('span', { class: 'dash-row__sep', text: '·' }));
+            meta.appendChild(h('span', { text: `Lớp ${ev.class_name}` }));
+          }
+          if (ev.location) {
+            meta.appendChild(h('span', { class: 'dash-row__sep', text: '·' }));
+            meta.appendChild(h('span', { text: ev.location }));
+          }
+
+          const isTeaching = ev.event_type === 'teaching';
+          const actionBtn = makeRowIconBtn(
+            isTeaching
+              ? ['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h5']
+              : ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z', 'M12 9a3 3 0 100 6 3 3 0 000-6z'],
+            isTeaching ? 'Soạn giáo án cho tiết này' : 'Xem chi tiết sự kiện',
+            () => {
+              if (isTeaching && typeof global.planLessonFromScheduleEvent === 'function') {
+                global.planLessonFromScheduleEvent(ev);
+              } else if (typeof global.openScheduleEventDetail === 'function') {
+                global.openScheduleEventDetail(ev);
+              }
+            },
+            isTeaching
+          );
+
+          upBox.appendChild(h('div', { class: 'dash-row' },
+            marks,
+            h('div', { class: 'dash-row__info' },
+              h('div', { class: 'dash-row__title', text: ev.title }),
+              meta
+            ),
+            h('div', { class: 'dash-row__actions' }, actionBtn)
+          ));
+        });
+      }
+    }
+
+    // Giáo án đã lưu gần đây
+    const recSec = $('dash-recent-lessons-sec');
+    const recBox = $('dash-recent-rows');
+    if (recSec && recBox) {
+      clear(recBox);
+      if (!state.lessons.length) {
+        recSec.hidden = true;
+      } else {
+        recSec.hidden = false;
+        const modeMap = { '45m_theory': '45p Lý thuyết', '45m_practice': '45p Thực hành', '90m_full': '90p Trọn bài' };
+        state.lessons.slice(0, 3).forEach((item) => {
+          const isOk = Boolean(item.is_passed);
+          recBox.appendChild(h('div', { class: 'dash-row' },
+            h('div', { class: 'dash-row__marks' },
+              makeBookmarkFlag(isOk ? 'done' : 'red', isOk ? 'Đã soạn · Đạt chuẩn' : 'Cần xem lại')
+            ),
+            h('div', { class: 'dash-row__info' },
+              h('div', { class: 'dash-row__title', text: `Bài ${item.target_bai} – ${item.topic_name || 'Giáo án Tin học 10'}` }),
+              h('div', { class: 'dash-row__meta' },
+                h('span', { text: modeMap[item.scope_mode] || item.scope_mode }),
+                h('span', { class: 'dash-row__sep', text: '·' }),
+                h('span', { text: `Cập nhật ${fmtTime(item.updated_at)}` })
+              )
+            ),
+            h('div', { class: 'dash-row__actions' },
+              makeRowIconBtn(
+                ['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z', 'M14 2v6h6', 'M8 13h8'],
+                'Mở xem giáo án',
+                () => openSavedLesson(item.thread_id),
+                false
+              )
+            )
+          ));
+        });
+      }
+    }
   }
 
   function renderClassList() {
@@ -502,10 +1065,45 @@
     }
 
     const tbody = h('tbody');
+    const recentCredsMap = {};
+    (state.lastCreds || []).forEach((c) => {
+      if (c && c.student_code && c.password) {
+        recentCredsMap[String(c.student_code).toUpperCase()] = c.password;
+      }
+    });
+
     filtered.forEach((st, idx) => {
-      const statusBadge = st.must_change_password
-        ? h('span', { class: 'pill pill--waiting', text: 'Mật khẩu mặc định' })
-        : h('span', { class: 'pill pill--ok', text: 'Đã tự đổi MK' });
+      let statusCell;
+      if (st.must_change_password) {
+        const plainPwd = st.initial_password || recentCredsMap[String(st.student_code || '').toUpperCase()] || '';
+        const textNode = h('span', { class: 'cls-st-inline cls-st-inline--in-progress' },
+          h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }),
+          'Mật khẩu mặc định'
+        );
+        const pwdValNode = h('span', { class: 'roster-pwd-val mono', hidden: true });
+        let showing = false;
+        const eyeBtn = h('button', {
+          type: 'button',
+          class: 'roster-pwd-eye',
+          onclick: () => {
+            showing = !showing;
+            setEyeIcon(eyeBtn, showing);
+            textNode.hidden = showing;
+            pwdValNode.hidden = !showing;
+            if (showing) {
+              pwdValNode.textContent = plainPwd || 'Chưa lưu (bấm Đặt lại MK)';
+              pwdValNode.classList.toggle('is-empty', !plainPwd);
+            }
+          },
+        });
+        setEyeIcon(eyeBtn, false);
+        statusCell = h('div', { class: 'roster-pwd-cell' }, textNode, pwdValNode, eyeBtn);
+      } else {
+        statusCell = h('span', { class: 'cls-st-inline cls-st-inline--submitted' },
+          h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }),
+          'Đã tự đổi MK'
+        );
+      }
 
       const resetBtn = h('button', {
         type: 'button',
@@ -515,9 +1113,11 @@
 
       const delBtn = h('button', {
         type: 'button',
-        class: 'btn btn--danger-ghost btn--sm',
+        class: 'ico-del-btn has-tip',
+        'aria-label': `Xoá sinh viên ${st.full_name}`,
+        'data-tip': 'Xoá khỏi lớp',
         onclick: () => handleDeleteStudent(st),
-      }, 'Xoá');
+      }, makeBtnIcon(['M18 6L6 18', 'M6 6l12 12']));
 
       tbody.appendChild(h(
         'tr',
@@ -525,7 +1125,7 @@
         h('td', { text: String(idx + 1) }),
         h('td', { class: 'mono', text: st.student_code }),
         h('td', null, h('strong', { text: st.full_name })),
-        h('td', null, statusBadge),
+        h('td', null, statusCell),
         h('td', null, h('div', { class: 'roster-row-actions' }, resetBtn, delBtn))
       ));
     });
@@ -620,7 +1220,11 @@
 
   async function handleDeleteStudent(st) {
     if (!state.selectedClass) return;
-    if (!global.confirm(`Xoá sinh viên ${st.full_name} (${st.student_code}) khỏi lớp ${state.selectedClass.name}?`)) return;
+    const ok = await confirmDeleteDialog(
+      `Bạn có chắc chắn muốn xoá sinh viên ${st.full_name} (${st.student_code}) khỏi lớp ${state.selectedClass.name} không?`,
+      'Xoá sinh viên?'
+    );
+    if (!ok) return;
     try {
       await apiJson(`/api/classes/${state.selectedClass.id}/students/${st.id}`, { method: 'DELETE' });
       showRosterAlert('ok', `Đã xoá sinh viên ${st.student_code} khỏi lớp.`);
@@ -633,7 +1237,11 @@
   async function handleDeleteClass() {
     if (!state.selectedClass) return;
     const cls = state.selectedClass;
-    if (!global.confirm(`Xoá lớp "${cls.name}" và toàn bộ tài khoản sinh viên trong lớp này?`)) return;
+    const ok = await confirmDeleteDialog(
+      `Bạn có chắc chắn muốn xoá lớp "${cls.name}" và toàn bộ tài khoản sinh viên trong lớp này không?`,
+      'Xoá lớp học?'
+    );
+    if (!ok) return;
     try {
       await apiJson(`/api/classes/${cls.id}`, { method: 'DELETE' });
       state.selectedClassId = null;
@@ -646,12 +1254,51 @@
     }
   }
 
+  let deleteResolve = null;
+
+  function closeDeleteDialog(result) {
+    const modal = $('confirm-delete-modal');
+    if (modal) modal.hidden = true;
+    const fn = deleteResolve;
+    deleteResolve = null;
+    if (fn) fn(Boolean(result));
+  }
+
+  function confirmDeleteDialog(message, title) {
+    const modal = $('confirm-delete-modal');
+    if (!modal) return Promise.resolve(global.confirm(message || 'Bạn có chắc chắn muốn xoá không?'));
+    if (deleteResolve) closeDeleteDialog(false);
+    if ($('confirm-delete-title')) $('confirm-delete-title').textContent = title || 'Xác nhận xoá';
+    if ($('confirm-delete-msg')) $('confirm-delete-msg').textContent = message || 'Bạn có chắc chắn muốn xoá mục này không?';
+    modal.hidden = false;
+    if ($('confirm-delete-cancel')) $('confirm-delete-cancel').focus();
+    return new Promise((resolve) => {
+      deleteResolve = resolve;
+    });
+  }
+  global.confirmDeleteDialog = confirmDeleteDialog;
+
   function bindEvents() {
-    bindPasswordToggles($('teacher-auth-overlay'));
+    bindPasswordToggles(document);
 
     // Tabs đăng nhập / đăng ký giảng viên
     if ($('auth-tab-login')) $('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
     if ($('auth-tab-register')) $('auth-tab-register').addEventListener('click', () => setAuthMode('register'));
+
+    if ($('auth-google-btn')) {
+      $('auth-google-btn').addEventListener('click', () => {
+        const noteEl = $('auth-google-note');
+        const clientId = String(state.authConfig.google_client_id || '').trim();
+        if (clientId) {
+          initGoogleIdentity(clientId);
+          return;
+        }
+        if (noteEl) {
+          noteEl.textContent = 'Đăng nhập Google chưa được kích hoạt trên máy chủ này. Thêm biến GOOGLE_OAUTH_CLIENT_ID vào file .env rồi khởi động lại backend để bật tính năng (hoàn toàn miễn phí từ Google Cloud Console).';
+          noteEl.hidden = false;
+        }
+      });
+    }
 
     const loginForm = $('teacher-login-form');
     if (loginForm) {
@@ -665,8 +1312,9 @@
         if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
         const username = ($('auth-login-user').value || '').trim();
         const password = $('auth-login-pass').value || '';
-        if (!username) {
-          if (errEl) { errEl.textContent = 'Vui lòng nhập tên đăng nhập.'; errEl.hidden = false; }
+        const remember_me = $('auth-login-remember') ? Boolean($('auth-login-remember').checked) : true;
+        if (username.length < 2) {
+          if (errEl) { errEl.textContent = 'Vui lòng nhập tên đăng nhập, email hoặc số điện thoại.'; errEl.hidden = false; }
           markInvalid($('auth-login-user'));
           return;
         }
@@ -681,7 +1329,7 @@
           const data = await apiJson('/api/auth/teacher/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password }),
+            body: JSON.stringify({ username, password, remember_me }),
           });
           state.teacher = data.teacher;
           $('auth-login-pass').value = '';
@@ -710,9 +1358,11 @@
         if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
         const username = ($('auth-reg-user').value || '').trim();
         const full_name = ($('auth-reg-name').value || '').trim();
+        const email = $('auth-reg-email') ? ($('auth-reg-email').value || '').trim() : '';
+        const phone = $('auth-reg-phone') ? ($('auth-reg-phone').value || '').trim() : '';
         const password = $('auth-reg-pass').value || '';
         const password2 = $('auth-reg-pass2') ? ($('auth-reg-pass2').value || '') : password;
-        const invite_code = ($('auth-reg-invite').value || '').trim();
+        const invite_code = $('auth-reg-invite') ? ($('auth-reg-invite').value || '').trim() : '';
 
         if (!/^[a-zA-Z0-9._-]{3,64}$/.test(username)) {
           if (errEl) { errEl.textContent = 'Tên đăng nhập gồm 3–64 ký tự không dấu (chữ, số, dấu . _ -).'; errEl.hidden = false; }
@@ -722,6 +1372,11 @@
         if (full_name.length < 2) {
           if (errEl) { errEl.textContent = 'Vui lòng nhập đầy đủ họ và tên giảng viên.'; errEl.hidden = false; }
           markInvalid($('auth-reg-name'));
+          return;
+        }
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          if (errEl) { errEl.textContent = 'Địa chỉ email không đúng định dạng.'; errEl.hidden = false; }
+          markInvalid($('auth-reg-email'));
           return;
         }
         if (password.length < 6) {
@@ -734,7 +1389,7 @@
           markInvalid($('auth-reg-pass2'));
           return;
         }
-        if (!invite_code) {
+        if (state.authConfig.invite_required && !invite_code) {
           if (errEl) { errEl.textContent = 'Vui lòng nhập mã mời giảng viên từ quản trị viên.'; errEl.hidden = false; }
           markInvalid($('auth-reg-invite'));
           return;
@@ -746,35 +1401,148 @@
           const data = await apiJson('/api/auth/teacher/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, full_name, password, invite_code }),
+            body: JSON.stringify({ username, full_name, email, phone, password, invite_code }),
           });
           state.teacher = data.teacher;
           $('auth-reg-pass').value = '';
           if ($('auth-reg-pass2')) $('auth-reg-pass2').value = '';
-          $('auth-reg-invite').value = '';
+          if ($('auth-reg-invite')) $('auth-reg-invite').value = '';
           resetPasswordToggles(regForm);
           updateTeacherUi();
           broadcastAuthChange();
           await Promise.all([loadTeacherLessons(), loadClasses()]);
         } catch (err) {
           if (errEl) { errEl.textContent = err.message; errEl.hidden = false; }
-          if (err.status === 403) markInvalid($('auth-reg-invite'));
+          if (err.status === 403 && $('auth-reg-invite')) markInvalid($('auth-reg-invite'));
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = 'Đăng ký & Đăng nhập'; }
         }
       });
     }
 
-    const logoutBtn = $('teacher-logout-btn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
+    if ($('teacher-logout-btn')) $('teacher-logout-btn').addEventListener('click', doTeacherLogout);
+    if ($('acc-logout-btn')) $('acc-logout-btn').addEventListener('click', doTeacherLogout);
+
+    // Màn hình Tài khoản (My Account) + Hộp thoại Chỉnh sửa hồ sơ & Đổi mật khẩu
+    if ($('acc-edit-btn')) $('acc-edit-btn').addEventListener('click', openAccountEditModal);
+    if ($('acc-edit-close')) $('acc-edit-close').addEventListener('click', closeAccountEditModal);
+    if ($('acc-edit-cancel')) $('acc-edit-cancel').addEventListener('click', closeAccountEditModal);
+    if ($('acc-edit-modal')) {
+      $('acc-edit-modal').addEventListener('click', (ev) => {
+        if (ev.target === $('acc-edit-modal')) closeAccountEditModal();
+      });
+    }
+    if ($('acc-avatar-file')) {
+      $('acc-avatar-file').addEventListener('change', async (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!f) return;
+        const errEl = $('acc-edit-error');
+        if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
         try {
-          await apiJson('/api/auth/teacher/logout', { method: 'POST' });
-        } catch (_) {}
-        state.teacher = null;
-        clearLocalData();
-        updateTeacherUi();
-        broadcastAuthChange();
+          state.pendingAvatarUrl = await compressAvatarFile(f);
+          if ($('acc-avatar')) {
+            renderAvatarNode($('acc-avatar'), { ...state.teacher, avatar_url: state.pendingAvatarUrl });
+          }
+        } catch (err) {
+          if (errEl) { errEl.textContent = err.message; errEl.hidden = false; }
+        }
+      });
+    }
+    if ($('acc-avatar-clear')) {
+      $('acc-avatar-clear').addEventListener('click', () => {
+        state.pendingAvatarUrl = '';
+        if ($('acc-avatar') && state.teacher) {
+          renderAvatarNode($('acc-avatar'), { ...state.teacher, avatar_url: '' });
+        }
+      });
+    }
+    if ($('acc-edit-form')) {
+      $('acc-edit-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        clearInvalid($('acc-edit-form'));
+        const errEl = $('acc-edit-error');
+        if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+        const full_name = ($('acc-edit-name').value || '').trim();
+        const email = ($('acc-edit-email').value || '').trim();
+        const phone = ($('acc-edit-phone').value || '').trim();
+        const department = ($('acc-edit-dept').value || '').trim();
+        const organization = ($('acc-edit-org').value || '').trim();
+        if (full_name.length < 2) {
+          if (errEl) { errEl.textContent = 'Họ và tên giảng viên cần tối thiểu 2 ký tự.'; errEl.hidden = false; }
+          markInvalid($('acc-edit-name'));
+          return;
+        }
+        const payload = { full_name, email, phone, department, organization };
+        if (state.pendingAvatarUrl !== null) payload.avatar_url = state.pendingAvatarUrl;
+        const btn = $('acc-edit-save');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu…'; }
+        try {
+          const data = await apiJson('/api/auth/teacher/profile', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          state.teacher = data.teacher;
+          closeAccountEditModal();
+          updateTeacherUi();
+          broadcastAuthChange();
+        } catch (err) {
+          if (errEl) { errEl.textContent = err.message; errEl.hidden = false; }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Lưu thông tin'; }
+        }
+      });
+    }
+
+    if ($('acc-open-pwd-btn')) $('acc-open-pwd-btn').addEventListener('click', openAccountPwdModal);
+    if ($('acc-pwd-close')) $('acc-pwd-close').addEventListener('click', closeAccountPwdModal);
+    if ($('acc-pwd-cancel')) $('acc-pwd-cancel').addEventListener('click', closeAccountPwdModal);
+    if ($('acc-pwd-modal')) {
+      $('acc-pwd-modal').addEventListener('click', (ev) => {
+        if (ev.target === $('acc-pwd-modal')) closeAccountPwdModal();
+      });
+    }
+    if ($('acc-pwd-form')) {
+      $('acc-pwd-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        clearInvalid($('acc-pwd-form'));
+        const errEl = $('acc-pwd-error');
+        if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+        const old_password = $('acc-pwd-old').value || '';
+        const new_password = $('acc-pwd-new').value || '';
+        const confirm = $('acc-pwd-confirm').value || '';
+        if (!old_password) {
+          if (errEl) { errEl.textContent = 'Vui lòng nhập mật khẩu hiện tại.'; errEl.hidden = false; }
+          markInvalid($('acc-pwd-old'));
+          return;
+        }
+        if (new_password.length < 6) {
+          if (errEl) { errEl.textContent = 'Mật khẩu mới cần tối thiểu 6 ký tự.'; errEl.hidden = false; }
+          markInvalid($('acc-pwd-new'));
+          return;
+        }
+        if (new_password !== confirm) {
+          if (errEl) { errEl.textContent = 'Mật khẩu nhập lại chưa khớp.'; errEl.hidden = false; }
+          markInvalid($('acc-pwd-confirm'));
+          return;
+        }
+        const btn = $('acc-pwd-save');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang cập nhật…'; }
+        try {
+          await apiJson('/api/auth/teacher/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ old_password, new_password }),
+          });
+          closeAccountPwdModal();
+          global.alert('Đã đổi mật khẩu giảng viên thành công.');
+        } catch (err) {
+          if (errEl) { errEl.textContent = err.message; errEl.hidden = false; }
+          markInvalid($('acc-pwd-old'));
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Cập nhật mật khẩu'; }
+        }
       });
     }
 
@@ -969,6 +1737,94 @@
         renderStudentsTable();
       });
     }
+
+    // Nút điều hướng nhanh trên màn hình Tổng quan (Dashboard)
+    const goView = (v) => () => { if (typeof global.switchMainView === 'function') global.switchMainView(v); };
+    if ($('dash-new-plan-btn')) $('dash-new-plan-btn').addEventListener('click', goView('planner'));
+    if ($('dash-cta-planner')) $('dash-cta-planner').addEventListener('click', goView('planner'));
+    if ($('dash-cta-classes')) $('dash-cta-classes').addEventListener('click', goView('classes'));
+    if ($('dash-cta-classroom')) $('dash-cta-classroom').addEventListener('click', goView('classroom'));
+    if ($('dash-view-all-schedule')) $('dash-view-all-schedule').addEventListener('click', goView('schedule'));
+    if ($('dash-view-all-lessons')) $('dash-view-all-lessons').addEventListener('click', goView('planner'));
+
+    global.addEventListener('teacher-assignments-updated', renderDashboardOverview);
+    global.addEventListener('teacher-schedule-updated', renderDashboardOverview);
+
+    if ($('confirm-delete-close')) $('confirm-delete-close').addEventListener('click', () => closeDeleteDialog(false));
+    if ($('confirm-delete-cancel')) $('confirm-delete-cancel').addEventListener('click', () => closeDeleteDialog(false));
+    if ($('confirm-delete-ok')) $('confirm-delete-ok').addEventListener('click', () => closeDeleteDialog(true));
+    if ($('confirm-delete-modal')) {
+      $('confirm-delete-modal').addEventListener('click', (ev) => {
+        if (ev.target === $('confirm-delete-modal')) closeDeleteDialog(false);
+      });
+    }
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && $('confirm-delete-modal') && !$('confirm-delete-modal').hidden) {
+        closeDeleteDialog(false);
+      }
+    });
+
+    // Hộp thoại xác nhận trước khi rời trang giảng viên để mở Cổng sinh viên
+    let pendingPortalLink = null;
+    const portalModal = $('confirm-portal-modal');
+    const portalDesc = $('confirm-portal-desc');
+    const portalOkBtn = $('confirm-portal-ok');
+
+    function closePortalConfirm() {
+      pendingPortalLink = null;
+      if (portalModal) portalModal.hidden = true;
+    }
+
+    function openPortalConfirm(anchor) {
+      pendingPortalLink = {
+        href: anchor.getAttribute('href') || 'student.html',
+        newTab: (anchor.getAttribute('target') || '').toLowerCase() === '_blank',
+      };
+      if (portalDesc) {
+        portalDesc.textContent = pendingPortalLink.newTab
+          ? 'Cổng làm bài dành cho sinh viên sẽ mở trong tab mới (trang giảng viên vẫn được giữ nguyên).'
+          : 'Trang hiện tại sẽ chuyển sang Cổng làm bài dành cho sinh viên.';
+      }
+      if (portalModal) {
+        portalModal.hidden = false;
+        if (portalOkBtn) portalOkBtn.focus();
+      }
+    }
+
+    document.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+      const anchor = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      const studentBase = String(state.authConfig.student_portal_url || '').trim();
+      const isStudentLink = /(^|\/)student\.html(\?|#|$)/.test(href) || (studentBase && href.indexOf(studentBase) === 0);
+      if (!isStudentLink) return;
+      ev.preventDefault();
+      openPortalConfirm(anchor);
+    });
+
+    if ($('confirm-portal-close')) $('confirm-portal-close').addEventListener('click', closePortalConfirm);
+    if ($('confirm-portal-cancel')) $('confirm-portal-cancel').addEventListener('click', closePortalConfirm);
+    if (portalModal) {
+      portalModal.addEventListener('click', (ev) => {
+        if (ev.target === portalModal) closePortalConfirm();
+      });
+    }
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && portalModal && !portalModal.hidden) closePortalConfirm();
+    });
+    if (portalOkBtn) {
+      portalOkBtn.addEventListener('click', () => {
+        const target = pendingPortalLink;
+        closePortalConfirm();
+        if (!target) return;
+        if (target.newTab) {
+          global.open(target.href, '_blank', 'noopener');
+        } else {
+          global.location.href = target.href;
+        }
+      });
+    }
   }
 
   // Expose API cho app.js / classroom.js
@@ -976,6 +1832,9 @@
   global.getTeacherClasses = () => state.classes.slice();
   global.refreshTeacherClasses = () => loadClasses(state.selectedClassId);
   global.refreshTeacherLessonHistory = loadTeacherLessons;
+  global.refreshDashboardOverview = renderDashboardOverview;
+  global.renderAccountView = renderAccountView;
+  global.getStudentPortalBaseUrl = () => String(state.authConfig.student_portal_url || '').trim();
 
   function boot() {
     bindEvents();

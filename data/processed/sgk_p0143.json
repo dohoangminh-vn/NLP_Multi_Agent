@@ -4,6 +4,6 @@
   "page_number": 143,
   "bai_so": 29,
   "ten_bai": "Nhận biết lỗi chương trình",
-  "has_tables": false,
-  "has_code_blocks": true
+  "has_tables": true,
+  "has_code_blocks": false
 }

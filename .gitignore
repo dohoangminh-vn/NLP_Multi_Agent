@@ -1,9 +1,31 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
 .pytest_cache/
+.ruff_cache/
 .venv/
-mlruns/
-data/raw_pdfs/*_unicode.pdf
-data/*.sqlite*
-data/runtime/
+venv/
+
+# Environment
 .env
+.env.*
+!.env.example
+
+# Runtime databases & local state (never commit live SQLite data)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+*.local_bak
+data/runtime/
+mlruns/
+
+# Generated indexes & temporary artifacts
+data/indexes/*
+!data/indexes/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

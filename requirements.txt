@@ -1,5 +1,11 @@
 # Lõi (chạy được chế độ offline + toàn bộ test)
 pydantic>=2.5
+pydantic-settings>=2.7.0
+python-dotenv>=1.0
+qdrant-client>=1.12.0
+rank-bm25>=0.2.2
+pillow>=10.0
+pypdfium2>=4.30
 langgraph>=1.0
 langchain-core>=0.3
 fastapi>=0.110
@@ -13,8 +19,8 @@ pytest>=8
 
 # Gọi LLM thật: thêm provider tương ứng (chọn 1)
 langchain>=0.3
-# langchain-google-genai   # LLM_PROVIDER=google_genai
-# langchain-groq           # LLM_PROVIDER=groq
+langchain-google-genai   # LLM_PROVIDER=google_genai
+langchain-groq           # LLM_PROVIDER=groq
 # langchain-ollama         # LLM_PROVIDER=ollama
 
 # Tuỳ chọn

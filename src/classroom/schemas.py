@@ -98,20 +98,39 @@ class TeacherReplyBody(BaseModel):
 
 
 class TeacherLoginBody(BaseModel):
-    username: str = Field(..., min_length=2, max_length=64)
+    username: str = Field(..., min_length=2, max_length=120)
     password: str = Field(..., min_length=1, max_length=128)
+    remember_me: bool = True
 
 
 class TeacherRegisterBody(BaseModel):
     username: str = Field(..., min_length=3, max_length=64)
     full_name: str = Field(..., min_length=2, max_length=100)
     password: str = Field(..., min_length=6, max_length=128)
-    invite_code: str = Field(..., min_length=1, max_length=64)
+    invite_code: str = Field("", max_length=64)
+    email: str = Field("", max_length=120)
+    phone: str = Field("", max_length=30)
+
+
+class TeacherGoogleAuthBody(BaseModel):
+    id_token: str = Field(..., min_length=10, max_length=4096)
+    invite_code: str = Field("", max_length=64)
+    remember_me: bool = True
+
+
+class UpdateTeacherProfileBody(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    email: Optional[str] = Field(None, max_length=120)
+    phone: Optional[str] = Field(None, max_length=30)
+    department: Optional[str] = Field(None, max_length=120)
+    organization: Optional[str] = Field(None, max_length=160)
+    avatar_url: Optional[str] = Field(None, max_length=400000)
 
 
 class StudentLoginBody(BaseModel):
     student_code: str = Field(..., min_length=1, max_length=60)
     password: str = Field(..., min_length=1, max_length=128)
+    remember_me: bool = True
 
 
 class ChangePasswordBody(BaseModel):

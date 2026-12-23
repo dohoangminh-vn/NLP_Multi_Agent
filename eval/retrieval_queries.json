@@ -1,572 +1,548 @@
-{
- "_meta": {
-  "source": "sgk_tin10_kntt_unicode.pdf",
-  "n": 45,
-  "gold": "trang (trang in) chứa gold_phrases trong Bài gold_bai"
- },
- "queries": [
+[
   {
-   "qid": "Q01",
-   "query": "Ngôn ngữ lập trình bậc cao là gì?",
-   "target_bai": 16,
-   "gold_bai": 16,
-   "gold_pages": [
-    87
-   ],
-   "gold_phrases": [
-    "Ngôn ngữ lập trình bậc cao có các câu lệnh"
-   ]
+    "id": "q16_ly_thuyet",
+    "query": "Giải thích Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c001"
+      }
+    ]
   },
   {
-   "qid": "Q02",
-   "query": "Chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình Python khác nhau thế nào?",
-   "target_bai": 16,
-   "gold_bai": 16,
-   "gold_pages": [
-    86,
-    87,
-    88,
-    90
-   ],
-   "gold_phrases": [
-    "chế độ gõ lệnh trực tiếp"
-   ]
+    "id": "q16_vi_du",
+    "query": "Ví dụ Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c004"
+      }
+    ]
   },
   {
-   "qid": "Q03",
-   "query": "Lệnh print() trong Python có chức năng gì?",
-   "target_bai": 16,
-   "gold_bai": 16,
-   "gold_pages": [
-    89
-   ],
-   "gold_phrases": [
-    "lệnh print() có chức năng"
-   ]
+    "id": "q16_bai_tap",
+    "query": "Bài tập Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c006"
+      }
+    ]
   },
   {
-   "qid": "Q04",
-   "query": "Biến là gì trong lập trình Python?",
-   "target_bai": 17,
-   "gold_bai": 17,
-   "gold_pages": [
-    91
-   ],
-   "gold_phrases": [
-    "Biến là tên (định danh) của một vùng nhớ"
-   ]
+    "id": "q17_ly_thuyet",
+    "query": "Giải thích Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c040"
+      }
+    ]
   },
   {
-   "qid": "Q05",
-   "query": "Thứ tự ưu tiên các phép toán luỹ thừa, nhân chia, cộng trừ",
-   "target_bai": 17,
-   "gold_bai": 17,
-   "gold_pages": [
-    94
-   ],
-   "gold_phrases": [
-    "phép luỹ thừa ** có ưu tiên cao nhất"
-   ]
+    "id": "q17_vi_du",
+    "query": "Ví dụ Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c044"
+      }
+    ]
   },
   {
-   "qid": "Q06",
-   "query": "Từ khoá của Python là gì, có đặt tên biến trùng từ khoá được không?",
-   "target_bai": 17,
-   "gold_bai": 17,
-   "gold_pages": [
-    95
-   ],
-   "gold_phrases": [
-    "luôn có một tập hợp các từ tiếng Anh"
-   ]
+    "id": "q17_bai_tap",
+    "query": "Bài tập Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c041"
+      }
+    ]
   },
   {
-   "qid": "Q07",
-   "query": "Lệnh input() dùng để nhập dữ liệu như thế nào?",
-   "target_bai": 18,
-   "gold_bai": 18,
-   "gold_pages": [
-    97
-   ],
-   "gold_phrases": [
-    "có chức năng nhập dữ liệu"
-   ]
+    "id": "q18_ly_thuyet",
+    "query": "Giải thích Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c100"
+      }
+    ]
   },
   {
-   "qid": "Q08",
-   "query": "Cách chuyển xâu kí tự thành số nguyên bằng lệnh int()",
-   "target_bai": 18,
-   "gold_bai": 18,
-   "gold_pages": [
-    99
-   ],
-   "gold_phrases": [
-    "chuyển đổi số thực hoặc xâu chứa số nguyên"
-   ]
+    "id": "q18_vi_du",
+    "query": "Ví dụ Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c106"
+      }
+    ]
   },
   {
-   "qid": "Q09",
-   "query": "Lệnh type() nhận biết kiểu dữ liệu của biến",
-   "target_bai": 18,
-   "gold_bai": 18,
-   "gold_pages": [
-    98
-   ],
-   "gold_phrases": [
-    "dùng để nhận biết kiểu dữ liệu"
-   ]
+    "id": "q18_bai_tap",
+    "query": "Bài tập Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c103"
+      }
+    ]
   },
   {
-   "qid": "Q10",
-   "query": "Biểu thức lôgic và các phép toán and, or, not",
-   "target_bai": 19,
-   "gold_bai": 19,
-   "gold_pages": [
-    101,
-    102,
-    104
-   ],
-   "gold_phrases": [
-    "Biểu thức lôgic"
-   ]
+    "id": "q19_ly_thuyet",
+    "query": "Giải thích Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 101,
+        "source_chunk_id": "sgk_b19_p0101_c138"
+      }
+    ]
   },
   {
-   "qid": "Q11",
-   "query": "Cú pháp câu lệnh if dạng đủ có else",
-   "target_bai": 19,
-   "gold_bai": 19,
-   "gold_pages": [
-    103
-   ],
-   "gold_phrases": [
-    "Câu lệnh điều kiện dạng đủ"
-   ]
+    "id": "q19_vi_du",
+    "query": "Ví dụ Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 102,
+        "source_chunk_id": "sgk_b19_p0102_c152"
+      }
+    ]
   },
   {
-   "qid": "Q12",
-   "query": "Bài toán tính tiền điện sinh hoạt theo bậc dùng lệnh if",
-   "target_bai": 19,
-   "gold_bai": 19,
-   "gold_pages": [
-    104
-   ],
-   "gold_phrases": [
-    "giá điện sinh hoạt"
-   ]
+    "id": "q19_bai_tap",
+    "query": "Bài tập Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 101,
+        "source_chunk_id": "sgk_b19_p0101_c140"
+      }
+    ]
   },
   {
-   "qid": "Q13",
-   "query": "Lệnh range(n) trả lại vùng giá trị nào?",
-   "target_bai": 20,
-   "gold_bai": 20,
-   "gold_pages": [
-    105
-   ],
-   "gold_phrases": [
-    "Lệnh range(n) trả lại vùng giá trị"
-   ]
+    "id": "q20_ly_thuyet",
+    "query": "Giải thích Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c175"
+      }
+    ]
   },
   {
-   "qid": "Q14",
-   "query": "Cú pháp lệnh lặp với số lần biết trước for trong Python",
-   "target_bai": 20,
-   "gold_bai": 20,
-   "gold_pages": [
-    105
-   ],
-   "gold_phrases": [
-    "Cú pháp của lệnh lặp với số lần biết"
-   ]
+    "id": "q20_vi_du",
+    "query": "Ví dụ Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c176"
+      }
+    ]
   },
   {
-   "qid": "Q15",
-   "query": "Chương trình in các ước số của n trên một hàng ngang",
-   "target_bai": 20,
-   "gold_bai": 20,
-   "gold_pages": [
-    107
-   ],
-   "gold_phrases": [
-    "dãy các ước số của"
-   ]
+    "id": "q20_bai_tap",
+    "query": "Bài tập Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c178"
+      }
+    ]
   },
   {
-   "qid": "Q16",
-   "query": "Lệnh lặp while với số lần không biết trước",
-   "target_bai": 21,
-   "gold_bai": 21,
-   "gold_pages": [
-    108,
-    109,
-    110
-   ],
-   "gold_phrases": [
-    "while"
-   ]
+    "id": "q21_ly_thuyet",
+    "query": "Giải thích Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c200"
+      }
+    ]
   },
   {
-   "qid": "Q17",
-   "query": "Ba cấu trúc lập trình cơ bản: tuần tự, rẽ nhánh, lặp",
-   "target_bai": 21,
-   "gold_bai": 21,
-   "gold_pages": [
-    108,
-    109,
-    110
-   ],
-   "gold_phrases": [
-    "cấu trúc lập trình cơ bản"
-   ]
+    "id": "q21_vi_du",
+    "query": "Ví dụ Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c206"
+      }
+    ]
   },
   {
-   "qid": "Q18",
-   "query": "In các số tự nhiên từ 1 đến 100 trên một hàng ngang bằng while",
-   "target_bai": 21,
-   "gold_bai": 21,
-   "gold_pages": [
-    110
-   ],
-   "gold_phrases": [
-    "từ 1 đến 100 trên một hàng ngang"
-   ]
+    "id": "q21_bai_tap",
+    "query": "Bài tập Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c201"
+      }
+    ]
   },
   {
-   "qid": "Q19",
-   "query": "Cách khởi tạo danh sách và truy cập phần tử qua chỉ số",
-   "target_bai": 22,
-   "gold_bai": 22,
-   "gold_pages": [
-    112
-   ],
-   "gold_phrases": [
-    "Chỉ số của danh sách bắt đầu từ 0"
-   ]
+    "id": "q22_ly_thuyet",
+    "query": "Giải thích Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c227"
+      }
+    ]
   },
   {
-   "qid": "Q20",
-   "query": "Duyệt các phần tử của danh sách bằng for và range(len(A))",
-   "target_bai": 22,
-   "gold_bai": 22,
-   "gold_pages": [
-    112,
-    113
-   ],
-   "gold_phrases": [
-    "for i in range(len(A))"
-   ]
+    "id": "q22_vi_du",
+    "query": "Ví dụ Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c232"
+      }
+    ]
   },
   {
-   "qid": "Q21",
-   "query": "Lệnh append thêm phần tử vào cuối danh sách",
-   "target_bai": 22,
-   "gold_bai": 22,
-   "gold_pages": [
-    113
-   ],
-   "gold_phrases": [
-    "thêm phần tử vào cuối danh sách"
-   ]
+    "id": "q22_bai_tap",
+    "query": "Bài tập Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c229"
+      }
+    ]
   },
   {
-   "qid": "Q22",
-   "query": "Toán tử in kiểm tra một giá trị có trong danh sách không",
-   "target_bai": 23,
-   "gold_bai": 23,
-   "gold_pages": [
-    115
-   ],
-   "gold_phrases": [
-    "toán tử in để kiểm tra"
-   ]
+    "id": "q23_ly_thuyet",
+    "query": "Giải thích Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c265"
+      }
+    ]
   },
   {
-   "qid": "Q23",
-   "query": "Lệnh insert chèn phần tử vào danh sách tại vị trí cho trước",
-   "target_bai": 23,
-   "gold_bai": 23,
-   "gold_pages": [
-    116,
-    117
-   ],
-   "gold_phrases": [
-    "insert"
-   ]
+    "id": "q23_vi_du",
+    "query": "Ví dụ Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c269"
+      }
+    ]
   },
   {
-   "qid": "Q24",
-   "query": "Lệnh clear() và remove() xoá phần tử danh sách",
-   "target_bai": 23,
-   "gold_bai": 23,
-   "gold_pages": [
-    116,
-    117
-   ],
-   "gold_phrases": [
-    "clear()"
-   ]
+    "id": "q23_bai_tap",
+    "query": "Bài tập Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c266"
+      }
+    ]
   },
   {
-   "qid": "Q25",
-   "query": "Xâu kí tự khác danh sách ở điểm nào, có thay đổi từng kí tự được không?",
-   "target_bai": 24,
-   "gold_bai": 24,
-   "gold_pages": [
-    120
-   ],
-   "gold_phrases": [
-    "không cho phép thay đổi từng kí tự"
-   ]
+    "id": "q24_ly_thuyet",
+    "query": "Giải thích Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 119,
+        "source_chunk_id": "sgk_b24_p0119_c303"
+      }
+    ]
   },
   {
-   "qid": "Q26",
-   "query": "Duyệt từng kí tự của xâu bằng lệnh for",
-   "target_bai": 24,
-   "gold_bai": 24,
-   "gold_pages": [
-    120
-   ],
-   "gold_phrases": [
-    "duyệt từng kí tự của xâu"
-   ]
+    "id": "q24_vi_du",
+    "query": "Ví dụ Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 120,
+        "source_chunk_id": "sgk_b24_p0120_c311"
+      }
+    ]
   },
   {
-   "qid": "Q27",
-   "query": "Kiểm tra một xâu có là xâu con của xâu khác",
-   "target_bai": 24,
-   "gold_bai": 24,
-   "gold_pages": [
-    121,
-    122
-   ],
-   "gold_phrases": [
-    "xâu con"
-   ]
+    "id": "q24_bai_tap",
+    "query": "Bài tập Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 119,
+        "source_chunk_id": "sgk_b24_p0119_c306"
+      }
+    ]
   },
   {
-   "qid": "Q28",
-   "query": "Lệnh find() tìm vị trí xâu con trong xâu mẹ",
-   "target_bai": 25,
-   "gold_bai": 25,
-   "gold_pages": [
-    123,
-    124
-   ],
-   "gold_phrases": [
-    "find("
-   ]
+    "id": "q25_ly_thuyet",
+    "query": "Giải thích Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c330"
+      }
+    ]
   },
   {
-   "qid": "Q29",
-   "query": "Lệnh split() tách xâu thành danh sách các từ",
-   "target_bai": 25,
-   "gold_bai": 25,
-   "gold_pages": [
-    124,
-    125,
-    126
-   ],
-   "gold_phrases": [
-    "split("
-   ]
+    "id": "q25_vi_du",
+    "query": "Ví dụ Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c334"
+      }
+    ]
   },
   {
-   "qid": "Q30",
-   "query": "Lệnh join() nối danh sách các xâu thành một xâu",
-   "target_bai": 25,
-   "gold_bai": 25,
-   "gold_pages": [
-    124,
-    125,
-    126
-   ],
-   "gold_phrases": [
-    "join("
-   ]
+    "id": "q25_bai_tap",
+    "query": "Bài tập Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c331"
+      }
+    ]
   },
   {
-   "qid": "Q31",
-   "query": "Một số hàm thiết kế sẵn của Python",
-   "target_bai": 26,
-   "gold_bai": 26,
-   "gold_pages": [
-    127,
-    128
-   ],
-   "gold_phrases": [
-    "Bảng 26.1"
-   ]
+    "id": "q26_ly_thuyet",
+    "query": "Giải thích Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c371"
+      }
+    ]
   },
   {
-   "qid": "Q32",
-   "query": "Cách thiết lập hàm tự định nghĩa với def và return",
-   "target_bai": 26,
-   "gold_bai": 26,
-   "gold_pages": [
-    128
-   ],
-   "gold_phrases": [
-    "từ khoá def"
-   ]
+    "id": "q26_vi_du",
+    "query": "Ví dụ Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c375"
+      }
+    ]
   },
   {
-   "qid": "Q33",
-   "query": "Hàm không trả lại giá trị viết thế nào?",
-   "target_bai": 26,
-   "gold_bai": 26,
-   "gold_pages": [
-    128,
-    129
-   ],
-   "gold_phrases": [
-    "không trả lại giá trị"
-   ]
+    "id": "q26_bai_tap",
+    "query": "Bài tập Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c373"
+      }
+    ]
   },
   {
-   "qid": "Q34",
-   "query": "Phân biệt tham số và đối số của hàm",
-   "target_bai": 27,
-   "gold_bai": 27,
-   "gold_pages": [
-    131,
-    132,
-    134
-   ],
-   "gold_phrases": [
-    "đối số"
-   ]
+    "id": "q27_ly_thuyet",
+    "query": "Giải thích Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c403"
+      }
+    ]
   },
   {
-   "qid": "Q35",
-   "query": "Cách sử dụng chương trình con trong chương trình chính",
-   "target_bai": 27,
-   "gold_bai": 27,
-   "gold_pages": [
-    132
-   ],
-   "gold_phrases": [
-    "CÁCH SỬ DỤNG CHƯƠNG TRÌNH CON"
-   ]
+    "id": "q27_vi_du",
+    "query": "Ví dụ Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c407"
+      }
+    ]
   },
   {
-   "qid": "Q36",
-   "query": "Hàm tính tổng các số dương của một dãy",
-   "target_bai": 27,
-   "gold_bai": 27,
-   "gold_pages": [
-    133
-   ],
-   "gold_phrases": [
-    "tongduong"
-   ]
+    "id": "q27_bai_tap",
+    "query": "Bài tập Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c406"
+      }
+    ]
   },
   {
-   "qid": "Q37",
-   "query": "Biến khai báo bên trong hàm có phạm vi thế nào?",
-   "target_bai": 28,
-   "gold_bai": 28,
-   "gold_pages": [
-    137
-   ],
-   "gold_phrases": [
-    "tính địa phương"
-   ]
+    "id": "q28_ly_thuyet",
+    "query": "Giải thích Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 136,
+        "source_chunk_id": "sgk_b28_p0136_c431"
+      }
+    ]
   },
   {
-   "qid": "Q38",
-   "query": "Từ khoá global dùng để làm gì?",
-   "target_bai": 28,
-   "gold_bai": 28,
-   "gold_pages": [
-    138
-   ],
-   "gold_phrases": [
-    "global"
-   ]
+    "id": "q28_vi_du",
+    "query": "Ví dụ Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 137,
+        "source_chunk_id": "sgk_b28_p0137_c442"
+      }
+    ]
   },
   {
-   "qid": "Q39",
-   "query": "Phạm vi của biến khai báo ngoài hàm",
-   "target_bai": 28,
-   "gold_bai": 28,
-   "gold_pages": [
-    137
-   ],
-   "gold_phrases": [
-    "KHAI BÁO NGOÀI HÀM"
-   ]
+    "id": "q28_bai_tap",
+    "query": "Bài tập Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 136,
+        "source_chunk_id": "sgk_b28_p0136_c432"
+      }
+    ]
   },
   {
-   "qid": "Q40",
-   "query": "Phân biệt lỗi cú pháp, lỗi ngoại lệ và lỗi lôgic",
-   "target_bai": 29,
-   "gold_bai": 29,
-   "gold_pages": [
-    142
-   ],
-   "gold_phrases": [
-    "lỗi lôgic"
-   ]
+    "id": "q29_ly_thuyet",
+    "query": "Giải thích Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c468"
+      }
+    ]
   },
   {
-   "qid": "Q41",
-   "query": "Lỗi ZeroDivisionError xảy ra khi nào?",
-   "target_bai": 29,
-   "gold_bai": 29,
-   "gold_pages": [
-    143
-   ],
-   "gold_phrases": [
-    "ZeroDivisionError"
-   ]
+    "id": "q29_vi_du",
+    "query": "Ví dụ Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c474"
+      }
+    ]
   },
   {
-   "qid": "Q42",
-   "query": "Một số lỗi ngoại lệ thường gặp như IndexError, NameError",
-   "target_bai": 29,
-   "gold_bai": 29,
-   "gold_pages": [
-    142,
-    143
-   ],
-   "gold_phrases": [
-    "IndexError"
-   ]
-  },
-  {
-   "qid": "Q43",
-   "query": "Nhắc lại cú pháp lệnh for với range",
-   "target_bai": 24,
-   "gold_bai": 20,
-   "gold_pages": [
-    105
-   ],
-   "gold_phrases": [
-    "Cú pháp của lệnh lặp với số lần biết"
-   ]
-  },
-  {
-   "qid": "Q44",
-   "query": "Nhập số nguyên từ bàn phím bằng int(input())",
-   "target_bai": 27,
-   "gold_bai": 18,
-   "gold_pages": [
-    100
-   ],
-   "gold_phrases": [
-    "Nếu cần nhập số nguyên"
-   ]
-  },
-  {
-   "qid": "Q45",
-   "query": "Dùng toán tử in duyệt danh sách",
-   "target_bai": 26,
-   "gold_bai": 23,
-   "gold_pages": [
-    115
-   ],
-   "gold_phrases": [
-    "toán tử in để kiểm tra"
-   ]
+    "id": "q29_bai_tap",
+    "query": "Bài tập Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c469"
+      }
+    ]
   }
- ]
-}
+]

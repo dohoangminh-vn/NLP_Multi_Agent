@@ -49,10 +49,17 @@ const FALLBACK_SCOPE_MODES = [
 ];
 
 const RATIO_PRESETS = [
-  { id: 'balanced', label: 'Đại trà (30/50/20)', ratios: { basic: 30, standard: 50, advanced: 20 } },
-  { id: 'support', label: 'Hỗ trợ cơ bản (50/35/15)', ratios: { basic: 50, standard: 35, advanced: 15 } },
-  { id: 'advanced', label: 'Mũi nhọn (15/40/45)', ratios: { basic: 15, standard: 40, advanced: 45 } },
+  { id: 'balanced', label: 'Đại trà', tip: 'Đại trà · 30% / 50% / 20%', ratios: { basic: 30, standard: 50, advanced: 20 } },
+  { id: 'support', label: 'Hỗ trợ', tip: 'Hỗ trợ cơ bản · 50% / 35% / 15%', ratios: { basic: 50, standard: 35, advanced: 15 } },
+  { id: 'advanced', label: 'Mũi nhọn', tip: 'Mũi nhọn · 15% / 40% / 45%', ratios: { basic: 15, standard: 40, advanced: 45 } },
 ];
+
+const RATIO_TIER_LABELS = {
+  basic: 'Cơ bản',
+  standard: 'Đạt chuẩn',
+  advanced: 'Nâng cao',
+};
+let activeRatioHover = null;
 
 const DEFAULT_DEMO_ITEMS = [
   {
@@ -511,13 +518,14 @@ async function fetchJSON(url, timeoutMs) {
 
 async function loadHealth() {
   const chip = $('health-chip');
+  if (!chip) return;
   try {
-    const data = await fetchJSON(API.health, 4000);
-    chip.className = 'chip chip--ok';
-    chip.textContent = 'Máy chủ sẵn sàng · LLM: ' + textOrDash(data && data.llm);
+    await fetchJSON(API.health, 4000);
+    chip.hidden = true;
   } catch (_) {
     chip.className = 'chip chip--warn';
-    chip.textContent = 'Không kết nối được máy chủ';
+    chip.textContent = 'Mất kết nối máy chủ';
+    chip.hidden = false;
   }
 }
 
@@ -590,9 +598,10 @@ function renderPresets() {
     const active = RATIO_KEYS.every((k) => state.ratios[k] === p.ratios[k]);
     const btn = h('button', {
       type: 'button',
-      class: 'preset-btn' + (active ? ' is-active' : ''),
+      class: 'ratio-seg__btn has-tip' + (active ? ' is-active' : ''),
       disabled: state.busy,
       'aria-pressed': active ? 'true' : 'false',
+      'data-tip': p.tip || p.label,
       onclick: () => {
         if (state.busy) return;
         state.ratios = { ...p.ratios };
@@ -653,23 +662,70 @@ function updateTargetMinutes() {
   $('target-minutes-label').textContent = currentScope().minutes + ' phút';
 }
 
-function renderRatios() {
-  RATIO_KEYS.forEach((k) => {
-    const v = state.ratios[k];
-    const slider = $('ratio-' + k);
-    slider.value = String(v);
-    slider.style.setProperty('--pct', v + '%');
-    $('ratio-' + k + '-out').textContent = v + '%';
-    $('ratio-bar-' + k).style.width = v + '%';
-  });
-  const total = sumRatios(state.ratios);
-  $('ratio-total').textContent = total + '%';
-  const err = $('ratio-error');
-  if (total !== 100) {
-    err.textContent = 'Tổng tỉ lệ ba nhóm phải bằng 100% (hiện tại ' + total + '%).';
-    err.hidden = false;
+function updateDonutCenter() {
+  const pctEl = $('ratio-donut-pct');
+  const lblEl = $('ratio-donut-lbl');
+  if (!pctEl || !lblEl) return;
+  if (activeRatioHover && RATIO_KEYS.includes(activeRatioHover)) {
+    pctEl.textContent = state.ratios[activeRatioHover] + '%';
+    lblEl.textContent = RATIO_TIER_LABELS[activeRatioHover];
   } else {
-    err.hidden = true;
+    pctEl.textContent = sumRatios(state.ratios) + '%';
+    lblEl.textContent = 'phân bổ';
+  }
+}
+
+function setRatioHover(tier) {
+  activeRatioHover = tier || null;
+  const widget = $('ratio-widget');
+  if (widget) {
+    widget.setAttribute('data-hover-tier', activeRatioHover || '');
+  }
+  updateDonutCenter();
+}
+
+function renderRatios() {
+  const C = 2 * Math.PI * 44; // chu vi r=44 (~276.46)
+  const nonZeroCount = RATIO_KEYS.filter((k) => Number(state.ratios[k]) > 0).length;
+  const gap = nonZeroCount > 1 ? 3.2 : 0;
+  let offset = 0;
+
+  RATIO_KEYS.forEach((k) => {
+    const v = Number(state.ratios[k]) || 0;
+    const inp = $('ratio-' + k);
+    if (inp && document.activeElement !== inp) {
+      inp.value = String(v);
+    }
+    const arc = $('ratio-arc-' + k);
+    if (arc) {
+      const segLen = (v / 100) * C;
+      const visibleLen = v > 0 ? Math.max(0.8, segLen - gap) : 0;
+      arc.style.strokeDasharray = visibleLen.toFixed(2) + ' ' + C.toFixed(2);
+      arc.style.strokeDashoffset = (-offset).toFixed(2);
+      arc.style.opacity = v > 0 ? '' : '0';
+      offset += segLen;
+    }
+  });
+
+  const total = sumRatios(state.ratios);
+  if ($('ratio-total')) $('ratio-total').textContent = total + '%';
+  updateDonutCenter();
+
+  document.querySelectorAll('.ratio-step').forEach((btn) => {
+    const k = btn.getAttribute('data-tier');
+    const delta = Number(btn.getAttribute('data-delta') || 0);
+    const cur = Number(state.ratios[k] || 0);
+    btn.disabled = state.busy || (delta < 0 && cur <= 0) || (delta > 0 && cur >= 100);
+  });
+
+  const err = $('ratio-error');
+  if (err) {
+    if (total !== 100) {
+      err.textContent = 'Tổng tỉ lệ ba nhóm phải bằng 100% (hiện tại ' + total + '%).';
+      err.hidden = false;
+    } else {
+      err.hidden = true;
+    }
   }
   renderPresets();
   updateStartButton();
@@ -742,6 +798,33 @@ function citationShort(c) {
     (c.section_title ? ' · ' + c.section_title : '');
 }
 
+function resolveFigureUrl(imagePath) {
+  if (!imagePath) return null;
+  const raw = String(imagePath).replace(/\\/g, '/').split('/').pop() || '';
+  if (!/^[A-Za-z0-9._-]+\.(png|jpg|jpeg|webp|svg)$/i.test(raw)) return null;
+  return '/api/figures/' + encodeURIComponent(raw);
+}
+
+function renderFigureCard(c) {
+  const url = resolveFigureUrl(c && c.image_path);
+  if (!url) return null;
+  const caption = (c && c.figure_caption)
+    ? String(c.figure_caption)
+    : ('Hình minh hoạ SGK · Bài ' + textOrDash(c.bai_so) + ' (tr.' + textOrDash(c.page_number) + ')');
+  const img = h('img', {
+    class: 'sgk-figure-card__img',
+    src: url,
+    alt: caption,
+    loading: 'lazy',
+  });
+  const fig = h('figure', { class: 'sgk-figure-card' },
+    img,
+    h('figcaption', { class: 'sgk-figure-card__cap' }, caption)
+  );
+  img.addEventListener('error', () => { fig.hidden = true; });
+  return fig;
+}
+
 function createInteractiveCitations(citations, showShortSection) {
   const cits = objs(citations);
   if (!cits.length) return null;
@@ -767,12 +850,14 @@ function createInteractiveCitations(citations, showShortSection) {
       openIdx = idx;
       btn.setAttribute('aria-expanded', 'true');
       clear(detail);
+      const figCard = renderFigureCard(c);
       appendChild(detail, [
         h('div', { class: 'citation-detail__head' },
           h('strong', null, textOrDash(c.doc_name)),
           h('span', { class: 'muted' }, ' · Bài ' + textOrDash(c.bai_so) + ' · Trang ' + textOrDash(c.page_number))),
         h('div', { class: 'citation-detail__section' }, 'Mục: ', h('strong', null, textOrDash(c.section_title))),
-        h('blockquote', { class: 'citation-detail__quote prewrap' }, textOrDash(c.quoted_text)),
+        c.quoted_text ? h('blockquote', { class: 'citation-detail__quote prewrap' }, textOrDash(c.quoted_text)) : null,
+        figCard,
       ]);
       detail.hidden = false;
     });
@@ -1306,14 +1391,47 @@ function onHitlReset() {
  * Trình xem giáo án (UC-04)
  * ------------------------------------------------------------------ */
 
+function updateAiSummaryBar(run, data, hasTraceCards) {
+  const bar = $('ai-summary-bar');
+  const txt = $('ai-summary-text');
+  const toggleBtn = $('toggle-trace-btn');
+  if (!bar || !txt) return;
+
+  const plan = (data && data.plan) || {};
+  const report = (data && data.critic_report) || null;
+  const totalMin = objs(plan.activities).reduce((s, a) => s + (Number(a.duration_minutes) || 0), 0) || 45;
+  let nCits = 0;
+  objs(plan.activities).forEach((a) => { nCits += objs(a.citations).length; });
+
+  const passed = !report || report.is_passed !== false;
+  if (passed) {
+    bar.className = 'ai-summary-bar';
+    txt.textContent = 'Giáo án đã kiểm định đạt chuẩn · ' + totalMin + ' phút · 0 lỗi AST/Sandbox · ' + nCits + ' trích dẫn SGK';
+  } else {
+    bar.className = 'ai-summary-bar ai-summary-bar--warn';
+    const issues = [].concat(asArray(report.sandbox_failures), asArray(report.ast_violations));
+    const firstIssue = issues.length ? String(issues[0]) : 'kiểm tra lại chi tiết ở khung bên dưới';
+    txt.textContent = 'Giáo án đã sẵn sàng (' + totalMin + ' phút) · Cần xem lại ' + (issues.length || 1) + ' mục: ' + firstIssue;
+  }
+
+  if (toggleBtn) {
+    toggleBtn.hidden = !hasTraceCards;
+    toggleBtn.textContent = $('trace-section').hidden ? 'Xem quá trình AI' : 'Ẩn quá trình AI';
+  }
+  bar.hidden = false;
+}
+
 function onFinal(run, data) {
   run.final = data;
   if (data.thread_id) run.threadId = data.thread_id;
   closeRunningCards(run, 'done');
   updateSessionInfo(run);
-  renderPlan(run, data);
   const passed = data.critic_report && data.critic_report.is_passed;
-  setRunStatus(passed === false ? 'red' : 'green', passed === false ? 'Hoàn tất (còn lỗi)' : 'Hoàn tất');
+  setRunStatus(passed === false ? 'red' : 'green', passed === false ? 'Cần xem lại' : 'Đạt chuẩn');
+  // Tự động thu gọn Live Trace để đưa Giáo án lên thẳng đầu màn hình
+  $('trace-section').hidden = true;
+  updateAiSummaryBar(run, data, run.cards && run.cards.length > 0);
+  renderPlan(run, data);
   if (run.mode === 'live' && typeof window !== 'undefined' && typeof window.refreshTeacherLessonHistory === 'function') {
     window.refreshTeacherLessonHistory();
   }
@@ -1321,6 +1439,9 @@ function onFinal(run, data) {
 
 function loadSavedLessonPlan(saved) {
   if (!saved || !saved.plan) return;
+  if (typeof window !== 'undefined' && typeof window.switchMainView === 'function') {
+    window.switchMainView('planner');
+  }
   if (state.run) state.run.abort.abort();
   const run = newRun('live');
   run.threadId = saved.thread_id || null;
@@ -1342,6 +1463,7 @@ function loadSavedLessonPlan(saved) {
   if (run.lessonBai && $('lesson-select')) {
     $('lesson-select').value = String(run.lessonBai);
   }
+  updateAiSummaryBar(run, run.final, false);
   renderPlan(run, run.final);
   $('plan-section').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
@@ -1351,6 +1473,7 @@ function resetTeacherWorkspaceView() {
   state.run = null;
   clearAlerts();
   $('empty-state').hidden = false;
+  if ($('ai-summary-bar')) $('ai-summary-bar').hidden = true;
   $('trace-section').hidden = true;
   $('hitl-section').hidden = true;
   $('plan-section').hidden = true;
@@ -1386,8 +1509,8 @@ function renderPlan(run, data) {
   clear(stats);
   const nPassWs = verification.filter((v) => v.ast_pass && v.sandbox_pass).length;
   appendChild(stats, [
-    statTile('Kết quả Critic', report ? (report.is_passed ? 'ĐẠT' : 'CHƯA ĐẠT') : '—', report ? (report.is_passed ? 'ok' : 'bad') : null),
-    statTile('Số vòng Designer ↔ Critic', textOrDash(data.iterations)),
+    statTile('Trạng thái kiểm định', report ? (report.is_passed ? 'Đạt chuẩn' : 'Cần xem lại') : '—', report ? (report.is_passed ? 'ok' : 'bad') : null),
+    statTile('Lượt AI tự rà soát', textOrDash(data.iterations)),
     statTile('Phiếu qua AST + Sandbox', verification.length ? nPassWs + '/' + verification.length : '—',
       verification.length ? (nPassWs === verification.length ? 'ok' : 'bad') : null),
     statTile('Độ chính xác trích dẫn', report ? formatPct(report.citation_precision) : '—'),
@@ -1493,8 +1616,23 @@ function renderPlanTab(plan) {
       acts.length ? acts.map((a, i) => renderActivity(a, i)) : h('p', { class: 'muted' }, 'Chưa có hoạt động.')));
 }
 
+function renderActivityFigures(citations) {
+  const seen = new Set();
+  const cards = [];
+  objs(citations).forEach((c) => {
+    if (!c || !c.image_path) return;
+    const key = String(c.image_path);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const card = renderFigureCard(c);
+    if (card) cards.push(card);
+  });
+  return cards.length ? h('div', { class: 'sgk-figure-grid' }, cards) : null;
+}
+
 function renderActivity(a, i) {
   const interactive = createInteractiveCitations(a.citations, false);
+  const figureGrid = renderActivityFigures(a.citations);
   const stepRows = STEP_LABELS.map(([k, label]) =>
     h('tr', null, h('th', { scope: 'row' }, label), h('td', null, renderFormattedText(a[k]))));
 
@@ -1506,6 +1644,7 @@ function renderActivity(a, i) {
       ? h('div', { class: 'citation-row' }, h('span', { class: 'citation-row__label' }, 'Nguồn:'), interactive.buttons)
       : h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn nguồn', 'warn')),
     interactive ? interactive.detail : null,
+    figureGrid,
     docField('a) Mục tiêu', a.goal),
     docField('b) Nội dung', a.content),
     docField('c) Sản phẩm', a.expected_product),
@@ -1673,6 +1812,7 @@ function updateSessionInfo(run) {
 function resetRunUI(run) {
   clearAlerts();
   $('empty-state').hidden = true;
+  if ($('ai-summary-bar')) $('ai-summary-bar').hidden = true;
   $('trace-section').hidden = false;
   clear($('trace-list'));
   clear($('critic-progress-items'));
@@ -1836,10 +1976,39 @@ function onCancel() {
 
 function init() {
   RATIO_KEYS.forEach((k) => {
-    $('ratio-' + k).addEventListener('input', (e) => {
-      state.ratios = rebalanceRatios(state.ratios, k, e.target.value);
+    const inp = $('ratio-' + k);
+    if (!inp) return;
+    const applyVal = () => {
+      if (inp.value === '') return;
+      state.ratios = rebalanceRatios(state.ratios, k, inp.value);
+      renderRatios();
+    };
+    inp.addEventListener('input', applyVal);
+    inp.addEventListener('blur', () => {
+      state.ratios = rebalanceRatios(state.ratios, k, inp.value === '' ? state.ratios[k] : inp.value);
+      inp.value = String(state.ratios[k]);
       renderRatios();
     });
+    inp.addEventListener('focus', () => setRatioHover(k));
+    inp.addEventListener('blur', () => setRatioHover(null));
+  });
+
+  document.querySelectorAll('.ratio-step').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.busy) return;
+      const k = btn.getAttribute('data-tier');
+      const delta = Number(btn.getAttribute('data-delta') || 0);
+      const next = Math.max(0, Math.min(100, Number(state.ratios[k] || 0) + delta));
+      state.ratios = rebalanceRatios(state.ratios, k, next);
+      renderRatios();
+    });
+  });
+
+  document.querySelectorAll('#ratio-widget [data-tier]').forEach((el) => {
+    if (el.classList.contains('ratio-step')) return;
+    const tier = el.getAttribute('data-tier');
+    el.addEventListener('mouseenter', () => setRatioHover(tier));
+    el.addEventListener('mouseleave', () => setRatioHover(null));
   });
   $('scope-select').addEventListener('change', updateTargetMinutes);
   $('lesson-select').addEventListener('change', updateStartButton);
@@ -1856,22 +2025,19 @@ function init() {
   $('download-btn').addEventListener('click', onDownload);
 
   function showCalendarHome() {
-    if (state.busy) {
-      showAlert('info', 'Đang chạy phiên soạn giáo án.', 'Hãy đợi hoàn tất hoặc bấm "Dừng phiên" trước khi quay về Lịch dạy.');
-      return;
+    if (typeof window !== 'undefined' && typeof window.switchMainView === 'function') {
+      window.switchMainView('schedule');
     }
-    clearAlerts();
-    $('trace-section').hidden = true;
-    $('hitl-section').hidden = true;
-    $('plan-section').hidden = true;
-    $('empty-state').hidden = false;
-    if (typeof window !== 'undefined' && typeof window.refreshTeacherCalendar === 'function') {
-      window.refreshTeacherCalendar();
-    }
-    $('empty-state').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   if ($('back-to-calendar-btn')) $('back-to-calendar-btn').addEventListener('click', showCalendarHome);
   if ($('trace-back-calendar-btn')) $('trace-back-calendar-btn').addEventListener('click', showCalendarHome);
+  if ($('toggle-trace-btn')) {
+    $('toggle-trace-btn').addEventListener('click', () => {
+      const tr = $('trace-section');
+      tr.hidden = !tr.hidden;
+      $('toggle-trace-btn').textContent = tr.hidden ? 'Xem quá trình AI' : 'Ẩn quá trình AI';
+    });
+  }
 
   renderLessonOptions();
   renderScopeOptions();

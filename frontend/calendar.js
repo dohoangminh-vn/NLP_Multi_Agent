@@ -102,6 +102,16 @@
     return data;
   }
 
+  const THEME_STORAGE_KEY = 'tin10_calendar_theme_v1';
+  const CAL_THEME_PRESETS = [
+    { id: 'clean', name: 'Sáng sạch', swatch: 'linear-gradient(135deg,#f4f9fd 0%,#e9f3fa 100%)' },
+    { id: 'ocean', name: 'Bình minh biển', swatch: 'radial-gradient(circle at 18% 20%,#bce3f7 0%,#e5f3fc 46%,#c7e0f5 100%)' },
+    { id: 'mist', name: 'Sương sớm', swatch: 'radial-gradient(circle at 80% 18%,#cfeade 0%,#eef7f3 50%,#d8e9e4 100%)' },
+    { id: 'paper', name: 'Giấy chấm ấm', swatch: 'radial-gradient(#d1c7b7 1px,transparent 1px) 0 0/8px 8px, linear-gradient(180deg,#fcfaf5 0%,#f5efe4 100%)' },
+    { id: 'dusk', name: 'Hoàng hôn dịu', swatch: 'radial-gradient(circle at 20% 80%,#f4d9e3 0%,#f4eef8 52%,#dce4f7 100%)' },
+    { id: 'waves', name: 'Sóng kiến trúc', swatch: 'linear-gradient(145deg,#eaf4fb 0%,#d7e8f5 50%,#eef6fc 100%)' },
+  ];
+
   const now = new Date();
   const cal = {
     year: now.getFullYear(),
@@ -110,7 +120,133 @@
     events: [],
     activeEvent: null, // event đang xem hoặc sửa
     editingId: null,
+    theme: { preset: 'ocean', customImage: '', intensity: 55 },
   };
+
+  function loadCalendarTheme() {
+    try {
+      const raw = localStorage.getItem(THEME_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const preset = CAL_THEME_PRESETS.some((p) => p.id === parsed.preset) ? parsed.preset : 'ocean';
+        const intensity = Math.min(95, Math.max(15, Number(parsed.intensity) || 55));
+        const customImage = typeof parsed.customImage === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(parsed.customImage)
+          ? parsed.customImage
+          : '';
+        cal.theme = { preset, customImage, intensity };
+      }
+    } catch (_) {}
+  }
+
+  function saveCalendarTheme() {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cal.theme));
+    } catch (_) {
+      const note = $('cal-theme-note');
+      if (note) {
+        note.textContent = 'Ảnh quá lớn để lưu lâu dài trên trình duyệt; vẫn đang hiển thị trong phiên này.';
+        note.hidden = false;
+      }
+    }
+  }
+
+  function applyCalendarTheme() {
+    const panel = $('cal-panel');
+    const backdrop = $('cal-backdrop');
+    const scrim = $('cal-backdrop-scrim');
+    if (!panel || !backdrop || !scrim) return;
+
+    CAL_THEME_PRESETS.forEach((p) => panel.classList.remove('cal-theme--' + p.id));
+    panel.classList.remove('cal-theme--custom');
+
+    const hasCustom = Boolean(cal.theme.customImage);
+    const isThemed = hasCustom || cal.theme.preset !== 'clean';
+    panel.classList.toggle('cal-panel--themed', isThemed);
+
+    if (hasCustom) {
+      panel.classList.add('cal-theme--custom');
+      backdrop.style.backgroundImage = 'url("' + cal.theme.customImage + '")';
+    } else {
+      panel.classList.add('cal-theme--' + cal.theme.preset);
+      backdrop.style.backgroundImage = '';
+    }
+
+    const alpha = Math.max(0.05, Math.min(0.85, (100 - cal.theme.intensity) / 100));
+    scrim.style.background = isThemed
+      ? 'rgba(246, 250, 254, ' + alpha.toFixed(2) + ')'
+      : 'transparent';
+
+    const range = $('cal-theme-opacity');
+    const rangeVal = $('cal-theme-opacity-val');
+    if (range) range.value = String(cal.theme.intensity);
+    if (rangeVal) rangeVal.textContent = cal.theme.intensity + '%';
+
+    document.querySelectorAll('#cal-theme-presets .cal-theme-swatch').forEach((btn) => {
+      const pid = btn.getAttribute('data-preset');
+      btn.classList.toggle('is-active', !hasCustom && pid === cal.theme.preset);
+    });
+  }
+
+  function renderThemePresets() {
+    const wrap = $('cal-theme-presets');
+    if (!wrap) return;
+    clear(wrap);
+    CAL_THEME_PRESETS.forEach((p) => {
+      const btn = h('button', {
+        type: 'button',
+        class: 'cal-theme-swatch',
+        'data-preset': p.id,
+        onclick: () => {
+          cal.theme.preset = p.id;
+          cal.theme.customImage = '';
+          if ($('cal-theme-note')) $('cal-theme-note').hidden = true;
+          applyCalendarTheme();
+          saveCalendarTheme();
+        },
+      },
+        h('span', { class: 'cal-theme-swatch__preview', style: 'background:' + p.swatch, 'aria-hidden': 'true' }),
+        h('span', { class: 'cal-theme-swatch__name', text: p.name })
+      );
+      wrap.appendChild(btn);
+    });
+  }
+
+  function compressCalendarBg(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\/(png|jpeg|jpg|webp)$/i.test(file.type || '')) {
+        reject(new Error('Chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP.'));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error('Ảnh gốc quá lớn (tối đa 10 MB).'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Tệp ảnh không hợp lệ.'));
+        img.onload = () => {
+          const maxW = 1280;
+          const maxH = 900;
+          let w = img.width;
+          let hPx = img.height;
+          const scale = Math.min(1, maxW / w, maxH / hPx);
+          w = Math.round(w * scale);
+          hPx = Math.round(hPx * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = hPx;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, hPx);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   function filteredEvents() {
     if (cal.filter === 'all') return cal.events;
@@ -122,6 +258,7 @@
     if (typeof global.getCurrentTeacher === 'function' && !global.getCurrentTeacher()) {
       cal.events = [];
       renderCalendar();
+      global.dispatchEvent(new CustomEvent('teacher-schedule-updated', { detail: { events: [] } }));
       return;
     }
     try {
@@ -131,6 +268,7 @@
       cal.events = [];
     }
     renderCalendar();
+    global.dispatchEvent(new CustomEvent('teacher-schedule-updated', { detail: { events: cal.events } }));
   }
 
   function renderUpcoming() {
@@ -174,8 +312,11 @@
         h(
           'div',
           { class: 'cal-up-card__top' },
-          h('span', { text: relativeDayTag(ev.event_date) + ' · ' + timeRangeText(ev) }),
-          h('span', { text: ev.is_highlighted ? 'Nổi bật' : meta.label })
+          h('span', { class: 'cal-up-card__when' },
+            h('span', { class: 'cal-ev-dot', 'aria-hidden': 'true' }),
+            relativeDayTag(ev.event_date) + ' · ' + timeRangeText(ev)
+          ),
+          h('span', { class: 'cal-up-card__tag', text: ev.is_highlighted ? 'Nổi bật' : meta.label })
         ),
         h('div', { class: 'cal-up-card__title', text: ev.title }),
         h(
@@ -196,7 +337,7 @@
     if (!grid) return;
 
     if (label) {
-      label.textContent = 'Tháng ' + (cal.month + 1) + ' / ' + cal.year;
+      label.textContent = 'Tháng ' + (cal.month + 1) + ', ' + cal.year;
     }
 
     renderUpcoming();
@@ -230,16 +371,19 @@
       const visible = dayEvents.slice(0, 3);
       visible.forEach((ev) => {
         const chipCls = 'cal-ev-chip cal-ev-chip--' + ev.event_type + (ev.is_highlighted ? ' cal-ev-chip--highlighted' : '');
-        const prefix = ev.start_time ? (ev.start_time + ' ') : '';
         evListEl.appendChild(h('button', {
           type: 'button',
           class: chipCls,
-          title: ev.title + (ev.class_name ? ' (' + ev.class_name + ')' : ''),
+          title: (ev.start_time ? ev.start_time + ' ' : '') + ev.title + (ev.class_name ? ' (' + ev.class_name + ')' : ''),
           onclick: (e) => {
             e.stopPropagation();
             openDetailModal(ev);
           },
-        }, prefix + ev.title));
+        },
+          h('span', { class: 'cal-ev-dot', 'aria-hidden': 'true' }),
+          ev.start_time ? h('span', { class: 'cal-ev-time', text: ev.start_time }) : null,
+          h('span', { class: 'cal-ev-title', text: ev.title })
+        ));
       });
       if (dayEvents.length > 3) {
         evListEl.appendChild(h('span', {
@@ -502,7 +646,10 @@
   async function handleDeleteEvent() {
     if (!cal.activeEvent) return;
     const ev = cal.activeEvent;
-    if (!global.confirm('Xoá sự kiện "' + ev.title + '" khỏi lịch của bạn?')) return;
+    const ok = typeof global.confirmDeleteDialog === 'function'
+      ? await global.confirmDeleteDialog('Bạn có chắc chắn muốn xoá sự kiện "' + ev.title + '" khỏi lịch của bạn không?', 'Xoá sự kiện?')
+      : global.confirm('Xoá sự kiện "' + ev.title + '" khỏi lịch của bạn?');
+    if (!ok) return;
     const btn = $('cal-detail-delete');
     btn.disabled = true;
     try {
@@ -518,9 +665,12 @@
     }
   }
 
-  function handlePlanFromEvent() {
-    const ev = cal.activeEvent;
+  function handlePlanFromEvent(evOverride) {
+    const ev = evOverride || cal.activeEvent;
     if (!ev) return;
+    if (typeof global.switchMainView === 'function') {
+      global.switchMainView('planner');
+    }
     if (ev.target_bai && $('lesson-select')) {
       $('lesson-select').value = String(ev.target_bai);
       $('lesson-select').dispatchEvent(new Event('change'));
@@ -601,7 +751,61 @@
       });
     }
     if ($('cal-detail-delete')) $('cal-detail-delete').addEventListener('click', handleDeleteEvent);
-    if ($('cal-detail-plan')) $('cal-detail-plan').addEventListener('click', handlePlanFromEvent);
+    if ($('cal-detail-plan')) $('cal-detail-plan').addEventListener('click', () => handlePlanFromEvent());
+
+    // Tuỳ chỉnh Theme & Hình nền Lịch giảng dạy
+    const themeBtn = $('cal-theme-btn');
+    const themePop = $('cal-theme-popover');
+    function setThemePopoverOpen(open) {
+      if (!themePop || !themeBtn) return;
+      themePop.hidden = !open;
+      themeBtn.setAttribute('aria-expanded', String(Boolean(open)));
+    }
+    if (themeBtn && themePop) {
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setThemePopoverOpen(themePop.hidden);
+      });
+      themePop.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => {
+        if (!themePop.hidden) setThemePopoverOpen(false);
+      });
+    }
+    if ($('cal-theme-close')) $('cal-theme-close').addEventListener('click', () => setThemePopoverOpen(false));
+    if ($('cal-theme-opacity')) {
+      $('cal-theme-opacity').addEventListener('input', (e) => {
+        cal.theme.intensity = Number(e.target.value) || 55;
+        applyCalendarTheme();
+      });
+      $('cal-theme-opacity').addEventListener('change', saveCalendarTheme);
+    }
+    if ($('cal-theme-upload')) {
+      $('cal-theme-upload').addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        const note = $('cal-theme-note');
+        if (note) { note.hidden = true; note.textContent = ''; }
+        try {
+          cal.theme.customImage = await compressCalendarBg(f);
+          applyCalendarTheme();
+          saveCalendarTheme();
+        } catch (err) {
+          if (note) {
+            note.textContent = err.message || 'Không tải được ảnh nền.';
+            note.hidden = false;
+          }
+        }
+      });
+    }
+    if ($('cal-theme-reset')) {
+      $('cal-theme-reset').addEventListener('click', () => {
+        cal.theme = { preset: 'clean', customImage: '', intensity: 55 };
+        if ($('cal-theme-note')) $('cal-theme-note').hidden = true;
+        applyCalendarTheme();
+        saveCalendarTheme();
+      });
+    }
 
     // Tự động làm mới khi đổi tài khoản giảng viên
     global.addEventListener('teacher-auth-changed', (ev) => {
@@ -610,6 +814,7 @@
         cal.events = [];
         closeModal();
         renderCalendar();
+        global.dispatchEvent(new CustomEvent('teacher-schedule-updated', { detail: { events: [] } }));
       } else {
         loadScheduleEvents();
       }
@@ -617,9 +822,16 @@
   }
 
   global.refreshTeacherCalendar = loadScheduleEvents;
+  global.getTeacherScheduleEvents = () => cal.events.slice();
+  global.openScheduleAddModal = () => openFormModal(null, toIsoDate(new Date()));
+  global.openScheduleEventDetail = (ev) => openDetailModal(ev);
+  global.planLessonFromScheduleEvent = (ev) => handlePlanFromEvent(ev);
 
   function boot() {
     if (!$('cal-grid')) return;
+    loadCalendarTheme();
+    renderThemePresets();
+    applyCalendarTheme();
     bindEvents();
     renderCalendar();
     loadScheduleEvents();

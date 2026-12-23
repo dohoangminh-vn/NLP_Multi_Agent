@@ -7,9 +7,9 @@ chạy được ngay; nếu TV1 chốt bản khác, chỉ cần giữ nguyên t�
 
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 ScopeMode = Literal["45m_theory", "45m_practice", "90m_full"]
 
@@ -32,13 +32,26 @@ class SourceCitation(BaseModel):
     section_title: str = ""
     page_number: int
     quoted_text: str = ""
+    image_path: str | None = None
+    figure_caption: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_backward_compatible(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if data.get("image_path") is None:
+            data.pop("image_path", None)
+        if data.get("figure_caption") is None:
+            data.pop("figure_caption", None)
+        return data
 
 
 class LessonOutline(BaseModel):
     objective_summary: str = ""
-    activity_titles: List[str] = Field(default_factory=list)
-    activity_minutes: List[int] = Field(default_factory=list)
-    worksheet_goals: List[str] = Field(default_factory=list)
+    activity_titles: list[str] = Field(default_factory=list)
+    activity_minutes: list[int] = Field(default_factory=list)
+    worksheet_goals: list[str] = Field(default_factory=list)
     is_approved: bool = False
 
 
@@ -52,7 +65,7 @@ class Activity5512(BaseModel):
     step2_execute: str = ""
     step3_report: str = ""
     step4_conclude: str = ""
-    citations: List[SourceCitation] = Field(default_factory=list)
+    citations: list[SourceCitation] = Field(default_factory=list)
 
 
 class TestCase(BaseModel):
@@ -69,7 +82,7 @@ class WorksheetItem(BaseModel):
     prompt_text: str = ""
     starter_code: str = ""
     solution_code: str = ""
-    test_cases: List[TestCase] = Field(default_factory=list)
+    test_cases: list[TestCase] = Field(default_factory=list)
 
 
 class LessonPlan5512(BaseModel):
@@ -78,14 +91,14 @@ class LessonPlan5512(BaseModel):
     cs_competencies: str = ""
     qualities: str = ""
     teaching_materials: str = ""
-    activities: List[Activity5512] = Field(default_factory=list)
-    worksheets: List[WorksheetItem] = Field(default_factory=list)
+    activities: list[Activity5512] = Field(default_factory=list)
+    worksheets: list[WorksheetItem] = Field(default_factory=list)
 
 
 class CriticReport(BaseModel):
     is_passed: bool = False
-    ast_violations: List[str] = Field(default_factory=list)
-    sandbox_failures: List[str] = Field(default_factory=list)
+    ast_violations: list[str] = Field(default_factory=list)
+    sandbox_failures: list[str] = Field(default_factory=list)
     faithfulness_score: float = 0.0
     citation_precision: float = 0.0
     yccd_coverage: float = 0.0
@@ -96,9 +109,9 @@ class CriticReport(BaseModel):
 
 class AgentState(BaseModel):
     request: LessonRequest
-    retrieved_chunks: List[SourceCitation] = Field(default_factory=list)
+    retrieved_chunks: list[SourceCitation] = Field(default_factory=list)
     bloom_matrix_json: str = ""
-    outline: Optional[LessonOutline] = None
-    draft_plan: Optional[LessonPlan5512] = None
-    critic_report: Optional[CriticReport] = None
+    outline: LessonOutline | None = None
+    draft_plan: LessonPlan5512 | None = None
+    critic_report: CriticReport | None = None
     iteration: int = 0

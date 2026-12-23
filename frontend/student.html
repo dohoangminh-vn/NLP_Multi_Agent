@@ -5,21 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cổng Làm Bài Tập Lập Trình – Tin học 10</title>
   <meta name="description" content="Không gian làm bài tập Python trực tuyến, chấm tự động AST + Sandbox và trao đổi thắc mắc với giảng viên.">
-  <link rel="stylesheet" href="styles.css?v=20261215f">
-  <link rel="stylesheet" href="student.css?v=20261215f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect width='48' height='48' rx='12' fill='%23F4F9FD'/%3E%3Cpath d='M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5' stroke='%230A88C6' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5' stroke='%23111827' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z' fill='%23FFFFFF' stroke='%230A88C6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M18.2 20.5L14.5 24.2L18.2 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M29.8 20.5L33.5 24.2L29.8 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25.7 19.2L22.3 29.2' stroke='%23111827' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261222c">
+  <link rel="stylesheet" href="student.css?v=20261222c">
 </head>
 <body class="st-body">
   <header class="topbar">
     <div class="topbar__inner">
       <div class="brand">
-        <div class="brand__logo brand__logo--student" aria-hidden="true">PY</div>
+        <div class="logo-pad logo-pad--sm" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5" stroke="#0A88C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z" fill="#FFFFFF" stroke="#0A88C6" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M18.2 20.5L14.5 24.2L18.2 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M29.8 20.5L33.5 24.2L29.8 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M25.7 19.2L22.3 29.2" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
           <h1 class="brand__title" id="st-header-title">Cổng Làm Bài Tập Lập Trình</h1>
           <p class="brand__sub" id="st-header-sub">Chấm bài tự động Python · Kiểm định cú pháp SGK Tin học 10</p>
         </div>
       </div>
       <div class="st-topbar-right">
-        <span id="st-user-badge" class="chip chip--info" hidden></span>
+        <span id="st-user-badge" class="util-pill" hidden></span>
         <button type="button" class="btn btn--ghost btn--sm" id="st-back-dash-btn" hidden>Danh sách bài tập</button>
         <button type="button" class="btn btn--ghost btn--sm" id="st-pwd-open-btn" hidden>Đổi mật khẩu</button>
         <button type="button" class="btn btn--ghost btn--sm" id="st-logout-btn" hidden>Đăng xuất</button>
@@ -33,7 +46,16 @@
     <!-- ============ MÀN HÌNH 1: ĐĂNG NHẬP TÀI KHOẢN SINH VIÊN ============ -->
     <section class="panel st-join-card" id="st-login-section" aria-labelledby="st-login-title">
       <div class="st-join-hero">
-        <div class="st-join-icon" aria-hidden="true">&lt;/&gt;</div>
+        <div class="logo-pad" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5" stroke="#0A88C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z" fill="#FFFFFF" stroke="#0A88C6" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M18.2 20.5L14.5 24.2L18.2 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M29.8 20.5L33.5 24.2L29.8 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M25.7 19.2L22.3 29.2" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
         <h2 id="st-login-title">Đăng nhập Cổng Sinh viên</h2>
         <p class="muted">Sử dụng Mã sinh viên/học sinh và mật khẩu do giảng viên cấp để xem bài tập của lớp và nộp bài chấm tự động.</p>
       </div>
@@ -52,7 +74,9 @@
           <div class="pwd-field">
             <input type="password" id="st-login-pass" class="input pwd-field__input" maxlength="128" autocomplete="current-password" required
               placeholder="Nhập mật khẩu do giảng viên cấp">
-            <button type="button" class="pwd-toggle" data-pwd-target="st-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
           </div>
         </div>
 
@@ -242,21 +266,27 @@
           <label class="field__label" for="st-pwd-old">Mật khẩu hiện tại</label>
           <div class="pwd-field">
             <input type="password" id="st-pwd-old" class="input pwd-field__input" autocomplete="current-password" required>
-            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-old" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-old" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
           </div>
         </div>
         <div class="field">
           <label class="field__label" for="st-pwd-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
           <div class="pwd-field">
             <input type="password" id="st-pwd-new" class="input pwd-field__input" autocomplete="new-password" required>
-            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-new" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-new" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
           </div>
         </div>
         <div class="field">
           <label class="field__label" for="st-pwd-confirm">Nhập lại mật khẩu mới</label>
           <div class="pwd-field">
             <input type="password" id="st-pwd-confirm" class="input pwd-field__input" autocomplete="new-password" required>
-            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-confirm" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            <button type="button" class="pwd-toggle" data-pwd-target="st-pwd-confirm" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
           </div>
         </div>
         <div class="auth-error-box" id="st-pwd-error" role="alert" hidden></div>
@@ -269,6 +299,6 @@
   </div>
 
   <footer class="footer">Cổng bài tập lập trình Tin học 10 · Mọi dữ liệu hiển thị an toàn dạng văn bản thuần.</footer>
-  <script src="student.js?v=20261215f" defer></script>
+  <script src="student.js?v=20261222f" defer></script>
 </body>
 </html>

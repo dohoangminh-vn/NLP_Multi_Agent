@@ -1,0 +1,180 @@
+{
+  "version": "1.0",
+  "source_pdf": "data/raw_pdfs/sgk-tin-hoc-10-kntt-unicode.pdf",
+  "source_sha256": "c9784688e87f2f8b6118d188452e61193fee1921a4d3dfa0a4abddfe8ba97901",
+  "printed_page_offset": 1,
+  "figures": [
+    {
+      "figure_id": "fig16_1",
+      "bai_so": 16,
+      "pdf_page": 87,
+      "printed_page": 86,
+      "muc": "Hoạt động 1 Tìm hiểu ngôn ngữ bậc cao",
+      "caption": "Hình 16.1",
+      "description": "So sánh ba cách viết cùng một chương trình nhập dãy n số và tính tổng bằng Ngôn ngữ máy (các dãy bit 0 và 1), Hợp ngữ (Assembly với các mã lệnh như RESETA, LDA, STA, JMP) và Ngôn ngữ Python (dùng input, int, for, range, print).",
+      "loai_noi_dung": "vi_du",
+      "bbox": {
+        "x0": 75.0,
+        "y0": 290.0,
+        "x1": 495.0,
+        "y1": 470.0
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig16_2",
+      "bai_so": 16,
+      "pdf_page": 88,
+      "printed_page": 87,
+      "muc": "a) Chế độ gõ lệnh trực tiếp",
+      "caption": "Hình 16.2. Màn hình làm việc của Python",
+      "description": "Cửa sổ IDLE Shell 3.9.1 ở chế độ gõ lệnh trực tiếp hiển thị phiên bản Python 3.9.1, thanh thực đơn File, Edit, Shell, Debug, Options, Window, Help và dấu nhắc lệnh >>> kèm chú thích nơi nhập lệnh rồi nhấn Enter để thực hiện.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 117.19,
+        "y0": 382.35,
+        "x1": 477.34,
+        "y1": 511.45
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig16_3",
+      "bai_so": 16,
+      "pdf_page": 89,
+      "printed_page": 88,
+      "muc": "b) Chế độ soạn thảo",
+      "caption": "Hình 16.3. Màn hình soạn thảo trong môi trường Python",
+      "description": "Cửa sổ soạn thảo tệp Bai1.py trong IDLE với thanh thực đơn File, Edit, Format, Run, Options, Window, Help và hai dòng lệnh print(\"Xin chào\") và print(5 + 2*7).",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 81.55,
+        "y0": 111.3,
+        "x1": 470.38,
+        "y1": 226.68
+      },
+      "reviewed": true,
+      "xobject_index": 0
+    },
+    {
+      "figure_id": "fig16_4",
+      "bai_so": 16,
+      "pdf_page": 91,
+      "printed_page": 90,
+      "muc": "THỰC HÀNH",
+      "caption": "Hình 16.4",
+      "description": "Cửa sổ soạn thảo tệp *Bai1.py chưa lưu trong IDLE có dòng chú thích # Chương trình đầu tiên và câu lệnh print(\"Xin chào\").",
+      "loai_noi_dung": "bai_tap",
+      "bbox": {
+        "x0": 191.28,
+        "y0": 97.2,
+        "x1": 385.04,
+        "y1": 163.97
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig19_1",
+      "bai_so": 19,
+      "pdf_page": 102,
+      "printed_page": 101,
+      "muc": "Hoạt động 1 Khái niệm biểu thức lôgic",
+      "caption": "Hình 19.1",
+      "description": "Sơ đồ khối cấu trúc rẽ nhánh dạng đủ: kiểm tra <Điều kiện>, nếu Đúng thì thực hiện Lệnh 1, nếu Sai thì thực hiện Lệnh 2 rồi đi tiếp.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 348.67,
+        "y0": 169.19,
+        "x1": 492.43,
+        "y1": 308.93
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig19_2",
+      "bai_so": 19,
+      "pdf_page": 103,
+      "printed_page": 102,
+      "muc": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+      "caption": "Hình 19.2",
+      "description": "Sơ đồ khối lệnh if dạng thiếu: kiểm tra <Điều kiện>, nhánh Đúng thực hiện Khối lệnh rồi đi tiếp, nhánh Sai bỏ qua Khối lệnh và đi tiếp.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 366.05,
+        "y0": 569.5,
+        "x1": 483.68,
+        "y1": 700.56
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig19_3",
+      "bai_so": 19,
+      "pdf_page": 104,
+      "printed_page": 103,
+      "muc": "Hoạt động 2 Cấu trúc lệnh if trong Python",
+      "caption": "Hình 19.3",
+      "description": "Sơ đồ khối lệnh if-else dạng đủ: kiểm tra <Điều kiện>, nhánh Đúng thực hiện Khối lệnh 1, nhánh Sai thực hiện Khối lệnh 2 rồi hợp nhất luồng thực thi.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 350.36,
+        "y0": 171.93,
+        "x1": 496.83,
+        "y1": 302.93
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig20_1",
+      "bai_so": 20,
+      "pdf_page": 106,
+      "printed_page": 105,
+      "muc": "Hoạt động 1 Làm quen với lệnh lặp for",
+      "caption": "Hình 20.1",
+      "description": "Sơ đồ khối minh họa vòng lặp for: khởi tạo i = 0, thực hiện Khối lệnh, kiểm tra điều kiện i < n - 1, nếu Đúng thì tăng i = i + 1 và quay lại thực hiện Khối lệnh, nếu Sai thì kết thúc vòng lặp.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 339.0,
+        "y0": 545.42,
+        "x1": 494.75,
+        "y1": 690.6
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig21_1",
+      "bai_so": 21,
+      "pdf_page": 109,
+      "printed_page": 108,
+      "muc": "Hoạt động 1 Làm quen với lệnh lặp while",
+      "caption": "Hình 21.1",
+      "description": "Cú pháp lệnh lặp while <điều kiện>: và <khối lệnh> viết lùi vào thẳng hàng (1 tab hoặc 4 dấu cách), kèm sơ đồ khối: kiểm tra <Điều kiện>, nếu Đúng thì thực hiện Khối lệnh rồi quay lại kiểm tra điều kiện, nếu Sai thì thoát vòng lặp.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 78.19,
+        "y0": 552.02,
+        "x1": 491.56,
+        "y1": 638.22
+      },
+      "reviewed": true
+    },
+    {
+      "figure_id": "fig29_1",
+      "bai_so": 29,
+      "pdf_page": 142,
+      "printed_page": 141,
+      "muc": "Hoạt động 1 Nhận biết và phân biệt một số loại lỗi chương trình",
+      "caption": "Hình 29.1",
+      "description": "Sơ đồ khối mô tả luồng xử lý của một chương trình gồm mũi tên Input đi vào khối Chương trình và mũi tên Output đi ra.",
+      "loai_noi_dung": "ly_thuyet",
+      "bbox": {
+        "x0": 301.04,
+        "y0": 182.85,
+        "x1": 494.29,
+        "y1": 278.22
+      },
+      "reviewed": true
+    }
+  ],
+  "excluded_figures": []
+}

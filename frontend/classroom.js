@@ -17,8 +17,18 @@
     TIMEOUT: ['Quá thời gian 2s', 'bad'],
   };
 
+  const VIEW_TITLES = {
+    dashboard: 'Tổng quan',
+    planner: 'Soạn giáo án',
+    schedule: 'Lịch giảng dạy',
+    classroom: 'Bài tập & Bài nộp',
+    classes: 'Quản lý lớp học',
+    chat: 'Trợ lý AI',
+    account: 'Tài khoản',
+  };
+
   const cls = {
-    view: 'planner', // 'planner' | 'classroom' | 'classes'
+    view: 'dashboard', // 'dashboard' | 'planner' | 'schedule' | 'classroom' | 'classes' | 'chat' | 'account'
     assignments: [],
     selectedId: null,
     dashboard: null,
@@ -50,7 +60,10 @@
   }
 
   function studentPortalUrl(code) {
-    const url = new URL('student.html', window.location.href);
+    const customBase = typeof window.getStudentPortalBaseUrl === 'function' ? window.getStudentPortalBaseUrl() : '';
+    const url = customBase
+      ? new URL(customBase.endsWith('/') ? customBase : customBase + '/')
+      : new URL('student.html', window.location.href);
     url.searchParams.set('code', code);
     return url.toString();
   }
@@ -93,28 +106,46 @@
 
   function switchMainView(view) {
     cls.view = view;
-    const isPlanner = view === 'planner';
-    const isCls = view === 'classroom';
-    const isClasses = view === 'classes';
-    $('planner-view').hidden = !isPlanner;
-    $('classroom-view').hidden = !isCls;
-    if ($('classes-view')) $('classes-view').hidden = !isClasses;
+    const views = [
+      ['dashboard', 'dashboard-view', 'nav-dashboard-btn'],
+      ['planner', 'planner-view', 'nav-planner-btn'],
+      ['schedule', 'schedule-view', 'nav-schedule-btn'],
+      ['classroom', 'classroom-view', 'nav-classroom-btn'],
+      ['classes', 'classes-view', 'nav-classes-btn'],
+      ['chat', 'chat-view', 'nav-chat-btn'],
+      ['account', 'account-view', 'nav-account-btn'],
+    ];
+    views.forEach(([key, viewId, btnId]) => {
+      const active = view === key;
+      const vEl = $(viewId);
+      const bEl = $(btnId);
+      if (vEl) vEl.hidden = !active;
+      if (bEl) {
+        bEl.classList.toggle('is-active', active);
+        bEl.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    });
 
-    $('nav-planner-btn').classList.toggle('is-active', isPlanner);
-    $('nav-planner-btn').setAttribute('aria-pressed', isPlanner ? 'true' : 'false');
-    $('nav-classroom-btn').classList.toggle('is-active', isCls);
-    $('nav-classroom-btn').setAttribute('aria-pressed', isCls ? 'true' : 'false');
-    if ($('nav-classes-btn')) {
-      $('nav-classes-btn').classList.toggle('is-active', isClasses);
-      $('nav-classes-btn').setAttribute('aria-pressed', isClasses ? 'true' : 'false');
+    if ($('topbar-page-title')) {
+      $('topbar-page-title').textContent = VIEW_TITLES[view] || 'Tổng quan';
     }
 
-    if (isCls) {
+    if (view === 'classroom') {
       loadAssignmentsList(true);
-    } else if (isClasses && typeof window.refreshTeacherClasses === 'function') {
+    } else if (view === 'classes' && typeof window.refreshTeacherClasses === 'function') {
       window.refreshTeacherClasses();
+    } else if (view === 'schedule' && typeof window.refreshTeacherCalendar === 'function') {
+      window.refreshTeacherCalendar();
+    } else if (view === 'dashboard' && typeof window.refreshDashboardOverview === 'function') {
+      window.refreshDashboardOverview();
+    } else if (view === 'chat' && typeof window.onTeacherChatShown === 'function') {
+      window.onTeacherChatShown();
+    } else if (view === 'account' && typeof window.renderAccountView === 'function') {
+      window.renderAccountView();
     }
   }
+  window.switchMainView = switchMainView;
+  window.getTeacherAssignmentsSummary = () => cls.assignments.slice();
 
   function populateAssignClassSelect() {
     const sel = $('assign-class-select');
@@ -245,6 +276,8 @@
   function updateGlobalUnreadBadge() {
     const totalOpenQ = cls.assignments.reduce((s, a) => s + (Number(a.n_open_questions) || 0), 0);
     const badgeEl = $('nav-unread-q');
+    const bellDot = $('util-bell-dot');
+    if (bellDot) bellDot.hidden = totalOpenQ <= 0;
     if (!badgeEl) return;
     if (totalOpenQ > 0) {
       badgeEl.textContent = String(totalOpenQ);
@@ -260,6 +293,7 @@
       cls.assignments = objs(data && data.items);
       updateGlobalUnreadBadge();
       renderAssignmentsSidebar();
+      window.dispatchEvent(new CustomEvent('teacher-assignments-updated', { detail: { assignments: cls.assignments } }));
 
       if (loadDetailAfter) {
         if (!cls.selectedId && cls.assignments.length) {
@@ -332,50 +366,75 @@
   function renderAssignmentHeader(dash) {
     const a = dash.assignment;
     const st = dash.stats;
+    const isOpen = a.status === 'open';
+
+    $('cls-detail-title').textContent = a.title;
 
     const badges = $('cls-detail-badges');
     clear(badges);
-    badges.appendChild(badge('Bài ' + a.target_bai + (a.topic_name ? ' · ' + a.topic_name : ''), 'info'));
-    if (a.class_name) badges.appendChild(badge('Lớp: ' + a.class_name, 'muted'));
-    badges.appendChild(a.status === 'open' ? badge('Đang mở nhận bài', 'ok') : badge('Đã đóng nhận bài', 'bad'));
-    badges.appendChild(badge(
-      a.settings && a.settings.ast_mode === 'strict' ? 'AST: Trừ 20% nếu vượt bài' : 'AST: Cảnh báo mềm',
-      'muted'
-    ));
+    badges.appendChild(
+      h('span', { class: 'cls-status-inline ' + (isOpen ? 'is-open' : 'is-closed') },
+        h('span', { class: 'cls-status-dot', 'aria-hidden': 'true' }),
+        isOpen ? 'Đang mở' : 'Đã đóng'
+      )
+    );
 
-    $('cls-detail-title').textContent = a.title;
-    $('cls-detail-meta').textContent =
-      'Tạo lúc ' + fmtTime(a.created_at) +
-      (a.teacher_note ? ' · Lời dặn: ' + a.teacher_note : '');
+    const metaEl = $('cls-detail-meta');
+    if (metaEl) {
+      if (a.teacher_note) {
+        metaEl.textContent = 'Lời dặn: ' + a.teacher_note + ' · Tạo lúc ' + fmtTime(a.created_at);
+        metaEl.hidden = false;
+      } else {
+        metaEl.textContent = '';
+        metaEl.hidden = true;
+      }
+    }
 
-    $('cls-toggle-status-btn').textContent = a.status === 'open' ? 'Đóng nộp bài' : 'Mở lại nộp bài';
+    const toggleBtn = $('cls-toggle-status-btn');
+    if (toggleBtn) {
+      const tip = isOpen ? 'Đóng nộp bài' : 'Mở lại nộp bài';
+      toggleBtn.setAttribute('aria-label', tip);
+      toggleBtn.setAttribute('data-tip', tip);
+      toggleBtn.classList.toggle('is-closed', !isOpen);
+    }
+
     $('cls-share-code-val').textContent = a.code;
     const shareUrl = studentPortalUrl(a.code);
     $('cls-share-url').value = shareUrl;
     $('cls-open-student-link').href = shareUrl;
 
     const qTab = $('cls-tab-questions');
-    qTab.textContent = 'Thắc mắc của sinh viên' + (st.n_open_questions > 0 ? ' (' + st.n_open_questions + ' mới)' : ' (' + st.n_total_questions + ')');
+    qTab.textContent = 'Thắc mắc' + (st.n_open_questions > 0 ? ' (' + st.n_open_questions + ' mới)' : ' (' + st.n_total_questions + ')');
 
     const statsGrid = $('cls-stats-grid');
     clear(statsGrid);
     const hasRoster = Number(st.roster_size || 0) > 0;
-    appendChild(statsGrid, [
+    const denom = hasRoster ? Math.max(1, Number(st.roster_size || 0)) : Math.max(1, Number(st.n_active_students || 0));
+    const submittedCount = Number(st.n_submitted_students || 0);
+    const pct = Math.min(100, Math.round((submittedCount / denom) * 100));
+
+    const notSubmitted = hasRoster
+      ? Math.max(0, Number(st.roster_size || 0) - submittedCount)
+      : Math.max(0, Number(st.n_active_students || 0) - submittedCount);
+
+    const parts = [];
+    if (a.class_name) parts.push(h('strong', { class: 'cls-sum-strong' }, 'Lớp ' + a.class_name));
+    parts.push(h('span', null,
       hasRoster
-        ? statTile('Đã nộp / Sĩ số lớp', st.n_submitted_students + ' / ' + st.roster_size, st.n_submitted_students > 0 ? 'ok' : null)
-        : statTile('SV vào làm / Đã nộp', st.n_submitted_students + ' / ' + st.n_active_students, st.n_submitted_students > 0 ? 'ok' : null),
-      hasRoster
-        ? statTile('Chưa vào làm', st.n_not_started + ' / ' + st.roster_size, st.n_not_started > 0 ? 'warn' : 'ok')
-        : null,
-      statTile('Tổng lượt nộp chấm', String(st.n_submissions)),
-      statTile('Thắc mắc chờ trả lời', st.n_open_questions + ' / ' + st.n_total_questions, st.n_open_questions > 0 ? 'bad' : 'ok'),
-    ]);
-    asArray(st.worksheet_summary).forEach((ws) => {
-      statsGrid.appendChild(statTile(
-        'Phiếu ' + ws.tier,
-        ws.n_accepted_students + '/' + ws.n_students + ' SV đạt 100%' + (ws.avg_score != null ? ' (TB ' + ws.avg_score + ')' : '')
-      ));
+        ? (submittedCount + '/' + st.roster_size + ' đã nộp')
+        : (submittedCount + ' đã nộp')
+    ));
+    parts.push(h('span', null, notSubmitted + ' chưa nộp'));
+
+    parts.forEach((node, idx) => {
+      if (idx > 0) statsGrid.appendChild(h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'));
+      statsGrid.appendChild(node);
     });
+
+    const progFill = $('cls-progress-fill');
+    if (progFill) {
+      progFill.style.width = (hasRoster ? pct : (submittedCount > 0 ? 100 : 0)) + '%';
+    }
   }
 
   /* ---------------- 3 Sub-tabs Chi tiết ---------------- */
@@ -391,8 +450,10 @@
 
   function renderActiveSubtab() {
     const box = $('cls-tab-content');
+    const toolbar = $('cls-tab-toolbar');
     if (!box || !cls.dashboard) return;
     clear(box);
+    if (toolbar) clear(toolbar);
     if (cls.activeTab === 'students') renderStudentsTab(box, cls.dashboard);
     else if (cls.activeTab === 'submissions') renderSubmissionsTab(box, cls.dashboard);
     else renderQuestionsTab(box, cls.dashboard);
@@ -403,8 +464,8 @@
     const worksheets = asArray(dash.assignment.worksheets);
     const searchInput = h('input', {
       type: 'search',
-      class: 'input input--sm',
-      placeholder: 'Tìm theo tên hoặc mã SV/HS…',
+      class: 'cls-toolbar-input',
+      placeholder: 'Tìm theo tên hoặc mã SV…',
       value: cls.studentSearch,
       oninput: (e) => {
         cls.studentSearch = e.target.value;
@@ -412,7 +473,7 @@
       },
     });
     const stateFilter = h('select', {
-      class: 'input input--sm',
+      class: 'cls-toolbar-select',
       onchange: (e) => {
         cls.studentStateFilter = e.target.value;
         renderTableRows();
@@ -424,7 +485,13 @@
       h('option', { value: 'not_started' }, 'Chưa vào làm')
     );
     stateFilter.value = cls.studentStateFilter || '';
-    box.appendChild(h('div', { class: 'cls-filter-bar' }, searchInput, stateFilter));
+    const toolbar = $('cls-tab-toolbar');
+    if (toolbar) {
+      toolbar.appendChild(searchInput);
+      toolbar.appendChild(stateFilter);
+    } else {
+      box.appendChild(h('div', { class: 'cls-filter-bar' }, searchInput, stateFilter));
+    }
 
     if (!dash.students.length) {
       box.appendChild(h('p', { class: 'muted' }, 'Chưa có sinh viên nào vào chạy thử hoặc nộp bài.'));
@@ -433,9 +500,19 @@
 
     const tbody = h('tbody');
     function statePill(activityState) {
-      if (activityState === 'submitted') return h('span', { class: 'pill pill--ok' }, 'Đã nộp');
-      if (activityState === 'in_progress') return h('span', { class: 'pill pill--in-progress' }, 'Đang chạy thử');
-      return h('span', { class: 'pill pill--not-started' }, 'Chưa vào làm');
+      if (activityState === 'submitted') {
+        return h('span', { class: 'cls-st-inline cls-st-inline--submitted' },
+          h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }), 'Đã nộp'
+        );
+      }
+      if (activityState === 'in_progress') {
+        return h('span', { class: 'cls-st-inline cls-st-inline--in-progress' },
+          h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }), 'Đang chạy thử'
+        );
+      }
+      return h('span', { class: 'cls-st-inline cls-st-inline--not-started' },
+        h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }), 'Chưa vào làm'
+      );
     }
 
     function renderTableRows() {
@@ -454,28 +531,28 @@
       filtered.forEach((st) => {
         const wsCells = worksheets.map((_, idx) => {
           const w = (st.worksheets && st.worksheets[idx]) || {};
-          if (w.final_best_score == null) return h('td', { class: 'muted' }, w.run_count ? ('Đang thử (' + w.run_count + ')') : '—');
+          if (w.final_best_score == null) return h('td', { class: 'muted cls-nowrap' }, w.run_count ? ('Đang thử (' + w.run_count + ')') : '—');
           const kind = w.final_best_score >= 8 ? 'ok' : (w.final_best_score > 0 ? 'warn' : 'bad');
-          return h('td', null,
-            badge(w.final_best_score + '/10', kind),
+          return h('td', { class: 'cls-nowrap' },
+            h('span', { class: 'cls-score cls-score--' + kind }, w.final_best_score + '/10'),
             w.ast_pass === false ? ' ' : null,
-            w.ast_pass === false ? badge('AST!', 'warn', 'Có dùng lệnh vượt phạm vi bài') : null
+            w.ast_pass === false ? h('span', { class: 'cls-ast-flag', title: 'Có dùng lệnh vượt phạm vi bài' }, 'AST!') : null
           );
         });
 
         tbody.appendChild(h('tr', null,
-          h('td', { class: 'mono', style: 'font-weight:700' }, st.student_code),
-          h('td', null, h('strong', null, st.student_name)),
-          h('td', null, statePill(st.activity_state)),
-          h('td', null, st.completed_worksheets + '/' + st.total_worksheets),
-          h('td', null, st.total_runs + ' chạy · ' + st.total_submits + ' nộp'),
+          h('td', { class: 'mono cls-nowrap', style: 'font-weight:700' }, st.student_code),
+          h('td', { class: 'cls-nowrap' }, h('strong', null, st.student_name)),
+          h('td', { class: 'cls-nowrap' }, statePill(st.activity_state)),
+          h('td', { class: 'cls-nowrap' }, st.completed_worksheets + '/' + st.total_worksheets),
+          h('td', { class: 'cls-nowrap muted' }, st.total_runs + ' chạy · ' + st.total_submits + ' nộp'),
           wsCells,
-          h('td', null, st.average_score != null ? h('strong', null, String(st.average_score)) : '—'),
-          h('td', null,
+          h('td', { class: 'cls-nowrap' }, st.average_score != null ? h('strong', null, String(st.average_score)) : '—'),
+          h('td', { class: 'cls-nowrap' },
             st.total_submits > 0
               ? h('button', {
                   type: 'button',
-                  class: 'link-btn',
+                  class: 'link-btn cls-nowrap',
                   onclick: () => {
                     cls.subFilterStudent = st.student_code;
                     selectSubtab('submissions');
@@ -498,8 +575,8 @@
       h('th', null, 'Điểm TB'),
       h('th', null, 'Chi tiết')
     );
-    box.appendChild(h('div', { class: 'table-wrap' },
-      h('table', { class: 'table' }, h('thead', null, headRow), tbody)
+    box.appendChild(h('div', { class: 'table-wrap cls-table-wrap' },
+      h('table', { class: 'table cls-table' }, h('thead', null, headRow), tbody)
     ));
   }
 
@@ -603,7 +680,12 @@
               toggleBtn
             )
           ),
-          sub.teacher_comment ? h('p', { class: 'muted', style: 'font-size:13px' }, 'Nhận xét GV: ' + sub.teacher_comment) : null,
+          sub.teacher_comment
+            ? h('div', { class: 'cls-teacher-feedback' },
+                h('span', { class: 'cls-teacher-feedback__label' }, 'Nhận xét của giảng viên'),
+                h('div', { class: 'cls-teacher-feedback__body' }, sub.teacher_comment)
+              )
+            : null,
           detailContainer
         );
         listWrap.appendChild(card);
@@ -662,24 +744,27 @@
       ));
     }
 
-    // 4. Form nhận xét & điều chỉnh điểm của giảng viên
+    // 4. Form nhận xét & điều chỉnh điểm của giảng viên (mở rộng toàn chiều ngang, dễ đọc/viết)
     const scoreInput = h('input', {
       type: 'number',
-      class: 'input input--sm',
+      class: 'cls-review-score-input',
       min: '0',
       max: '10',
       step: '0.25',
-      placeholder: 'Tự động: ' + sub.auto_score,
+      placeholder: String(sub.auto_score),
       value: sub.teacher_score != null ? String(sub.teacher_score) : '',
     });
-    const commentInput = h('input', {
-      type: 'text',
-      class: 'input input--sm',
+    const commentInput = h('textarea', {
+      class: 'cls-review-textarea',
+      rows: '4',
       maxlength: '2000',
-      placeholder: 'Ghi nhận xét góp ý cho sinh viên (sinh viên sẽ thấy trong lịch sử nộp bài)…',
-      value: sub.teacher_comment || '',
+      placeholder: 'Nhập đánh giá chi tiết, góp ý sửa lỗi hoặc lời khen cho sinh viên (sinh viên sẽ đọc được ngay trong lịch sử nộp bài)…',
+    }, sub.teacher_comment || '');
+    const charCount = h('span', { class: 'cls-review-count' }, (sub.teacher_comment || '').length + ' / 2000 ký tự');
+    commentInput.addEventListener('input', () => {
+      charCount.textContent = commentInput.value.length + ' / 2000 ký tự';
     });
-    const saveBtn = h('button', { type: 'button', class: 'btn btn--primary btn--sm' }, 'Lưu nhận xét');
+    const saveBtn = h('button', { type: 'button', class: 'cls-csv-btn' }, 'Lưu đánh giá & nhận xét');
 
     saveBtn.addEventListener('click', async () => {
       saveBtn.disabled = true;
@@ -702,9 +787,16 @@
     });
 
     wrap.appendChild(h('div', { class: 'cls-review-box' },
-      h('div', { class: 'field' }, h('label', { class: 'field__label' }, 'Điểm GV (0–10)'), scoreInput),
-      h('div', { class: 'field' }, h('label', { class: 'field__label' }, 'Nhận xét của giảng viên'), commentInput),
-      saveBtn
+      h('div', { class: 'cls-review-box__head' },
+        h('div', { class: 'cls-review-box__title' }, 'Đánh giá & Nhận xét của giảng viên'),
+        h('div', { class: 'cls-review-box__score' },
+          h('label', { class: 'cls-review-box__score-lbl' }, 'Điểm điều chỉnh (0–10):'),
+          scoreInput,
+          h('span', { class: 'muted', style: 'font-size:12px' }, 'Chấm tự động: ' + sub.auto_score + '/10')
+        )
+      ),
+      commentInput,
+      h('div', { class: 'cls-review-box__foot' }, charCount, saveBtn)
     ));
 
     container.appendChild(wrap);
@@ -734,13 +826,25 @@
       qs.forEach((q) => {
         const isOpen = q.status === 'open';
         const replyInput = h('textarea', {
-          class: 'input textarea',
-          rows: '2',
+          class: 'cls-reply-textarea',
+          rows: '5',
           maxlength: '3000',
           placeholder: 'Nhập hướng dẫn / giải đáp gửi cho ' + q.student_name + '…',
         });
         replyInput.value = q.teacher_reply || '';
-        const sendBtn = h('button', { type: 'button', class: 'btn btn--primary btn--sm' },
+
+        function autoSizeReply() {
+          replyInput.style.height = 'auto';
+          const targetH = Math.min(420, Math.max(136, replyInput.scrollHeight + 4));
+          replyInput.style.height = targetH + 'px';
+        }
+        replyInput.addEventListener('input', () => {
+          autoSizeReply();
+          replyCount.textContent = replyInput.value.length + ' / 3000 ký tự';
+        });
+
+        const replyCount = h('span', { class: 'cls-review-count' }, replyInput.value.length + ' / 3000 ký tự');
+        const sendBtn = h('button', { type: 'button', class: 'cls-csv-btn' },
           isOpen ? 'Gửi phản hồi' : 'Cập nhật phản hồi'
         );
 
@@ -763,8 +867,8 @@
         });
 
         const aiNote = h('span', { class: 'cls-q-ai-note' });
-        const socraticBtn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm' }, 'Gợi ý sư phạm (AI)');
-        const detailedBtn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm' }, 'Giải chi tiết (AI)');
+        const socraticBtn = h('button', { type: 'button', class: 'cls-q-ai-btn' }, 'Gợi ý sư phạm (AI)');
+        const detailedBtn = h('button', { type: 'button', class: 'cls-q-ai-btn' }, 'Giải chi tiết (AI)');
 
         async function runSuggest(style, btn) {
           socraticBtn.disabled = true;
@@ -778,10 +882,11 @@
               body: JSON.stringify({ style }),
             });
             replyInput.value = res.suggested_reply || '';
-            replyInput.rows = Math.min(8, Math.max(3, (replyInput.value.split('\n').length || 3) + 1));
+            replyCount.textContent = replyInput.value.length + ' / 3000 ký tự';
+            autoSizeReply();
             replyInput.focus();
             const astInfo = asArray(res.ast_notes).length ? (' · AST phát hiện ' + res.ast_notes.length + ' lỗi cú pháp/phạm vi') : '';
-            aiNote.textContent = 'Đã điền bản nháp (' + (style === 'socratic' ? 'Sư phạm' : 'Chi tiết') + (res.mode === 'offline' ? ' · Offline' : '') + astInfo + ') — hãy kiểm tra rồi bấm Gửi.';
+            aiNote.textContent = 'Đã điền bản nháp (' + (style === 'socratic' ? 'Sư phạm' : 'Chi tiết') + (res.mode === 'offline' ? ' · Offline' : '') + astInfo + ') — kiểm tra rồi bấm Gửi.';
           } catch (err) {
             clsNotify('error', 'Không tạo được gợi ý AI:', err.message);
           } finally {
@@ -796,25 +901,35 @@
 
         const card = h('article', { class: 'cls-q-card' + (isOpen ? ' cls-q-card--open' : '') },
           h('div', { class: 'cls-sub-head' },
-            h('div', { class: 'st-banner__badges', style: 'margin:0' },
-              h('strong', null, q.student_name),
-              badge(q.student_code, 'muted'),
-              badge('Phiếu ' + (q.tier || '#' + (q.worksheet_index + 1)), 'info'),
-              isOpen ? badge('Chờ trả lời', 'warn') : badge('Đã trả lời', 'ok')
+            h('div', { class: 'cls-q-meta' },
+              h('strong', { class: 'cls-q-author' }, q.student_name),
+              h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
+              h('span', { class: 'mono muted', style: 'font-size:12.5px' }, q.student_code),
+              h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
+              h('span', { style: 'font-size:12.5px;color:var(--text-2)' }, 'Phiếu ' + (q.tier || '#' + (q.worksheet_index + 1))),
+              h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
+              h('span', { class: 'cls-st-inline ' + (isOpen ? 'cls-st-inline--in-progress' : 'cls-st-inline--submitted') },
+                h('span', { class: 'cls-st-dot', 'aria-hidden': 'true' }),
+                isOpen ? 'Chờ trả lời' : 'Đã trả lời'
+              )
             ),
             h('span', { class: 'muted', style: 'font-size:12.5px' }, fmtTime(q.created_at))
           ),
-          h('div', { class: 'prewrap', style: 'font-size:14.5px;font-weight:500' }, q.question_text),
+          h('div', { class: 'cls-q-question prewrap' }, q.question_text),
           q.code_snapshot
             ? h('details', { class: 'st-scope-details' },
                 h('summary', null, 'Xem đoạn code sinh viên đính kèm lúc đặt câu hỏi'),
                 h('div', { style: 'margin-top:8px' }, codeBlock(q.code_snapshot))
               )
             : null,
-          h('div', { class: 'cls-q-ai-bar' }, socraticBtn, detailedBtn, aiNote),
-          h('div', { class: 'cls-reply-form' }, replyInput, sendBtn)
+          h('div', { class: 'cls-reply-form' },
+            h('div', { class: 'cls-q-ai-bar' }, socraticBtn, detailedBtn, aiNote),
+            replyInput,
+            h('div', { class: 'cls-reply-form__foot' }, replyCount, sendBtn)
+          )
         );
         listWrap.appendChild(card);
+        requestAnimationFrame(autoSizeReply);
       });
     }
 
@@ -826,10 +941,34 @@
   function init() {
     if (!$('nav-classroom-btn')) return;
 
+    if ($('nav-dashboard-btn')) {
+      $('nav-dashboard-btn').addEventListener('click', () => switchMainView('dashboard'));
+    }
     $('nav-planner-btn').addEventListener('click', () => switchMainView('planner'));
+    if ($('nav-schedule-btn')) {
+      $('nav-schedule-btn').addEventListener('click', () => switchMainView('schedule'));
+    }
     $('nav-classroom-btn').addEventListener('click', () => switchMainView('classroom'));
     if ($('nav-classes-btn')) {
       $('nav-classes-btn').addEventListener('click', () => switchMainView('classes'));
+    }
+    if ($('nav-chat-btn')) {
+      $('nav-chat-btn').addEventListener('click', () => switchMainView('chat'));
+    }
+    if ($('nav-account-btn')) {
+      $('nav-account-btn').addEventListener('click', () => switchMainView('account'));
+    }
+    if ($('teacher-user-chip')) {
+      $('teacher-user-chip').addEventListener('click', () => switchMainView('account'));
+    }
+    if ($('teacher-avatar-chip')) {
+      $('teacher-avatar-chip').addEventListener('click', () => switchMainView('account'));
+    }
+    if ($('util-bell-btn')) {
+      $('util-bell-btn').addEventListener('click', () => {
+        switchMainView('classroom');
+        selectSubtab('questions');
+      });
     }
 
     if ($('assign-class-select')) {
@@ -854,6 +993,7 @@
         renderAssignmentsSidebar();
         $('cls-empty-state').hidden = false;
         $('cls-detail-wrap').hidden = true;
+        window.dispatchEvent(new CustomEvent('teacher-assignments-updated', { detail: { assignments: [] } }));
       } else {
         cls.selectedId = null;
         cls.dashboard = null;
@@ -888,12 +1028,17 @@
 
     $('cls-copy-link-btn').addEventListener('click', async () => {
       const btn = $('cls-copy-link-btn');
+      const prevTip = 'Bấm để sao chép link gửi SV';
       try {
         await copyToClipboard($('cls-share-url').value);
-        btn.textContent = 'Đã chép link';
-        setTimeout(() => { btn.textContent = 'Sao chép link'; }, 1600);
+        btn.setAttribute('data-tip', 'Đã sao chép link!');
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.setAttribute('data-tip', prevTip);
+          btn.classList.remove('is-copied');
+        }, 1600);
       } catch (_) {
-        btn.textContent = 'Lỗi chép';
+        btn.setAttribute('data-tip', 'Không sao chép được');
       }
     });
 

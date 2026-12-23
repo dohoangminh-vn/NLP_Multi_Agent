@@ -15,12 +15,15 @@ không phải hàng rào chống mã độc có chủ đích. Khi deploy công k
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, List, Optional
 
@@ -38,6 +41,121 @@ BLOCKED_MODULES = (
     "urllib", "requests", "ftplib", "smtplib", "webbrowser", "pty", "posix", "nt", "_posixsubprocess",
 )
 
+MEMORY_LIMIT_BYTES = 512 * 1024 * 1024  # RLIMIT_AS cho tiến trình con (chỉ áp dụng trên Linux)
+
+# ----------------------------------------------------------------------------
+# Cổng an ninh tĩnh (BẮT BUỘC, độc lập với AST Syllabus Guard sư phạm và với `ast_mode`).
+#
+# Runner chỉ chặn import/hàm ở runtime; code học sinh vẫn có thể đi vòng qua introspection, ví dụ
+# `().__class__.__base__.__subclasses__()` → `os._wrap_close.__init__.__globals__['system']`, hoặc
+# `generator.gi_frame.f_back.f_globals` → lấy `_real_import` của runner, hoặc `logging.os.system`.
+# Code Tin 10 (Bài 16–29) không bao giờ cần những thứ này, nên chặn hẳn trước khi spawn tiến trình.
+
+# Không có `string` (string.Formatter().get_field('0.__class__…') trả về chính object → thoát sandbox),
+# `operator` (attrgetter), `functools`, `re`… vì chúng mở thêm đường introspection.
+SANDBOX_ALLOWED_IMPORTS = frozenset({
+    "math", "cmath", "random", "statistics", "fractions", "decimal",
+    "datetime", "time", "itertools", "collections", "bisect", "heapq", "copy",
+})
+_FORBIDDEN_CALL_NAMES = frozenset({
+    "eval", "exec", "compile", "open", "getattr", "setattr", "delattr", "globals", "locals", "vars",
+    "breakpoint",
+})
+_FORBIDDEN_ATTRS = frozenset(BLOCKED_MODULES) | frozenset({
+    "gi_frame", "gi_code", "gi_yieldfrom", "cr_frame", "cr_code", "cr_await", "ag_frame", "ag_code",
+    "f_back", "f_globals", "f_locals", "f_builtins", "f_code", "tb_frame", "tb_next", "mro",
+    "attrgetter", "methodcaller",
+})
+_ALLOWED_DUNDER_NAMES = frozenset({"__name__"})  # `if __name__ == "__main__":` là mẫu phổ biến
+
+
+@lru_cache(maxsize=1)
+def _foreign_module_attr_names() -> frozenset:
+    """Tên thuộc tính (không gạch dưới) trỏ tới module NGOÀI danh sách cho phép, xét bắc cầu từ các module
+    được phép – vd `fractions.re`, `re.enum`, `enum.bltns` (= builtins), `statistics.sys`.
+    Tính động để đúng với phiên bản Python đang chạy sandbox (cùng `sys.executable`)."""
+    import importlib
+    import types
+
+    names: set = set()
+    seen: set = set()
+    stack = []
+    for mod_name in SANDBOX_ALLOWED_IMPORTS:
+        try:
+            stack.append(importlib.import_module(mod_name))
+        except ImportError:
+            pass
+    while stack:
+        mod = stack.pop()
+        if id(mod) in seen:
+            continue
+        seen.add(id(mod))
+        for attr in dir(mod):
+            if attr.startswith("_"):
+                continue
+            value = getattr(mod, attr, None)
+            if isinstance(value, types.ModuleType):
+                if value.__name__.split(".")[0] not in SANDBOX_ALLOWED_IMPORTS:
+                    names.add(attr)
+                stack.append(value)
+    return frozenset(names)
+
+
+def _is_placeholder(name: str) -> bool:
+    """Tên chỉ gồm `_` (vd chỗ trống `___` trong code mẫu cho HS điền) – vô hại, để runner báo NameError."""
+    return not name.strip("_")
+
+
+def _bad_attr(name: str) -> bool:
+    if _is_placeholder(name):
+        return False
+    return name.startswith("_") or name in _FORBIDDEN_ATTRS or name in _foreign_module_attr_names()
+
+
+def security_violations(code: str) -> List[str]:
+    """Trả danh sách vi phạm an ninh của `code` (rỗng = được phép chạy). Lỗi cú pháp → [] (để runner báo)."""
+    import ast
+
+    try:
+        tree = ast.parse(code or "", filename="solution.py")
+    except (SyntaxError, ValueError):
+        return []
+    out: List[str] = []
+
+    def add(node: ast.AST, msg: str) -> None:
+        out.append(f"dòng {getattr(node, 'lineno', '?')}: {msg}")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and _bad_attr(node.attr):
+            add(node, f"không được truy cập thuộc tính `.{node.attr}`")
+        elif isinstance(node, ast.Name):
+            if node.id.startswith("__") and not _is_placeholder(node.id) and node.id not in _ALLOWED_DUNDER_NAMES:
+                add(node, f"không được dùng tên nội bộ `{node.id}`")
+            elif node.id in _FORBIDDEN_CALL_NAMES:
+                add(node, f"không được dùng `{node.id}`")
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                if root not in SANDBOX_ALLOWED_IMPORTS:
+                    add(node, f"không được import `{alias.name}`")
+        elif isinstance(node, ast.ImportFrom):
+            root = (node.module or "").split(".")[0]
+            if node.level or root not in SANDBOX_ALLOWED_IMPORTS:
+                add(node, f"không được import từ `{'.' * node.level}{node.module or ''}`")
+            for alias in node.names:
+                if alias.name != "*" and _bad_attr(alias.name):
+                    add(node, f"không được import `{alias.name}`")
+        elif isinstance(node, ast.MatchClass):
+            for attr in node.kwd_attrs:
+                if _bad_attr(attr):
+                    add(node, f"không được truy cập thuộc tính `{attr}` qua `case`")
+    return out
+
+
+def security_error_message(violations: List[str]) -> str:
+    shown = "; ".join(violations[:3]) + (" …" if len(violations) > 3 else "")
+    return f"Mã bị Sandbox từ chối vì lý do an toàn ({shown})."
+
 # Runner chạy BÊN TRONG tiến trình con. Giữ độc lập, chỉ dùng thư viện chuẩn.
 _RUNNER = r'''
 import builtins, json, sys, traceback
@@ -47,11 +165,14 @@ WARN_MARK = %(warn_mark)r
 BLOCKED = set(%(blocked)r)
 MAX_OUT = %(max_out)d
 CPU_LIMIT = %(cpu_limit)d
+MEM_LIMIT = %(mem_limit)d
 
 try:
     import resource
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_LIMIT, CPU_LIMIT + 1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    if sys.platform.startswith("linux"):  # macOS không áp dụng RLIMIT_AS đáng tin cậy
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_LIMIT, MEM_LIMIT))
 except Exception:
     pass
 
@@ -247,8 +368,22 @@ def normalize_output(text: str) -> List[str]:
     return lines
 
 
+_FLOAT_TOKEN_RE = re.compile(r"^[+-]?(?:\d+\.\d*|\.\d+|\d+[eE][+-]?\d+|\d+\.\d*[eE][+-]?\d+)$")
+
+
+def _lines_match(actual_line: str, expected_line: str) -> bool:
+    if actual_line == expected_line:
+        return True
+    if _FLOAT_TOKEN_RE.match(actual_line) and _FLOAT_TOKEN_RE.match(expected_line):
+        fa, fe = float(actual_line), float(expected_line)
+        return math.isfinite(fa) and math.isfinite(fe) and math.isclose(fa, fe, rel_tol=1e-6, abs_tol=1e-9)
+    return False
+
+
 def outputs_match(actual: str, expected: str) -> bool:
-    return normalize_output(actual) == normalize_output(expected)
+    a_lines = normalize_output(actual)
+    e_lines = normalize_output(expected)
+    return len(a_lines) == len(e_lines) and all(_lines_match(a, e) for a, e in zip(a_lines, e_lines))
 
 
 def _preview(text: str, limit: int = 80) -> str:
@@ -272,6 +407,16 @@ def _child_env() -> dict:
 
 def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S) -> ExecutionResult:
     """Chạy 1 lần `code` với `stdin_data`. Không bao giờ ném lỗi ra ngoài."""
+    violations = security_violations(code)
+    if violations:
+        return ExecutionResult(
+            stdout="",
+            stderr="",
+            returncode=1,
+            duration_s=0.0,
+            error_type="SecurityViolation",
+            error_msg=security_error_message(violations),
+        )
     with tempfile.TemporaryDirectory(prefix="tin10_sbx_") as tmp:
         tmp_path = Path(tmp)
         runner = tmp_path / "runner.py"
@@ -284,6 +429,7 @@ def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S
                 "blocked": BLOCKED_MODULES,
                 "max_out": MAX_OUTPUT_BYTES,
                 "cpu_limit": max(1, int(timeout) + 1),
+                "mem_limit": MEMORY_LIMIT_BYTES,
             },
             encoding="utf-8",
         )
@@ -304,8 +450,8 @@ def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S
             )
         except subprocess.TimeoutExpired as exc:
             return ExecutionResult(
-                stdout=(exc.stdout or b"").decode("utf-8", "replace"),
-                stderr=(exc.stderr or b"").decode("utf-8", "replace"),
+                stdout=(exc.stdout or b"").decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"),
+                stderr=(exc.stderr or b"").decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"),
                 returncode=None,
                 duration_s=time.perf_counter() - start,
                 timed_out=True,
@@ -314,8 +460,8 @@ def run_code(code: str, stdin_data: str = "", timeout: float = DEFAULT_TIMEOUT_S
             )
         duration = time.perf_counter() - start
 
-    stdout = proc.stdout.decode("utf-8", "replace")
-    stderr_raw = proc.stderr.decode("utf-8", "replace")
+    stdout = proc.stdout.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+    stderr_raw = proc.stderr.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
     result = ExecutionResult(stdout=stdout, stderr="", returncode=proc.returncode, duration_s=duration)
     kept = []
     for line in stderr_raw.splitlines():

@@ -1,0 +1,91 @@
+{
+  "seed": 42,
+  "rubric_axes": [
+    "visual_grounding",
+    "misconception_handling",
+    "differentiation_script",
+    "time_feasibility"
+  ],
+  "pairs": [
+    {
+      "pair_id": "pair_01_bai16",
+      "bai_so": 16,
+      "target_minutes": 45,
+      "A": "V0",
+      "B": "V2",
+      "word_count_A": 1223,
+      "word_count_B": 2137,
+      "markdown_file": "pair_01_bai16.md"
+    },
+    {
+      "pair_id": "pair_02_bai19",
+      "bai_so": 19,
+      "target_minutes": 45,
+      "A": "V0",
+      "B": "V2",
+      "word_count_A": 44,
+      "word_count_B": 2545,
+      "markdown_file": "pair_02_bai19.md"
+    },
+    {
+      "pair_id": "pair_03_bai20",
+      "bai_so": 20,
+      "target_minutes": 45,
+      "A": "V2",
+      "B": "V0",
+      "word_count_A": 1870,
+      "word_count_B": 1476,
+      "markdown_file": "pair_03_bai20.md"
+    },
+    {
+      "pair_id": "pair_04_bai21",
+      "bai_so": 21,
+      "target_minutes": 45,
+      "A": "V0",
+      "B": "V2",
+      "word_count_A": 43,
+      "word_count_B": 43,
+      "markdown_file": "pair_04_bai21.md"
+    },
+    {
+      "pair_id": "pair_05_bai16",
+      "bai_so": 16,
+      "target_minutes": 45,
+      "A": "V1",
+      "B": "V2",
+      "word_count_A": 1294,
+      "word_count_B": 2137,
+      "markdown_file": "pair_05_bai16.md"
+    },
+    {
+      "pair_id": "pair_06_bai19",
+      "bai_so": 19,
+      "target_minutes": 45,
+      "A": "V1",
+      "B": "V2",
+      "word_count_A": 44,
+      "word_count_B": 2545,
+      "markdown_file": "pair_06_bai19.md"
+    },
+    {
+      "pair_id": "pair_07_bai20",
+      "bai_so": 20,
+      "target_minutes": 45,
+      "A": "V1",
+      "B": "V2",
+      "word_count_A": 1623,
+      "word_count_B": 1870,
+      "markdown_file": "pair_07_bai20.md"
+    },
+    {
+      "pair_id": "pair_08_bai21",
+      "bai_so": 21,
+      "target_minutes": 45,
+      "A": "V1",
+      "B": "V2",
+      "word_count_A": 43,
+      "word_count_B": 43,
+      "markdown_file": "pair_08_bai21.md"
+    }
+  ]
+}

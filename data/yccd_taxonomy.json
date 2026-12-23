@@ -14,8 +14,8 @@
     {
       "bai_so": 16,
       "ten_bai": "Ngôn ngữ lập trình bậc cao và Python",
-      "sgk_page_start": 87,
-      "sgk_page_end": 91,
+      "sgk_page_start": 86,
+      "sgk_page_end": 90,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -39,8 +39,8 @@
     {
       "bai_so": 17,
       "ten_bai": "Biến và lệnh gán",
-      "sgk_page_start": 92,
-      "sgk_page_end": 97,
+      "sgk_page_start": 91,
+      "sgk_page_end": 96,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -64,8 +64,8 @@
     {
       "bai_so": 18,
       "ten_bai": "Các lệnh vào ra đơn giản",
-      "sgk_page_start": 98,
-      "sgk_page_end": 101,
+      "sgk_page_start": 97,
+      "sgk_page_end": 100,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -89,8 +89,8 @@
     {
       "bai_so": 19,
       "ten_bai": "Câu lệnh điều kiện If",
-      "sgk_page_start": 102,
-      "sgk_page_end": 105,
+      "sgk_page_start": 101,
+      "sgk_page_end": 104,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -114,8 +114,8 @@
     {
       "bai_so": 20,
       "ten_bai": "Câu lệnh lặp For",
-      "sgk_page_start": 106,
-      "sgk_page_end": 108,
+      "sgk_page_start": 105,
+      "sgk_page_end": 107,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -139,8 +139,8 @@
     {
       "bai_so": 21,
       "ten_bai": "Câu lệnh lặp While",
-      "sgk_page_start": 109,
-      "sgk_page_end": 111,
+      "sgk_page_start": 108,
+      "sgk_page_end": 110,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -164,8 +164,8 @@
     {
       "bai_so": 22,
       "ten_bai": "Kiểu dữ liệu danh sách",
-      "sgk_page_start": 112,
-      "sgk_page_end": 115,
+      "sgk_page_start": 111,
+      "sgk_page_end": 114,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -189,8 +189,8 @@
     {
       "bai_so": 23,
       "ten_bai": "Một số lệnh làm việc với dữ liệu danh sách",
-      "sgk_page_start": 116,
-      "sgk_page_end": 119,
+      "sgk_page_start": 115,
+      "sgk_page_end": 118,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -214,8 +214,8 @@
     {
       "bai_so": 24,
       "ten_bai": "Xâu kí tự",
-      "sgk_page_start": 120,
-      "sgk_page_end": 123,
+      "sgk_page_start": 119,
+      "sgk_page_end": 122,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -239,8 +239,8 @@
     {
       "bai_so": 25,
       "ten_bai": "Một số lệnh làm việc với xâu kí tự",
-      "sgk_page_start": 124,
-      "sgk_page_end": 127,
+      "sgk_page_start": 123,
+      "sgk_page_end": 126,
       "ct2018_subtopic": "Môi trường và các yếu tố cơ bản của một ngôn ngữ lập trình bậc cao",
       "yccd_items": [
         {
@@ -264,8 +264,8 @@
     {
       "bai_so": 26,
       "ten_bai": "Hàm trong Python",
-      "sgk_page_start": 128,
-      "sgk_page_end": 131,
+      "sgk_page_start": 127,
+      "sgk_page_end": 130,
       "ct2018_subtopic": "Chương trình con",
       "yccd_items": [
         {
@@ -289,8 +289,8 @@
     {
       "bai_so": 27,
       "ten_bai": "Tham số của hàm",
-      "sgk_page_start": 132,
-      "sgk_page_end": 136,
+      "sgk_page_start": 131,
+      "sgk_page_end": 135,
       "ct2018_subtopic": "Chương trình con",
       "yccd_items": [
         {
@@ -314,8 +314,8 @@
     {
       "bai_so": 28,
       "ten_bai": "Phạm vi của biến",
-      "sgk_page_start": 137,
-      "sgk_page_end": 141,
+      "sgk_page_start": 136,
+      "sgk_page_end": 140,
       "ct2018_subtopic": "Chương trình con",
       "yccd_items": [
         {
@@ -339,8 +339,8 @@
     {
       "bai_so": 29,
       "ten_bai": "Nhận biết lỗi chương trình",
-      "sgk_page_start": 142,
-      "sgk_page_end": 145,
+      "sgk_page_start": 141,
+      "sgk_page_end": 144,
       "ct2018_subtopic": "Giải quyết bài toán bằng lập trình",
       "yccd_items": [
         {

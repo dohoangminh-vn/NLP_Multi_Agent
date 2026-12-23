@@ -4,6 +4,6 @@
   "page_number": 118,
   "bai_so": 23,
   "ten_bai": "Một số lệnh làm việc với dữ liệu danh sách",
-  "has_tables": true,
+  "has_tables": false,
   "has_code_blocks": true
 }

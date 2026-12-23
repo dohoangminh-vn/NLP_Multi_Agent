@@ -5,107 +5,400 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trợ lý Soạn Giáo án Tin học 10</title>
   <meta name="description" content="Hệ thống đa tác tử hỗ trợ giáo viên soạn giáo án Tin học 10 (KNTT) chuẩn Công văn 5512, có kiểm định AST + Sandbox và duyệt khung (HITL).">
-  <link rel="stylesheet" href="styles.css?v=20261216a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect width='48' height='48' rx='12' fill='%23F4F9FD'/%3E%3Cpath d='M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5' stroke='%230A88C6' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5' stroke='%23111827' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z' fill='%23FFFFFF' stroke='%230A88C6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M18.2 20.5L14.5 24.2L18.2 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M29.8 20.5L33.5 24.2L29.8 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25.7 19.2L22.3 29.2' stroke='%23111827' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261223i">
 </head>
 <body>
-  <!-- ============ CỔNG ĐĂNG NHẬP / ĐĂNG KÝ GIẢNG VIÊN ============ -->
+  <!-- ============ CỔNG ĐĂNG NHẬP / ĐĂNG KÝ GIẢNG VIÊN (SPLIT SOFT-UI) ============ -->
   <div class="auth-overlay" id="teacher-auth-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-    <div class="auth-card panel">
-      <div class="auth-card__brand">
-        <div class="brand__logo auth-card__logo" aria-hidden="true">GA</div>
+    <div class="auth-card">
+      <div class="auth-aside">
+        <div class="auth-aside__brand">
+          <div class="logo-pad" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5" stroke="#0A88C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z" fill="#FFFFFF" stroke="#0A88C6" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M18.2 20.5L14.5 24.2L18.2 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M29.8 20.5L33.5 24.2L29.8 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M25.7 19.2L22.3 29.2" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="auth-aside__title">Trợ lý Soạn Giáo án Tin học 10</h2>
+          <p class="auth-aside__sub">Không gian làm việc riêng biệt cho từng giảng viên: soạn giáo án CV 5512, lịch giảng dạy, quản lý lớp và chấm bài tự động.</p>
+        </div>
+
+        <ul class="auth-aside__list">
+          <li><span class="auth-aside__dot"></span><span>Đăng nhập bằng Tên đăng nhập, Email hoặc SĐT</span></li>
+          <li><span class="auth-aside__dot"></span><span>Hỗ trợ đăng nhập Google khi triển khai public</span></li>
+          <li><span class="auth-aside__dot"></span><span>Lưu phiên an toàn trên mọi thiết bị (HTTPS/Cookie)</span></li>
+        </ul>
+
+        <div class="auth-aside__foot">SGK Kết nối tri thức · Chuẩn Công văn 5512</div>
+      </div>
+
+      <div class="auth-main">
         <div>
           <h2 class="auth-card__title" id="auth-modal-title">Đăng nhập Giảng viên</h2>
-          <p class="auth-card__sub">Không gian làm việc độc lập cho giáo án, trợ lý AI, danh sách lớp và bảng điểm.</p>
+          <p class="auth-card__sub" id="auth-modal-sub">Chọn phương thức đăng nhập để tiếp tục vào không gian làm việc của bạn.</p>
         </div>
-      </div>
 
-      <div class="auth-segmented" role="tablist" aria-label="Chế độ xác thực">
-        <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-login" aria-selected="true">Đăng nhập</button>
-        <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-register" aria-selected="false">Đăng ký giảng viên</button>
-      </div>
+        <div class="auth-segmented" role="tablist" aria-label="Chế độ xác thực">
+          <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-login" aria-selected="true">Đăng nhập</button>
+          <button type="button" role="tab" class="auth-seg-btn" id="auth-tab-register" aria-selected="false">Đăng ký giảng viên</button>
+        </div>
 
-      <form id="teacher-login-form" class="form auth-form" novalidate>
-        <div class="field">
-          <label class="field__label" for="auth-login-user">Tên đăng nhập</label>
-          <input type="text" id="auth-login-user" class="input" autocomplete="username" placeholder="Nhập tên đăng nhập (VD: admin)" required>
-        </div>
-        <div class="field">
-          <label class="field__label" for="auth-login-pass">Mật khẩu</label>
-          <div class="pwd-field">
-            <input type="password" id="auth-login-pass" class="input pwd-field__input" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
-            <button type="button" class="pwd-toggle" data-pwd-target="auth-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
-          </div>
-        </div>
-        <div class="auth-error-box" id="auth-login-error" role="alert" hidden></div>
-        <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-login-submit">Đăng nhập</button>
-        <p class="field__note auth-hint">Sinh viên làm bài tập? <a href="student.html">Mở Cổng sinh viên</a></p>
-      </form>
-
-      <form id="teacher-register-form" class="form auth-form" novalidate hidden>
-        <div class="field">
-          <label class="field__label" for="auth-reg-user">Tên đăng nhập</label>
-          <input type="text" id="auth-reg-user" class="input" autocomplete="username" placeholder="Chữ thường, số, dấu . _ - (3–64 ký tự)" required>
-        </div>
-        <div class="field">
-          <label class="field__label" for="auth-reg-name">Họ và tên giảng viên</label>
-          <input type="text" id="auth-reg-name" class="input" autocomplete="name" placeholder="VD: Nguyễn Văn A" required>
-        </div>
-        <div class="auth-pwd-grid">
+        <form id="teacher-login-form" class="form auth-form" novalidate>
           <div class="field">
-            <label class="field__label" for="auth-reg-pass">Mật khẩu</label>
-            <div class="pwd-field">
-              <input type="password" id="auth-reg-pass" class="input pwd-field__input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
-              <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
-            </div>
+            <label class="field__label" for="auth-login-user">Tên đăng nhập, Email hoặc Số điện thoại</label>
+            <input type="text" id="auth-login-user" class="input" autocomplete="username" placeholder="VD: admin hoặc gv@truong.edu.vn" required>
           </div>
           <div class="field">
-            <label class="field__label" for="auth-reg-pass2">Nhập lại mật khẩu</label>
+            <label class="field__label" for="auth-login-pass">Mật khẩu</label>
             <div class="pwd-field">
-              <input type="password" id="auth-reg-pass2" class="input pwd-field__input" autocomplete="new-password" placeholder="Khớp mật khẩu trên" required>
-              <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass2" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+              <input type="password" id="auth-login-pass" class="input pwd-field__input" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+              <button type="button" class="pwd-toggle" data-pwd-target="auth-login-pass" aria-label="Hiện mật khẩu" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
             </div>
           </div>
-        </div>
-        <div class="field">
-          <label class="field__label" for="auth-reg-invite">Mã mời giảng viên</label>
-          <input type="text" id="auth-reg-invite" class="input mono" autocomplete="off" placeholder="Nhập mã mời từ quản trị viên" required>
-        </div>
-        <div class="auth-error-box" id="auth-reg-error" role="alert" hidden></div>
-        <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-reg-submit">Đăng ký &amp; Đăng nhập</button>
-      </form>
+          <div class="auth-remember-row">
+            <label class="checkbox" style="font-size:13px">
+              <input type="checkbox" id="auth-login-remember" checked>
+              <span>Ghi nhớ đăng nhập (30 ngày)</span>
+            </label>
+          </div>
+          <div class="auth-error-box" id="auth-login-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-login-submit">Đăng nhập</button>
+
+          <div class="auth-divider"><span>Hoặc tiếp tục với</span></div>
+          <div id="auth-google-mount" class="auth-google-mount" hidden></div>
+          <button type="button" class="auth-google-btn" id="auth-google-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.05H12v3.88h5.38a4.6 4.6 0 01-2 3.02v2.5h3.24c1.9-1.75 2.98-4.32 2.98-7.35z"/>
+              <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.24-2.5c-.9.6-2.04.96-3.38.96-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0012 22z"/>
+              <path fill="#FBBC05" d="M6.4 13.92a5.97 5.97 0 010-3.84V7.5H3.06a10 10 0 000 9l3.34-2.58z"/>
+              <path fill="#EA4335" d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.87-2.87C16.95 2.98 14.7 2 12 2A10 10 0 003.06 7.5l3.34 2.58c.79-2.36 3-4.12 5.6-4.12z"/>
+            </svg>
+            <span>Đăng nhập bằng Google</span>
+          </button>
+          <p class="auth-google-note" id="auth-google-note" hidden></p>
+
+          <p class="field__note auth-hint">Sinh viên làm bài tập? <a href="student.html">Mở Cổng sinh viên</a></p>
+        </form>
+
+        <form id="teacher-register-form" class="form auth-form" novalidate hidden>
+          <div class="auth-pwd-grid">
+            <div class="field">
+              <label class="field__label" for="auth-reg-user">Tên đăng nhập</label>
+              <input type="text" id="auth-reg-user" class="input" autocomplete="username" placeholder="VD: gv_manh" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="auth-reg-name">Họ và tên giảng viên</label>
+              <input type="text" id="auth-reg-name" class="input" autocomplete="name" placeholder="VD: Nguyễn Văn A" required>
+            </div>
+          </div>
+          <div class="auth-pwd-grid">
+            <div class="field">
+              <label class="field__label" for="auth-reg-email">Email (dùng để đăng nhập)</label>
+              <input type="email" id="auth-reg-email" class="input" autocomplete="email" placeholder="gv@truong.edu.vn">
+            </div>
+            <div class="field">
+              <label class="field__label" for="auth-reg-phone">Số điện thoại (tuỳ chọn)</label>
+              <input type="tel" id="auth-reg-phone" class="input" autocomplete="tel" placeholder="09xx xxx xxx">
+            </div>
+          </div>
+          <div class="auth-pwd-grid">
+            <div class="field">
+              <label class="field__label" for="auth-reg-pass">Mật khẩu</label>
+              <div class="pwd-field">
+                <input type="password" id="auth-reg-pass" class="input pwd-field__input" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+                <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="auth-reg-pass2">Nhập lại mật khẩu</label>
+              <div class="pwd-field">
+                <input type="password" id="auth-reg-pass2" class="input pwd-field__input" autocomplete="new-password" placeholder="Khớp mật khẩu trên" required>
+                <button type="button" class="pwd-toggle" data-pwd-target="auth-reg-pass2" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field" id="auth-reg-invite-wrap">
+            <label class="field__label" for="auth-reg-invite">Mã mời giảng viên</label>
+            <input type="text" id="auth-reg-invite" class="input mono" autocomplete="off" placeholder="Nhập mã mời từ quản trị viên" required>
+          </div>
+          <div class="auth-error-box" id="auth-reg-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-reg-submit">Đăng ký &amp; Đăng nhập</button>
+        </form>
+      </div>
     </div>
   </div>
 
-  <header class="topbar">
-    <div class="topbar__inner">
-      <div class="brand">
-        <div class="brand__logo" aria-hidden="true">GA</div>
-        <div>
-          <h1 class="brand__title">Trợ lý Soạn Giáo án Tin học 10</h1>
-          <p class="brand__sub">Hệ thống đa tác tử · SGK Kết nối tri thức · Chuẩn Công văn 5512</p>
+  <!-- ============ KHUNG ỨNG DỤNG SOFT-UI 2 CỘT (1:1 DRIBBBLE) ============ -->
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar__top">
+        <div class="sidebar__brand">
+          <div class="logo-pad" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5" stroke="#0A88C6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z" fill="#FFFFFF" stroke="#0A88C6" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M18.2 20.5L14.5 24.2L18.2 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M29.8 20.5L33.5 24.2L29.8 27.9" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M25.7 19.2L22.3 29.2" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="sidebar__brand-name">Trợ lý Soạn Giáo án Tin học 10</span>
         </div>
-      </div>
-      <nav class="topbar__nav" aria-label="Chuyển đổi phân hệ">
-        <button type="button" class="nav-tab is-active" id="nav-planner-btn" aria-pressed="true">Soạn giáo án</button>
-        <button type="button" class="nav-tab" id="nav-classroom-btn" aria-pressed="false">
-          <span>Bài tập &amp; Bài nộp SV</span>
-          <span class="nav-badge" id="nav-unread-q" hidden>0</span>
-        </button>
-        <button type="button" class="nav-tab" id="nav-classes-btn" aria-pressed="false">Quản lý lớp học</button>
-        <a href="student.html" target="_blank" rel="noopener" class="nav-link-ext" title="Mở trang làm bài của sinh viên ở tab mới">Cổng sinh viên</a>
-      </nav>
-      <div class="topbar__status">
-        <button type="button" class="btn btn--primary btn--sm chat-top-toggle" id="chat-open-top-btn" aria-controls="chat-section" aria-expanded="false">
-          Trợ lý AI
-        </button>
-        <span id="health-chip" class="chip chip--muted" title="Trạng thái máy chủ">Đang kiểm tra máy chủ…</span>
-        <span id="teacher-user-chip" class="chip chip--info" hidden></span>
-        <button type="button" class="btn btn--ghost btn--sm" id="teacher-logout-btn" hidden>Đăng xuất</button>
-      </div>
-    </div>
-  </header>
 
-  <main class="layout" id="planner-view">
+        <nav class="sidebar__nav" aria-label="Chuyển đổi phân hệ">
+          <button type="button" class="sidebar-link is-active" id="nav-dashboard-btn" aria-pressed="true">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4.5v-6h3v6H18a1 1 0 001-1V9.5"/></svg>
+              <span>Tổng quan</span>
+            </span>
+          </button>
+          <button type="button" class="sidebar-link" id="nav-planner-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+              <span>Soạn giáo án</span>
+            </span>
+          </button>
+          <button type="button" class="sidebar-link" id="nav-schedule-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>
+              <span>Lịch giảng dạy</span>
+            </span>
+          </button>
+          <button type="button" class="sidebar-link" id="nav-classroom-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2h6v4H9z"/><path d="M8 12h8"/><path d="M8 16h6"/></svg>
+              <span>Bài tập &amp; Bài nộp</span>
+            </span>
+            <span class="nav-badge" id="nav-unread-q" hidden>0</span>
+          </button>
+          <button type="button" class="sidebar-link" id="nav-classes-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 7a3 3 0 010 6"/><path d="M18.5 20a5 5 0 00-3-4.5"/></svg>
+              <span>Quản lý lớp học</span>
+            </span>
+          </button>
+          <button type="button" class="sidebar-link" id="nav-chat-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1.1-4.6A8 8 0 1121 12z"/><path d="M8.5 11.5h.01"/><path d="M12 11.5h.01"/><path d="M15.5 11.5h.01"/></svg>
+              <span>Trợ lý AI</span>
+            </span>
+          </button>
+          <a href="student.html" target="_blank" rel="noopener" class="sidebar-link" id="nav-student-portal-link" title="Mở Cổng làm bài sinh viên ở tab mới">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>
+              <span>Cổng sinh viên</span>
+            </span>
+          </a>
+          <button type="button" class="sidebar-link" id="nav-account-btn" aria-pressed="false">
+            <span class="sidebar-link__inner">
+              <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
+              <span>Tài khoản</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar__foot">
+        <button type="button" class="sidebar-logout-btn" id="teacher-logout-btn" hidden>
+          <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="util-bar">
+        <h1 class="util-bar__title" id="topbar-page-title">Tổng quan</h1>
+        <div class="util-bar__right">
+          <span id="health-chip" class="chip chip--warn" hidden title="Trạng thái máy chủ"></span>
+          <button type="button" class="util-bell-btn" id="util-bell-btn" aria-label="Thông báo thắc mắc sinh viên" title="Xem thắc mắc sinh viên">
+            <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            <span class="util-bell-dot" id="util-bell-dot" hidden></span>
+          </button>
+          <button type="button" class="util-pill util-pill--clickable" id="teacher-user-chip" hidden title="Mở trang Tài khoản"></button>
+          <span id="teacher-avatar-chip" class="user-avatar-circle" hidden aria-hidden="true" style="cursor:pointer" title="Mở trang Tài khoản">GV</span>
+        </div>
+      </header>
+
+      <!-- ============ MÀN HÌNH 1: TỔNG QUAN (DASHBOARD 1:1 DRIBBBLE) ============ -->
+      <main class="dash-view" id="dashboard-view">
+        <div class="dash-hero">
+          <div>
+            <div class="dash-eyebrow" id="dash-date-eyebrow">—</div>
+            <h2 class="dash-greeting">
+              <span id="dash-greeting-prefix">Xin chào,</span>
+              <span class="dash-greeting__name" id="dash-greeting-name">Giảng viên!</span>
+            </h2>
+            <p class="dash-sub">Quản lý giáo án Tin học 10, lớp học, bài nộp và lịch giảng dạy của bạn tại đây.</p>
+          </div>
+          <div class="dash-hero__actions">
+            <button type="button" class="btn btn--primary" id="dash-new-plan-btn">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>Soạn giáo án mới</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="kpi-grid" aria-label="Thống kê nhanh">
+          <article class="kpi-card kpi-card--blue">
+            <div class="kpi-card__top">
+              <div>
+                <div class="kpi-card__label">Giáo án đã soạn</div>
+                <div class="kpi-card__sub" id="dash-kpi-lessons-sub">Chuẩn Công văn 5512</div>
+              </div>
+              <div class="kpi-card__num" id="dash-kpi-lessons">0</div>
+            </div>
+            <button type="button" class="kpi-card__cta" id="dash-cta-planner">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span>Mở soạn giáo án</span>
+            </button>
+          </article>
+
+          <article class="kpi-card kpi-card--green">
+            <div class="kpi-card__top">
+              <div>
+                <div class="kpi-card__label">Lớp đang quản lý</div>
+                <div class="kpi-card__sub" id="dash-kpi-classes-sub">0 sinh viên</div>
+              </div>
+              <div class="kpi-card__num" id="dash-kpi-classes">0</div>
+            </div>
+            <button type="button" class="kpi-card__cta" id="dash-cta-classes">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 7a3 3 0 010 6"/></svg>
+              <span>Xem danh sách lớp</span>
+            </button>
+          </article>
+
+          <article class="kpi-card kpi-card--orange">
+            <div class="kpi-card__top">
+              <div>
+                <div class="kpi-card__label">Bài nộp &amp; Thắc mắc</div>
+                <div class="kpi-card__sub" id="dash-kpi-subs-sub">0 thắc mắc mới</div>
+              </div>
+              <div class="kpi-card__num" id="dash-kpi-subs">0</div>
+            </div>
+            <button type="button" class="kpi-card__cta" id="dash-cta-classroom">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2h6v4H9z"/><path d="M8 13h8"/></svg>
+              <span>Xem bài nộp SV</span>
+            </button>
+          </article>
+        </section>
+
+        <section class="dash-section" aria-labelledby="dash-upcoming-title">
+          <div class="dash-section__head">
+            <h3 class="dash-section__title" id="dash-upcoming-title">Lịch dạy sắp tới</h3>
+            <button type="button" class="dash-view-all" id="dash-view-all-schedule">
+              <span>Xem tất cả</span>
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div id="dash-upcoming-rows" class="dash-rows"></div>
+        </section>
+
+        <section class="dash-section" id="dash-recent-lessons-sec" aria-labelledby="dash-recent-title" hidden>
+          <div class="dash-section__head">
+            <h3 class="dash-section__title" id="dash-recent-title">Giáo án đã lưu gần đây</h3>
+            <button type="button" class="dash-view-all" id="dash-view-all-lessons">
+              <span>Mở trình soạn</span>
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div id="dash-recent-rows" class="dash-rows"></div>
+        </section>
+      </main>
+
+      <!-- ============ MÀN HÌNH 2: LỊCH GIẢNG DẠY (BẢNG LỊCH THÁNG 7 CỘT) ============ -->
+      <main class="schedule-view" id="schedule-view" hidden>
+        <section class="panel cal-panel" id="cal-panel" aria-labelledby="cal-month-label">
+          <div class="cal-backdrop" id="cal-backdrop" aria-hidden="true"></div>
+          <div class="cal-backdrop-scrim" id="cal-backdrop-scrim" aria-hidden="true"></div>
+
+          <div class="cal-content">
+            <div class="cal-toolbar">
+              <div class="cal-nav">
+                <strong class="cal-month-heading" id="cal-month-label">Tháng —</strong>
+                <button type="button" class="cal-circle-btn" id="cal-prev-btn" aria-label="Tháng trước">&lt;</button>
+                <button type="button" class="cal-circle-btn" id="cal-next-btn" aria-label="Tháng sau">&gt;</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="cal-today-btn">Hôm nay</button>
+              </div>
+              <div class="cal-filters" id="cal-filter-bar" role="group" aria-label="Lọc loại sự kiện">
+                <button type="button" class="cal-filter-btn is-active" data-cal-filter="all">Tất cả</button>
+                <button type="button" class="cal-filter-btn" data-cal-filter="teaching">Tiết dạy</button>
+                <button type="button" class="cal-filter-btn" data-cal-filter="exam">Kiểm tra</button>
+                <button type="button" class="cal-filter-btn" data-cal-filter="deadline">Hạn nộp</button>
+                <button type="button" class="cal-filter-btn" data-cal-filter="highlighted">Nổi bật</button>
+              </div>
+              <div class="cal-head__actions">
+                <div class="cal-theme-wrap">
+                  <button type="button" class="btn btn--ghost btn--sm cal-theme-btn" id="cal-theme-btn" aria-expanded="false" aria-controls="cal-theme-popover">
+                    <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+                    <span>Hình nền</span>
+                  </button>
+                  <div class="cal-theme-popover" id="cal-theme-popover" hidden role="dialog" aria-label="Tuỳ chỉnh giao diện và hình nền lịch">
+                    <div class="cal-theme-popover__head">
+                      <strong>Giao diện &amp; Hình nền lịch</strong>
+                      <button type="button" class="alert__close" id="cal-theme-close" aria-label="Đóng">×</button>
+                    </div>
+                    <div class="cal-theme-grid" id="cal-theme-presets" role="group" aria-label="Chọn theme có sẵn"></div>
+                    <div class="cal-theme-range">
+                      <div class="cal-theme-range__row">
+                        <label for="cal-theme-opacity">Độ rõ nền</label>
+                        <span id="cal-theme-opacity-val">55%</span>
+                      </div>
+                      <input type="range" id="cal-theme-opacity" min="15" max="95" step="5" value="55">
+                    </div>
+                    <div class="cal-theme-actions">
+                      <label class="btn btn--ghost btn--sm roster-file-label">
+                        Tải ảnh từ máy
+                        <input type="file" id="cal-theme-upload" accept="image/png,image/jpeg,image/webp" hidden>
+                      </label>
+                      <button type="button" class="btn btn--ghost btn--sm" id="cal-theme-reset">Mặc định</button>
+                    </div>
+                    <p class="cal-theme-note" id="cal-theme-note" hidden></p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn--primary" id="cal-add-btn">Thêm sự kiện</button>
+              </div>
+            </div>
+
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>Thứ 2</span>
+              <span>Thứ 3</span>
+              <span>Thứ 4</span>
+              <span>Thứ 5</span>
+              <span>Thứ 6</span>
+              <span>Thứ 7</span>
+              <span>Chủ nhật</span>
+            </div>
+            <div id="cal-grid" class="cal-grid" role="grid" aria-label="Bảng lịch giảng dạy theo tháng"></div>
+
+            <div class="cal-upcoming" id="cal-upcoming-wrap">
+              <div class="cal-upcoming__head">
+                <span class="cal-section-label">Sự kiện nổi bật &amp; sắp tới</span>
+                <span class="cal-upcoming__count" id="cal-upcoming-count"></span>
+              </div>
+              <div id="cal-upcoming-list" class="cal-upcoming-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ MÀN HÌNH 3: SOẠN GIÁO ÁN ============ -->
+      <main class="layout" id="planner-view" hidden>
     <!-- ============ CỘT TRÁI: CẤU HÌNH (UC-01) ============ -->
     <aside class="layout__side">
       <section class="panel" id="config-panel" aria-labelledby="config-title">
@@ -127,38 +420,71 @@
             <p class="field__note">Thời lượng mục tiêu: <strong id="target-minutes-label">45 phút</strong></p>
           </div>
 
-          <fieldset class="field fieldset">
-            <legend class="field__label">Tỉ lệ phân hoá học sinh</legend>
-            <div class="preset-row" id="ratio-presets" role="group" aria-label="Mẫu phân hoá nhanh"></div>
-            <div class="ratio-bar" aria-hidden="true">
-              <span class="ratio-bar__seg ratio-bar__seg--basic" id="ratio-bar-basic"></span>
-              <span class="ratio-bar__seg ratio-bar__seg--standard" id="ratio-bar-standard"></span>
-              <span class="ratio-bar__seg ratio-bar__seg--advanced" id="ratio-bar-advanced"></span>
+          <fieldset class="field fieldset ratio-widget" id="ratio-widget">
+            <div class="ratio-widget__head">
+              <legend class="field__label" style="margin:0">Tỉ lệ phân hoá học sinh</legend>
+              <span class="ratio-widget__sum">Tổng <strong id="ratio-total">100%</strong></span>
             </div>
 
-            <div class="slider">
-              <div class="slider__row">
-                <label for="ratio-basic" class="slider__label"><span class="dot dot--basic"></span>Cơ bản</label>
-                <output id="ratio-basic-out" for="ratio-basic" class="slider__value">30%</output>
+            <div class="ratio-seg" id="ratio-presets" role="group" aria-label="Mẫu phân hoá nhanh"></div>
+
+            <div class="ratio-body">
+              <div class="ratio-donut" id="ratio-donut" aria-hidden="true">
+                <svg viewBox="0 0 120 120" class="ratio-donut__svg">
+                  <circle class="ratio-donut__track" cx="60" cy="60" r="44"/>
+                  <circle class="ratio-donut__arc ratio-donut__arc--basic" id="ratio-arc-basic" data-tier="basic" cx="60" cy="60" r="44"/>
+                  <circle class="ratio-donut__arc ratio-donut__arc--standard" id="ratio-arc-standard" data-tier="standard" cx="60" cy="60" r="44"/>
+                  <circle class="ratio-donut__arc ratio-donut__arc--advanced" id="ratio-arc-advanced" data-tier="advanced" cx="60" cy="60" r="44"/>
+                </svg>
+                <div class="ratio-donut__center">
+                  <strong class="ratio-donut__pct" id="ratio-donut-pct">100%</strong>
+                  <span class="ratio-donut__lbl" id="ratio-donut-lbl">phân bổ</span>
+                </div>
               </div>
-              <input type="range" id="ratio-basic" class="range range--basic" min="0" max="100" step="1" value="30" data-key="basic">
-            </div>
-            <div class="slider">
-              <div class="slider__row">
-                <label for="ratio-standard" class="slider__label"><span class="dot dot--standard"></span>Đạt chuẩn</label>
-                <output id="ratio-standard-out" for="ratio-standard" class="slider__value">50%</output>
+
+              <div class="ratio-rows">
+                <div class="ratio-row" data-tier="basic">
+                  <label for="ratio-basic" class="ratio-row__label">
+                    <span class="ratio-swatch ratio-swatch--basic" aria-hidden="true"></span>
+                    <span>Cơ bản</span>
+                  </label>
+                  <div class="ratio-ctrl">
+                    <button type="button" class="ratio-step" data-tier="basic" data-delta="-5" aria-label="Giảm Cơ bản 5%">−</button>
+                    <input type="number" id="ratio-basic" class="ratio-num" min="0" max="100" step="1" value="30" data-key="basic" aria-label="Tỉ lệ Cơ bản (%)">
+                    <span class="ratio-unit" aria-hidden="true">%</span>
+                    <button type="button" class="ratio-step" data-tier="basic" data-delta="5" aria-label="Tăng Cơ bản 5%">+</button>
+                  </div>
+                </div>
+
+                <div class="ratio-row" data-tier="standard">
+                  <label for="ratio-standard" class="ratio-row__label">
+                    <span class="ratio-swatch ratio-swatch--standard" aria-hidden="true"></span>
+                    <span>Đạt chuẩn</span>
+                  </label>
+                  <div class="ratio-ctrl">
+                    <button type="button" class="ratio-step" data-tier="standard" data-delta="-5" aria-label="Giảm Đạt chuẩn 5%">−</button>
+                    <input type="number" id="ratio-standard" class="ratio-num" min="0" max="100" step="1" value="50" data-key="standard" aria-label="Tỉ lệ Đạt chuẩn (%)">
+                    <span class="ratio-unit" aria-hidden="true">%</span>
+                    <button type="button" class="ratio-step" data-tier="standard" data-delta="5" aria-label="Tăng Đạt chuẩn 5%">+</button>
+                  </div>
+                </div>
+
+                <div class="ratio-row" data-tier="advanced">
+                  <label for="ratio-advanced" class="ratio-row__label">
+                    <span class="ratio-swatch ratio-swatch--advanced" aria-hidden="true"></span>
+                    <span>Nâng cao</span>
+                  </label>
+                  <div class="ratio-ctrl">
+                    <button type="button" class="ratio-step" data-tier="advanced" data-delta="-5" aria-label="Giảm Nâng cao 5%">−</button>
+                    <input type="number" id="ratio-advanced" class="ratio-num" min="0" max="100" step="1" value="20" data-key="advanced" aria-label="Tỉ lệ Nâng cao (%)">
+                    <span class="ratio-unit" aria-hidden="true">%</span>
+                    <button type="button" class="ratio-step" data-tier="advanced" data-delta="5" aria-label="Tăng Nâng cao 5%">+</button>
+                  </div>
+                </div>
               </div>
-              <input type="range" id="ratio-standard" class="range range--standard" min="0" max="100" step="1" value="50" data-key="standard">
             </div>
-            <div class="slider">
-              <div class="slider__row">
-                <label for="ratio-advanced" class="slider__label"><span class="dot dot--advanced"></span>Nâng cao</label>
-                <output id="ratio-advanced-out" for="ratio-advanced" class="slider__value">20%</output>
-              </div>
-              <input type="range" id="ratio-advanced" class="range range--advanced" min="0" max="100" step="1" value="20" data-key="advanced">
-            </div>
-            <p class="field__note">Kéo một thanh, hai thanh còn lại tự cân bằng để tổng luôn là 100%.
-              Tổng hiện tại: <strong id="ratio-total">100%</strong></p>
+
+            <p class="field__note ratio-widget__note">Chọn mẫu, bấm − / + hoặc nhập số — tổng tự cân bằng 100%.</p>
             <p class="field__error" id="ratio-error" role="alert" hidden></p>
           </fieldset>
 
@@ -202,7 +528,9 @@
       <section class="panel" id="teacher-history-panel" aria-labelledby="teacher-history-title">
         <div class="panel__head">
           <h2 class="panel__title" id="teacher-history-title">Lịch sử giáo án của bạn</h2>
-          <button type="button" class="btn btn--ghost btn--sm" id="teacher-history-refresh">Làm mới</button>
+          <button type="button" class="ico-refresh-btn has-tip" id="teacher-history-refresh" aria-label="Làm mới lịch sử giáo án" data-tip="Làm mới lịch sử giáo án">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
         </div>
         <div id="teacher-lesson-history" class="lesson-history-list">
           <p class="field__note">Các giáo án bạn soạn sẽ tự động lưu riêng tại đây.</p>
@@ -214,68 +542,32 @@
     <div class="layout__main">
       <div id="alerts" class="alerts" aria-live="assertive"></div>
 
-      <section class="panel cal-panel" id="empty-state" aria-labelledby="cal-main-title">
-        <div class="cal-head">
-          <div>
-            <h2 class="panel__title" id="cal-main-title">Lịch trình &amp; Lịch dạy</h2>
-            <p class="panel__meta">Nhấn vào ngày bất kỳ để thêm tiết dạy hoặc sự kiện; nhấn vào sự kiện để xem chi tiết, sửa, xoá hoặc soạn giáo án ngay.</p>
-          </div>
-          <div class="cal-head__actions">
-            <button type="button" class="btn btn--primary btn--sm" id="cal-add-btn">Thêm sự kiện</button>
-          </div>
+      <section class="panel" id="empty-state">
+        <div class="empty">
+          <h2 class="empty__title">Sẵn sàng soạn giáo án chuẩn Công văn 5512</h2>
+          <p class="empty__text">Chọn bài học SGK Tin học 10, chế độ thời lượng và tỉ lệ phân hoá ở cột bên trái rồi bấm
+            <strong>Bắt đầu soạn giáo án</strong>, hoặc mở lại giáo án đã lưu trong mục <strong>Lịch sử giáo án của bạn</strong>.</p>
         </div>
-
-        <!-- Khối sự kiện nổi bật & sắp tới -->
-        <div class="cal-upcoming" id="cal-upcoming-wrap">
-          <div class="cal-upcoming__head">
-            <span class="cal-section-label">Sự kiện nổi bật &amp; sắp tới</span>
-            <span class="cal-upcoming__count" id="cal-upcoming-count"></span>
-          </div>
-          <div id="cal-upcoming-list" class="cal-upcoming-list"></div>
-        </div>
-
-        <!-- Thanh điều hướng tháng & bộ lọc -->
-        <div class="cal-toolbar">
-          <div class="cal-nav">
-            <button type="button" class="btn btn--ghost btn--sm" id="cal-prev-btn">Tháng trước</button>
-            <strong class="cal-month-label" id="cal-month-label">Tháng —</strong>
-            <button type="button" class="btn btn--ghost btn--sm" id="cal-next-btn">Tháng sau</button>
-            <button type="button" class="btn btn--ghost btn--sm" id="cal-today-btn">Hôm nay</button>
-          </div>
-          <div class="cal-filters" id="cal-filter-bar" role="group" aria-label="Lọc loại sự kiện">
-            <button type="button" class="cal-filter-btn is-active" data-cal-filter="all">Tất cả</button>
-            <button type="button" class="cal-filter-btn" data-cal-filter="teaching">Tiết dạy</button>
-            <button type="button" class="cal-filter-btn" data-cal-filter="exam">Kiểm tra</button>
-            <button type="button" class="cal-filter-btn" data-cal-filter="deadline">Hạn nộp</button>
-            <button type="button" class="cal-filter-btn" data-cal-filter="highlighted">Nổi bật</button>
-          </div>
-        </div>
-
-        <!-- Lưới lịch tháng 7 cột -->
-        <div class="cal-weekdays" aria-hidden="true">
-          <span>T2</span>
-          <span>T3</span>
-          <span>T4</span>
-          <span>T5</span>
-          <span>T6</span>
-          <span>T7</span>
-          <span>CN</span>
-        </div>
-        <div id="cal-grid" class="cal-grid" role="grid" aria-label="Lịch giảng dạy theo tháng"></div>
       </section>
+
+      <!-- Thanh tóm tắt kết quả AI gọn 1 dòng (tự động thu gọn Live Trace sau khi soạn xong) -->
+      <div class="ai-summary-bar" id="ai-summary-bar" hidden>
+        <span class="ai-summary-bar__text" id="ai-summary-text">Giáo án đã kiểm định đạt chuẩn.</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="toggle-trace-btn">Xem quá trình AI</button>
+      </div>
 
       <!-- Live Execution Trace (UC-02) -->
       <section class="panel" id="trace-section" hidden aria-labelledby="trace-title">
         <div class="panel__head">
           <div>
-            <h2 class="panel__title" id="trace-title">Tiến trình thực thi (Live Trace)</h2>
+            <h2 class="panel__title" id="trace-title">Quá trình AI thực hiện</h2>
             <p class="panel__meta">
               <span id="session-mode" class="chip chip--muted">—</span>
               <span id="session-thread" class="mono muted"></span>
             </p>
           </div>
           <div class="trace-head-right">
-            <button type="button" class="btn btn--ghost btn--sm" id="trace-back-calendar-btn">Quay về Lịch dạy</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="trace-back-calendar-btn">Xem Lịch dạy</button>
             <span id="run-status" class="pill pill--muted">—</span>
           </div>
         </div>
@@ -346,9 +638,9 @@
             <p class="panel__meta" id="plan-subtitle"></p>
           </div>
           <div class="plan-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="back-to-calendar-btn">Quay về Lịch dạy</button>
-            <button type="button" class="btn btn--ghost" id="assign-open-btn">Giao bài tập trực tuyến</button>
-            <button type="button" class="btn btn--primary" id="download-btn">Tải giáo án Word (.docx)</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="back-to-calendar-btn">Xem Lịch dạy</button>
+            <button type="button" class="btn btn--ghost" id="assign-open-btn">Giao bài tập</button>
+            <button type="button" class="btn btn--primary" id="download-btn">Tải Word (.docx)</button>
           </div>
         </div>
         <div id="plan-stats" class="stats"></div>
@@ -364,7 +656,9 @@
       <section class="panel" aria-labelledby="cls-list-title">
         <div class="panel__head">
           <h2 class="panel__title" id="cls-list-title">Đợt bài tập đã giao</h2>
-          <button type="button" class="btn btn--ghost btn--sm" id="cls-refresh-list">Làm mới</button>
+          <button type="button" class="ico-refresh-btn has-tip" id="cls-refresh-list" aria-label="Làm mới danh sách bài tập" data-tip="Làm mới danh sách bài tập">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
         </div>
         <div id="cls-assignment-list" class="cls-assignment-list"></div>
       </section>
@@ -379,41 +673,54 @@
       </section>
 
       <div id="cls-detail-wrap" hidden>
-        <section class="panel cls-head-panel">
-          <div class="cls-head-top">
-            <div>
-              <div class="st-banner__badges" id="cls-detail-badges"></div>
-              <h2 class="panel__title" id="cls-detail-title">Đợt bài tập</h2>
-              <p class="panel__meta" id="cls-detail-meta"></p>
+        <!-- Phần đầu tối giản kiểu Linear Workspace — không đóng khung hộp -->
+        <header class="cls-linear-head">
+          <div class="cls-linear-top">
+            <div class="cls-linear-title-row">
+              <h2 class="cls-linear-title" id="cls-detail-title">Đợt bài tập</h2>
+              <span class="cls-linear-status" id="cls-detail-badges"></span>
+              <button type="button" class="cls-code-copy has-tip" id="cls-copy-link-btn" aria-label="Sao chép đường link làm bài" data-tip="Bấm để sao chép link gửi SV">
+                <span class="mono" id="cls-share-code-val">B20-XXXX</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              </button>
+              <input type="hidden" id="cls-share-url" value="">
             </div>
+
             <div class="cls-head-actions">
-              <button type="button" class="btn btn--ghost btn--sm" id="cls-ai-analyze-btn">Phân tích lớp bằng AI</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="cls-refresh-detail">Làm mới dữ liệu</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="cls-toggle-status-btn">Đóng nộp bài</button>
-              <button type="button" class="btn btn--primary btn--sm" id="cls-export-csv-btn">Tải bảng điểm (.csv)</button>
+              <button type="button" class="ico-action-btn has-tip" id="cls-ai-analyze-btn" aria-label="Phân tích lớp bằng AI" data-tip="Phân tích lớp bằng AI">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3l.7 1.8L21.5 5.5l-1.8.7L19 8l-.7-1.8-1.8-.7 1.8-.7L19 3z"/></svg>
+              </button>
+              <button type="button" class="ico-refresh-btn has-tip" id="cls-refresh-detail" aria-label="Làm mới bảng điểm &amp; bài nộp" data-tip="Làm mới bảng điểm &amp; bài nộp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button type="button" class="ico-action-btn has-tip" id="cls-toggle-status-btn" aria-label="Đóng nộp bài" data-tip="Đóng nộp bài">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+              </button>
+              <a id="cls-open-student-link" href="student.html" target="_blank" rel="noopener" class="ico-action-btn has-tip" aria-label="Mở Cổng sinh viên" data-tip="Mở Cổng sinh viên">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+              </a>
+              <button type="button" class="cls-csv-btn" id="cls-export-csv-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                <span>Tải CSV</span>
+              </button>
             </div>
           </div>
 
-          <div class="cls-share-bar">
-            <div class="cls-share-code">
-              <span class="cls-share-label">Mã tham gia</span>
-              <strong id="cls-share-code-val">B20-XXXX</strong>
-            </div>
-            <div class="cls-share-link">
-              <input type="text" id="cls-share-url" class="input input--sm mono" readonly aria-label="Đường link gửi sinh viên">
-              <button type="button" class="btn btn--ghost btn--sm" id="cls-copy-link-btn">Sao chép link</button>
-              <a id="cls-open-student-link" href="student.html" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Mở trang SV</a>
-            </div>
+          <div class="cls-linear-summary" id="cls-stats-grid"></div>
+          <p class="cls-linear-note" id="cls-detail-meta" hidden></p>
+          <div class="cls-linear-progress" aria-hidden="true">
+            <span class="cls-linear-progress__fill" id="cls-progress-fill" style="width:0%"></span>
           </div>
+        </header>
 
-          <div id="cls-stats-grid" class="stats"></div>
-        </section>
-
-        <section class="panel">
-          <div class="tabs" role="tablist" id="cls-subtabs">
-            <button type="button" role="tab" class="tab" data-cls-tab="students" aria-selected="true">Bảng điểm sinh viên</button>
-            <button type="button" role="tab" class="tab" data-cls-tab="submissions" aria-selected="false">Chi tiết bài nộp &amp; Code</button>
-            <button type="button" role="tab" class="tab" data-cls-tab="questions" aria-selected="false" id="cls-tab-questions">Thắc mắc của sinh viên</button>
+        <section class="panel cls-table-panel">
+          <div class="cls-panel-bar">
+            <div class="tabs cls-tabs" role="tablist" id="cls-subtabs">
+              <button type="button" role="tab" class="tab" data-cls-tab="students" aria-selected="true">Bảng điểm sinh viên</button>
+              <button type="button" role="tab" class="tab" data-cls-tab="submissions" aria-selected="false">Chi tiết bài nộp &amp; Code</button>
+              <button type="button" role="tab" class="tab" data-cls-tab="questions" aria-selected="false" id="cls-tab-questions">Thắc mắc</button>
+            </div>
+            <div class="cls-panel-bar__right" id="cls-tab-toolbar"></div>
           </div>
           <div id="cls-tab-content"></div>
         </section>
@@ -427,7 +734,9 @@
       <section class="panel" aria-labelledby="roster-list-title">
         <div class="panel__head">
           <h2 class="panel__title" id="roster-list-title">Các lớp của bạn</h2>
-          <button type="button" class="btn btn--ghost btn--sm" id="roster-refresh-list">Làm mới</button>
+          <button type="button" class="ico-refresh-btn has-tip" id="roster-refresh-list" aria-label="Làm mới danh sách lớp" data-tip="Làm mới danh sách lớp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
         </div>
         <div id="cls-roster-list" class="cls-assignment-list"></div>
       </section>
@@ -472,8 +781,12 @@
               <p class="panel__meta" id="roster-detail-meta"></p>
             </div>
             <div class="cls-head-actions">
-              <button type="button" class="btn btn--ghost btn--sm" id="roster-refresh-detail">Làm mới</button>
-              <button type="button" class="btn btn--danger-ghost btn--sm" id="roster-delete-class-btn">Xoá lớp này</button>
+              <button type="button" class="ico-refresh-btn has-tip" id="roster-refresh-detail" aria-label="Làm mới sĩ số lớp" data-tip="Làm mới sĩ số lớp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button type="button" class="ico-del-btn has-tip" id="roster-delete-class-btn" aria-label="Xoá lớp này" data-tip="Xoá lớp này">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
             </div>
           </div>
         </section>
@@ -555,6 +868,265 @@
     </div>
   </main>
 
+      <!-- ============ MÀN HÌNH 6: TRỢ LÝ AI (CHATS 2 CỘT CHUẨN 1:1 DRIBBBLE) ============ -->
+      <main class="chats-view" id="chat-view" hidden>
+        <aside class="chats-inbox" aria-label="Danh sách đoạn hội thoại">
+          <div class="chats-inbox__head">
+            <span class="chats-inbox__title">Các cuộc hội thoại</span>
+            <button type="button" class="btn btn--ghost btn--sm" id="chat-new-thread" title="Tạo đoạn hội thoại mới">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>Tạo mới</span>
+            </button>
+          </div>
+          <div id="chat-thread-list" class="chats-thread-list" role="list"></div>
+        </aside>
+
+        <section class="chats-pane" id="chat-section" aria-labelledby="chat-title">
+          <div class="chat-header">
+            <div class="chat-brand">
+              <div class="chat-brand__avatar" aria-hidden="true">AI</div>
+              <div class="chat-brand__info">
+                <div class="chat-brand__title-row">
+                  <h2 class="panel__title" id="chat-title">Trợ lý Tin học 10</h2>
+                </div>
+                <p class="panel__meta" style="margin-top:2px">
+                  <span id="chat-online-status" class="chats-online-text">Online</span>
+                  <span id="chat-context">Sẵn sàng hỗ trợ giảng viên.</span>
+                </p>
+              </div>
+            </div>
+            <div class="chat-header__actions">
+              <span id="chat-mode" class="chip chip--muted">—</span>
+              <label class="chat-scope-toggle" title="Bật để hỏi so sánh toàn bộ Bài 16–29">
+                <input type="checkbox" id="chat-scope-all">
+                <span id="chat-scope-label">Khóa ≤ Bài 20</span>
+              </label>
+              <button type="button" class="ico-del-btn has-tip" id="chat-delete-thread" aria-label="Xoá hội thoại đang mở" data-tip="Xoá hội thoại">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-ctx-bar" id="chat-ctx-bar">
+            <div class="chat-ctx-chips" id="chat-ctx-chips"></div>
+          </div>
+
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
+
+          <div class="chat-footer">
+            <div class="chat-suggest-wrap">
+              <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
+            </div>
+            <div class="chat-composer-wrap">
+              <div id="chat-slash-menu" class="chat-slash-menu" role="listbox" aria-label="Lệnh nhanh" hidden></div>
+              <form id="chat-form" class="chats-composer-row" novalidate>
+                <textarea id="chat-input" class="chat-composer__input" rows="1" maxlength="2000"
+                  aria-label="Tin nhắn cho trợ lý"
+                  placeholder="Nhập tin nhắn hoặc gõ / để mở lệnh nhanh…"></textarea>
+                <button type="submit" class="chat-circle-send" id="chat-send" aria-label="Gửi tin nhắn" title="Gửi (Enter)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+                </button>
+                <button type="button" class="chat-circle-cmd" id="chat-slash-btn" aria-label="Mở lệnh nhanh" title="Mở danh sách lệnh nhanh /">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ MÀN HÌNH 7: TÀI KHOẢN (MY ACCOUNT 1:1 DRIBBBLE) ============ -->
+      <main class="account-view" id="account-view" hidden>
+        <svg class="account-waves" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-40 310 C180 180, 320 430, 560 280 C760 155, 960 390, 1240 250" fill="none" stroke="rgba(165,193,218,0.45)" stroke-width="1.5"/>
+          <path d="M-40 340 C190 210, 340 460, 580 310 C780 185, 980 420, 1240 280" fill="none" stroke="rgba(165,193,218,0.34)" stroke-width="1.3"/>
+          <path d="M-40 370 C200 240, 360 490, 600 340 C800 215, 1000 450, 1240 310" fill="none" stroke="rgba(165,193,218,0.24)" stroke-width="1.1"/>
+        </svg>
+
+        <div class="account-hero">
+          <div class="account-avatar" id="acc-avatar">GV</div>
+          <div class="account-hero__info">
+            <h2 class="account-hero__name" id="acc-display-name">Giảng viên</h2>
+            <p class="account-hero__handle" id="acc-handle">@teacher</p>
+            <button type="button" class="btn btn--primary" id="acc-edit-btn">Chỉnh sửa thông tin</button>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <div class="acc-tile">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              </span>
+              <span class="acc-tile__label">Email</span>
+            </div>
+            <span class="acc-tile__value" id="acc-email-val">Chưa cập nhật</span>
+          </div>
+
+          <div class="acc-tile">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
+              </span>
+              <span class="acc-tile__label">Chuyên môn</span>
+            </div>
+            <span class="acc-tile__value" id="acc-dept-val">Giảng viên Tin học 10</span>
+          </div>
+
+          <div class="acc-tile">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+              </span>
+              <span class="acc-tile__label">Số điện thoại</span>
+            </div>
+            <span class="acc-tile__value" id="acc-phone-val">Chưa cập nhật</span>
+          </div>
+
+          <button type="button" class="acc-tile" id="acc-open-pwd-btn">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              </span>
+              <span class="acc-tile__label">Đổi mật khẩu &amp; Bảo mật</span>
+            </div>
+            <svg class="acc-tile__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="acc-tile">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span class="acc-tile__label">Đơn vị / Trường</span>
+            </div>
+            <span class="acc-tile__value" id="acc-org-val">Chưa cập nhật</span>
+          </div>
+
+          <button type="button" class="acc-tile acc-tile--danger" id="acc-logout-btn">
+            <div class="acc-tile__left">
+              <span class="acc-tile__ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><path d="M12 2v10"/></svg>
+              </span>
+              <span class="acc-tile__label">Đăng xuất</span>
+            </div>
+            <svg class="acc-tile__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="acc-tile" style="max-width:780px;position:relative;z-index:1">
+          <div class="acc-tile__left">
+            <span class="acc-tile__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span class="acc-tile__label">Phương thức đăng nhập</span>
+          </div>
+          <span class="acc-tile__value" id="acc-methods-val">Mật khẩu (Tên đăng nhập / Email / SĐT)</span>
+        </div>
+      </main>
+
+      <footer class="footer">Giao diện giáo viên · Dữ liệu từ máy chủ được hiển thị dạng văn bản thuần (không thực thi HTML).</footer>
+    </div><!-- /.app-main -->
+  </div><!-- /.app-shell -->
+
+  <!-- ============ HỘP THOẠI CHỈNH SỬA HỒ SƠ GIẢNG VIÊN ============ -->
+  <div class="modal-backdrop" id="acc-edit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="acc-edit-title">
+    <div class="modal-card panel" style="max-width:520px">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="acc-edit-title">Chỉnh sửa thông tin tài khoản</h2>
+          <p class="panel__meta">Cập nhật Email và Số điện thoại để có thể đăng nhập bằng nhiều phương thức.</p>
+        </div>
+        <button type="button" class="alert__close" id="acc-edit-close" aria-label="Đóng">×</button>
+      </div>
+      <form id="acc-edit-form" class="form" novalidate>
+        <div class="field">
+          <span class="field__label">Ảnh đại diện</span>
+          <div class="acc-avatar-edit-row">
+            <label class="btn btn--ghost btn--sm roster-file-label">
+              Chọn ảnh từ máy
+              <input type="file" id="acc-avatar-file" accept="image/png,image/jpeg,image/webp" hidden>
+            </label>
+            <button type="button" class="btn btn--danger-ghost btn--sm" id="acc-avatar-clear">Dùng chữ cái viết tắt</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="acc-edit-name">Họ và tên giảng viên</label>
+          <input type="text" id="acc-edit-name" class="input" maxlength="100" required>
+        </div>
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="acc-edit-email">Email</label>
+            <input type="email" id="acc-edit-email" class="input" maxlength="120" placeholder="gv@truong.edu.vn">
+          </div>
+          <div class="field">
+            <label class="field__label" for="acc-edit-phone">Số điện thoại</label>
+            <input type="tel" id="acc-edit-phone" class="input" maxlength="30" placeholder="09xx xxx xxx">
+          </div>
+        </div>
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="acc-edit-dept">Chức danh / Bộ môn</label>
+            <input type="text" id="acc-edit-dept" class="input" maxlength="120" placeholder="VD: Giảng viên Tin học 10">
+          </div>
+          <div class="field">
+            <label class="field__label" for="acc-edit-org">Trường / Đơn vị công tác</label>
+            <input type="text" id="acc-edit-org" class="input" maxlength="160" placeholder="VD: Trường THPT / ĐH Công nghệ">
+          </div>
+        </div>
+        <div class="auth-error-box" id="acc-edit-error" role="alert" hidden></div>
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="acc-edit-cancel">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="acc-edit-save">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ HỘP THOẠI ĐỔI MẬT KHẨU GIẢNG VIÊN ============ -->
+  <div class="modal-backdrop" id="acc-pwd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="acc-pwd-title">
+    <div class="modal-card panel" style="max-width:440px">
+      <div class="panel__head">
+        <h2 class="panel__title" id="acc-pwd-title">Đổi mật khẩu giảng viên</h2>
+        <button type="button" class="alert__close" id="acc-pwd-close" aria-label="Đóng">×</button>
+      </div>
+      <form id="acc-pwd-form" class="form auth-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="acc-pwd-old">Mật khẩu hiện tại</label>
+          <div class="pwd-field">
+            <input type="password" id="acc-pwd-old" class="input pwd-field__input" autocomplete="current-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="acc-pwd-old" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="acc-pwd-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <div class="pwd-field">
+            <input type="password" id="acc-pwd-new" class="input pwd-field__input" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="acc-pwd-new" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="acc-pwd-confirm">Nhập lại mật khẩu mới</label>
+          <div class="pwd-field">
+            <input type="password" id="acc-pwd-confirm" class="input pwd-field__input" autocomplete="new-password" required>
+            <button type="button" class="pwd-toggle" data-pwd-target="acc-pwd-confirm" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-error-box" id="acc-pwd-error" role="alert" hidden></div>
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="acc-pwd-cancel">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="acc-pwd-save">Cập nhật mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ============ HỘP THOẠI XEM / THÊM / SỬA SỰ KIỆN LỊCH DẠY ============ -->
   <div class="modal-backdrop" id="cal-event-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
     <div class="modal-card panel cal-modal-card">
@@ -576,7 +1148,9 @@
           <p id="cal-detail-notes" class="prewrap"></p>
         </div>
         <div class="actions-row cal-detail-actions">
-          <button type="button" class="btn btn--danger-ghost" id="cal-detail-delete">Xoá sự kiện</button>
+          <button type="button" class="ico-del-btn has-tip" id="cal-detail-delete" aria-label="Xoá sự kiện" data-tip="Xoá sự kiện">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+          </button>
           <div class="cal-detail-actions__right">
             <button type="button" class="btn btn--ghost" id="cal-detail-edit">Chỉnh sửa</button>
             <button type="button" class="btn btn--primary" id="cal-detail-plan">Soạn giáo án cho tiết này</button>
@@ -741,76 +1315,47 @@
     </div>
   </div>
 
-  <!-- ============ NGĂN KÉO TRỢ LÝ AI TOÀN CỤC (DÙNG CHUNG CẢ 2 PHÂN HỆ) ============ -->
-  <button type="button" class="chat-fab" id="chat-fab" aria-controls="chat-section" aria-expanded="false" title="Mở Trợ lý AI Tin học 10">
-    <span class="chat-fab__label">Trợ lý AI</span>
-  </button>
-
-  <div class="chat-drawer-backdrop" id="chat-drawer-backdrop" hidden></div>
-
-  <aside class="chat-drawer" id="chat-section" aria-labelledby="chat-title" aria-hidden="true">
-    <div class="chat-header">
-      <div class="chat-brand">
-        <div class="chat-brand__avatar" aria-hidden="true">AI</div>
-        <div class="chat-brand__info">
-          <div class="chat-brand__title-row">
-            <h2 class="panel__title" id="chat-title">Trợ lý Tin học 10</h2>
-            <span class="chat-status-dot" id="chat-status-dot" aria-hidden="true"></span>
-          </div>
-          <p class="panel__meta" id="chat-context">Sẵn sàng hỗ trợ giảng viên.</p>
-        </div>
+  <!-- ============ HỘP THOẠI XÁC NHẬN XOÁ ============ -->
+  <div class="modal-backdrop" id="confirm-delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title" style="z-index:210">
+    <div class="modal-card panel" style="max-width:420px">
+      <div class="panel__head">
+        <h2 class="panel__title" id="confirm-delete-title">Xác nhận xoá</h2>
+        <button type="button" class="alert__close" id="confirm-delete-close" aria-label="Đóng">×</button>
       </div>
-      <div class="chat-header__actions">
-        <span id="chat-mode" class="chip chip--muted">—</span>
-        <button type="button" class="btn btn--ghost btn--sm" id="chat-expand-btn" title="Mở rộng / thu gọn chiều ngang">Mở rộng</button>
-        <button type="button" class="alert__close" id="chat-close-btn" aria-label="Đóng ngăn kéo trợ lý">×</button>
+      <p id="confirm-delete-msg" style="margin:0 0 18px;font-size:14.5px;color:var(--text);line-height:1.55">
+        Bạn có chắc chắn muốn xoá mục này không? Hành động này không thể hoàn tác.
+      </p>
+      <div class="actions-row" style="justify-content:flex-end">
+        <button type="button" class="btn btn--ghost" id="confirm-delete-cancel">Huỷ</button>
+        <button type="button" class="cls-del-confirm-btn" id="confirm-delete-ok">Xoá</button>
       </div>
     </div>
+  </div>
 
-    <!-- Thanh quản lý nhiều đoạn hội thoại lưu SQLite -->
-    <div class="chat-thread-bar">
-      <select id="chat-thread-select" class="input input--sm chat-thread-select" aria-label="Chọn đoạn hội thoại đã lưu"></select>
-      <button type="button" class="btn btn--ghost btn--sm" id="chat-new-thread" title="Tạo đoạn hội thoại mới">Tạo mới</button>
-      <button type="button" class="btn btn--danger-ghost btn--sm" id="chat-delete-thread" title="Xoá đoạn hội thoại đang mở">Xoá</button>
-    </div>
-
-    <!-- Thanh ngữ cảnh trực tiếp + Công tắc phạm vi kiến thức -->
-    <div class="chat-ctx-bar">
-      <div class="chat-ctx-chips" id="chat-ctx-chips"></div>
-      <label class="chat-scope-toggle" title="Bật để hỏi so sánh toàn bộ Bài 16–29 (sinh bài tập & sửa giáo án vẫn khoá ≤ Bài đang chọn)">
-        <input type="checkbox" id="chat-scope-all">
-        <span id="chat-scope-label">Khóa ≤ Bài 20</span>
-      </label>
-    </div>
-
-    <div id="chat-log" class="chat-log chat-log--drawer" role="log" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
-
-    <div class="chat-footer">
-      <div class="chat-suggest-wrap">
-        <span class="chat-suggest__label">Gợi ý:</span>
-        <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
+  <!-- ============ HỘP THOẠI XÁC NHẬN MỞ CỔNG SINH VIÊN ============ -->
+  <div class="modal-backdrop" id="confirm-portal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-portal-title" style="z-index:200">
+    <div class="modal-card panel" style="max-width:440px">
+      <div class="panel__head">
+        <h2 class="panel__title" id="confirm-portal-title">Chuyển sang Cổng sinh viên?</h2>
+        <button type="button" class="alert__close" id="confirm-portal-close" aria-label="Đóng">×</button>
       </div>
-      <div class="chat-composer-wrap">
-        <div id="chat-slash-menu" class="chat-slash-menu" role="listbox" aria-label="Lệnh nhanh" hidden></div>
-        <form id="chat-form" class="chat-composer" novalidate>
-          <textarea id="chat-input" class="chat-composer__input" rows="1" maxlength="2000"
-            aria-label="Tin nhắn cho trợ lý"
-            placeholder="Nhập câu hỏi, hoặc gõ / để mở lệnh nhanh (/sinhbaitap, /tracnghiem, /phantichlop…)"></textarea>
-          <div class="chat-composer__bar">
-            <span class="chat-composer__hint">Gõ <kbd>/</kbd> mở lệnh · <kbd>Enter</kbd> gửi · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span>
-            <button type="submit" class="btn btn--primary chat-send-btn" id="chat-send">Gửi</button>
-          </div>
-        </form>
+      <p style="margin:0 0 8px;font-size:14.5px;color:var(--text);line-height:1.55">
+        Bạn có chắc muốn rời khỏi trang giảng viên để mở <strong>Cổng sinh viên</strong> không?
+      </p>
+      <p class="panel__meta" id="confirm-portal-desc" style="margin:0 0 18px">
+        Cổng làm bài dành cho sinh viên sẽ được mở ra.
+      </p>
+      <div class="actions-row" style="justify-content:flex-end">
+        <button type="button" class="btn btn--ghost" id="confirm-portal-cancel">Ở lại</button>
+        <button type="button" class="btn btn--primary" id="confirm-portal-ok">Mở Cổng sinh viên</button>
       </div>
     </div>
-  </aside>
+  </div>
 
-  <footer class="footer">Giao diện giáo viên · Dữ liệu từ máy chủ được hiển thị dạng văn bản thuần (không thực thi HTML).</footer>
-
-  <script src="app.js?v=20261216a" defer></script>
-  <script src="chat.js?v=20261216a" defer></script>
-  <script src="classroom.js?v=20261216a" defer></script>
-  <script src="calendar.js?v=20261216a" defer></script>
-  <script src="auth_teacher.js?v=20261216a" defer></script>
+  <script src="app.js?v=20261223i" defer></script>
+  <script src="chat.js?v=20261223g" defer></script>
+  <script src="classroom.js?v=20261223j" defer></script>
+  <script src="calendar.js?v=20261223g" defer></script>
+  <script src="auth_teacher.js?v=20261223j" defer></script>
 </body>
 </html>
