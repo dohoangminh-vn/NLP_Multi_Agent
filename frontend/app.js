@@ -431,13 +431,94 @@ function renderFormattedText(value) {
   const blocks = parseFencedBlocks(value);
   if (!blocks.length) return h('span', { class: 'muted' }, '—');
   if (blocks.length === 1 && blocks[0].type === 'text') {
-    return h('div', { class: 'prewrap' }, richText(blocks[0].content));
+    return renderReadableText(blocks[0].content);
   }
   return h('div', { class: 'rich-blocks' }, blocks.map((b) => (
     b.type === 'code'
       ? codeBlock(b.content)
-      : h('div', { class: 'prewrap' }, richText(b.content))
+      : renderReadableText(b.content)
   )));
+}
+
+/** Render Markdown pipe tables as accessible HTML tables; all cell content stays text-only. */
+function renderReadableText(value) {
+  const lines = String(value == null ? '' : value).split('\n');
+  const children = [];
+  let prose = [];
+  const flushProse = () => {
+    if (prose.length) children.push(...renderProseLines(prose));
+    prose = [];
+  };
+  const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((x) => x.trim());
+  const isTableRule = (line) => /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].includes('|') && i + 1 < lines.length && isTableRule(lines[i + 1])) {
+      flushProse();
+      const headers = cells(lines[i]);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+        rows.push(cells(lines[i]));
+        i++;
+      }
+      i--;
+      children.push(h('div', { class: 'table-wrap markdown-table-wrap' },
+        h('table', { class: 'table markdown-table' },
+          h('thead', null, h('tr', null, headers.map((cell) => h('th', { scope: 'col' }, richText(cell))))),
+          h('tbody', null, rows.map((row) => h('tr', null, headers.map((_, j) => h('td', null, richText(row[j] || '')))))))));
+    } else {
+      prose.push(lines[i]);
+    }
+  }
+  flushProse();
+  return h('div', { class: 'formatted-content' }, children);
+}
+
+function renderProseLines(lines) {
+  const out = [];
+  let plain = [];
+  let i = 0;
+  const flushPlain = () => {
+    const text = plain.join('\n').trim();
+    if (text) out.push(h('div', { class: 'prewrap' }, richText(text)));
+    plain = [];
+  };
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      if (plain.length && plain[plain.length - 1] !== '') plain.push('');
+      i++;
+      continue;
+    }
+    const task = line.match(/^(Nhiệm vụ\s*[\d.]+)\.?\s*(.*)$/i);
+    const misconception = line.match(/^(Tình huống ngộ nhận\s*&\s*Phản ví dụ\s*[–-]?\s*)(.*)$/i);
+    if (task || misconception) {
+      flushPlain();
+      const isTask = Boolean(task);
+      const title = isTask ? [task[1], task[2]].filter(Boolean).join(' · ') : misconception[2];
+      const body = [];
+      i++;
+      while (i < lines.length && lines[i].trim() && !/^(Nhiệm vụ\s*[\d.]+|Tình huống ngộ nhận\s*&\s*Phản ví dụ)/i.test(lines[i].trim())) {
+        body.push(lines[i].trim());
+        i++;
+      }
+      out.push(h('section', { class: isTask ? 'lesson-callout lesson-callout--task' : 'lesson-callout lesson-callout--misconception' },
+        h('h5', { class: 'lesson-callout__title' }, isTask ? '✦ ' + title : '⚠ ' + title),
+        body.length ? h('div', { class: 'lesson-callout__body' }, body.map((item) => h('p', null, richText(item)))) : null));
+      continue;
+    }
+    if (/^Ngữ liệu bảng SGK\s*:/i.test(line)) {
+      flushPlain();
+      out.push(h('div', { class: 'content-kicker' }, line.replace(/\s*:\s*$/, '')));
+      i++;
+      continue;
+    }
+    plain.push(lines[i]);
+    i++;
+  }
+  flushPlain();
+  return out;
 }
 
 /* ------------------------------------------------------------------ *
@@ -1596,10 +1677,42 @@ function section(title, ...children) {
   return h('section', { class: 'doc-section' }, h('h3', { class: 'doc-section__title' }, title), children);
 }
 
-function docField(label, value) {
+function docField(label, value, variant) {
   return h('div', { class: 'doc-field' },
     h('div', { class: 'doc-field__label' }, label),
-    h('div', { class: 'doc-field__value' }, renderFormattedText(value)));
+    h('div', { class: 'doc-field__value' }, variant === 'product' ? renderProductText(value) : renderFormattedText(value)));
+}
+
+function renderProductText(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw || raw.includes('```') || /^\s*\|.*\|\s*$/m.test(raw)) return renderFormattedText(raw);
+  const lines = raw.split('\n');
+  const groups = [];
+  let current = null;
+  const flush = () => { if (current) groups.push(current); current = null; };
+  lines.forEach((line) => {
+    const match = line.trim().match(/^Đáp án\s+(Nhiệm vụ\s*[\d.]+)\s*:?\s*(.*)$/i);
+    if (match) {
+      flush();
+      current = { title: match[1], lines: match[2] ? [match[2]] : [] };
+    } else if (current) {
+      if (line.trim()) current.lines.push(line.trim().replace(/^[-•]\s*/, ''));
+    }
+  });
+  flush();
+  if (!groups.length) return renderFormattedText(raw);
+  return h('div', { class: 'table-wrap product-answer-table-wrap' },
+    h('table', { class: 'table product-answer-table' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, 'Nhiệm vụ'),
+        h('th', { scope: 'col' }, 'Sản phẩm học tập'))),
+      h('tbody', null, groups.map((group, index) =>
+        h('tr', null,
+          h('th', { scope: 'row', class: 'product-answer__task' },
+            h('span', { class: 'product-answer__index' }, String(index + 1).padStart(2, '0')),
+            h('span', null, group.title)),
+          h('td', { class: 'product-answer__result' },
+            h('ul', null, group.lines.map((line) => h('li', null, richText(line))))))))));
 }
 
 function renderPlanTab(plan) {
@@ -1647,7 +1760,7 @@ function renderActivity(a, i) {
     figureGrid,
     docField('a) Mục tiêu', a.goal),
     docField('b) Nội dung', a.content),
-    docField('c) Sản phẩm', a.expected_product),
+    docField('c) Sản phẩm', a.expected_product, 'product'),
     h('div', { class: 'doc-field' },
       h('div', { class: 'doc-field__label' }, 'd) Tổ chức thực hiện'),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table table--steps' }, h('tbody', null, stepRows)))));
