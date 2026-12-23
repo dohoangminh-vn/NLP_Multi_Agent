@@ -1,0 +1,19 @@
+# Ghi đè Production dùng Image build sẵn từ CI/CD (GHCR) + tự động cập nhật qua Watchtower (tuỳ chọn).
+# Cách chạy:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public up -d
+# Bật thêm tự động cập nhật (Auto-CD) khi có image mới trên GHCR:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public --profile autodeploy up -d
+
+services:
+  app:
+    image: ${APP_IMAGE:-ghcr.io/dohoangminh-vn/nlp_multi_agent:latest}
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  watchtower:
+    image: containrrr/watchtower:1.7.1
+    profiles: ["autodeploy"]
+    restart: unless-stopped
+    command: --label-enable --cleanup --interval 300
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

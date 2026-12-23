@@ -7,6 +7,12 @@ mlruns
 eval/results
 data/raw_pdfs/*_unicode.pdf
 data/*.sqlite
+data/*.sqlite-*
+data/runtime
+.env
+.env.*
+!.env.example
+.github
 *.log
 .DS_Store
 Thumbs.db

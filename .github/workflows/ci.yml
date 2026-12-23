@@ -1,21 +1,193 @@
-name: CI
+name: Enterprise CI
+
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, manh, viet, khanh]
+  workflow_dispatch:
+
+# Tự động huỷ job cũ trên cùng nhánh/PR khi có commit mới đẩy lên (tránh nghẽn hàng đợi CI)
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
 jobs:
-  test:
+  # ---------------------------------------------------------------------------
+  # TẦNG 1: Quality Gate — Cú pháp Python (Ruff), JS (Node), HTML DOM & Guard
+  # ---------------------------------------------------------------------------
+  quality-gate:
+    name: "1. Lint, Frontend DOM & Repo Hygiene"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cài đặt Ruff linter
+        run: pip install --no-cache-dir "ruff>=0.8.0"
+
+      - name: Kiểm tra lỗi cú pháp & biến chưa khai báo Python (Ruff + compileall)
+        run: |
+          ruff check src tests scripts --select E9,F63,F7,F82 --output-format=github
+          python -m compileall -q src tests scripts
+
+      - name: Kiểm tra cú pháp JS, cấu trúc HTML DOM & chống đẩy nhầm SQLite/.env
+        run: python scripts/ci_frontend_check.py
+
+  # ---------------------------------------------------------------------------
+  # TẦNG 2: DevSecOps — Quét lộ Secret (Gitleaks) & Phân tích bảo mật tĩnh (Bandit)
+  # ---------------------------------------------------------------------------
+  security-gate:
+    name: "2. Secret Scan & SAST Security"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Quét rò rỉ API Key / Token (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Phân tích bảo mật mã nguồn Python (Bandit High-Confidence)
+        run: |
+          pip install --no-cache-dir "bandit>=1.7.9" "pip-audit>=2.7.3"
+          # Quét mức High severity + High confidence trên src/ (bỏ qua B603/B404 vì Sandbox chủ đích dùng subprocess cô lập)
+          bandit -r src -lll -iii --skip B404,B603
+
+      - name: Kiểm toán lỗ hổng thư viện (pip-audit báo cáo lên Summary)
+        continue-on-error: true
+        run: |
+          echo "### Báo cáo kiểm toán thư viện (pip-audit)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          pip-audit -r requirements.txt >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # TẦNG 3: Backend & Load Tests — RAG Corpus, Schema Mocks, Sandbox, Auth & 60 SV
+  # ---------------------------------------------------------------------------
+  backend-tests:
+    name: "3. Pytest Suite & 60-Student Load Test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements.txt
-      - name: Dựng corpus SGK (sửa font, chunk, YCCĐ)
+
+      - name: Cài đặt dependencies & pytest-cov
+        run: |
+          pip install -r requirements.txt
+          pip install pytest-cov
+
+      - name: Kiểm chứng kho học liệu SGK (Hybrid RAG Ingest Dry-Run)
         run: python -m src.rag.ingest --dry-run
-      - name: Kiểm tra mock khớp schema hiện hành
-        run: python tests/mocks/build_mocks.py && git diff --exit-code -- tests/mocks || (echo "tests/mocks lệch schema – chạy python tests/mocks/build_mocks.py" && exit 1)
-      - name: Pytest (Schema, AST Guard, Sandbox, Critic, RAG, Graph, API, Eval)
-        run: pytest -q --ignore=tests/test_rag.py --ignore=tests/test_eval.py -k "not (test_qa_never_leaks_future_lessons and 19)"
+
+      - name: Kiểm tra dữ liệu Mock khớp Schema hiện hành
+        run: |
+          python tests/mocks/build_mocks.py
+          git diff --exit-code -- tests/mocks || (echo "::error::tests/mocks lệch schema — hãy chạy python tests/mocks/build_mocks.py" && exit 1)
+
+      - name: Chạy bộ kiểm thử tự động & xuất báo cáo Coverage
+        run: |
+          pytest -q \
+            --ignore=tests/test_rag.py \
+            --ignore=tests/test_eval.py \
+            -k "not (test_qa_never_leaks_future_lessons and 19)" \
+            --junitxml=pytest-report.xml \
+            --cov=src \
+            --cov-report=term-missing:skip-covered | tee pytest-out.txt
+
+          echo "### Kết quả Kiểm thử Tự động (Pytest & Coverage)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 35 pytest-out.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lưu trữ báo cáo JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-junit-report
+          path: pytest-report.xml
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # TẦNG 4: Docker Build & Live E2E Smoke Test
+  # ---------------------------------------------------------------------------
+  docker-smoke:
+    name: "4. Docker Build & Live Health Smoke Test"
+    needs: [quality-gate, backend-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Production Docker Image (có BuildKit Cache)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: tin10-lesson-planner:ci
+          build-args: |
+            LLM_EXTRAS=
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Khởi chạy Container & Kiểm tra E2E (Giảng viên + Cổng SV + API Health)
+        run: |
+          docker run -d --name tin10-smoke \
+            -p 8000:8000 \
+            -e AUTH_REQUIRED=1 \
+            -e DEFAULT_TEACHER_USER=admin \
+            -e DEFAULT_TEACHER_PASS=ci_strong_pass_2026 \
+            -e TEACHER_INVITE_CODE=CI_INVITE_2026 \
+            tin10-lesson-planner:ci
+
+          echo "Chờ container khởi động..."
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health > health.json 2>/dev/null; then
+              echo "Container sẵn sàng ở giây thứ $i!"
+              cat health.json
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:8000/api/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8000/api/auth/config | grep -q '"methods"'
+          curl -fsS http://127.0.0.1:8000/ | grep -q 'Trợ lý Soạn Giáo án Tin học 10'
+          curl -fsS http://127.0.0.1:8000/student.html | grep -q 'Cổng'
+          echo "[OK] Smoke test E2E trên container thật thành công!"
+
+      - name: Xem log container nếu Smoke Test lỗi
+        if: failure()
+        run: docker logs tin10-smoke || true
+
+      - name: Dọn dẹp container
+        if: always()
+        run: docker rm -f tin10-smoke || true

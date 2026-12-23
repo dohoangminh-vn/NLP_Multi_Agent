@@ -10,7 +10,17 @@ venv/
 
 # Environment
 .env
-.env.local
+.env.*
+!.env.example
+
+# Runtime databases & local state (never commit live SQLite data)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+*.local_bak
+data/runtime/
+mlruns/
 
 # Generated indexes & temporary artifacts
 data/indexes/*
