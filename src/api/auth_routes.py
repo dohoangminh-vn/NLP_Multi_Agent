@@ -30,7 +30,7 @@ from src.classroom.schemas import (
     UpdateScheduleEventBody,
     UpdateTeacherProfileBody,
 )
-from src.classroom.store import ClassroomStore
+from src.classroom.store import ClassroomStore, GoogleEmailConflictError, GoogleSignupNotAllowedError
 
 
 def _set_auth_cookie(
@@ -152,6 +152,8 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
                 501,
                 "Máy chủ chưa cấu hình GOOGLE_OAUTH_CLIENT_ID trong .env. Hãy dùng Tài khoản / Email / SĐT hoặc thêm Client ID để bật đăng nhập Google.",
             )
+        expected_code = teacher_invite_code()
+        invite_ok = not expected_code or hmac.compare_digest(body.invite_code.strip(), expected_code)
         try:
             info = verify_google_id_token(body.id_token, client_id)
             teacher, is_new = store.authenticate_or_create_google_teacher(
@@ -159,7 +161,13 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
                 email=info["email"],
                 full_name=info["name"],
                 picture=info["picture"],
+                allow_create=invite_ok,
             )
+        except GoogleEmailConflictError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except GoogleSignupNotAllowedError as exc:
+            # 403 → frontend hỏi mã mời rồi gửi lại cùng id_token (mã mời giống luồng đăng ký mật khẩu).
+            raise HTTPException(403, str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(401, str(exc)) from exc
         ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS

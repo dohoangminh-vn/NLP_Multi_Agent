@@ -44,6 +44,14 @@ def _utc_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+class GoogleEmailConflictError(ValueError):
+    """Email Google trùng với một tài khoản giảng viên có sẵn nhưng chưa liên kết Google."""
+
+
+class GoogleSignupNotAllowedError(ValueError):
+    """Tài khoản Google chưa có trong hệ thống và chưa được phép tạo mới (thiếu/sai mã mời)."""
+
+
 def _norm_student_code(code: str) -> str:
     return " ".join((code or "").strip().split()).upper()
 
@@ -1516,24 +1524,42 @@ class ClassroomStore:
         email: str,
         full_name: str,
         picture: str = "",
+        allow_create: bool = True,
     ) -> Tuple[Dict[str, Any], bool]:
-        """Tìm GV theo google_sub hoặc email; nếu chưa có thì tự tạo tài khoản mới."""
+        """Đăng nhập GV theo `google_sub` đã liên kết; nếu chưa có thì tạo tài khoản mới (khi `allow_create`).
+
+        KHÔNG tự ghép theo email: email khai lúc đăng ký bằng mật khẩu chưa từng được xác minh, nên ai đó có
+        thể đăng ký trước bằng email của nạn nhân rồi chờ nạn nhân đăng nhập Google vào đúng tài khoản mà
+        kẻ đó biết mật khẩu. Tài khoản có sẵn muốn dùng Google phải tự liên kết khi đã đăng nhập.
+
+        Raises:
+            GoogleEmailConflictError: email Google đã thuộc một tài khoản chưa liên kết Google.
+            GoogleSignupNotAllowedError: chưa có tài khoản và `allow_create=False` (thiếu/sai mã mời).
+        """
+        sub = (google_sub or "").strip()
+        if not sub:
+            raise ValueError("Google không trả về mã định danh tài khoản.")
         enorm = (email or "").strip().lower()
         now = _utc_iso()
         with self._write_lock, self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM teachers WHERE (google_sub != '' AND google_sub = ?) OR (email_norm != '' AND email_norm = ?) LIMIT 1",
-                (google_sub, enorm),
-            ).fetchone()
+            row = conn.execute("SELECT * FROM teachers WHERE google_sub = ? LIMIT 1", (sub,)).fetchone()
             if row:
                 new_avatar = row["avatar_url"] or (picture[:500] if picture.startswith("https://") else "")
                 conn.execute(
-                    "UPDATE teachers SET google_sub = ?, email = CASE WHEN email = '' THEN ? ELSE email END, email_norm = CASE WHEN email_norm = '' THEN ? ELSE email_norm END, avatar_url = ?, updated_at = ? WHERE id = ?",
-                    (google_sub, email, enorm, new_avatar, now, int(row["id"])),
+                    "UPDATE teachers SET avatar_url = ?, updated_at = ? WHERE id = ?",
+                    (new_avatar, now, int(row["id"])),
                 )
                 self._invalidate_user_sessions_cache()
                 updated = conn.execute("SELECT * FROM teachers WHERE id = ?", (int(row["id"]),)).fetchone()
                 return self._row_to_teacher(updated), False
+
+            if enorm and conn.execute("SELECT 1 FROM teachers WHERE email_norm = ?", (enorm,)).fetchone():
+                raise GoogleEmailConflictError(
+                    f"Email {email} đã thuộc một tài khoản giảng viên chưa liên kết Google. "
+                    "Hãy đăng nhập bằng tên đăng nhập / email / số điện thoại và mật khẩu."
+                )
+            if not allow_create:
+                raise GoogleSignupNotAllowedError("Cần mã mời giảng viên hợp lệ để tạo tài khoản mới bằng Google.")
 
             base_u = re.sub(r"[^a-z0-9._-]", "_", enorm.split("@")[0])[:40] or "gv_google"
             if len(base_u) < 3:
@@ -1581,8 +1607,13 @@ class ClassroomStore:
             row = conn.execute("SELECT * FROM teachers WHERE id = ?", (int(teacher_id),)).fetchone()
             if not row:
                 raise ValueError("Không tìm thấy tài khoản giảng viên.")
-            new_email = row["email"] or email
-            new_enorm = row["email_norm"] or enorm
+            new_email, new_enorm = row["email"], row["email_norm"]
+            email_taken = enorm and conn.execute(
+                "SELECT 1 FROM teachers WHERE email_norm = ? AND id != ?",
+                (enorm, int(teacher_id)),
+            ).fetchone()
+            if not new_enorm and not email_taken:  # chỉ nhận email Google khi chưa có & không trùng GV khác
+                new_email, new_enorm = email, enorm
             new_avatar = row["avatar_url"] or (picture[:500] if picture.startswith("https://") else "")
             conn.execute(
                 "UPDATE teachers SET google_sub = ?, email = ?, email_norm = ?, avatar_url = ?, updated_at = ? WHERE id = ?",

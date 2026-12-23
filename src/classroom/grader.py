@@ -31,9 +31,12 @@ from src.tools.code_sandbox import (
     BLOCKED_MODULES,
     DEFAULT_TIMEOUT_S,
     MAX_OUTPUT_BYTES,
+    MEMORY_LIMIT_BYTES,
     _child_env,
     outputs_match,
     run_code,
+    security_error_message,
+    security_violations,
 )
 
 BATCH_RESULT_MARK = "__BATCH_RESULTS__"
@@ -53,12 +56,15 @@ import builtins, io, json, sys, time
 BLOCKED = set(%(blocked)r)
 MAX_OUT = %(max_out)d
 CPU_LIMIT = %(cpu_limit)d
+MEM_LIMIT = %(mem_limit)d
 RESULT_MARK = %(result_mark)r
 
 try:
     import resource
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_LIMIT, CPU_LIMIT + 1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    if sys.platform.startswith("linux"):  # macOS không áp dụng RLIMIT_AS đáng tin cậy
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_LIMIT, MEM_LIMIT))
 except Exception:
     pass
 
@@ -185,6 +191,16 @@ def _run_batch_sandbox(
     """Chạy gộp tất cả `stdin_list` trong 1 subprocess. Trả `None` nếu tiến trình bị timeout/kill để fallback."""
     if not stdin_list:
         return {"cases": [], "prompts": []}
+    violations = security_violations(code)
+    if violations:  # cổng an ninh bắt buộc: không spawn tiến trình nào, mọi test → RUNTIME_ERROR
+        msg = security_error_message(violations)
+        return {
+            "cases": [
+                {"stdout": "", "error_type": "SecurityViolation", "error_msg": msg, "error_line": None, "duration_s": 0.0}
+                for _ in stdin_list
+            ],
+            "prompts": [],
+        }
     total_timeout = min(10.0, max(per_case_timeout + 0.8, per_case_timeout * len(stdin_list) * 0.75 + 0.6))
     with tempfile.TemporaryDirectory(prefix="tin10_batch_") as tmp:
         tmp_path = Path(tmp)
@@ -198,6 +214,7 @@ def _run_batch_sandbox(
                 "blocked": BLOCKED_MODULES,
                 "max_out": MAX_OUTPUT_BYTES,
                 "cpu_limit": max(2, int(total_timeout) + 1),
+                "mem_limit": MEMORY_LIMIT_BYTES,
                 "result_mark": BATCH_RESULT_MARK,
             },
             encoding="utf-8",

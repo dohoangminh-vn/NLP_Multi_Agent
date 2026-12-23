@@ -420,3 +420,51 @@ def test_teacher_multi_login_profile_and_auth_config(tmp_path, monkeypatch):
     assert r_dup.status_code == 400
 
 
+
+
+def test_google_login_requires_invite_and_never_auto_links_by_email(tmp_path, monkeypatch):
+    """Google: tạo TK mới cần mã mời; email trùng TK có sẵn (chưa xác minh) → 409, không chiếm quyền."""
+    import src.api.auth_routes as auth_routes
+
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "test-client.apps.googleusercontent.com")
+    monkeypatch.setenv("TEACHER_INVITE_CODE", "MA-MOI-TEST")
+    identities = {
+        "google-token-victim": {"sub": "google-sub-victim", "email": "victim@truong.edu.vn", "name": "Nạn Nhân", "picture": ""},
+        "google-token-new": {"sub": "google-sub-new", "email": "moi@truong.edu.vn", "name": "GV Mới", "picture": ""},
+    }
+    monkeypatch.setattr(auth_routes, "verify_google_id_token", lambda token, client_id: dict(identities[token]))
+    app, _ = _make_auth_app(tmp_path)
+
+    # Kẻ xấu đăng ký trước bằng email của nạn nhân (email không được xác minh khi đăng ký mật khẩu)
+    attacker = TestClient(app)
+    r = attacker.post(
+        "/api/auth/teacher/register",
+        json={
+            "username": "ke_xau",
+            "full_name": "Kẻ Xấu",
+            "email": "victim@truong.edu.vn",
+            "password": "attackerpass",
+            "invite_code": "MA-MOI-TEST",
+        },
+    )
+    assert r.status_code == 200
+
+    # Nạn nhân đăng nhập Google KHÔNG bị đưa vào tài khoản của kẻ xấu
+    victim = TestClient(app)
+    r = victim.post("/api/auth/teacher/google", json={"id_token": "google-token-victim", "invite_code": "MA-MOI-TEST"})
+    assert r.status_code == 409
+    assert victim.get("/api/auth/teacher/me").json()["authenticated"] is False
+
+    # Tài khoản Google mới: thiếu / sai mã mời → 403, đúng mã → tạo mới
+    newbie = TestClient(app)
+    assert newbie.post("/api/auth/teacher/google", json={"id_token": "google-token-new"}).status_code == 403
+    assert newbie.post("/api/auth/teacher/google", json={"id_token": "google-token-new", "invite_code": "SAI"}).status_code == 403
+    r = newbie.post("/api/auth/teacher/google", json={"id_token": "google-token-new", "invite_code": "MA-MOI-TEST"})
+    assert r.status_code == 200 and r.json()["is_new"] is True
+    new_id = r.json()["teacher"]["id"]
+
+    # Lần sau đã liên kết google_sub → đăng nhập không cần mã mời, đúng tài khoản cũ
+    again = TestClient(app)
+    r = again.post("/api/auth/teacher/google", json={"id_token": "google-token-new"})
+    assert r.status_code == 200 and r.json()["is_new"] is False
+    assert r.json()["teacher"]["id"] == new_id

@@ -265,13 +265,18 @@ class ScriptedLLM:
 
 # ----------------------------------------------------------------------------
 
-_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
+# Fence chỉ được nhận khi ``` đứng ĐẦU DÒNG (mở và đóng). Trong JSON hợp lệ, xuống dòng bên trong chuỗi
+# luôn bị escape thành `\n`, nên khối ```python lồng trong một trường "content" không bao giờ đứng đầu
+# dòng thật → không còn bị nhầm là dấu đóng của khối ```json bên ngoài (trước đây trả về object con).
+_FENCE = re.compile(r"^[ \t]*```[ \t]*(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```[ \t]*$", re.S | re.I | re.M)
 
 
 def extract_json(text: str) -> Optional[dict]:
     """Lấy object JSON đầu tiên trong câu trả lời LLM (chịu được ```json fences``` và chữ thừa)."""
     if not text:
         return None
+    # Fence nằm gọn trên 1 dòng (```json {...}```) không khớp `_FENCE`; khi đó lần quét ngoặc trên
+    # toàn văn bản (candidate cuối) vẫn tìm đúng object ngoài cùng vì bỏ qua ký tự nằm trong chuỗi.
     candidates = [m.group(1) for m in _FENCE.finditer(text)] + [text]
     for cand in candidates:
         cand = cand.strip()

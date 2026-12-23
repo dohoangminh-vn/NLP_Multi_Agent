@@ -271,12 +271,24 @@
     if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
     if (!response || !response.credential) return;
     const remember_me = $('auth-login-remember') ? Boolean($('auth-login-remember').checked) : true;
+    const postGoogle = (invite_code) => apiJson('/api/auth/teacher/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: response.credential, remember_me, invite_code }),
+    });
     try {
-      const data = await apiJson('/api/auth/teacher/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id_token: response.credential, remember_me }),
-      });
+      let invite = $('auth-reg-invite') ? ($('auth-reg-invite').value || '').trim() : '';
+      let data;
+      try {
+        data = await postGoogle(invite);
+      } catch (err) {
+        // 403 = tài khoản Google chưa có trong hệ thống → tạo mới cần mã mời giảng viên (giống đăng ký mật khẩu).
+        if (err.status !== 403) throw err;
+        const entered = global.prompt('Tài khoản Google này chưa có trong hệ thống.\nNhập mã mời giảng viên để tạo tài khoản mới:', invite);
+        if (entered === null || !entered.trim()) throw err;
+        invite = entered.trim();
+        data = await postGoogle(invite);
+      }
       state.teacher = data.teacher;
       updateTeacherUi();
       broadcastAuthChange();

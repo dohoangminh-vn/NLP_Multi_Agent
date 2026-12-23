@@ -401,7 +401,7 @@
 
   function openAssignFromChat(worksheets, targetBai, suggestedTitle) {
     if (typeof window.openAssignModalWithWorksheets === 'function') {
-      setDrawerOpen(false);
+      // Modal giao bài là lớp phủ toàn trang nên mở được ngay trên màn hình Trợ lý AI.
       window.openAssignModalWithWorksheets(worksheets, targetBai, suggestedTitle);
     }
   }
@@ -538,7 +538,8 @@
         type: 'button',
         class: 'chat-jump-btn',
         onclick: () => {
-          setDrawerOpen(false);
+          // Trợ lý AI là một màn hình riêng → chuyển sang màn hình Soạn giáo án trước khi cuộn tới giáo án.
+          if (typeof window.switchMainView === 'function') window.switchMainView('planner');
           const planSec = $('plan-section');
           if (planSec && !planSec.hidden) {
             planSec.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -185,3 +185,40 @@ def test_load_local_env_skips_in_pytest_and_never_overrides(tmp_path, monkeypatc
     assert __import__("os").environ["TEST_DOTENV_A"] == "from_file"
     assert __import__("os").environ["TEST_DOTENV_B"] == "already_set"
     monkeypatch.delenv("TEST_DOTENV_A", raising=False)
+
+
+# ---------------------------------------------------------------------------
+# extract_json: khối ```python lồng trong chuỗi JSON không được làm vỡ fence ```json bên ngoài
+
+
+def test_extract_json_keeps_outer_object_when_strings_contain_code_fences():
+    import json as _json
+
+    from src.utils.llm import extract_json
+
+    plan = {
+        "activities": [
+            {
+                "content": "Phản ví dụ:\n```python\nfor i in range(3):\n    print(i)\n```\nHãy sửa lỗi.",
+                "citations": [{"doc_name": "SGK", "bai_so": 20, "page_number": 101}],
+            }
+        ],
+        "worksheets": [],
+    }
+    body = _json.dumps(plan, ensure_ascii=False, indent=2)
+    for text in (
+        f"```json\n{body}\n```",
+        f"Đây là giáo án:\n```json\n{body}\n```\nChúc thầy cô dạy tốt!",
+        f"```json {_json.dumps(plan, ensure_ascii=False)} ```",
+        body,
+    ):
+        assert extract_json(text) == plan
+
+
+def test_extract_json_basic_variants():
+    from src.utils.llm import extract_json
+
+    assert extract_json('```\n{"a": 1}\n```') == {"a": 1}
+    assert extract_json('Kết quả: {"a": {"b": 2}} xong.') == {"a": {"b": 2}}
+    assert extract_json("không có json") is None
+    assert extract_json("") is None

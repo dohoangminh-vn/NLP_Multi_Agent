@@ -108,13 +108,21 @@ def test_output_flood_is_cut():
         "import importlib",
     ],
 )
-def test_dangerous_imports_blocked(code):
-    r = run_code(code)
+def test_dangerous_imports_blocked(code, monkeypatch):
+    import src.tools.code_sandbox as sbx
+
+    assert run_code(code).error_type == "SecurityViolation"  # lớp 1: cổng an ninh tĩnh
+    monkeypatch.setattr(sbx, "security_violations", lambda _code: [])
+    r = run_code(code)  # lớp 2: runner vẫn chặn ở runtime (phòng thủ nhiều lớp)
     assert r.error_type == "ImportError" and "bị chặn" in r.error_msg
 
 
 @pytest.mark.parametrize("code", ["open('x.txt', 'w').write('a')", "print(open('/etc/hosts').read())", "eval('1+1')", "exec('a=1')"])
-def test_open_eval_exec_blocked(code):
+def test_open_eval_exec_blocked(code, monkeypatch):
+    import src.tools.code_sandbox as sbx
+
+    assert run_code(code).error_type == "SecurityViolation"
+    monkeypatch.setattr(sbx, "security_violations", lambda _code: [])
     r = run_code(code)
     assert r.error_type == "PermissionError"
 
@@ -154,3 +162,59 @@ def test_fixture_violations_detected():
     assert not results[0].passed  # off-by-one
     assert not results[1].passed  # f-string in sai định dạng
     assert results[2].passed      # ListComp + max chạy ĐÚNG → chỉ AST Guard mới bắt được
+
+
+# ---------------------------------------------------------------------------
+# Cổng an ninh tĩnh: chặn các đường thoát sandbox qua introspection (bất kể ast_mode)
+
+SANDBOX_ESCAPES = {
+    "subclasses_wrap_close": (
+        "w = [c for c in ().__class__.__base__.__subclasses__() if c.__name__ == '_wrap_close'][0]\n"
+        "print(w.__init__.__globals__['listdir']('/'))"
+    ),
+    "generator_frame_globals": "def g():\n    yield x.gi_frame.f_back.f_globals\nx = g()\nprint(next(x))",
+    "module_private_os": "import random\nprint(random._os.listdir('/'))",
+    "foreign_module_chain": "import fractions\nprint(fractions.re.enum.bltns)",
+    "match_class_dunder": "match ():\n    case object(__class__=c):\n        print(c)",
+    "getattr_string": "print(getattr((), '__cla' + 'ss__'))",
+    "dunder_import": "print(__import__('o' + 's'))",
+    "builtins_name": "print(__builtins__)",
+    "string_formatter_get_field": "import string\nprint(string.Formatter().get_field('0.__class__', [()], {}))",
+    "import_not_allowed": "import logging\nprint(logging.os.listdir('/'))",
+    "fstring_dunder": "print(f'{().__class__}')",
+}
+
+
+@pytest.mark.parametrize("name", sorted(SANDBOX_ESCAPES))
+def test_sandbox_blocks_introspection_escapes(name):
+    res = run_code(SANDBOX_ESCAPES[name])
+    assert res.error_type == "SecurityViolation", (name, res)
+    assert res.stdout == ""
+
+
+def test_security_gate_allows_normal_lesson_code_and_placeholders():
+    from src.tools.code_sandbox import security_violations
+
+    legit = (
+        "import math\n"
+        "n = int(input())\n"
+        "if __name__ == '__main__':\n"
+        "    A = [1, 2]\n"
+        "    A.append(n)\n"
+        "    print(math.isqrt(n), len(A), 'abc'.upper())\n"
+    )
+    assert security_violations(legit) == []
+    assert run_code(legit, "16").stdout.split() == ["4", "3", "ABC"]
+    # Chỗ trống `___` trong code mẫu cho HS điền: để runner báo NameError, không phải vi phạm an ninh
+    assert security_violations("n = int(input())\nfor i in range(1, ___):\n    A.___(i)\n") == []
+
+
+def test_grader_batch_and_custom_stdin_also_blocked():
+    from src.classroom.grader import _run_batch_sandbox, _run_custom_stdin_sync
+
+    code = SANDBOX_ESCAPES["subclasses_wrap_close"]
+    batch = _run_batch_sandbox(code, ["", "1"])
+    assert [c["error_type"] for c in batch["cases"]] == ["SecurityViolation", "SecurityViolation"]
+    custom = _run_custom_stdin_sync(code, "", 20, "Cơ bản")
+    assert custom["status"] == "RUNTIME_ERROR"
+    assert custom["error_type"] == "SecurityViolation"
