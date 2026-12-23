@@ -13,12 +13,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && if [ -n "$LLM_EXTRAS" ]; then pip install --no-cache-dir $LLM_EXTRAS; fi
 
-# 2. Tách lớp dữ liệu & RAG để tận dụng Docker cache (sửa UI/API không phải chạy lại ingest)
+# 2. Tách lớp dữ liệu & RAG để tận dụng Docker cache
+# (Kho chunks_grouped.jsonl, figure_chunks.jsonl, figures/*.png và lesson_enrichment.json
+#  đã được xử lý sẵn trong data/; retriever tự nạp trực tiếp khi khởi động, không cần chạy ingest lại.)
 COPY data ./data
 COPY src/__init__.py ./src/__init__.py
 COPY src/tools/__init__.py src/tools/ast_guard.py ./src/tools/
 COPY src/rag ./src/rag
-RUN python -m src.rag.ingest
 
 # 3. Sao chép phần mã nguồn ứng dụng & giao diện còn lại
 COPY . .

@@ -11,6 +11,9 @@ services:
       # Để trống LLM_MODEL → chế độ offline. VD: LLM_PROVIDER=google_genai, LLM_MODEL=gemini-2.0-flash
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
+      LLM_RATE_LIMIT_RETRIES: ${LLM_RATE_LIMIT_RETRIES:-3}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
@@ -23,6 +26,8 @@ services:
       DEFAULT_TEACHER_PASS: ${DEFAULT_TEACHER_PASS:-admin123}
       DEFAULT_TEACHER_NAME: ${DEFAULT_TEACHER_NAME:-Giảng viên quản trị}
       TEACHER_INVITE_CODE: ${TEACHER_INVITE_CODE:-GIAOVIEN2026}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      STUDENT_PORTAL_URL: ${STUDENT_PORTAL_URL:-}
     volumes:
       - ./frontend:/app/frontend:ro
       - ./data/runtime:/app/data/runtime
@@ -37,3 +42,13 @@ services:
       - "5000:5000"
     volumes:
       - ./mlruns:/mlruns
+
+  # Cloudflare Tunnel (miễn phí 100%, tự động HTTPS).
+  # Khởi chạy: docker compose --profile public up -d --build
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["public"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Thiếu CLOUDFLARE_TUNNEL_TOKEN trong file .env}
+    depends_on:
+      - app

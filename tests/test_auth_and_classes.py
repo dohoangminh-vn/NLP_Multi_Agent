@@ -325,3 +325,98 @@ def test_teacher_schedule_calendar_crud_and_isolation(tmp_path):
     assert c_a.delete(f"/api/schedule/events/{ev0_id}").status_code == 200
     assert len(c_a.get("/api/schedule/events").json()["items"]) == 2
 
+
+def test_teacher_multi_login_profile_and_auth_config(tmp_path, monkeypatch):
+    """Kiểm thử đăng nhập bằng username/email/SĐT, cập nhật hồ sơ My Account, remember_me & Google config."""
+    monkeypatch.delenv("GOOGLE_OAUTH_CLIENT_ID", raising=False)
+    app, _ = _make_auth_app(tmp_path)
+    c1 = TestClient(app)
+    c2 = TestClient(app)
+
+    # 1. GET /api/auth/config phản ánh trạng thái chưa cấu hình Google
+    cfg = c1.get("/api/auth/config")
+    assert cfg.status_code == 200
+    cfg_data = cfg.json()
+    assert cfg_data["google_client_id"] == ""
+    assert "password" in cfg_data["methods"]
+    assert "google" not in cfg_data["methods"]
+
+    # Google endpoint trả 501 rõ ràng khi chưa có GOOGLE_OAUTH_CLIENT_ID
+    r_google = c1.post("/api/auth/teacher/google", json={"id_token": "fake.jwt.token"})
+    assert r_google.status_code == 501
+
+    # 2. Đăng ký GV kèm email & SĐT (dạng +84...)
+    r_reg = c1.post(
+        "/api/auth/teacher/register",
+        json={
+            "username": "gv_multi",
+            "full_name": "Thầy Đa Phương Thức",
+            "email": "GV.Multi@Truong.edu.vn",
+            "phone": "+84 912 345 678",
+            "password": "secretpassword",
+            "invite_code": "GIAOVIEN2026",
+        },
+    )
+    assert r_reg.status_code == 200
+    t_obj = r_reg.json()["teacher"]
+    assert t_obj["email"] == "GV.Multi@Truong.edu.vn"
+    assert t_obj["phone"] == "+84 912 345 678"
+
+    # 3. Đăng nhập bằng Email (không phân biệt hoa thường) + remember_me=True -> Set-Cookie có Max-Age
+    r_email = c2.post(
+        "/api/auth/teacher/login",
+        json={"username": "gv.multi@truong.edu.vn", "password": "secretpassword", "remember_me": True},
+    )
+    assert r_email.status_code == 200
+    assert "max-age=" in r_email.headers.get("set-cookie", "").lower()
+
+    # 4. Đăng nhập bằng SĐT chuẩn hoá 0912345678 + remember_me=False -> không đặt Max-Age (session cookie)
+    c3 = TestClient(app)
+    r_phone = c3.post(
+        "/api/auth/teacher/login",
+        json={"username": "0912345678", "password": "secretpassword", "remember_me": False},
+    )
+    assert r_phone.status_code == 200
+    assert "max-age=" not in r_phone.headers.get("set-cookie", "").lower()
+
+    # 5. Cập nhật hồ sơ My Account
+    r_prof = c1.patch(
+        "/api/auth/teacher/profile",
+        json={
+            "full_name": "Thầy Mạnh Updated",
+            "email": "manh.updated@truong.edu.vn",
+            "phone": "0988777666",
+            "department": "Tổ Tin học",
+            "organization": "THPT Chuyên Demo",
+            "avatar_url": "https://example.com/avatar.png",
+        },
+    )
+    assert r_prof.status_code == 200
+    upd = r_prof.json()["teacher"]
+    assert upd["full_name"] == "Thầy Mạnh Updated"
+    assert upd["email"] == "manh.updated@truong.edu.vn"
+    assert upd["department"] == "Tổ Tin học"
+    assert upd["organization"] == "THPT Chuyên Demo"
+    assert upd["avatar_url"] == "https://example.com/avatar.png"
+
+    # 6. Chặn scheme avatar độc hại (javascript:)
+    r_bad_av = c1.patch(
+        "/api/auth/teacher/profile",
+        json={"avatar_url": "javascript:alert(1)"},
+    )
+    assert r_bad_av.status_code == 400
+
+    # 7. Đăng ký GV khác trùng email đã dùng -> 400
+    r_dup = TestClient(app).post(
+        "/api/auth/teacher/register",
+        json={
+            "username": "gv_dup",
+            "full_name": "Trùng Email",
+            "email": "MANH.UPDATED@truong.edu.vn",
+            "password": "secretpassword",
+            "invite_code": "GIAOVIEN2026",
+        },
+    )
+    assert r_dup.status_code == 400
+
+

@@ -182,14 +182,40 @@
     return String(detail);
   }
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function makeSvgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach((k) => el.setAttribute(k, String(attrs[k])));
+    }
+    return el;
+  }
+
+  function setEyeIcon(btn, showing) {
+    clear(btn);
+    const svg = makeSvgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    if (showing) {
+      svg.appendChild(makeSvgEl('path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '12', cy: '12', r: '3' }));
+    } else {
+      svg.appendChild(makeSvgEl('path', { d: 'M17.94 17.94A10.94 10.94 0 0112 19c-6.5 0-10-7-10-7a21.8 21.8 0 015.06-5.94' }));
+      svg.appendChild(makeSvgEl('path', { d: 'M9.9 4.24A9.12 9.12 0 0112 4c6.5 0 10 7 10 7a21.8 21.8 0 01-2.16 3.19' }));
+      svg.appendChild(makeSvgEl('path', { d: 'M14.12 14.12a3 3 0 01-4.24-4.24' }));
+      svg.appendChild(makeSvgEl('line', { x1: '1', y1: '1', x2: '23', y2: '23' }));
+    }
+    btn.appendChild(svg);
+    btn.setAttribute('aria-pressed', String(Boolean(showing)));
+    btn.setAttribute('aria-label', showing ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+    btn.setAttribute('title', showing ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  }
+
   function resetPasswordToggles(root) {
     const scope = root || document;
     scope.querySelectorAll('.pwd-toggle[data-pwd-target]').forEach((btn) => {
       const input = $(btn.getAttribute('data-pwd-target'));
       if (input) input.type = 'password';
-      btn.textContent = 'Hiện';
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', 'Hiện mật khẩu');
+      setEyeIcon(btn, false);
     });
   }
 
@@ -197,14 +223,13 @@
     document.querySelectorAll('.pwd-toggle[data-pwd-target]').forEach((btn) => {
       if (btn.dataset.pwdBound === '1') return;
       btn.dataset.pwdBound = '1';
+      setEyeIcon(btn, false);
       btn.addEventListener('click', () => {
         const input = $(btn.getAttribute('data-pwd-target'));
         if (!input) return;
-        const showing = input.type === 'text';
-        input.type = showing ? 'password' : 'text';
-        btn.textContent = showing ? 'Hiện' : 'Ẩn';
-        btn.setAttribute('aria-pressed', String(!showing));
-        btn.setAttribute('aria-label', showing ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+        const willShow = input.type !== 'text';
+        input.type = willShow ? 'text' : 'password';
+        setEyeIcon(btn, willShow);
         input.focus();
         try {
           const end = input.value.length;

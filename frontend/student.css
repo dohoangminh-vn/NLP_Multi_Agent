@@ -458,19 +458,22 @@
 }
 
 .st-assign-card {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 15px 16px;
-  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  outline: 1px solid rgba(176, 199, 219, 0.28);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: linear-gradient(160deg, #fafdff 0%, #eff6fc 100%);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 10px;
   justify-content: space-between;
-  transition: border-color 0.14s, background 0.14s;
+  transition: transform 0.14s, outline-color 0.14s, background 0.14s;
 }
 .st-assign-card:hover {
-  border-color: var(--primary);
-  background: var(--surface);
+  outline-color: var(--primary);
+  background: #ffffff;
+  transform: translateY(-2px);
 }
 .st-assign-card__title {
   font-size: 15.5px;

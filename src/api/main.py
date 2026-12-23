@@ -26,10 +26,11 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator, Iterator, List, Literal, Optional, Tuple
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from pydantic import BaseModel, Field
@@ -50,6 +51,7 @@ MOCK_STREAM = ROOT / "tests" / "mocks" / "sse_stream_bai20.json"
 MOCK_REQUEST = ROOT / "tests" / "mocks" / "request.json"
 MOCK_THREAD = "mock-bai20"
 DEMO_CACHE = ROOT / "tests" / "mocks" / "demo_cache"
+FIGURES_DIR = ROOT / "data" / "processed" / "figures"
 FRONTEND = ROOT / "frontend"
 
 RATIO_TOLERANCE = 0.011
@@ -900,7 +902,26 @@ CLASSROOM_ROUTER, CLASSROOM_STORE, CLASSROOM_GRADER = build_classroom_router(
 app.include_router(build_auth_router(CLASSROOM_STORE))
 app.include_router(CLASSROOM_ROUTER)
 
+if FIGURES_DIR.exists():
+    app.mount("/api/figures", StaticFiles(directory=str(FIGURES_DIR)), name="figures")
+
+def _student_portal_host() -> str:
+    raw = os.environ.get("STUDENT_PORTAL_URL", "").strip()
+    if not raw:
+        return ""
+    parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+    return (parsed.hostname or "").lower()
+
+
 if FRONTEND.exists():
+    @app.get("/", include_in_schema=False)
+    def serve_root(request: Request) -> FileResponse:
+        student_host = _student_portal_host()
+        req_host = (request.headers.get("host") or "").split(":")[0].strip().lower()
+        if student_host and req_host == student_host:
+            return FileResponse(str(FRONTEND / "student.html"))
+        return FileResponse(str(FRONTEND / "index.html"))
+
     app.mount("/", StaticFiles(directory=str(FRONTEND), html=True), name="frontend")
 
 

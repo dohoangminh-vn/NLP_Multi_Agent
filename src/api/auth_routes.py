@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import hmac
+import os
 from typing import Dict, Optional, Tuple
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from src.classroom.auth import SESSION_TTL_SECONDS, STUDENT_COOKIE, TEACHER_COOKIE, teacher_invite_code
+from src.classroom.auth import (
+    SESSION_REMEMBER_TTL_SECONDS,
+    SESSION_TTL_SECONDS,
+    STUDENT_COOKIE,
+    TEACHER_COOKIE,
+    google_oauth_client_id,
+    teacher_invite_code,
+    verify_google_id_token,
+)
 from src.classroom.schemas import (
     ChangePasswordBody,
     CreateClassBody,
@@ -15,19 +24,27 @@ from src.classroom.schemas import (
     ImportStudentsBody,
     ResetStudentPasswordBody,
     StudentLoginBody,
+    TeacherGoogleAuthBody,
     TeacherLoginBody,
     TeacherRegisterBody,
     UpdateScheduleEventBody,
+    UpdateTeacherProfileBody,
 )
 from src.classroom.store import ClassroomStore
 
 
-def _set_auth_cookie(response: Response, name: str, token: str, request: Request) -> None:
+def _set_auth_cookie(
+    response: Response,
+    name: str,
+    token: str,
+    request: Request,
+    max_age: Optional[int] = SESSION_TTL_SECONDS,
+) -> None:
     is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     response.set_cookie(
         key=name,
         value=token,
-        max_age=SESSION_TTL_SECONDS,
+        max_age=max_age,
         httponly=True,
         samesite="lax",
         secure=is_https,
@@ -67,6 +84,24 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
     router = APIRouter(tags=["auth", "classes"])
 
     # ==================================================================
+    # CẤU HÌNH XÁC THỰC CÔNG KHAI (cho Frontend biết các phương thức bật)
+    # ==================================================================
+
+    @router.get("/api/auth/config")
+    def auth_config() -> dict:
+        g_id = google_oauth_client_id()
+        methods = ["password"]
+        if g_id:
+            methods.append("google")
+        return {
+            "google_client_id": g_id,
+            "invite_required": bool(teacher_invite_code()),
+            "methods": methods,
+            "remember_days": 30,
+            "student_portal_url": os.environ.get("STUDENT_PORTAL_URL", "").strip().rstrip("/"),
+        }
+
+    # ==================================================================
     # XÁC THỰC GIẢNG VIÊN
     # ==================================================================
 
@@ -84,9 +119,10 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
     def teacher_login(body: TeacherLoginBody, request: Request, response: Response) -> dict:
         teacher = store.authenticate_teacher(body.username, body.password)
         if not teacher:
-            raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu giảng viên.")
-        token = store.create_session("teacher", teacher["id"])
-        _set_auth_cookie(response, TEACHER_COOKIE, token, request)
+            raise HTTPException(401, "Sai tên đăng nhập / email / số điện thoại hoặc mật khẩu.")
+        ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS
+        token = store.create_session("teacher", teacher["id"], ttl_seconds=ttl)
+        _set_auth_cookie(response, TEACHER_COOKIE, token, request, max_age=ttl if body.remember_me else None)
         return {"authenticated": True, "teacher": teacher}
 
     @router.post("/api/auth/teacher/register")
@@ -95,12 +131,78 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
         if expected_code and not hmac.compare_digest(body.invite_code.strip(), expected_code):
             raise HTTPException(403, "Mã mời đăng ký giảng viên không đúng.")
         try:
-            teacher = store.register_teacher(body.username, body.full_name, body.password)
+            teacher = store.register_teacher(
+                body.username,
+                body.full_name,
+                body.password,
+                email=body.email,
+                phone=body.phone,
+            )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
-        token = store.create_session("teacher", teacher["id"])
-        _set_auth_cookie(response, TEACHER_COOKIE, token, request)
+        token = store.create_session("teacher", teacher["id"], ttl_seconds=SESSION_REMEMBER_TTL_SECONDS)
+        _set_auth_cookie(response, TEACHER_COOKIE, token, request, max_age=SESSION_REMEMBER_TTL_SECONDS)
         return {"authenticated": True, "teacher": teacher}
+
+    @router.post("/api/auth/teacher/google")
+    def teacher_google_login(body: TeacherGoogleAuthBody, request: Request, response: Response) -> dict:
+        client_id = google_oauth_client_id()
+        if not client_id:
+            raise HTTPException(
+                501,
+                "Máy chủ chưa cấu hình GOOGLE_OAUTH_CLIENT_ID trong .env. Hãy dùng Tài khoản / Email / SĐT hoặc thêm Client ID để bật đăng nhập Google.",
+            )
+        try:
+            info = verify_google_id_token(body.id_token, client_id)
+            teacher, is_new = store.authenticate_or_create_google_teacher(
+                google_sub=info["sub"],
+                email=info["email"],
+                full_name=info["name"],
+                picture=info["picture"],
+            )
+        except ValueError as exc:
+            raise HTTPException(401, str(exc)) from exc
+        ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS
+        token = store.create_session("teacher", teacher["id"], ttl_seconds=ttl)
+        _set_auth_cookie(response, TEACHER_COOKIE, token, request, max_age=ttl if body.remember_me else None)
+        return {"authenticated": True, "teacher": teacher, "is_new": is_new}
+
+    @router.post("/api/auth/teacher/link-google")
+    def teacher_link_google(body: TeacherGoogleAuthBody, request: Request) -> dict:
+        teacher = require_teacher(request, store)
+        client_id = google_oauth_client_id()
+        if not client_id:
+            raise HTTPException(501, "Máy chủ chưa cấu hình GOOGLE_OAUTH_CLIENT_ID trong .env.")
+        try:
+            info = verify_google_id_token(body.id_token, client_id)
+            updated = store.link_google_to_teacher(
+                teacher["id"],
+                google_sub=info["sub"],
+                email=info["email"],
+                picture=info["picture"],
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"teacher": updated}
+
+    @router.patch("/api/auth/teacher/profile")
+    def teacher_update_profile(body: UpdateTeacherProfileBody, request: Request) -> dict:
+        teacher = require_teacher(request, store)
+        try:
+            updated = store.update_teacher_profile(
+                teacher["id"],
+                full_name=body.full_name,
+                email=body.email,
+                phone=body.phone,
+                department=body.department,
+                organization=body.organization,
+                avatar_url=body.avatar_url,
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        if not updated:
+            raise HTTPException(404, "Không tìm thấy tài khoản.")
+        return {"teacher": updated}
 
     @router.post("/api/auth/teacher/logout")
     def teacher_logout(request: Request, response: Response) -> dict:
@@ -136,8 +238,9 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
         student = store.authenticate_student(body.student_code, body.password)
         if not student:
             raise HTTPException(401, "Sai mã sinh viên/học sinh hoặc mật khẩu.")
-        token = store.create_session("student", student["id"])
-        _set_auth_cookie(response, STUDENT_COOKIE, token, request)
+        ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS
+        token = store.create_session("student", student["id"], ttl_seconds=ttl)
+        _set_auth_cookie(response, STUDENT_COOKIE, token, request, max_age=ttl if body.remember_me else None)
         return {
             "authenticated": True,
             "student": student,

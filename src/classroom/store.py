@@ -271,6 +271,16 @@ class ClassroomStore:
                 ("assignments", "owner_teacher_id INTEGER"),
                 ("assignments", "class_id INTEGER"),
                 ("chat_threads", "owner_teacher_id INTEGER"),
+                ("teachers", "email TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "email_norm TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "phone TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "phone_norm TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "department TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "organization TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "google_sub TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "avatar_url TEXT NOT NULL DEFAULT ''"),
+                ("teachers", "updated_at TEXT NOT NULL DEFAULT ''"),
+                ("students", "initial_password TEXT NOT NULL DEFAULT ''"),
             ):
                 cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
                 col_name = col_def.split()[0]
@@ -1396,39 +1406,250 @@ class ClassroomStore:
     # Tài khoản Giảng viên, Phiên đăng nhập (RAM Cache) & Lịch sử Giáo án
     # ------------------------------------------------------------------
 
-    def register_teacher(self, username: str, full_name: str, password: str) -> Dict[str, Any]:
+    @staticmethod
+    def _row_to_teacher(row: sqlite3.Row) -> Dict[str, Any]:
+        keys = set(row.keys())
+        return {
+            "id": row["id"],
+            "username": row["username"],
+            "full_name": row["full_name"],
+            "email": row["email"] if "email" in keys else "",
+            "phone": row["phone"] if "phone" in keys else "",
+            "department": row["department"] if "department" in keys else "",
+            "organization": row["organization"] if "organization" in keys else "",
+            "avatar_url": row["avatar_url"] if "avatar_url" in keys else "",
+            "google_linked": bool(row["google_sub"]) if "google_sub" in keys else False,
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"] if "updated_at" in keys else "",
+        }
+
+    @staticmethod
+    def _clean_avatar_url(raw: str) -> str:
+        val = (raw or "").strip()
+        if not val:
+            return ""
+        if val.startswith(("https://", "http://")):
+            return val[:500]
+        if re.match(r"^data:image/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$", val):
+            if len(val) > 380000:
+                raise ValueError("Ảnh đại diện quá lớn (tối đa khoảng 250 KB sau khi nén).")
+            return val
+        raise ValueError("Đường dẫn ảnh đại diện không hợp lệ.")
+
+    def register_teacher(
+        self,
+        username: str,
+        full_name: str,
+        password: str,
+        *,
+        email: str = "",
+        phone: str = "",
+    ) -> Dict[str, Any]:
+        from src.classroom.auth import normalize_phone
+
         u = " ".join((username or "").strip().split())
         unorm = u.lower()
         if not re.match(r"^[a-z0-9._-]{3,64}$", unorm):
             raise ValueError("Tên đăng nhập chỉ gồm chữ thường, số, dấu `.`, `_`, `-` (3–64 ký tự).")
+        clean_email = (email or "").strip()
+        enorm = clean_email.lower()
+        if clean_email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", enorm):
+            raise ValueError("Địa chỉ email không đúng định dạng.")
+        clean_phone = (phone or "").strip()
+        pnorm = normalize_phone(clean_phone)
+        if clean_phone and len(pnorm) < 8:
+            raise ValueError("Số điện thoại không hợp lệ (cần tối thiểu 8 chữ số).")
+
         now = _utc_iso()
         with self._write_lock, self._connect() as conn:
             if conn.execute("SELECT 1 FROM teachers WHERE username_norm = ?", (unorm,)).fetchone():
                 raise ValueError(f"Tên đăng nhập '{u}' đã tồn tại.")
+            if enorm and conn.execute("SELECT 1 FROM teachers WHERE email_norm = ? AND email_norm != ''", (enorm,)).fetchone():
+                raise ValueError(f"Email '{clean_email}' đã được đăng ký cho tài khoản khác.")
+            if pnorm and conn.execute("SELECT 1 FROM teachers WHERE phone_norm = ? AND phone_norm != ''", (pnorm,)).fetchone():
+                raise ValueError(f"Số điện thoại '{clean_phone}' đã được đăng ký cho tài khoản khác.")
             cur = conn.execute(
-                "INSERT INTO teachers (username_norm, username, full_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-                (unorm, u, full_name.strip(), hash_password(password), now),
+                """
+                INSERT INTO teachers (
+                    username_norm, username, full_name, password_hash,
+                    email, email_norm, phone, phone_norm, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (unorm, u, full_name.strip(), hash_password(password), clean_email, enorm, clean_phone, pnorm, now, now),
             )
             tid = int(cur.lastrowid)
         return self.get_teacher_by_id(tid)
 
     def get_teacher_by_id(self, teacher_id: int) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT id, username, full_name, created_at FROM teachers WHERE id = ?",
-                (int(teacher_id),),
-            ).fetchone()
-        return dict(row) if row else None
+            row = conn.execute("SELECT * FROM teachers WHERE id = ?", (int(teacher_id),)).fetchone()
+        return self._row_to_teacher(row) if row else None
 
-    def authenticate_teacher(self, username: str, password: str) -> Optional[Dict[str, Any]]:
-        unorm = (username or "").strip().lower()
-        if not unorm:
+    def authenticate_teacher(self, identifier: str, password: str) -> Optional[Dict[str, Any]]:
+        """Đăng nhập linh hoạt bằng tên đăng nhập (username), email HOẶC số điện thoại."""
+        from src.classroom.auth import normalize_phone
+
+        raw = (identifier or "").strip()
+        norm = raw.lower()
+        pnorm = normalize_phone(raw)
+        if not norm:
             return None
         with self._connect() as conn:
-            row = conn.execute("SELECT * FROM teachers WHERE username_norm = ?", (unorm,)).fetchone()
+            row = conn.execute(
+                """
+                SELECT * FROM teachers
+                WHERE username_norm = ?
+                   OR (email_norm != '' AND email_norm = ?)
+                   OR (phone_norm != '' AND ? != '' AND phone_norm = ?)
+                LIMIT 1
+                """,
+                (norm, norm, pnorm, pnorm),
+            ).fetchone()
         if not row or not verify_password(password, row["password_hash"]):
             return None
-        return {"id": row["id"], "username": row["username"], "full_name": row["full_name"], "created_at": row["created_at"]}
+        return self._row_to_teacher(row)
+
+    def authenticate_or_create_google_teacher(
+        self,
+        *,
+        google_sub: str,
+        email: str,
+        full_name: str,
+        picture: str = "",
+    ) -> Tuple[Dict[str, Any], bool]:
+        """Tìm GV theo google_sub hoặc email; nếu chưa có thì tự tạo tài khoản mới."""
+        enorm = (email or "").strip().lower()
+        now = _utc_iso()
+        with self._write_lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM teachers WHERE (google_sub != '' AND google_sub = ?) OR (email_norm != '' AND email_norm = ?) LIMIT 1",
+                (google_sub, enorm),
+            ).fetchone()
+            if row:
+                new_avatar = row["avatar_url"] or (picture[:500] if picture.startswith("https://") else "")
+                conn.execute(
+                    "UPDATE teachers SET google_sub = ?, email = CASE WHEN email = '' THEN ? ELSE email END, email_norm = CASE WHEN email_norm = '' THEN ? ELSE email_norm END, avatar_url = ?, updated_at = ? WHERE id = ?",
+                    (google_sub, email, enorm, new_avatar, now, int(row["id"])),
+                )
+                self._invalidate_user_sessions_cache()
+                updated = conn.execute("SELECT * FROM teachers WHERE id = ?", (int(row["id"]),)).fetchone()
+                return self._row_to_teacher(updated), False
+
+            base_u = re.sub(r"[^a-z0-9._-]", "_", enorm.split("@")[0])[:40] or "gv_google"
+            if len(base_u) < 3:
+                base_u = f"gv_{base_u}"
+            candidate = base_u
+            n = 1
+            while conn.execute("SELECT 1 FROM teachers WHERE username_norm = ?", (candidate.lower(),)).fetchone():
+                n += 1
+                candidate = f"{base_u}{n}"
+
+            random_pw = generate_session_token()
+            cur = conn.execute(
+                """
+                INSERT INTO teachers (
+                    username_norm, username, full_name, password_hash,
+                    email, email_norm, google_sub, avatar_url, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    candidate.lower(),
+                    candidate,
+                    (full_name or candidate).strip()[:100],
+                    hash_password(random_pw),
+                    email,
+                    enorm,
+                    google_sub,
+                    picture[:500] if picture.startswith("https://") else "",
+                    now,
+                    now,
+                ),
+            )
+            tid = int(cur.lastrowid)
+        return self.get_teacher_by_id(tid), True
+
+    def link_google_to_teacher(self, teacher_id: int, *, google_sub: str, email: str, picture: str = "") -> Dict[str, Any]:
+        enorm = (email or "").strip().lower()
+        now = _utc_iso()
+        with self._write_lock, self._connect() as conn:
+            other = conn.execute(
+                "SELECT id FROM teachers WHERE google_sub = ? AND id != ?",
+                (google_sub, int(teacher_id)),
+            ).fetchone()
+            if other:
+                raise ValueError("Tài khoản Google này đã được liên kết với một giảng viên khác.")
+            row = conn.execute("SELECT * FROM teachers WHERE id = ?", (int(teacher_id),)).fetchone()
+            if not row:
+                raise ValueError("Không tìm thấy tài khoản giảng viên.")
+            new_email = row["email"] or email
+            new_enorm = row["email_norm"] or enorm
+            new_avatar = row["avatar_url"] or (picture[:500] if picture.startswith("https://") else "")
+            conn.execute(
+                "UPDATE teachers SET google_sub = ?, email = ?, email_norm = ?, avatar_url = ?, updated_at = ? WHERE id = ?",
+                (google_sub, new_email, new_enorm, new_avatar, now, int(teacher_id)),
+            )
+        self._invalidate_user_sessions_cache()
+        return self.get_teacher_by_id(teacher_id)
+
+    def update_teacher_profile(
+        self,
+        teacher_id: int,
+        *,
+        full_name: Optional[str] = None,
+        email: Optional[str] = None,
+        phone: Optional[str] = None,
+        department: Optional[str] = None,
+        organization: Optional[str] = None,
+        avatar_url: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        from src.classroom.auth import normalize_phone
+
+        existing = self.get_teacher_by_id(teacher_id)
+        if not existing:
+            return None
+
+        new_name = existing["full_name"] if full_name is None else full_name.strip()
+        if len(new_name) < 2:
+            raise ValueError("Họ và tên giảng viên cần tối thiểu 2 ký tự.")
+
+        new_email = existing["email"] if email is None else email.strip()
+        new_enorm = new_email.lower()
+        if new_email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", new_enorm):
+            raise ValueError("Địa chỉ email không đúng định dạng.")
+
+        new_phone = existing["phone"] if phone is None else phone.strip()
+        new_pnorm = normalize_phone(new_phone)
+        if new_phone and len(new_pnorm) < 8:
+            raise ValueError("Số điện thoại không hợp lệ (cần tối thiểu 8 chữ số).")
+
+        new_dept = existing["department"] if department is None else department.strip()
+        new_org = existing["organization"] if organization is None else organization.strip()
+        new_avatar = existing["avatar_url"] if avatar_url is None else self._clean_avatar_url(avatar_url)
+        now = _utc_iso()
+
+        with self._write_lock, self._connect() as conn:
+            if new_enorm and conn.execute(
+                "SELECT 1 FROM teachers WHERE email_norm = ? AND id != ?",
+                (new_enorm, int(teacher_id)),
+            ).fetchone():
+                raise ValueError(f"Email '{new_email}' đã được dùng cho tài khoản khác.")
+            if new_pnorm and conn.execute(
+                "SELECT 1 FROM teachers WHERE phone_norm = ? AND id != ?",
+                (new_pnorm, int(teacher_id)),
+            ).fetchone():
+                raise ValueError(f"Số điện thoại '{new_phone}' đã được dùng cho tài khoản khác.")
+
+            conn.execute(
+                """
+                UPDATE teachers
+                SET full_name = ?, email = ?, email_norm = ?, phone = ?, phone_norm = ?,
+                    department = ?, organization = ?, avatar_url = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (new_name, new_email, new_enorm, new_phone, new_pnorm, new_dept, new_org, new_avatar, now, int(teacher_id)),
+            )
+        self._invalidate_user_sessions_cache()
+        return self.get_teacher_by_id(teacher_id)
 
     def change_teacher_password(self, teacher_id: int, old_password: str, new_password: str) -> bool:
         with self._write_lock, self._connect() as conn:
@@ -1681,7 +1902,7 @@ class ClassroomStore:
                 return None
             students = conn.execute(
                 """
-                SELECT id, class_id, student_code, full_name, must_change_password, created_at
+                SELECT id, class_id, student_code, full_name, must_change_password, initial_password, created_at
                 FROM students
                 WHERE class_id = ?
                 ORDER BY student_code ASC
@@ -1702,6 +1923,7 @@ class ClassroomStore:
                     "student_code": s["student_code"],
                     "full_name": s["full_name"],
                     "must_change_password": bool(s["must_change_password"]),
+                    "initial_password": (s["initial_password"] or "") if s["must_change_password"] else "",
                     "created_at": s["created_at"],
                 }
                 for s in students
@@ -1796,10 +2018,10 @@ class ClassroomStore:
                     """
                     INSERT INTO students (
                         class_id, teacher_id, student_code_norm, student_code, full_name,
-                        password_hash, must_change_password, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+                        password_hash, must_change_password, initial_password, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
                     """,
-                    (int(class_id), int(teacher_id), norm, raw_code, full_name, hash_password(plain_pwd), now),
+                    (int(class_id), int(teacher_id), norm, raw_code, full_name, hash_password(plain_pwd), plain_pwd, now),
                 )
                 created.append(
                     {
@@ -1837,8 +2059,8 @@ class ClassroomStore:
                 return None
             plain = (new_password or "").strip() or generate_student_password(6)
             conn.execute(
-                "UPDATE students SET password_hash = ?, must_change_password = 1 WHERE id = ?",
-                (hash_password(plain), int(student_id)),
+                "UPDATE students SET password_hash = ?, must_change_password = 1, initial_password = ? WHERE id = ?",
+                (hash_password(plain), plain, int(student_id)),
             )
             conn.execute("DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ?", (int(student_id),))
         self._invalidate_user_sessions_cache()
@@ -1885,7 +2107,7 @@ class ClassroomStore:
             if not row or not verify_password(old_password, row["password_hash"]):
                 return False
             conn.execute(
-                "UPDATE students SET password_hash = ?, must_change_password = 0 WHERE id = ?",
+                "UPDATE students SET password_hash = ?, must_change_password = 0, initial_password = '' WHERE id = ?",
                 (hash_password(new_password), int(student_id)),
             )
         self._invalidate_user_sessions_cache()
