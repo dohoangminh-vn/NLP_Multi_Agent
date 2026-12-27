@@ -1,0 +1,278 @@
+{
+ "case_id": "B18_KHA_45mLT",
+ "config": "B3",
+ "request": {
+  "target_bai": 18,
+  "topic_name": "Các lệnh vào ra đơn giản",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết và thực hiện được các câu lệnh vào, ra đơn giản (input, print) trong Python. Hiểu và thực hiện được việc chuyển đổi kiểu dữ liệu (ép kiểu) giữa các kiểu dữ liệu cơ bản int, float, str.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự tìm hiểu cú pháp lệnh qua SGK); Năng lực giao tiếp và hợp tác (trao đổi nhóm khi thực hành bài tập).",
+  "cs_competencies": "NLa: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết các kiểu dữ liệu cơ bản (int, float, str); NLc: Thực hiện được chuyển đổi kiểu dữ liệu (ép kiểu) khi nhập dữ liệu từ bàn phím để giải quyết bài toán đơn giản.",
+  "qualities": "Chăm chỉ (thực hành cẩn thận từng câu lệnh), trung thực (tự làm bài tập lập trình), trách nhiệm trong việc hoàn thành nhiệm vụ học tập.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức với cuộc sống, máy tính cài Python, máy chiếu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Xử lý tình huống tương tác với người dùng qua thông báo",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú và nhận biết sự cần thiết của câu lệnh nhập dữ liệu input() để tương tác với người dùng.",
+    "content": "Học sinh quan sát tình huống thực tế về việc chương trình cần nhận thông tin từ người dùng (như tên, tuổi) thay vì gán giá trị cố định trong mã nguồn.",
+    "expected_product": "Câu trả lời của học sinh về cách chương trình nhận dữ liệu từ bàn phím.",
+    "step1_transfer": "Giáo viên đặt vấn đề: 'Ở các bài trước, chúng ta đã biết lệnh print() để đưa dữ liệu ra màn hình. Vậy khi muốn người dùng nhập vào một thông tin bất kỳ (như tên, tuổi) từ bàn phím thì ta dùng lệnh gì?'",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, nhớ lại kiến thức hoặc đọc phần mở đầu SGK trang 97.",
+    "step3_report": "Một số học sinh phát biểu ý kiến trước lớp.",
+    "step4_conclude": "Giáo viên nhận xét và dẫn dắt vào bài mới: Để nhập dữ liệu từ bàn phím, Python sử dụng câu lệnh input() ([2], p.97).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "SAU BÀI NÀY EM SẼ:",
+      "page_number": 97,
+      "quoted_text": "Để nhập dữ liệu từ bàn phím khi thực hiện chương trình, Python sử dụng câu lệnh input()."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Tìm hiểu hàm input(), print() và các hàm ép kiểu int(), float()",
+    "duration_minutes": 18,
+    "goal": "Nắm vững cú pháp và chức năng của lệnh input(), print(), các kiểu dữ liệu cơ bản và cách ép kiểu bằng int(), float().",
+    "content": "Tìm hiểu cú pháp `<biến> = input(<Dòng thông báo>)`, lệnh print() và chú ý về việc ép kiểu dữ liệu khi tính toán.",
+    "expected_product": "Ghi chép và ví dụ về cú pháp input(), print(), int(), float().",
+    "step1_transfer": "Giáo viên yêu cầu HS đọc SGK trang 97-99 để tìm hiểu cú pháp lệnh input() và cách chuyển đổi kiểu dữ liệu.",
+    "step2_execute": "Học sinh đọc SGK, quan sát ví dụ về cú pháp và thảo luận cặp đôi về hàm int(), float().",
+    "step3_report": "Học sinh đại diện phát biểu cú pháp và lưu ý về việc dữ liệu nhập vào từ input() luôn có kiểu xâu (str).",
+    "step4_conclude": "Giáo viên chuẩn hóa kiến thức: Lệnh input() trả về xâu kí tự. Để tính toán số học cần dùng int() hoặc float() để ép kiểu. Lưu ý các hàm này chỉ chuyển đổi xâu ghi giá trị số trực tiếp ([6], p.99).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "Hoạt động 1 Tìm hiểu chức năng của lệnh input()",
+      "page_number": 97,
+      "quoted_text": "<biến> = input(<Dòng thông báo>)"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "Hoạt động 3 Tìm hiểu cách chuyển đổi giữa các kiểu dữ liệu",
+      "page_number": 99,
+      "quoted_text": "Chú ý: Các lệnh int(), float() chỉ có thể chuyển đổi các xâu ghi giá trị số trực tiếp, không chuyển đổi xâu có công thức"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hành viết lệnh vào ra và giải quyết các nhiệm vụ SGK trang 100",
+    "duration_minutes": 12,
+    "goal": "Thực hành viết chương trình hoàn chỉnh sử dụng input(), print() và ép kiểu số nguyên, số thực.",
+    "content": "Học sinh giải quyết Nhiệm vụ 1 và Nhiệm vụ 2 SGK trang 100 trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng cho Nhiệm vụ 1 và Nhiệm vụ 2.",
+    "step1_transfer": "Giáo viên giao nhiệm vụ cho học sinh thực hiện Nhiệm vụ 1 (nhập 3 số tự nhiên m, n, p và in tổng) và Nhiệm vụ 2 (nhập tên, tuổi và in thông báo) SGK trang 100 ([3], [4], p.100).",
+    "step2_execute": "Học sinh viết mã nguồn trên máy tính, chạy thử và kiểm tra kết quả.",
+    "step3_report": "Học sinh trình bày kết quả, chiếu màn hình hoặc đọc đoạn code trước lớp.",
+    "step4_conclude": "Giáo viên nhận xét, sửa lỗi cú pháp phổ biến (quên ép kiểu int khi cộng số) và chốt lại cách làm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+      "page_number": 100,
+      "quoted_text": "Nhiệm vụ 1. Viết chương trình nhập lần lượt ba số tự nhiên m, n, p, sau đó in ra tổng của ba số này."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+      "page_number": 100,
+      "quoted_text": "Nhiệm vụ 2. Viết chương trình nhập họ tên, sau đó nhập tuổi của học sinh. Chương trình đưa ra thông báo, ví dụ: Bạn Nguyễn Hoà Bình 15 tuổi."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải bài toán thực tế yêu cầu nhập xuất dữ liệu và tính toán",
+    "duration_minutes": 10,
+    "goal": "Vận dụng linh hoạt lệnh vào ra và ép kiểu để giải quyết bài toán tính diện tích hình thang (Bài tập 18.9 SBT).",
+    "content": "Viết chương trình tính diện tích hình thang với độ dài đáy trên, đáy dưới và chiều cao được nhập từ bàn phím ([9], p.39).",
+    "expected_product": "Chương trình Python hoàn chỉnh tính diện tích hình thang.",
+    "step1_transfer": "Giáo viên yêu cầu học sinh làm bài tập vận dụng: Viết chương trình tính diện tích hình thang với các kích thước nhập từ bàn phím.",
+    "step2_execute": "Học sinh độc lập viết chương trình, áp dụng công thức tính diện tích hình thang: $S = \\frac{(a + b) \\times h}{2}$.",
+    "step3_report": "Học sinh chia sẻ đoạn code và giải thích cách dùng hàm float() để nhập các số thực.",
+    "step4_conclude": "Giáo viên biểu dương các em hoàn thành tốt, nhấn mạnh tầm quan trọng của việc chọn đúng kiểu dữ liệu (float) khi tính toán hình học.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 18,
+      "section_title": "Bài tập 18.9",
+      "page_number": 39,
+      "quoted_text": "18.9. Em hãy viết chương trình tính diện tích hình thang với độ dài đáy trên, đáy dưới và chiều cao được nhập vào từ bàn phím."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống ___ hàm chuyển đổi kiểu phù hợp để chương trình nhập hai số nguyên a, b rồi in ra tổng a + b (không phải ghép xâu).\nĐầu vào: 2 dòng, mỗi dòng một số nguyên.\nĐầu ra: tổng của hai số.",
+    "starter_code": "a = ___(input())\nb = ___(input())\nprint(a + b)",
+    "solution_code": "a = int(input())\nb = int(input())\nprint(a + b)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n0",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "-3\n7",
+      "expected_stdout": "4\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập chiều dài và chiều rộng của một hình chữ nhật (là số thực), in ra chu vi và diện tích.\nĐầu vào: dòng 1 là chiều dài, dòng 2 là chiều rộng.\nĐầu ra: dòng 1: Chu vi: <giá trị> ; dòng 2: Diện tích: <giá trị> (in trực tiếp số thực).",
+    "starter_code": "# Viết chương trình của em ở đây\n",
+    "solution_code": "dai = float(input())\nrong = float(input())\nchu_vi = (dai + rong) * 2\ndien_tich = dai * rong\nprint('Chu vi:', chu_vi)\nprint('Diện tích:', dien_tich)",
+    "test_cases": [
+     {
+      "stdin_data": "5.5\n2.0",
+      "expected_stdout": "Chu vi: 15.0\nDiện tích: 11.0\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10\n4",
+      "expected_stdout": "Chu vi: 28.0\nDiện tích: 40.0\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "3.5\n3.5",
+      "expected_stdout": "Chu vi: 14.0\nDiện tích: 12.25\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Cần nhập một số nguyên dương n có đúng 3 chữ số và in ra tổng các chữ số của n. Hãy viết chương trình sử dụng các phép toán chia lấy phần nguyên (//) và chia lấy phần dư (%) để tách các chữ số.\nĐầu vào: một số nguyên có 3 chữ số.\nĐầu ra: tổng các chữ số.",
+    "starter_code": "# Viết chương trình của em ở đây\n",
+    "solution_code": "n = int(input())\nhang_tram = n // 100\nhang_chuc = (n // 10) % 10\nhang_don_vi = n % 10\ntong = hang_tram + hang_chuc + hang_don_vi\nprint(tong)",
+    "test_cases": [
+     {
+      "stdin_data": "123",
+      "expected_stdout": "6\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "999",
+      "expected_stdout": "27\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "100",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Hoạt động 1 Tìm hiểu chức năng của lệnh input()",
+   "page_number": 98,
+   "quoted_text": "Các lệnh vào ra đơn giản của Python bao gồm lệnh input() và lệnh print()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 97,
+   "quoted_text": "•  Biết và thực hiện được một số lệnh vào, ra đơn giản.\n\n•  Thực hiện được một số chuyển đổi dữ liệu giữa các kiểu dữ liệu cơ bản.\n\nĐể tương tác với người sử dụng trong khi thực hiện chương trình, các ngôn ngữ lập trình có các câu lệnh để đưa dữ liệu ra màn hình hay nhập dữ liệu vào từ bàn phím. Em đã biết Python có lệnh print() dùng để đưa dữ liệu ra màn hình. Để nhập dữ liệu từ bàn phím khi thực hiện chương trình, Python sử dụng câu lệnh input()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+   "page_number": 100,
+   "quoted_text": "Nhiệm vụ 1. Viết chương trình nhập lần lượt ba số tự nhiên m, n, p, sau đó in ra tổng của ba số này.\n\nHướng dẫn. Cần thực hiện lần lượt ba lệnh nhập các số m, n, p. Chú ý cách nhập số nguyên cần dùng lệnh int() để chuyển đổi dữ liệu nhập từ bàn phím. Chương trình có thể viết như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+   "page_number": 100,
+   "quoted_text": "Nhiệm vụ 2. Viết chương trình nhập họ tên, sau đó nhập tuổi của học sinh. Chương trình đưa ra thông báo, ví dụ: Bạn Nguyễn Hoà Bình 15 tuổi.\n\nHướng dẫn. Cần thực hiện hai lệnh nhập dữ liệu, một lệnh nhập tên học sinh, lệnh thứ hai nhập tuổi, sau đó thông báo ra màn hình. Chú ý khi nhập tuổi cần chuyển đổi dữ liệu."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Hoạt động 1 Tìm hiểu chức năng của lệnh input()",
+   "page_number": 97,
+   "quoted_text": "```python\n<biến> = input(<Dòng thông báo>)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Hoạt động 3 Tìm hiểu cách chuyển đổi giữa các kiểu dữ liệu",
+   "page_number": 99,
+   "quoted_text": "Chú ý: Các lệnh int(), float() chỉ có thể chuyển đổi các xâu ghi giá trị số trực tiếp, không chuyển đổi xâu có công thức, ví dụ:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "THỰC HÀNH. Nhập dữ liệu từ bàn phím bằng lệnh input().",
+   "page_number": 100,
+   "quoted_text": "```python\nten = input(\"Nhập họ tên học sinh: \"))\ntuoi = int(input(\"Nhập tuổi: \"))\nprint(\"Bạn\", ten, tuoi, \"tuổi\")\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Bài tập 18.3",
+   "page_number": 38,
+   "quoted_text": "18.3. Những lệnh nào trong các lệnh sau sẽ báo lỗi?\na) int(\"5*2\")\nb) float(123)\nc) str(5)\nd) float(\"123 + 5.5\")"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Bài tập 18.9",
+   "page_number": 39,
+   "quoted_text": "18.9. Em hãy viết chương trình tính diện tích hình thang với độ dài đáy trên, đáy dưới và chiều cao được nhập vào từ bàn phím."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 18,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các câu lệnh vào – ra"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 45,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

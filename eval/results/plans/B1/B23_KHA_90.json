@@ -1,0 +1,166 @@
+{
+ "case_id": "B23_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 23,
+  "topic_name": "Một số lệnh làm việc với dữ liệu danh sách",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được các lệnh, phương thức làm việc với danh sách (list) trong Python bao gồm: thêm phần tử (.append(), .insert()), xoá phần tử (.remove(), del, .clear()), truy cập và thay đổi giá trị qua chỉ số, sử dụng toán tử in/not in với danh sách.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động nghiên cứu SGK và thực hành trên máy), năng lực giao tiếp và hợp tác (trao đổi nhóm trong các bài tập thực hành).",
+  "cs_competencies": "NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin), NLc (Giải quyết vấn đề với sự trợ giúp của máy tính).",
+  "qualities": "Chăm chỉ (kiên trì viết và gỡ lỗi chương trình), cẩn thận (tuân thủ đúng cú pháp Python).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy tính cá nhân cho học sinh, phòng máy có cài đặt môi trường lập trình Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về nhu cầu quản lý một tập hợp nhiều dữ liệu (danh sách) thay vì dùng nhiều biến đơn lẻ.",
+    "content": "Giáo viên yêu cầu học sinh thảo luận nhanh: Khi cần lưu trữ điểm số của 40 học sinh trong lớp, nếu dùng 40 biến riêng lẻ thì sẽ gặp khó khăn gì? Từ đó dẫn vào cấu trúc dữ liệu danh sách (list).",
+    "expected_product": "Câu trả lời của học sinh nhận diện được sự bất tiện của biến đơn và nhu cầu cần một cấu trúc lưu trữ chung.",
+    "step1_transfer": "GV đặt vấn đề và yêu cầu HS suy nghĩ cá nhân trong 2 phút.",
+    "step2_execute": "HS thảo luận, suy nghĩ và đưa ra ý kiến.",
+    "step3_report": "GV mời một số HS phát biểu, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét và dẫn dắt vào bài mới: Bài 23 – Một số lệnh làm việc với dữ liệu danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách",
+      "page_number": 115,
+      "quoted_text": "Để quản lý một tập hợp dữ liệu có thứ tự, Python cung cấp kiểu dữ liệu danh sách (list)..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Nắm vững các phương thức và lệnh cơ bản để thêm, xoá, và thao tác với danh sách trong Python.",
+    "content": "Tìm hiểu các phương thức: .append(), .insert(), .remove(), lệnh del, câu lệnh kiểm tra sự tồn tại (in, not in).",
+    "expected_product": "Ghi chép và hiểu cú pháp, ví dụ minh hoạ của các lệnh/phương thức làm việc với danh sách.",
+    "step1_transfer": "GV phân tích cú pháp và ví dụ SGK về cách thêm phần tử (.append, .insert) và xoá phần tử (.remove, del).",
+    "step2_execute": "HS quan sát SGK, lắng nghe giảng, gõ thử các lệnh cơ bản lên Python.",
+    "step3_report": "HS lên bảng trình bày lại cách dùng phương thức .append() và .remove().",
+    "step4_conclude": "GV chuẩn hoá kiến thức, lưu ý các lỗi thường gặp khi chỉ số vượt quá phạm vi danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "1. Thêm phần tử vào danh sách",
+      "page_number": 115,
+      "quoted_text": "Phương thức append() dùng để thêm phần tử vào cuối danh sách."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành trực tiếp trên máy tính các thao tác thêm, xoá phần tử trong danh sách theo các phiếu học tập phân hóa.",
+    "content": "Học sinh giải quyết các bài tập lập trình tương ứng với 3 mức độ: Cơ bản (15%), Đạt chuẩn (45%), Nâng cao (40%).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và chạy đúng các test case của phiếu học tập.",
+    "step1_transfer": "GV giao nhiệm vụ cho từng nhóm/cá nhân dựa trên năng lực (Phiếu Cơ bản, Đạt chuẩn, Nâng cao).",
+    "step2_execute": "HS làm việc độc lập trên máy tính cá nhân, viết code Python theo yêu cầu của phiếu.",
+    "step3_report": "HS nộp sản phẩm hoặc chạy thử chương trình trước lớp theo yêu cầu của GV.",
+    "step4_conclude": "GV nhận xét chung, chiếu đoạn code mẫu chuẩn xác để HS sửa lỗi.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "Luyện tập",
+      "page_number": 118,
+      "quoted_text": "Viết chương trình thực hiện các thao tác với danh sách..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức danh sách vào việc giải quyết bài toán thực tế quản lý dữ liệu đơn giản.",
+    "content": "Giải bài toán nhập danh sách cácge số nguyên, thực hiện thêm/xoá theo điều kiện thực tế và in ra kết quả.",
+    "expected_product": "Chương trình Python giải quyết bài toán thực tế.",
+    "step1_transfer": "GV nêu bài toán thực tế: Quản lý danh sách điểm kiểm tra của một nhóm học sinh, cho phép bổ sung điểm mới và xoá điểm bị nhập sai.",
+    "step2_execute": "HS tự tư duy, viết chương trình hoàn chỉnh bằng Python.",
+    "step3_report": "Một số HS chia sẻ giải pháp và kết quả chạy chương trình.",
+    "step4_conclude": "GV đánh giá cao các ý tưởng sáng tạo, tổng kết bài học và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 23,
+      "section_title": "Vận dụng",
+      "page_number": 118,
+      "quoted_text": "Viết chương trình quản lý danh sách..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ còn thiếu vào chỗ trống để hoàn thành đoạn code thêm một phần tử vào cuối danh sách a:\na = [1, 2, 3]\na.___(4)\nprint(a)",
+    "starter_code": "a = [1, 2, 3]\n# Điền lệnh thêm vào cuối\nprint(a)",
+    "solution_code": "a = [1, 2, 3]\na.append(4)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "[1, 2, 3, 4]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "[1, 2, 3, 4]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên x, thêm x vào cuối danh sách có sẵn [10, 20, 30], sau đó in ra danh sách kết quả.",
+    "starter_code": "a = [10, 20, 30]\nx = int(input())\n# Thêm x vào danh sách a\nprint(a)",
+    "solution_code": "a = [10, 20, 30]\nx = int(input())\na.append(x)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "40\n",
+      "expected_stdout": "[10, 20, 30, 40]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "[10, 20, 30, 0]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình khởi tạo danh sách [5, 10, 15, 20]. Nhập vào một số nguyên x. Nếu x có trong danh sách thì xoá lần xuất hiện đầu tiên của x bằng phương thức .remove(), ngược lại thì thêm x vào cuối danh sách. In ra danh sách sau khi xử lý.",
+    "starter_code": "a = [5, 10, 15, 20]\nx = int(input())\nif x in a:\n    a.remove(x)\nelse:\n    a.append(x)\nprint(a)",
+    "solution_code": "a = [5, 10, 15, 20]\nx = int(input())\nif x in a:\n    a.remove(x)\nelse:\n    a.append(x)\nprint(a)",
+    "test_cases": [
+     {
+      "stdin_data": "10\n",
+      "expected_stdout": "[5, 15, 20]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "99\n",
+      "expected_stdout": "[5, 10, 15, 20, 99]\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

@@ -1,0 +1,271 @@
+{
+ "case_id": "B26_YEU_45mLT",
+ "config": "B3",
+ "request": {
+  "target_bai": 26,
+  "topic_name": "Hàm trong Python",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "- Nắm vững khái niệm chương trình con (hàm) và lợi ích của hàm trong lập trình.\n- Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python (như float(), str(), len(), list(), int(), print() theo [2], [5]).\n- Hiểu cú pháp và cách tự định nghĩa hàm bằng từ khóa def (có hoặc không có giá trị trả về với lệnh return) theo [1], [7].\n- Biết cách gọi hàm đúng cú pháp trong chương trình theo [6].",
+  "general_competencies": "- Năng lực tự chủ và tự học: Chủ động nghiên cứu SGK, tìm hiểu cách sử dụng hàm dựng sẵn và tự định nghĩa hàm.\n- Năng lực giao tiếp và hợp tác: Làm việc nhóm hiệu quả khi phân công vai trò (1 HS gõ code, 1 HS kiểm tra) để hoàn thành các phiếu học tập.",
+  "cs_competencies": "NLa/NLc: Sử dụng được một số hàm thiết kế sẵn trong thư viện chuẩn Python, hiểu và tự định nghĩa được hàm bằng từ khóa def (có hoặc không có return), biết gọi hàm trong chương trình.",
+  "qualities": "- Chăm chỉ, cẩn thận khi viết và kiểm tra từng dòng code, hạn chế lỗi cú pháp.\n- Tinh thần trách nhiệm trong hoạt động nhóm theo cặp.",
+  "teaching_materials": "- SGK Tin học 10 - Kết nối tri thức với cuộc sống (Bài 26), SBT Tin học 10.\n- Máy tính, máy chiếu, môi trường lập trình Python.\n- Phiếu học tập theo 3 mức độ (Cơ bản, Đạt chuẩn, Nâng cao).",
+  "activities": [
+   {
+    "activity_name": "Khởi động: Đặt vấn đề và nhu cầu sử dụng hàm trong Python",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế hứng thú, dẫn dắt học sinh nhận ra sự cần thiết của chương trình con (hàm) khi giải quyết các bài toán lặp đi lặp lại.",
+    "content": "Giáo viên đưa ra tình huống: Viết chương trình tính diện tích nhiều hình chữ nhật khác nhau. Học sinh nhận xét về việc phải viết lại các câu lệnh tính toán nhiều lần và thảo luận về giải pháp gói gọn đoạn code đó thành một khối lệnh có tên gọi riêng để tái sử dụng.",
+    "expected_product": "Câu trả lời của học sinh về nhu cầu gom nhóm đoạn code thành chương trình con để gọi lại khi cần.",
+    "step1_transfer": "GV đặt câu hỏi khởi động: 'Khi cần thực hiện một công việc tính toán giống nhau ở nhiều vị trí khác nhau trong chương trình, việc viết lại toàn bộ câu lệnh có bất tiện không? Python có giải pháp nào cho việc này?'",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi ngắn với bạn cùng bàn (theo cặp 2 HS/máy).",
+    "step3_report": "Đại diện 1-2 cặp phát biểu ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài học mới: Python cung cấp các hàm có sẵn và cho phép chúng ta tự định nghĩa hàm để tái sử dụng mã nguồn hiệu quả.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 26,
+      "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+      "page_number": 128,
+      "quoted_text": "Python cung cấp sẵn nhiều hàm thực hiện những công việc khác nhau cho phép người dùng được tuỳ ý sử dụng khi viết chương trình bằng các câu lệnh gọi hàm tương ứng."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức: Khái niệm hàm, hàm có sẵn và cách tự định nghĩa hàm với def",
+    "duration_minutes": 22,
+    "goal": "Hiểu khái niệm hàm, biết cách sử dụng các hàm có sẵn (float, str, len, list) và cú pháp tự định nghĩa hàm bằng từ khóa def.",
+    "content": "- Tìm hiểu hàm dựng sẵn qua Bảng 26.1 và Hoạt động 1 (float(), str(), len(), list()).\n- Tìm hiểu cách thiết lập hàm tự định nghĩa bằng từ khóa def, tham số, khối lệnh và lệnh return theo Ví dụ 2.",
+    "expected_product": "Ghi chép và hiểu được cú pháp khai báo hàm, gọi hàm và ý nghĩa của từ khóa def, return.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK trang 128-129, tìm hiểu các hàm dựng sẵn và cú pháp định nghĩa hàm không/có trả lại giá trị.",
+    "step2_execute": "HS đọc tài liệu theo cặp, quan sát cú pháp: def <tên hàm>(<tham số>): <khối lệnh> return <giá trị>.",
+    "step3_report": "HS trình bày lại cú pháp gọi hàm <tên hàm>(<danh sách tham số hàm>) và cú pháp định nghĩa hàm.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, nhấn mạnh vai trò của từ khóa def và lệnh return.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 26,
+      "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+      "page_number": 128,
+      "quoted_text": "Các lệnh trong Bảng 26.1 chính là các chương trình con được thiết kế sẵn của Python, cho phép người dùng tuỳ ý sử dụng trong các chương trình của riêng mình."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 26,
+      "section_title": "Ví dụ 2. Cách viết hàm không trả lại giá trị.",
+      "page_number": 129,
+      "quoted_text": "def <tên hàm>(<tham số>):\n    <khối lệnh>\n    return <giá trị>"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập: Thực hành viết và gọi hàm theo 3 mức độ phân hóa",
+    "duration_minutes": 12,
+    "goal": "Học sinh thực hành viết và gọi hàm theo các mức độ: Cơ bản, Đạt chuẩn, Nâng cao tương ứng với năng lực của cặp học sinh.",
+    "content": "Học sinh làm việc theo cặp (1 HS gõ code, 1 HS kiểm tra) giải quyết các bài tập trong Phiếu học tập phân hóa.",
+    "expected_product": "Đoạn mã Python hoàn chỉnh và chạy đúng cho từng phiếu học tập.",
+    "step1_transfer": "GV phân phối Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) phù hợp với đối tượng học sinh, yêu cầu thực hành trên máy theo cặp.",
+    "step2_execute": "Các cặp HS thảo luận, viết code vào máy tính, luân phiên đổi vai (gõ và kiểm tra).",
+    "step3_report": "GV gọi đại diện các nhóm báo cáo kết quả, chiếu code mẫu lên bảng.",
+    "step4_conclude": "GV nhận xét, sửa lỗi phổ biến và chốt đáp án chuẩn.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 26,
+      "section_title": "LUYỆN TẬP",
+      "page_number": 130,
+      "quoted_text": "2. Viết hàm numbers(s) đếm số các chữ số có trong xâu s."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng: Giải bài toán thực tế sử dụng hàm tự định nghĩa",
+    "duration_minutes": 6,
+    "goal": "Vận dụng kiến thức về hàm để giải quyết bài toán đếm chữ số trong xâu hoặc bài toán thực tế tương tự.",
+    "content": "Giải bài tập vận dụng tổng hợp: Viết hàm đếm số chữ số trong một xâu kí tự nhập từ bàn phím.",
+    "expected_product": "Chương trình hoàn chỉnh tính toán chính xác theo yêu cầu.",
+    "step1_transfer": "GV giao bài tập vận dụng (tương tự bài 2 phần Luyện tập SGK tr.130).",
+    "step2_execute": "Học sinh hợp tác theo cặp viết chương trình hoàn chỉnh.",
+    "step3_report": "Mời 1 nhóm lên trình bày và chạy thử chương trình.",
+    "step4_conclude": "GV đánh giá, tổng kết bài học và dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 26,
+      "section_title": "LUYỆN TẬP",
+      "page_number": 130,
+      "quoted_text": "Viết hàm numbers(s) đếm số các chữ số có trong xâu s."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ khoá vào chỗ trống ___ để hoàn thành định nghĩa hàm lap_phuong(x) trả về lập phương của x (x³); chương trình nhập số nguyên n và gọi hàm in kết quả.\nĐầu vào: một số nguyên n.\nĐầu ra: n³.",
+    "starter_code": "def lap_phuong(x):\n    ___ x * x * x\n\nn = int(input())\nprint(lap_phuong(n))",
+    "solution_code": "def lap_phuong(x):\n    return x * x * x\n\nn = int(input())\nprint(lap_phuong(n))",
+    "test_cases": [
+     {
+      "stdin_data": "3",
+      "expected_stdout": "27",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "-2",
+      "expected_stdout": "-8",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Số hoàn hảo là số nguyên dương bằng tổng các ước thực sự của nó (các ước nhỏ hơn chính nó), ví dụ 6 = 1 + 2 + 3. Viết hàm tong_uoc(n) trả về tổng các ước thực sự của n, rồi dùng hàm này để kiểm tra xem số n nhập vào có phải số hoàn hảo hay không.\nĐầu vào: một số nguyên dương n.\nĐầu ra: dòng 1 là tổng các ước thực sự; dòng 2 in 'So hoan hao' hoặc 'Khong phai so hoan hao'.",
+    "starter_code": "def tong_uoc(n):\n    s = 0\n    for i in range(1, n):\n        if n % i == 0:\n            s = s + i\n    return s\n\nn = int(input())\nt = tong_uoc(n)\nprint(t)\nif t == n:\n    print('So hoan hao')\nelse:\n    print('Khong phai so hoan hao')",
+    "solution_code": "def tong_uoc(n):\n    s = 0\n    for i in range(1, n):\n        if n % i == 0:\n            s = s + i\n    return s\n\nn = int(input())\nt = tong_uoc(n)\nprint(t)\nif t == n:\n    print('So hoan hao')\nelse:\n    print('Khong phai so hoan hao')",
+    "test_cases": [
+     {
+      "stdin_data": "6",
+      "expected_stdout": "6\nSo hoan hao",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "28",
+      "expected_stdout": "28\nSo hoan hao",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "10",
+      "expected_stdout": "8\nKhong phai so hoan hao",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết hàm numbers(s) đếm số các chữ số có trong xâu s (theo gợi ý Bài 26 SGK). Sau đó viết chương trình nhập một xâu s và gọi hàm để in ra kết quả đếm.\nĐầu vào: một xâu s.\nĐầu ra: số lượng ký tự chữ số có trong xâu s.",
+    "starter_code": "def numbers(s):\n    dem = 0\n    for c in s:\n        if c >= '0' and c <= '9':\n            dem = dem + 1\n    return dem\n\ns = input()\nprint(numbers(s))",
+    "solution_code": "def numbers(s):\n    dem = 0\n    for c in s:\n        if c >= '0' and c <= '9':\n            dem = dem + 1\n    return dem\n\ns = input()\nprint(numbers(s))",
+    "test_cases": [
+     {
+      "stdin_data": "0101abc",
+      "expected_stdout": "4",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "abcdef",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "999",
+      "expected_stdout": "3",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Ví dụ 2. Cách viết hàm không trả lại giá trị.",
+   "page_number": 129,
+   "quoted_text": "```python\ndef <tên hàm>(<tham số>):\n    <khối lệnh>\n    return\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "Python cung cấp sẵn nhiều hàm thực hiện những công việc khác nhau cho phép người dùng được tuỳ ý sử dụng khi viết chương trình bằng các câu lệnh gọi hàm tương ứng.\n\nMô tả tham số và giá trị trả lại của mỗi hàm sau:  float(), str(), len(), list()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 2 Cách thiết lập hàm trong Python",
+   "page_number": 128,
+   "quoted_text": "Quan sát các ví dụ sau để biết cách viết hàm."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "LUYỆN TẬP",
+   "page_number": 130,
+   "quoted_text": "1.  Viết hàm với tham số là số tự nhiên n in ra các số là ước nguyên tố của n.\n\nGợi ý: Sử dụng hàm prime() trong phần thực hành.\n\n2.  Viết hàm numbers(s) đếm số các chữ số có trong xâu s.\n\nVí dụ numbers(\"0101abc\") = 4."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "Các lệnh trong Bảng 26.1 chính là các chương trình con được thiết kế sẵn của Python, cho phép người dùng tuỳ ý sử dụng trong các chương trình của riêng mình.\n\nTrong các ví dụ trên, xâu kí tự bên trong ngoặc của các hàm int() và print() là tham số của hàm. Cú pháp câu lệnh gọi hàm trong Python có dạng chung như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "```python\n<tên hàm>(<danh sách tham số hàm>)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Ví dụ 2. Cách viết hàm không trả lại giá trị.",
+   "page_number": 129,
+   "quoted_text": "```python\ndef <tên hàm>(<tham số>):\n    <khối lệnh>\n    return <giá trị>\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Bài tập 26.4",
+   "page_number": 54,
+   "quoted_text": "26.4. Trong Python có thể định nghĩa hàm với tên trùng với từ khoá hay không?"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Bài tập 26.3",
+   "page_number": 54,
+   "quoted_text": "26.3. Trong Python có thể tự tạo hàm trùng tên với một hàm có sẵn hay không?"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 26,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình có sử dụng chương trình con trong thư viện chuẩn."
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 45,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

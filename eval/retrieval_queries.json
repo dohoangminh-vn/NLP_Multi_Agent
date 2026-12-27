@@ -1,0 +1,548 @@
+[
+  {
+    "id": "q16_ly_thuyet",
+    "query": "Giải thích Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c001"
+      }
+    ]
+  },
+  {
+    "id": "q16_vi_du",
+    "query": "Ví dụ Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c004"
+      }
+    ]
+  },
+  {
+    "id": "q16_bai_tap",
+    "query": "Bài tập Bài 16 Ngôn ngữ lập trình bậc cao và Python: Biết được khái niệm ngôn ngữ lập trình bậc cao và ưu điểm của Python trong giải quyết bài toán trên máy tính.",
+    "target_bai": 16,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 16,
+        "page_number": 86,
+        "source_chunk_id": "sgk_b16_p0086_c006"
+      }
+    ]
+  },
+  {
+    "id": "q17_ly_thuyet",
+    "query": "Giải thích Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c040"
+      }
+    ]
+  },
+  {
+    "id": "q17_vi_du",
+    "query": "Ví dụ Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c044"
+      }
+    ]
+  },
+  {
+    "id": "q17_bai_tap",
+    "query": "Bài tập Bài 17 Biến và lệnh gán: Hiểu được khái niệm biến, quy tắc đặt tên biến hợp lệ và thực hiện được lệnh gán trong Python.",
+    "target_bai": 17,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 17,
+        "page_number": 91,
+        "source_chunk_id": "sgk_b17_p0091_c041"
+      }
+    ]
+  },
+  {
+    "id": "q18_ly_thuyet",
+    "query": "Giải thích Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c100"
+      }
+    ]
+  },
+  {
+    "id": "q18_vi_du",
+    "query": "Ví dụ Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c106"
+      }
+    ]
+  },
+  {
+    "id": "q18_bai_tap",
+    "query": "Bài tập Bài 18 Các lệnh vào ra đơn giản: Sử dụng được các câu lệnh vào - ra chuẩn (input, print) và nhận biết được các kiểu dữ liệu cơ bản (int, float, str).",
+    "target_bai": 18,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 18,
+        "page_number": 97,
+        "source_chunk_id": "sgk_b18_p0097_c103"
+      }
+    ]
+  },
+  {
+    "id": "q19_ly_thuyet",
+    "query": "Giải thích Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 101,
+        "source_chunk_id": "sgk_b19_p0101_c138"
+      }
+    ]
+  },
+  {
+    "id": "q19_vi_du",
+    "query": "Ví dụ Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 102,
+        "source_chunk_id": "sgk_b19_p0102_c152"
+      }
+    ]
+  },
+  {
+    "id": "q19_bai_tap",
+    "query": "Bài tập Bài 19 Câu lệnh điều kiện If: Hiểu và viết được biểu thức lôgic sử dụng các phép so sánh và toán tử lôgic (and, or, not).",
+    "target_bai": 19,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 19,
+        "page_number": 101,
+        "source_chunk_id": "sgk_b19_p0101_c140"
+      }
+    ]
+  },
+  {
+    "id": "q20_ly_thuyet",
+    "query": "Giải thích Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c175"
+      }
+    ]
+  },
+  {
+    "id": "q20_vi_du",
+    "query": "Ví dụ Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c176"
+      }
+    ]
+  },
+  {
+    "id": "q20_bai_tap",
+    "query": "Bài tập Bài 20 Câu lệnh lặp For: Hiểu được cấu trúc lặp với số lần biết trước for kết hợp hàm range() trong Python.",
+    "target_bai": 20,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 20,
+        "page_number": 105,
+        "source_chunk_id": "sgk_b20_p0105_c178"
+      }
+    ]
+  },
+  {
+    "id": "q21_ly_thuyet",
+    "query": "Giải thích Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c200"
+      }
+    ]
+  },
+  {
+    "id": "q21_vi_du",
+    "query": "Ví dụ Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c206"
+      }
+    ]
+  },
+  {
+    "id": "q21_bai_tap",
+    "query": "Bài tập Bài 21 Câu lệnh lặp While: Hiểu được cơ chế hoạt động của câu lệnh lặp với điều kiện while và nhận biết nguy cơ lặp vô hạn.",
+    "target_bai": 21,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 21,
+        "page_number": 108,
+        "source_chunk_id": "sgk_b21_p0108_c201"
+      }
+    ]
+  },
+  {
+    "id": "q22_ly_thuyet",
+    "query": "Giải thích Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c227"
+      }
+    ]
+  },
+  {
+    "id": "q22_vi_du",
+    "query": "Ví dụ Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c232"
+      }
+    ]
+  },
+  {
+    "id": "q22_bai_tap",
+    "query": "Bài tập Bài 22 Kiểu dữ liệu danh sách: Khởi tạo được kiểu dữ liệu danh sách (list), truy cập phần tử theo chỉ số và xác định độ dài danh sách bằng len().",
+    "target_bai": 22,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 22,
+        "page_number": 111,
+        "source_chunk_id": "sgk_b22_p0111_c229"
+      }
+    ]
+  },
+  {
+    "id": "q23_ly_thuyet",
+    "query": "Giải thích Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c265"
+      }
+    ]
+  },
+  {
+    "id": "q23_vi_du",
+    "query": "Ví dụ Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c269"
+      }
+    ]
+  },
+  {
+    "id": "q23_bai_tap",
+    "query": "Bài tập Bài 23 Một số lệnh làm việc với dữ liệu danh sách: Sử dụng được toán tử in và các phương thức thao tác danh sách (append, clear, insert, remove) để xử lí dữ liệu.",
+    "target_bai": 23,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 23,
+        "page_number": 115,
+        "source_chunk_id": "sgk_b23_p0115_c266"
+      }
+    ]
+  },
+  {
+    "id": "q24_ly_thuyet",
+    "query": "Giải thích Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 119,
+        "source_chunk_id": "sgk_b24_p0119_c303"
+      }
+    ]
+  },
+  {
+    "id": "q24_vi_du",
+    "query": "Ví dụ Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 120,
+        "source_chunk_id": "sgk_b24_p0120_c311"
+      }
+    ]
+  },
+  {
+    "id": "q24_bai_tap",
+    "query": "Bài tập Bài 24 Xâu kí tự: Hiểu được xâu kí tự (str) là dãy các kí tự, truy cập từng kí tự qua chỉ số và tính chất bất biến của xâu.",
+    "target_bai": 24,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 24,
+        "page_number": 119,
+        "source_chunk_id": "sgk_b24_p0119_c306"
+      }
+    ]
+  },
+  {
+    "id": "q25_ly_thuyet",
+    "query": "Giải thích Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c330"
+      }
+    ]
+  },
+  {
+    "id": "q25_vi_du",
+    "query": "Ví dụ Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c334"
+      }
+    ]
+  },
+  {
+    "id": "q25_bai_tap",
+    "query": "Bài tập Bài 25 Một số lệnh làm việc với xâu kí tự: Sử dụng được các phương thức xử lí xâu phổ biến (find, split, join) để tìm xâu con và tách/ghép xâu.",
+    "target_bai": 25,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 25,
+        "page_number": 123,
+        "source_chunk_id": "sgk_b25_p0123_c331"
+      }
+    ]
+  },
+  {
+    "id": "q26_ly_thuyet",
+    "query": "Giải thích Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c371"
+      }
+    ]
+  },
+  {
+    "id": "q26_vi_du",
+    "query": "Ví dụ Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c375"
+      }
+    ]
+  },
+  {
+    "id": "q26_bai_tap",
+    "query": "Bài tập Bài 26 Hàm trong Python: Biết sử dụng một số hàm thiết kế sẵn trong thư viện chuẩn Python và hiểu khái niệm chương trình con (hàm).",
+    "target_bai": 26,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 26,
+        "page_number": 127,
+        "source_chunk_id": "sgk_b26_p0127_c373"
+      }
+    ]
+  },
+  {
+    "id": "q27_ly_thuyet",
+    "query": "Giải thích Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c403"
+      }
+    ]
+  },
+  {
+    "id": "q27_vi_du",
+    "query": "Ví dụ Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c407"
+      }
+    ]
+  },
+  {
+    "id": "q27_bai_tap",
+    "query": "Bài tập Bài 27 Tham số của hàm: Phân biệt được tham số và đối số của hàm, hiểu cơ chế truyền giá trị khi gọi hàm.",
+    "target_bai": 27,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 27,
+        "page_number": 131,
+        "source_chunk_id": "sgk_b27_p0131_c406"
+      }
+    ]
+  },
+  {
+    "id": "q28_ly_thuyet",
+    "query": "Giải thích Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 136,
+        "source_chunk_id": "sgk_b28_p0136_c431"
+      }
+    ]
+  },
+  {
+    "id": "q28_vi_du",
+    "query": "Ví dụ Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 137,
+        "source_chunk_id": "sgk_b28_p0137_c442"
+      }
+    ]
+  },
+  {
+    "id": "q28_bai_tap",
+    "query": "Bài tập Bài 28 Phạm vi của biến: Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến.",
+    "target_bai": 28,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 28,
+        "page_number": 136,
+        "source_chunk_id": "sgk_b28_p0136_c432"
+      }
+    ]
+  },
+  {
+    "id": "q29_ly_thuyet",
+    "query": "Giải thích Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c468"
+      }
+    ]
+  },
+  {
+    "id": "q29_vi_du",
+    "query": "Ví dụ Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c474"
+      }
+    ]
+  },
+  {
+    "id": "q29_bai_tap",
+    "query": "Bài tập Bài 29 Nhận biết lỗi chương trình: Nhận biết và phân biệt được các loại lỗi thường gặp trong chương trình Python: lỗi cú pháp, lỗi ngoại lệ (runtime) và lỗi ngữ nghĩa (logic).",
+    "target_bai": 29,
+    "relevant": [
+      {
+        "doc_type": "sgk",
+        "bai_so": 29,
+        "page_number": 141,
+        "source_chunk_id": "sgk_b29_p0141_c469"
+      }
+    ]
+  }
+]

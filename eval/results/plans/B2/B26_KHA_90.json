@@ -1,0 +1,98 @@
+{
+ "case_id": "B26_KHA_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 26,
+  "topic_name": "Hàm trong Python",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "",
+  "general_competencies": "",
+  "cs_competencies": "",
+  "qualities": "",
+  "teaching_materials": "",
+  "activities": [],
+  "worksheets": []
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Ví dụ 2. Cách viết hàm không trả lại giá trị.",
+   "page_number": 129,
+   "quoted_text": "```python\ndef <tên hàm>(<tham số>):\n    <khối lệnh>\n    return\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "Python cung cấp sẵn nhiều hàm thực hiện những công việc khác nhau cho phép người dùng được tuỳ ý sử dụng khi viết chương trình bằng các câu lệnh gọi hàm tương ứng.\n\nMô tả tham số và giá trị trả lại của mỗi hàm sau:  float(), str(), len(), list()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 2 Cách thiết lập hàm trong Python",
+   "page_number": 128,
+   "quoted_text": "Quan sát các ví dụ sau để biết cách viết hàm."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "LUYỆN TẬP",
+   "page_number": 130,
+   "quoted_text": "1.  Viết hàm với tham số là số tự nhiên n in ra các số là ước nguyên tố của n.\n\nGợi ý: Sử dụng hàm prime() trong phần thực hành.\n\n2.  Viết hàm numbers(s) đếm số các chữ số có trong xâu s.\n\nVí dụ numbers(\"0101abc\") = 4."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "Các lệnh trong Bảng 26.1 chính là các chương trình con được thiết kế sẵn của Python, cho phép người dùng tuỳ ý sử dụng trong các chương trình của riêng mình.\n\nTrong các ví dụ trên, xâu kí tự bên trong ngoặc của các hàm int() và print() là tham số của hàm. Cú pháp câu lệnh gọi hàm trong Python có dạng chung như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Hoạt động 1 Tìm hiểu một số hàm của Python",
+   "page_number": 128,
+   "quoted_text": "```python\n<tên hàm>(<danh sách tham số hàm>)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Ví dụ 2. Cách viết hàm không trả lại giá trị.",
+   "page_number": 129,
+   "quoted_text": "```python\ndef <tên hàm>(<tham số>):\n    <khối lệnh>\n    return <giá trị>\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Bài tập 26.4",
+   "page_number": 54,
+   "quoted_text": "26.4. Trong Python có thể định nghĩa hàm với tên trùng với từ khoá hay không?"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Bài tập 26.3",
+   "page_number": 54,
+   "quoted_text": "26.3. Trong Python có thể tự tạo hàm trùng tên với một hàm có sẵn hay không?"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 26,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình có sử dụng chương trình con trong thư viện chuẩn."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

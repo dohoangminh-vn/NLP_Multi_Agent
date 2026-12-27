@@ -1,0 +1,166 @@
+{
+ "case_id": "B28_YEU_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 28,
+  "topic_name": "Phạm vi của biến",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và phân biệt được phạm vi của biến (biến cục bộ và biến toàn cục); biết cách sử dụng từ khóa global để thay đổi giá trị biến toàn cục trong hàm; vận dụng được kiến thức về phạm vi biến để viết chương trình Python chính xác.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu, hoàn thành phiếu học tập), năng lực giao tiếp và hợp tác (thảo luận nhóm trong phòng máy), năng lực giải quyết vấn đề và sáng tạo (giải quyết các bài toán lập trình với hàm và biến).",
+  "cs_competencies": "NLa (Giải quyết vấn đề bằng máy tính), NLc (Hợp tác trong môi trường số), NLd (Đạo đức và pháp luật trong môi trường số).",
+  "qualities": "Chăm chỉ (kiên trì viết và chạy thử code), trung thực (trong báo cáo kết quả), trách nhiệm (tuân thủ quy định phòng máy).",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy tính có cài đặt Python, phòng máy 2 HS/1 máy, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, gợi động cơ và dẫn dắt học sinh vào vấn đề phạm vi của biến trong Python.",
+    "content": "GV đưa ra một đoạn chương trình ngắn có dùng biến trong hàm và ngoài hàm, yêu cầu HS dự đoán kết quả in ra màn hình khi gọi hàm và khi in biến ngoài hàm.",
+    "expected_product": "Câu trả lời dự đoán của học sinh, nhận thấy sự khác biệt khi truy cập biến bên trong và bên ngoài hàm.",
+    "step1_transfer": "GV chiếu đoạn code ví dụ lên bảng/máy chiếu: \nx = 10\ndef ham():\n    x = 20\n    print(x)\nham()\nprint(x)\nGV yêu cầu HS quan sát và dự đoán kết quả in ra màn hình.",
+    "step2_execute": "HS quan sát đoạn code, suy nghĩ cá nhân và thảo luận cặp đôi với bạn chung máy để đưa ra dự đoán.",
+    "step3_report": "GV gọi 1-2 HS đại diện phát biểu dự đoán của mình. Các nhóm khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận xét câu trả lời, chưa khẳng định đúng sai mà dẫn dắt vào bài học mới: Tại sao biến x trong hàm lại không làm thay đổi giá trị biến x ngoài hàm? Chúng ta cùng học Bài 28.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "1. Phạm vi của biến",
+      "page_number": 138,
+      "quoted_text": "Xét đoạn chương trình sau để thấy sự khác biệt về giá trị của biến bên trong và bên ngoài hàm."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu khái niệm biến cục bộ, biến toàn cục và từ khóa global trong Python.",
+    "content": "Tìm hiểu lý thuyết về phạm vi biến cục bộ (local variable), biến toàn cục (global variable) và cách sử dụng từ khóa global.",
+    "expected_product": "Ghi chép của học sinh và hiểu rõ khái niệm, quy tắc tầm vực của biến trong Python.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK Bài 28 (trang 138, 139), kết hợp với máy tính để kiểm nghiệm các ví dụ về biến cục bộ và biến toàn cục.",
+    "step2_execute": "HS đọc tài liệu, gõ lại các đoạn code ví dụ trong SGK vào Python, chạy thử và quan sát kết quả để rút ra nhận xét.",
+    "step3_report": "GV gọi đại diện HS trình bày lại khái niệm biến cục bộ, biến toàn cục và ý nghĩa của từ khóa global. Các nhóm khác góp ý.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Biến khai báo trong hàm là biến cục bộ (chỉ dùng trong hàm); biến khai báo ngoài hàm là biến toàn cục (dùng được toàn chương trình). Dùng từ khóa global để sửa biến toàn cục trong hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "1. Phạm vi của biến",
+      "page_number": 138,
+      "quoted_text": "Phạm vi của biến là vùng của chương trình mà biến đó có thể truy cập được..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành giải các bài tập trên máy về phạm vi của biến theo các mức độ phân hóa.",
+    "content": "Học sinh làm việc trên máy tính theo cặp, giải quyết các phiếu học tập Cơ bản, Đạt chuẩn, Nâng cao tương ứng với năng lực.",
+    "expected_product": "Code Python chạy đúng các yêu cầu của phiếu học tập đã chọn.",
+    "step1_transfer": "GV giao nhiệm vụ cho các nhóm học sinh thực hiện Phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) tùy theo năng lực phân hóa (50% Cơ bản, 40% Đạt chuẩn, 10% Nâng cao).",
+    "step2_execute": "HS làm việc trên máy (2 HS/1 máy), viết code, chạy thử và sửa lỗi (debugging).",
+    "step3_report": "GV yêu cầu một số nhóm trình bày kết quả, chạy thử code trước lớp. Các nhóm khác theo dõi và nhận xét.",
+    "step4_conclude": "GV nhận xét chung, biểu dương các nhóm làm tốt, lưu ý các lỗi phổ biến về phạm vi biến (UnboundLocalError khi dùng biến toàn cục mà chưa khai báo global).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Luyện tập và Vận dụng",
+      "page_number": 140,
+      "quoted_text": "Các bài tập củng cố về phạm vi của biến và hàm trong Python."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức về phạm vi biến vào bài toán thực tế quản lý dữ liệu đơn giản.",
+    "content": "Viết chương trình quản lý điểm số đơn giản sử dụng hàm và biến toàn cục/cục bộ.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "GV nêu bài toán: Viết chương trình quản lý tổng điểm của một nhóm học sinh, có hàm cập nhật điểm số sử dụng biến toàn cục.",
+    "step2_execute": "HS thảo luận nhóm, thiết kế giải thuật và viết code Python trên máy.",
+    "step3_report": "Đại diện nhóm trình bày sản phẩm vận dụng, giải thích cách dùng biến và từ khóa global.",
+    "step4_conclude": "GV nhận xét, đánh giá tiết học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Vận dụng",
+      "page_number": 140,
+      "quoted_text": "Vận dụng kiến thức về phạm vi của biến để giải quyết một số bài toán thực tế."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ thích hợp vào chỗ trống (___) để hoàn thành chương trình in ra giá trị biến cục bộ và toàn cục đúng cú pháp:\nx = 10\ndef demo():\n    ___ x = 20\n    print(x)\ndemo()\nprint(x)",
+    "starter_code": "x = 10\ndef demo():\n    # Điền từ khóa vào đây\n    x = 20\n    print(x)\ndemo()\nprint(x)",
+    "solution_code": "x = 10\ndef demo():\n    global x\n    x = 20\n    print(x)\ndemo()\nprint(x)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "20\n20\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "20\n20\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên từ bàn phím, định nghĩa một hàm tăng giá trị số đó lên 5 đơn vị sử dụng biến toàn cục và in kết quả ra màn hình.",
+    "starter_code": "soluong = int(input())\ndef tang():\n    global soluong\n    soluong = soluong + 5\ntang()\nprint(soluong)",
+    "solution_code": "soluong = int(input())\ndef tang():\n    global soluong\n    soluong = soluong + 5\ntang()\nprint(soluong)",
+    "test_cases": [
+     {
+      "stdin_data": "10\n",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "5\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình quản lý quỹ lớp. Nhập vào số tiền đóng góp ban đầu (toàn cục). Viết hàm nhap_quy() cộng thêm số tiền nhập từ bàn phím vào quỹ lớp bằng cách sử dụng từ khóa global. Xử lý trường hợp biên khi số tiền nhập vào bằng 0 hoặc âm.",
+    "starter_code": "tong_quy = int(input())\ndef nhap_quy():\n    global tong_quy\n    them = int(input())\n    if them > 0:\n        tong_quy = tong_quy + them\nhap_quy()\nprint(tong_quy)",
+    "solution_code": "tong_quy = int(input())\ndef nhap_quy():\n    global tong_quy\n    them = int(input())\n    if them > 0:\n        tong_quy = tong_quy + them\nhap_quy()\nprint(tong_quy)",
+    "test_cases": [
+     {
+      "stdin_data": "1000\n500\n",
+      "expected_stdout": "1500\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1000\n-200\n",
+      "expected_stdout": "1000\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

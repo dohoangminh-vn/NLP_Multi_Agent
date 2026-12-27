@@ -1,0 +1,292 @@
+{
+ "case_id": "B25_YEU_90",
+ "config": "B4",
+ "request": {
+  "target_bai": 25,
+  "topic_name": "Một số lệnh làm việc với xâu kí tự",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "HS nắm vững cách sử dụng các phương thức xử lí xâu phổ biến như find(), split(), join() theo SGK Tin học 10 Kết nối tri thức.",
+  "general_competencies": "Năng lực tự chủ và tự học, giao tiếp và hợp tác trong hoạt động nhóm theo cặp.",
+  "cs_competencies": "NLa/NLb/NLd: Sử dụng được các phương thức xử lí xâu (find, split, join) để tìm xâu con, tách/ghép xâu và giải quyết các bài toán chuẩn hóa văn bản đơn giản.",
+  "qualities": "Chăm chỉ, cẩn thận khi viết code và kiểm tra kết quả qua bảng trace.",
+  "teaching_materials": "SGK Tin học 10 - Kết nối tri thức với cuộc sống, máy tính có cài Python, máy chiếu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Xử lý bài toán đếm và tách từ từ bàn phím gợi nhu cầu dùng lệnh chuyên biệt.",
+    "content": "Học sinh quan sát bài toán nhập đoạn văn bản và thảo luận cách tách từ.",
+    "expected_product": "Nhận ra sự cần thiết của các phương thức chuyên biệt trong Python.",
+    "step1_transfer": "GV đặt vấn đề từ hoạt động nhập dữ liệu [10, tr.99] và bài toán xử lý xâu.",
+    "step2_execute": "HS suy nghĩ cá nhân, trao đổi theo cặp 2 HS/1 máy.",
+    "step3_report": "Đại diện cặp đôi trình bày ý kiến.",
+    "step4_conclude": "GV nhận xét và dẫn dắt vào bài mới về các lệnh find(), split(), join() [4, tr.125].",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Ví dụ 2. Lệnh join() nối danh sách gồm các từ thành một xâu.",
+      "page_number": 125,
+      "quoted_text": "Python có các lệnh đặc biệt để xử lí xâu là split() dùng để tách xâu thành danh sách và lệnh join() dùng để nối danh sách các xâu thành một xâu."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 33,
+    "goal": "Khám phá các phương thức find(), split(), join() qua ví dụ và bảng trace.",
+    "content": "Tìm hiểu cú pháp và cách hoạt động của find(), split(), join() [4, tr.125; 7, tr.52].",
+    "expected_product": "Hiểu rõ ý nghĩa và kết quả của các phương thức xử lý xâu.",
+    "step1_transfer": "GV giao nhiệm vụ tìm hiểu các ví dụ trong SGK về xâu kí tự.",
+    "step2_execute": "HS đọc SGK, thực hành gõ lệnh mẫu theo cặp (1 HS gõ, 1 HS kiểm tra).",
+    "step3_report": "HS giải thích kết quả chạy lệnh trước lớp.",
+    "step4_conclude": "GV chuẩn hóa kiến thức về find(), split(), join().",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "THỰC HÀNH",
+      "page_number": 126,
+      "quoted_text": "Nhiệm vụ 2. Viết chương trình nhập một xâu kí tự có thể có nhiều dấu cách giữa các từ. Sau đó chỉnh sửa xâu kí tự đó sao cho giữa các từ chỉ có một dấu cách. In xâu kết quả ra màn hình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 32,
+    "goal": "Thực hành cặp đôi với 3 phiếu phân hóa về tìm kiếm, tách ghép và chuẩn hóa xâu.",
+    "content": "HS làm việc theo cặp giải quyết các phiếu học tập Cơ bản, Đạt chuẩn, Nâng cao.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh cho từng phiếu học tập.",
+    "step1_transfer": "GV phân công các phiếu học tập tương ứng tỉ lệ 50% Cơ bản, 40% Đạt chuẩn, 10% Nâng cao.",
+    "step2_execute": "Các cặp HS đổi vai (1 HS gõ, 1 HS kiểm tra) để thực hiện viết và chạy code.",
+    "step3_report": "Các nhóm nộp sản phẩm và chia sẻ kết quả test case.",
+    "step4_conclude": "GV đánh giá, sửa lỗi phổ biến cho HS.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "Bài tập 25.12",
+      "page_number": 53,
+      "quoted_text": "25.12. Cho trước xâu kí tự S và xâu substr. Viết đoạn chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn của các xâu con này."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Giải quyết bài toán thực tế phân tích dữ liệu văn bản và xử lý xâu chồng lấn.",
+    "content": "Vận dụng tổng hợp lệnh split(), join(), find() vào bài toán thực tế.",
+    "expected_product": "Chương trình xử lý văn bản hoàn chỉnh.",
+    "step1_transfer": "GV yêu cầu học sinh áp dụng kiến thức giải quyết bài tập phân tích dữ liệu từ bàn phím [5, tr.125].",
+    "step2_execute": "HS làm việc độc lập hoặc theo cặp hoàn thành bài tập vận dụng cao.",
+    "step3_report": "Trình bày giải pháp trước lớp.",
+    "step4_conclude": "GV nhận xét tổng kết bài học.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 25,
+      "section_title": "THỰC HÀNH",
+      "page_number": 125,
+      "quoted_text": "Nhiệm vụ 1. Viết chương trình nhập nhiều số nguyên từ bàn phím, các số cách nhau bởi dấu cách. Khi nhập xong thông báo số lượng các số đã nhập và in các số này thành hàng ngang."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền tên lệnh vào chỗ trống ___ để tách câu s thành danh sách các từ (các từ cách nhau bởi một hoặc nhiều dấu cách) rồi in ra số từ.\nĐầu vào: một câu s.\nĐầu ra: số từ trong câu.",
+    "starter_code": "s = input()\ntu_dien = s.___\nprint(len(tu_dien))",
+    "solution_code": "s = input()\ntu_dien = s.split()\nprint(len(tu_dien))",
+    "test_cases": [
+     {
+      "stdin_data": "Tin hoc 10 KNTT",
+      "expected_stdout": "4\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "   Lap   trinh   Python   ",
+      "expected_stdout": "3\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "Python",
+      "expected_stdout": "1\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Chuẩn hoá họ tên: họ tên nhập vào có thể có dấu cách thừa ở đầu, cuối hoặc giữa các từ. Viết chương trình dùng split() và join() để in họ tên với đúng một dấu cách giữa các từ, sau đó in tên (từ cuối cùng).\nĐầu vào: một dòng họ tên.\nĐầu ra: dòng 1 là họ tên đã chuẩn hoá; dòng 2: Tên: <tên>.",
+    "starter_code": "# Viết chương trình theo hướng dẫn SGK [1, tr.126]\ns = input()\n# Gợi ý: dùng split() và join()\n",
+    "solution_code": "s = input()\ndslst = s.split()\nskq = \" \".join(dslst)\nprint(skq)\nprint(\"Tên:\", dslst[-1])",
+    "test_cases": [
+     {
+      "stdin_data": "  nguyen   van   an  ",
+      "expected_stdout": "nguyen van an\nTên: an\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "tran   thi   b",
+      "expected_stdout": "tran thi b\nTên: b\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Le  ",
+      "expected_stdout": "Le\nTên: Le\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Tìm TẤT CẢ các vị trí xuất hiện (kể cả chồng lấn) của xâu con p trong xâu s bằng lệnh find(). Chương trình mẫu bị lặp vô hạn. Hãy phân tích vì sao (lần tìm tiếp theo bắt đầu từ đâu?) và sửa lại; dùng join() để in các vị trí [6, tr.53].\nĐầu vào: dòng 1 là xâu s, dòng 2 là xâu con p.\nĐầu ra: nếu không có, in Không tìm thấy; ngược lại dòng 1 là số lần xuất hiện, dòng 2 là các vị trí cách nhau một dấu cách.",
+    "starter_code": "s = input()\np = input()\n# Viết code xử lý tìm kiếm chồng lấn dùng find()\n",
+    "solution_code": "s = input()\np = input()\nvt = []\ni = 0\nwhile i <= len(s) - len(p):\n    pos = s.find(p, i)\n    if pos != -1:\n        vt.append(str(pos))\n        i = pos + 1\n    else:\n        break\nif len(vt) == 0:\n    print(\"Không tìm thấy\")\nelse:\n    print(len(vt))\n    print(\" \".join(vt))",
+    "test_cases": [
+     {
+      "stdin_data": "1212133212143212\n121",
+      "expected_stdout": "4\n0 2 4 10\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "aaaa\naa",
+      "expected_stdout": "3\n0 1 2\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "abcdef\nxyz",
+      "expected_stdout": "Không tìm thấy\n",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "THỰC HÀNH",
+   "page_number": 126,
+   "quoted_text": "Nhiệm vụ 2. Viết chương trình nhập một xâu kí tự có thể có nhiều dấu cách giữa các từ. Sau đó chỉnh sửa xâu kí tự đó sao cho giữa các từ chỉ có một dấu cách. In xâu kết quả ra màn hình.\n\nHướng dẫn. Chuyển xâu kí tự ban đầu thành danh sách các từ đơn bằng lệnh split(), sau đó nối các từ đơn này bằng lệnh join()."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Ví dụ 3",
+   "page_number": 124,
+   "quoted_text": "```pycon\n>>> \"010\" in \"001100\"\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "THỰC HÀNH",
+   "page_number": 126,
+   "quoted_text": "```python\ns = input(\"Nhập đoạn văn bản: \\n\")\nsline = s.split()\nskq = \" \".join(sline)\nprint(skq)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Ví dụ 2. Lệnh join() nối danh sách gồm các từ thành một xâu.",
+   "page_number": 125,
+   "quoted_text": "Python có các lệnh đặc biệt để xử lí xâu là split() dùng để tách xâu thành danh sách và lệnh join() dùng để nối danh sách các xâu thành một xâu.\n\nCho xâu kí tự: \"gà,vịt,chó,lợn,ngựa,cá\". Em hãy trình bày cách làm để xoá các dấu \",\" và thay thế bằng dấu \" \" trong xâu này."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "THỰC HÀNH",
+   "page_number": 125,
+   "quoted_text": "Một số bài toán liên quan đến xâu kí tự.\n\nNhiệm vụ 1. Viết chương trình nhập nhiều số nguyên từ bàn phím, các số cách nhau bởi dấu cách. Khi nhập xong thông báo số lượng các số đã nhập và in các số này thành hàng ngang.\n\nHướng dẫn. Dữ liệu nhập vào là một xâu. Dùng lệnh split() để tách thành danh sách. Chuyển các phần tử của danh sách này thành số và in ra màn hình."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Bài tập 25.12",
+   "page_number": 53,
+   "quoted_text": "25.12. Cho trước xâu kí tự S và xâu substr. Viết đoạn chương trình tính số lần lặp của xâu con substr trong xâu S, cho phép chồng lấn của các xâu con này. Ví dụ nếu S = \"1212133212143212\", substr = \"121\" thì số lần lặp là 4."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 25,
+   "section_title": "Bài tập 25.2",
+   "page_number": 52,
+   "quoted_text": "25.2. Lệnh sau trả lại giá trị gì?\n\"abcde\".find(\"\")\nA. -1. B. 0. C. 1. D. Báo lỗi."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 25,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "các kiểu dữ liệu chuẩn"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Bài tập 23.5",
+   "page_number": 49,
+   "quoted_text": "23.5. Mã hoá. Để bảo mật nội dung một văn bản khỏi những người không có thẩm quyền tình cờ nhìn thấy người ta thường mã hoá văn bản đó theo một cách nào đó. Một trong những cách đơn giản nhất là \"tịnh tiến kí tự\": thay thế mỗi kí tự trong văn bản bằng kí tự đứng cách nó k đơn vị trong bảng mã ASCII. Ví dụ, nếu chọn cách mã hoá các kí tự bằng kí tự đứng cách nó 3 đơn vị trong bảng mã ASCII thì bản rõ LONG sẽ trở thành ORQJ. Trong lĩnh vực mã hoá, văn bản ban đầu được gọi là bản rõ, văn bản thu được sau khi mã hoá được gọi là bản mã, số tự nhiên k được gọi là khoá. Giả sử bản rõ là một danh sách, mỗi phần tử là một kí tự trong bảng chữ cái tiếng Anh in hoa và các dấu cách, dấu phẩy, dấu chấm, dấu hai chấm, dấu nháy. Viết chương trình nhập khoá k là số tự nhiên nhỏ hơn 5, thực hiện mã hoá danh sách đó bằng phương pháp tịnh tiến kí tự và in bản mã ra màn hình. Gợi ý: Sử dụng hàm chr(<n>) để xác định kí tự có thứ tự là n và hàm ord(<kí tự>) để nhận số thứ tự của <kí tự> trong bảng mã ASCII. Ví dụ chr(65) sẽ cho kí tự A, ord(C) sẽ cho giá trị là số nguyên 67. Lưu ý: Việc yêu cầu k < 5 chỉ nhằm mục đích tất cả các kí tự trong bản mã đều hiển thị được trên màn hình."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 18,
+   "section_title": "Hoạt động 4 Nhập dữ liệu kiểu số nguyên hoặc số thực từ bàn phím",
+   "page_number": 99,
+   "quoted_text": "Dữ liệu nhập từ bàn phím bằng lệnh input() luôn là xâu kí tự nên muốn nhập dữ liệu đầu vào là số nguyên hay số thực thì phải làm thế nào?"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": false,
+   "ast_violations": [],
+   "sandbox_failures": [
+    "Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+   ],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": "REVISION MODE – chỉ sửa các mục dưới đây, GIỮ NGUYÊN phần đã đạt.\n\n[2] SANDBOX – solution_code chạy sai test_cases (sửa code hoặc expected_stdout cho đúng):\n  - Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+  },
+  {
+   "is_passed": false,
+   "ast_violations": [],
+   "sandbox_failures": [
+    "Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+   ],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": "REVISION MODE – chỉ sửa các mục dưới đây, GIỮ NGUYÊN phần đã đạt.\n\n[2] SANDBOX – solution_code chạy sai test_cases (sửa code hoặc expected_stdout cho đúng):\n  - Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+  },
+  {
+   "is_passed": false,
+   "ast_violations": [],
+   "sandbox_failures": [
+    "Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+   ],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": "REVISION MODE – chỉ sửa các mục dưới đây, GIỮ NGUYÊN phần đã đạt.\n\n[2] SANDBOX – solution_code chạy sai test_cases (sửa code hoặc expected_stdout cho đúng):\n  - Phiếu Nâng cao – test #1: sai kết quả. Mong đợi: '4\\n0 2 4 10' | Nhận được: '3\\n0 2 8'"
+  }
+ ],
+ "error": ""
+}

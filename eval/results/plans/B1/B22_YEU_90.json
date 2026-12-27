@@ -1,0 +1,156 @@
+{
+ "case_id": "B22_YEU_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 22,
+  "topic_name": "Kiểu dữ liệu danh sách",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết khái niệm kiểu dữ liệu danh sách (list) trong Python; Hiểu cách tạo danh sách, truy cập các phần tử thông qua chỉ số (index), sử dụng hàm len() và phương thức append(); Vận dụng được danh sách để giải quyết các bài toán cơ bản.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu sách giáo khoa và tài liệu), năng lực giao tiếp và hợp tác (làm việc nhóm 2 học sinh/máy phòng thực hành), năng lực giải quyết vấn đề.",
+  "cs_competencies": "NLa (Giải quyết vấn đề bằng máy tính), NLc (Lập trình và đánh giá chương trình).",
+  "qualities": "Chăm chỉ, trung thực trong học tập, cẩn thận khi viết mã nguồn Python.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy tính có cài đặt Python, phòng máy 2 HS/1 máy, phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo tâm thế hứng thú, gợi mở vấn đề về sự cần thiết lưu trữ nhiều giá trị có cùng chủ đề trong một biến duy nhất thay vì dùng nhiều biến rời rạc.",
+    "content": "Giáo viên đưa ra bài toán quản lý điểm số của 5 học sinh: thay vì dùng 5 biến diem1, diem2, diem3, diem4, diem5, ta có cách nào gom lại thành một hay không?",
+    "expected_product": "Học sinh nhận thấy sự bất tiện khi dùng nhiều biến và bước đầu nghe giới thiệu về kiểu danh sách (list).",
+    "step1_transfer": "Giáo viên nêu tình huống thực tế: 'Khi cần lưu trữ điểm số của một lớp học gồm 40 học sinh, nếu dùng 40 biến riêng lẻ thì chương trình sẽ rất phức tạp. Python cung cấp một kiểu dữ liệu giúp lưu trữ danh sách các giá trị. Đó là kiểu gì?'",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi ngắn với bạn cùng bàn.",
+    "step3_report": "Đại diện học sinh trả lời, các nhóm khác bổ sung.",
+    "step4_conclude": "Giáo viên nhận xét, dẫn dắt vào bài mới: Bài 22 – Kiểu dữ liệu danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "1. Kiểu danh sách trong Python",
+      "page_number": 110,
+      "quoted_text": "Để lưu trữ danh sách các phần tử, Python cung cấp kiểu dữ liệu danh sách (list)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu cú pháp khai báo danh sách, cách truy cập phần tử qua chỉ số, sử dụng hàm len() và phương thức append().",
+    "content": "Học sinh tìm hiểu SGK và thực hành trên máy về: cách tạo danh sách [ ], truy cập phần tử danh sách, duyệt danh sách bằng vòng lặp for, thêm phần tử bằng append().",
+    "expected_product": "Hiểu và thực thi được các lệnh cơ bản với danh sách trên Python.",
+    "step1_transfer": "Giáo viên yêu cầu HS đọc SGK trang 110-112, tìm hiểu các nội dung: Khởi tạo danh sách, chỉ số của danh sách bắt đầu từ 0, hàm len() và phương thức .append().",
+    "step2_execute": "Học sinh đọc tài liệu, thảo luận theo cặp đôi (2 HS/máy) và gõ thử các lệnh Python cơ bản.",
+    "step3_report": "Học sinh trình bày cú pháp và ý nghĩa của các lệnh tạo danh sách, truy cập phần tử, append().",
+    "step4_conclude": "Giáo viên chuẩn hoá kiến thức: Danh sách trong Python được đặt trong cặp ngoặc vuông [], các phần tử cách nhau bởi dấu phẩy. Chỉ số bắt đầu từ 0.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "2. Các thao tác cơ bản với danh sách",
+      "page_number": 111,
+      "quoted_text": "Ta có thể truy cập các phần tử của danh sách thông qua chỉ số đặt trong cặp ngoặc vuông [ ]."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Củng cố kiến thức thông qua việc giải quyết các bài tập phân hóa theo 3 mức độ (Cơ bản, Đạt chuẩn, Nâng cao).",
+    "content": "Học sinh làm các Phiếu học tập tương ứng với tỉ lệ Cơ bản 50%, Đạt chuẩn 40%, Nâng cao 10%.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu trong phiếu học tập.",
+    "step1_transfer": "Giáo viên phân phối Phiếu học tập Cơ bản, Đạt chuẩn, Nâng cao cho các nhóm/học sinh theo đúng năng lực.",
+    "step2_execute": "Học sinh thực hành viết code trên máy tính (2 HS/máy), kiểm tra kết quả với các test case.",
+    "step3_report": "Học sinh nộp sản phẩm, đại diện các nhóm trình bày lời giải.",
+    "step4_conclude": "Giáo viên nhận xét chung, chữa bài mẫu và lưu ý các lỗi cú pháp thường gặp.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "Luyện tập",
+      "page_number": 113,
+      "quoted_text": "Viết chương trình tạo danh sách các số nguyên và thực hiện các thao tác trên danh sách."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiểu dữ liệu danh sách để giải quyết bài toán thực tế.",
+    "content": "Viết chương trình nhập vào danh sách điểm số của học sinh, tính điểm trung bình và tìm điểm cao nhất.",
+    "expected_product": "Chương trình Python hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "Giáo viên giao bài toán vận dụng: Nhập vào số lượng học sinh và điểm số từng em, lưu vào danh sách rồi in ra điểm cao nhất.",
+    "step2_execute": "Học sinh thảo luận nhóm 2 người trên 1 máy, viết chương trình.",
+    "step3_report": "Đại diện nhóm trình bày mã nguồn và kết quả chạy thử.",
+    "step4_conclude": "Giáo viên đánh giá, biểu dương các nhóm hoàn thành tốt.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Bộ Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "Vận dụng",
+      "page_number": 113,
+      "quoted_text": "Viết chương trình giải quyết bài toán thực tế sử dụng danh sách."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình tạo danh sách gồm 3 môn học và in ra phần tử đầu tiên.",
+    "starter_code": "ds_mon = [___, 'Toán', 'Tin']\nprint(ds_mon[___])",
+    "solution_code": "ds_mon = ['Văn', 'Toán', 'Tin']\nprint(ds_mon[0])",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "Văn\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào 3 số nguyên, thêm vào một danh sách rỗng bằng phương thức .append() sau đó in ra danh sách đó.",
+    "starter_code": "a = int(input())\nb = int(input())\nc = int(input())\nl = []\n# Thêm a, b, c vào l\nprint(l)",
+    "solution_code": "a = int(input())\nb = int(input())\nc = int(input())\nl = []\nl.append(a)\nl.append(b)\nl.append(c)\nprint(l)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10\n15\n",
+      "expected_stdout": "[5, 10, 15]\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số lượng phần tử n, tiếp theo nhập n số nguyên cho vào danh sách. Sau đó in ra phần tử lớn nhất trong danh sách (trường hợp n = 1 và danh sách có số âm).",
+    "starter_code": "n = int(input())\nl = []\nfor i in range(n):\n    x = int(input())\n    l.append(x)\n# Tìm max không dùng hàm max()\nm = l[0]\nfor x in l:\n    if x > m:\n        m = x\nprint(m)",
+    "solution_code": "n = int(input())\nl = []\nfor i in range(n):\n    x = int(input())\n    l.append(x)\nm = l[0]\nfor x in l:\n    if x > m:\n        m = x\nprint(m)",
+    "test_cases": [
+     {
+      "stdin_data": "1\n-5\n",
+      "expected_stdout": "-5\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "3\n-2\n10\n4\n",
+      "expected_stdout": "10\n",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

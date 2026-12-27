@@ -1,0 +1,271 @@
+{
+ "case_id": "B28_YEU_90",
+ "config": "B3",
+ "request": {
+  "target_bai": 28,
+  "topic_name": "Phạm vi của biến",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Phân biệt được biến cục bộ (khai báo trong hàm) và biến toàn cục (khai báo ngoài hàm), hiểu phạm vi hoạt động của biến; đọc hiểu và viết được chương trình có sử dụng hàm tránh xung đột phạm vi biến giữa hàm và chương trình chính theo [5] tr.136 và [6] tr.138.",
+  "general_competencies": "Năng lực tự chủ và tự học, năng lực giao tiếp và hợp tác, năng lực giải quyết vấn đề và sáng tạo thông qua hoạt động nhóm 2 HS/1 máy.",
+  "cs_competencies": "NLa: Sử dụng và quản lý các công cụ công nghệ thông tin; NLc: Giải quyết vấn đề với sự trợ giúp của máy tính bằng cách hiểu rõ phạm vi biến và từ khóa global trong lập trình Python.",
+  "qualities": "Chăm chỉ, trung thực trong thực hành lập trình, có trách nhiệm khi phân công công việc theo cặp.",
+  "teaching_materials": "SGK Tin học 10 - Kết nối tri thức với cuộc sống, máy tính có cài đặt Python, máy chiếu, phiếu học tập cho các nhóm.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Xử lý tình huống xung đột tên biến giữa chương trình chính và hàm, tạo hứng thú vào bài học.",
+    "content": "Học sinh quan sát câu hỏi từ SGK về việc biến định nghĩa trong chương trình chính được sử dụng như thế nào bên trong hàm và ngược lại.",
+    "expected_product": "Câu trả lời ban đầu của học sinh về phạm vi của biến trong và ngoài hàm.",
+    "step1_transfer": "Giáo viên nêu vấn đề từ [5] tr.136: Một biến được định nghĩa trong chương trình chính thì được sử dụng thế nào bên trong hàm? Biến trong hàm có dùng được ở ngoài không?",
+    "step2_execute": "Học sinh thảo luận theo cặp 2 HS/1 máy, suy nghĩ và trao đổi nhanh.",
+    "step3_report": "Đại diện một số nhóm trình bày ý kiến trước lớp.",
+    "step4_conclude": "Giáo viên nhận định, dẫn dắt vào bài mới về phạm vi của biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 28,
+      "section_title": "SAU BÀI NÀY EM SẼ:",
+      "page_number": 136,
+      "quoted_text": "1. Một biến được định nghĩa trong chương trình chính (bên ngoài các hàm) thì sẽ được sử dụng như thế nào bên trong các hàm? 2. Một biến được khai báo bên trong một hàm thì có sử dụng được ở bên ngoài hàm đó hay không?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 33,
+    "goal": "Khảo sát biến cục bộ, biến toàn cục và từ khóa global qua SGK tr.136-138.",
+    "content": "Tìm hiểu khái niệm biến cục bộ, biến toàn cục, phạm vi hiệu lực và cách sử dụng từ khóa global trong Python.",
+    "expected_product": "Ghi chép và hiểu được định nghĩa biến cục bộ, biến toàn cục và từ khóa global.",
+    "step1_transfer": "Giáo viên hướng dẫn học sinh đọc SGK tr.137-138, tìm hiểu lệnh khai báo biến ngoài hàm và từ khóa global theo [1], [6].",
+    "step2_execute": "Học sinh đọc tài liệu, làm việc theo cặp để phân tích các ví dụ về biến cục bộ và biến toàn cục.",
+    "step3_report": "Học sinh báo cáo kết quả tìm hiểu, giải thích ý nghĩa từ khóa global t trong [6].",
+    "step4_conclude": "Giáo viên chuẩn hóa kiến thức về biến cục bộ, biến toàn cục và từ khóa global.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 28,
+      "section_title": "Hoạt động 2 Phạm vi của biến khi khai báo bên ngoài hàm",
+      "page_number": 137,
+      "quoted_text": "Quan sát các lệnh sau, tìm hiểu phạm vi có hiệu lực của biến khi khai báo bên ngoài một hàm."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 28,
+      "section_title": "Ví dụ 2. Bên trong hàm có thể truy cập để sử dụng giá trị của biến đã khai báo trước",
+      "page_number": 138,
+      "quoted_text": "global t Biến t được khai báo với từ khoá global."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 32,
+    "goal": "Thực hành trace code và phân biệt phạm vi biến theo 3 mức độ phân hóa.",
+    "content": "Học sinh thực hiện Phiếu học tập Cơ bản, Đạt chuẩn hoặc Nâng cao theo cặp, đổi vai gõ code và kiểm tra.",
+    "expected_product": "Mã nguồn và kết quả chạy chương trình chính xác cho các phiếu học tập.",
+    "step1_transfer": "Giáo viên giao phiếu học tập tương ứng với tỉ lệ 50% Cơ bản, 40% Đạt chuẩn, 10% Nâng cao.",
+    "step2_execute": "Học sinh làm việc theo cặp (1 HS gõ, 1 HS kiểm tra, đổi vai giữa các phiếu), viết và chạy thử code.",
+    "step3_report": "Các nhóm trình bày kết quả test case, giải thích đoạn code.",
+    "step4_conclude": "Giáo viên nhận xét, sửa lỗi chung và chốt đáp án.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 28,
+      "section_title": "Phạm vi của biến",
+      "page_number": 139,
+      "quoted_text": "Hướng dẫn. Chúng ta cần sử dụng các lệnh sau..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Giải bài toán xử lý xâu thực tế ứng dụng linh hoạt phạm vi biến (SGK tr.139).",
+    "content": "Viết hàm Tach_tu(Str, c) xử lý xâu theo các yêu cầu in hoa, in thường hoặc viết hoa kí tự đầu của mỗi từ.",
+    "expected_product": "Chương trình hoàn chỉnh sử dụng hàm Tach_tu theo SGK tr.139.",
+    "step1_transfer": "Giáo viên yêu cầu học sinh áp dụng cấu trúc hàm Tach_tu từ [4] trang 139 để viết chương trình hoàn chỉnh.",
+    "step2_execute": "Học sinh thảo luận nhóm cặp đôi, lập trình hàm Tach_tu và kiểm tra với các giá trị c khác nhau.",
+    "step3_report": "Học sinh demo chương trình trước lớp.",
+    "step4_conclude": "Giáo viên đánh giá, tổng kết bài học.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 28,
+      "section_title": "Phạm vi của biến",
+      "page_number": 139,
+      "quoted_text": "def Tach_tu(Str, c):\n    A = Str.split()\n    for k in range(len(A)):\n        if c == 0:\n            A[k] = A[k].upper()\n        if c == 1:\n            A[k] = A[k].lower()\n        if c == 2:\n            A[k] = A[k].title()\n    return A"
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Hàm tang() cần thay đổi biến toàn cục dem. Điền từ khoá vào chỗ trống ___ để chương trình không bị lỗi và in ra số lần hàm được gọi.\nĐầu vào: một số nguyên n ≥ 0 (số lần gọi hàm).\nĐầu ra: giá trị dem.",
+    "starter_code": "dem = 0\ndef tang():\n    ___ dem\n    dem = dem + 1\nn = int(input())\nfor i in range(n):\n    tang()\nprint(dem)",
+    "solution_code": "dem = 0\ndef tang():\n    global dem\n    dem = dem + 1\nn = int(input())\nfor i in range(n):\n    tang()\nprint(dem)",
+    "test_cases": [
+     {
+      "stdin_data": "3",
+      "expected_stdout": "3",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "5",
+      "expected_stdout": "5",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Mô phỏng tài khoản tiết kiệm: biến toàn cục so_du ban đầu bằng 0. Viết hàm nap(x) và rut(x) dùng global để thay đổi so_du; nếu rút nhiều hơn số dư thì in Không đủ tiền và không trừ.\nĐầu vào: dòng đầu là n (số giao dịch), n dòng tiếp theo dạng \"N <số tiền>\" hoặc \"R <số tiền>\".\nĐầu ra: các thông báo Không đủ tiền (nếu có), dòng cuối: Số dư: <giá trị>.",
+    "starter_code": "so_du = 0\ndef nap(x):\n    global so_du\n    so_du = so_du + x\ndef rut(x):\n    global so_du\n    if so_du >= x:\n        so_du = so_du - x\n    else:\n        print(\"Khong du tien\")\nn = int(input())\nfor i in range(n):\n    line = input().split()\n    loai = line[0]\n    tien = int(line[1])\n    if loai == 'N':\n        nap(tien)\n    else:\n        rut(tien)\nprint(\"So du:\", so_du)",
+    "solution_code": "so_du = 0\ndef nap(x):\n    global so_du\n    so_du = so_du + x\ndef rut(x):\n    global so_du\n    if so_du >= x:\n        so_du = so_du - x\n    else:\n        print(\"Khong du tien\")\nn = int(input())\nfor i in range(n):\n    line = input().split()\n    loai = line[0]\n    tien = int(line[1])\n    if loai == 'N':\n        nap(tien)\n    else:\n        rut(tien)\nprint(\"So du:\", so_du)",
+    "test_cases": [
+     {
+      "stdin_data": "3\nN 1000\nR 400\nR 800",
+      "expected_stdout": "Khong du tien\nSo du: 600",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\nR 100",
+      "expected_stdout": "Khong du tien\nSo du: 0",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "2\nN 500\nN 200",
+      "expected_stdout": "So du: 700",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Hàm cap_nhat(x) được gọi với từng số trong dãy để theo dõi số lớn nhất (lon_nhat) và đếm số lần kỉ lục bị phá (so_lan). Hãy sửa lỗi UnboundLocalError và xử lý đúng trường hợp số âm bằng cách dùng biến toàn cục da_co = False.\nĐầu vào: n và n số nguyên.\nĐầu ra: Lớn nhất và Số lần đổi kỉ lục.",
+    "starter_code": "lon_nhat = 0\nso_lan = 0\nda_co = False\ndef cap_nhat(x):\n    global lon_nhat, so_lan, da_co\n    if not da_co:\n        lon_nhat = x\n        so_lan = 1\n        da_co = True\n    else:\n        if x > lon_nhat:\n            lon_nhat = x\n            so_lan = so_lan + 1\nn = int(input())\nfor i in range(n):\n    val = int(input())\n    cap_nhat(val)\nprint(\"Lon nhat:\", lon_nhat)\nprint(\"So lan doi ki luc:\", so_lan)",
+    "solution_code": "lon_nhat = 0\nso_lan = 0\nda_co = False\ndef cap_nhat(x):\n    global lon_nhat, so_lan, da_co\n    if not da_co:\n        lon_nhat = x\n        so_lan = 1\n        da_co = True\n    else:\n        if x > lon_nhat:\n            lon_nhat = x\n            so_lan = so_lan + 1\nn = int(input())\nfor i in range(n):\n    val = int(input())\n    cap_nhat(val)\nprint(\"Lon nhat:\", lon_nhat)\nprint(\"So lan doi ki luc:\", so_lan)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n-5\n-2\n-8\n-1",
+      "expected_stdout": "Lon nhat: -1\nSo lan doi ki luc: 3",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "3\n10\n5\n20",
+      "expected_stdout": "Lon nhat: 20\nSo lan doi ki luc: 2",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n5",
+      "expected_stdout": "Lon nhat: 5\nSo lan doi ki luc: 1",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Hoạt động 2 Phạm vi của biến khi khai báo bên ngoài hàm",
+   "page_number": 137,
+   "quoted_text": "Quan sát các lệnh sau, tìm hiểu phạm vi có hiệu lực của biến khi khai báo bên ngoài một hàm."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "Hướng dẫn. Với mỗi việc trên được viết thành một hàm. Toàn bộ chương trình có thể như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "– Nếu c = 0, danh sách B là các từ được chuyển thành chữ in hoa.\n\n– Nếu c = 1, danh sách B là các từ được chuyển thành chữ in thường.\n\n– Nếu c = 2, danh sách B là các từ được chuyển viết chữ hoa kí tự đầu của mỗi từ.\n\nHướng dẫn. Chúng ta cần sử dụng các lệnh sau:\n\nStr.upper() – chuyển kí tự của xâu thành chữ in hoa.\n\nStr.lower() – chuyển kí tự của xâu thành chữ in thường.\n\nStr.title() – chuyển kí tự đầu mỗi từ của xâu thành chữ in hoa, các kí tự khác chuyển về chữ thường."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Phạm vi của biến",
+   "page_number": 139,
+   "quoted_text": "```python\ndef Tach_tu(Str, c):\n    A = Str.split()\n    for k in range(len(A)):\n        if c == 0:\n            A[k] = A[k].upper()\n        if c == 1:\n            A[k] = A[k].lower()\n        if c == 2:\n            A[k] = A[k].title()\n    return A\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 136,
+   "quoted_text": "•  Biết và trình bày được ý nghĩa của phạm vi hoạt động của biến trong chương trình và hàm.\n\n1. Một biến được định nghĩa trong chương trình chính (bên ngoài các hàm) thì sẽ được sử dụng như thế nào bên trong các hàm?\n\n2. Một biến được khai báo bên trong một hàm thì có sử dụng được ở bên ngoài hàm đó hay không?\n\nBài này sẽ giúp em tìm câu trả lời cho các câu hỏi trên."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Ví dụ 2. Bên trong hàm có thể truy cập để sử dụng giá trị của biến đã khai báo trước",
+   "page_number": 138,
+   "quoted_text": "global t  Biến t được khai báo với từ khoá global."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Bài tập 28.3",
+   "page_number": 58,
+   "quoted_text": "28.3. Trong Python biến được khai báo và sử dụng bên trong một hàm được gọi là gì? A. Biến địa phương. B. Biến riêng. C. Biến tổng thể. D. Biến thông thường."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 28,
+   "section_title": "Bài tập 28.5",
+   "page_number": 58,
+   "quoted_text": "28.5. Khi khai báo hàm có tham số, các tham số này có thể coi là một biến địa phương của hàm hay không?"
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 28,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Đọc hiểu được chương trình đơn giản."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 131,
+   "quoted_text": "•  Biết cách thiết lập các tham số của hàm. Hiểu được cách truyền giá trị thông qua đối số hàm.\n\n•   Biết viết chương trình có sử dụng chương trình con.\n\nQuan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument).\n\nTham số Đối số"
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 90,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}

@@ -1,0 +1,229 @@
+{
+ "case_id": "B16_YEU_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 16,
+  "topic_name": "Ngôn ngữ lập trình bậc cao và Python",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết khái niệm ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình bậc cao Python [1]. Phân biệt được chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong môi trường lập trình Python [1]. Biết cách tạo và thực hiện một chương trình Python [1].",
+  "general_competencies": "Năng lực tự chủ và tự học, giao tiếp và hợp tác, giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa, NLb, NLc",
+  "qualities": "Chăm chỉ, trung thực, trách nhiệm khi học tập và thực hành lập trình với máy tính.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, Sách bài tập Tin học 10, phòng máy tính (2 học sinh/1 máy), máy chiếu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, dẫn dắt học sinh tìm hiểu về ngôn ngữ lập trình bậc cao và Python thông qua việc quan sát các đoạn chương trình.",
+    "content": "Học sinh quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất [1].",
+    "expected_product": "Câu trả lời của học sinh về ngôn ngữ lập trình dễ hiểu nhất.",
+    "step1_transfer": "GV giao nhiệm vụ: Yêu cầu HS quan sát Hình 16.1 SGK tr.86 và trả lời câu hỏi: 'Em hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?' [1]",
+    "step2_execute": "HS suy nghĩ cá nhân, quan sát SGK và chuẩn bị câu trả lời.",
+    "step3_report": "GV gọi một số HS đứng dậy trả lời, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận định, chuẩn hóa kiến thức và dẫn dắt vào bài mới: Ngôn ngữ lập trình bậc cao giúp con người viết chương trình dễ dàng hơn, trong đó Python là một ngôn ngữ rất phổ biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "SAU BÀI NÀY EM SẼ",
+      "page_number": 86,
+      "quoted_text": "Em hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 40,
+    "goal": "Tìm hiểu khái niệm ngôn ngữ lập trình bậc cao, ngôn ngữ Python, phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo, cách dùng lệnh print().",
+    "content": "Tìm hiểu nội dung Hoạt động 1 (Ngôn ngữ lập trình là gì, các ngôn ngữ bậc cao) [2], [6]; Hoạt động 2 (Môi trường làm việc của Python, chế độ gõ lệnh trực tiếp và soạn thảo) [5]; Ví dụ 3 (Lệnh print()) [4], [7], [8].",
+    "expected_product": "Ghi chép và hiểu được khái niệm ngôn ngữ bậc cao, cách sử dụng môi trường Python và lệnh print().",
+    "step1_transfer": "GV chia lớp thành các nhóm, yêu cầu đọc SGK trang 86-89 để trả lời các câu hỏi trong Hoạt động 1, Hoạt động 2 và tìm hiểu về lệnh print().",
+    "step2_execute": "Các nhóm thảo luận, tìm hiểu thông tin SGK, thực hành mở Python trên máy tính (2 HS/1 máy).",
+    "step3_report": "Đại diện các nhóm trình bày kết quả tìm hiểu về ngôn ngữ lập trình bậc cao, cách khởi động Python, phân biệt chế độ gõ lệnh trực tiếp và soạn thảo.",
+    "step4_conclude": "GV chốt kiến thức trọng tâm: Ngôn ngữ bậc cao gần với ngôn ngữ tự nhiên; Python có 2 chế độ (trực tiếp và soạn thảo); lệnh print() dùng để in dữ liệu ra màn hình.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Hoạt động 1 Tìm hiểu ngôn ngữ bậc cao",
+      "page_number": 86,
+      "quoted_text": "1. Ngôn ngữ lập trình là gì? Có những loại ngôn ngữ lập trình nào?\n2. Hãy kể tên một số ngôn ngữ lập trình bậc cao mà em biết."
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Hoạt động 2 Làm quen với môi trường lập trình Python",
+      "page_number": 87,
+      "quoted_text": "1. Tìm hiểu cách viết và thực hiện các lệnh trong môi trường lập trình Python.\n2. Phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình của Python."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 25,
+    "goal": "Củng cố kiến thức về ngôn ngữ lập trình, cách sử dụng lệnh print() trong Python.",
+    "content": "Làm bài tập trắc nghiệm và thực hành trên máy tính theo phiếu học tập Cơ bản và Đạt chuẩn.",
+    "expected_product": "Hoàn thành các bài tập điền khuyết và bài tập viết chương trình in ra màn hình sử dụng print().",
+    "step1_transfer": "GV giao Phiếu học tập số 1 (Cơ bản) và số 2 (Đạt chuẩn) cho các nhóm/cá nhân học sinh thực hiện trên máy tính.",
+    "step2_execute": "Học sinh làm việc độc lập hoặc theo cặp (2 HS/1 máy), viết code và kiểm tra kết quả.",
+    "step3_report": "Học sinh trình bày kết quả, chiếu màn hình code chạy thử.",
+    "step4_conclude": "GV nhận xét, đánh giá và đưa ra đáp án chuẩn.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Bài tập 16.1",
+      "page_number": 34,
+      "quoted_text": "16.1. Ngôn ngữ lập trình là gì?\nA. Là ngôn ngữ máy tính.\nB. Là ngôn ngữ biểu diễn thuật toán dưới dạng dễ hiểu.\nC. Là ngôn ngữ dùng để viết các chương trình máy tính.\nD. Là ngôn ngữ dùng để thực hiện các giao tiếp giữa người và máy tính."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức đã học để giải quyết bài toán thực tế bằng ngôn ngữ Python trong phạm vi cho phép.",
+    "content": "Giải bài toán viết chương trình in ra bảng nhân 7 với các số tự nhiên nhỏ hơn 10 (SBT tr.35) [10].",
+    "expected_product": "Mã nguồn chương trình Python hoàn chỉnh và kết quả chạy đúng yêu cầu.",
+    "step1_transfer": "GV giao nhiệm vụ Vận dụng: 'Viết chương trình in ra bảng nhân 7 với các số tự nhiên nhỏ hơn 10.' [10]",
+    "step2_execute": "Học sinh vận dụng lệnh print() để viết chương trình in ra bảng nhân 7 (từ 7*0 đến 7*9) trên máy tính.",
+    "step3_report": "Học sinh báo cáo kết quả, chiếu code và kết quả chạy trên màn hình.",
+    "step4_conclude": "GV nhận xét sự sáng tạo và khả năng vận dụng của học sinh, tổng kết bài học.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 16,
+      "section_title": "Bài tập 16.10",
+      "page_number": 35,
+      "quoted_text": "16.10. Viết chương trình in ra bảng nhân 7 với các số tự nhiên nhỏ hơn 10."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ thích hợp vào chỗ trống: Ngôn ngữ lập trình là ngôn ngữ dùng để viết các ___ máy tính. Trong Python, để in thông tin ra màn hình, ta sử dụng lệnh ___.",
+    "starter_code": "# Điền code in ra câu chào\n",
+    "solution_code": "print(\"Xin chao!\")",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "Xin chao!\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình Python sử dụng lệnh print() để in ra kết quả của phép tính 7 nhân với các số từ 0 đến 5.",
+    "starter_code": "# Viết code ở đây\n",
+    "solution_code": "print(7 * 0)\nprint(7 * 1)\nprint(7 * 2)\nprint(7 * 3)\nprint(7 * 4)\nprint(7 * 5)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "0\n7\n14\n21\n28\n35\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình in ra bảng nhân 7 với các số tự nhiên nhỏ hơn 10 (từ 0 đến 9) đúng theo yêu cầu bài 16.10 SBT trang 35 bằng cách dùng các câu lệnh print().",
+    "starter_code": "# Viết chương trình in bảng nhân 7\n",
+    "solution_code": "print(7 * 0)\nprint(7 * 1)\nprint(7 * 2)\nprint(7 * 3)\nprint(7 * 4)\nprint(7 * 5)\nprint(7 * 6)\nprint(7 * 7)\nprint(7 * 8)\nprint(7 * 9)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "0\n7\n14\n21\n28\n35\n42\n49\n56\n63\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 86,
+   "quoted_text": "•  Biết khái niệm ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình bậc cao Python.\n\n•  Phân biệt được chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong môi trường lập trình Python.\n\n•  Biết cách tạo và thực hiện một chương trình Python.\n\nEm hãy quan sát các đoạn chương trình được viết bằng các ngôn ngữ lập trình khác nhau trong Hình 16.1 và cho biết câu lệnh trong ngôn ngữ nào dễ hiểu nhất?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 86,
+   "quoted_text": "1. Ngôn ngữ lập trình là gì? Có những loại ngôn ngữ lập trình nào?\n\n2. Hãy kể tên một số ngôn ngữ lập trình bậc cao mà em biết."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "THỰC HÀNH",
+   "page_number": 90,
+   "quoted_text": "```pycon\n>>> quit()\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Ví dụ 3. Lệnh print().",
+   "page_number": 89,
+   "quoted_text": "```python\nprint(v1, v2,..., vn)\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 2   Làm quen với môi trường lập trình Python",
+   "page_number": 87,
+   "quoted_text": "1. Tìm hiểu cách viết và thực hiện các lệnh trong môi trường lập trình Python.\n\n2. Phân biệt chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình của Python.\n\nSau khi khởi động, màn hình làm việc của Python có dạng tương tự như sau:\n\nĐây là nơi nhập lệnh. Sau khi nhập xong, nhấn phím Enter để thực hiện lệnh.\n\nĐây là dấu nhắc của Python"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Hoạt động 1  Tìm hiểu ngôn ngữ bậc cao",
+   "page_number": 86,
+   "quoted_text": "Hiện nay đã có nhiều ngôn ngữ lập trình bậc cao khác nhau, trong số đó Java, C/C++, Python,... là những ngôn ngữ lập trình thông dụng nhất."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Ví dụ 3. Lệnh print().",
+   "page_number": 89,
+   "quoted_text": "2.  Lệnh sau sẽ in ra kết quả gì?"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "THỰC HÀNH",
+   "page_number": 89,
+   "quoted_text": "```python\n# Chương trình đầu tiên\nprint(\"Xin chào!\")\n```"
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Bài tập 16.1",
+   "page_number": 34,
+   "quoted_text": "16.1. Ngôn ngữ lập trình là gì?\nA. Là ngôn ngữ máy tính.\nB. Là ngôn ngữ biểu diễn thuật toán dưới dạng dễ hiểu.\nC. Là ngôn ngữ dùng để viết các chương trình máy tính.\nD. Là ngôn ngữ dùng để thực hiện các giao tiếp giữa người và máy tính."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 16,
+   "section_title": "Bài tập 16.10",
+   "page_number": 35,
+   "quoted_text": "16.10. Viết chương trình in ra bảng nhân 7 với các số tự nhiên nhỏ hơn 10."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

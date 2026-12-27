@@ -1,0 +1,166 @@
+{
+ "case_id": "B22_DT_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 22,
+  "topic_name": "Kiểu dữ liệu danh sách",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết khái niệm kiểu dữ liệu danh sách (list) trong Python; biết cách khai báo, khởi tạo danh sách; thực hiện được các thao tác cơ bản trên danh sách như truy cập phần tử qua chỉ số, duyệt danh sách, thêm phần tử bằng phương thức append() và xóa bằng lệnh del.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu sách giáo khoa và tài liệu học tập để tìm hiểu về danh sách), năng lực giao tiếp và hợp tác (làm việc nhóm trong các hoạt động luyện tập và vận dụng).",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực trong học tập, có trách nhiệm khi làm việc với máy tính và các thành viên trong nhóm.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), máy chiếu, phòng máy thực hành (1 học sinh/1 máy), phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về sự cần thiết của kiểu dữ liệu danh sách khi cần lưu trữ nhiều giá trị có cùng ý nghĩa.",
+    "content": "Giáo viên đặt vấn đề: Khi cần lưu điểm số của một học sinh, ta dùng biến đơn. Nhưng nếu cần lưu điểm của cả lớp (40 học sinh), việc dùng 40 biến sẽ rất bất tiện. Python cung cấp kiểu dữ liệu nào để giải quyết việc này?",
+    "expected_product": "Học sinh nhận thấy cần có một kiểu dữ liệu gộp để lưu trữ nhiều giá trị, từ đó bước đầu biết đến kiểu danh sách (list).",
+    "step1_transfer": "Giáo viên nêu tình huống thực tế: 'Giả sử quản lý điểm của một lớp gồm 40 học sinh, nếu dùng 40 biến a1, a2, ..., a40 thì chương trình sẽ rất phức tạp. Theo các em có cách nào lưu chung trong một biến không?'",
+    "step2_execute": "Học sinh suy nghĩ cá nhân, trao đổi nhanh với bạn bên cạnh để tìm giải pháp.",
+    "step3_report": "Một vài học sinh phát biểu ý kiến dự đoán.",
+    "step4_conclude": "Giáo viên nhận xét, dẫn dắt vào bài mới: Bài 22 – Kiểu dữ liệu danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "1. Kiểu danh sách trong Python",
+      "page_number": 110,
+      "quoted_text": "Khi cần lưu trữ một tập hợp dữ liệu có thứ tự, chúng ta thường dùng kiểu dữ liệu danh sách (list)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 20,
+    "goal": "Hiểu cú pháp khai báo danh sách, cách truy cập phần tử qua chỉ số, sử dụng hàm len(), phương thức append() và lệnh del.",
+    "content": "Tìm hiểu về cú pháp tạo danh sách, truy cập phần tử, duyệt danh sách bằng vòng lặp for, và các thao tác thêm (.append()) / xóa (del).",
+    "expected_product": "Ghi chép được cú pháp và ví dụ minh họa về danh sách trong Python.",
+    "step1_transfer": "Giáo viên yêu cầu học sinh đọc SGK mục 1, 2, 3 (trang 110-112) và tìm hiểu các nội dung: Cách tạo danh sách bằng dấu ngoặc vuông [], truy cập phần tử qua chỉ số (bắt đầu từ 0), cách dùng len(), append(), del.",
+    "step2_execute": "Học sinh đọc sách, quan sát ví dụ trên bảng, thử gõ các lệnh cơ bản vào Python IDLE trên máy tính cá nhân.",
+    "step3_report": "Học sinh đại diện trả lời câu hỏi của giáo viên về cách lấy phần tử đầu tiên, cuối cùng của danh sách và cách thêm phần tử mới.",
+    "step4_conclude": "Giáo viên chuẩn hóa kiến thức: Danh sách trong Python được đặt trong dấu [], chỉ số từ 0 đến len()-1, dùng .append() để thêm phần tử vào cuối, dùng del để xóa.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "2. Các thao tác cơ bản với danh sách",
+      "page_number": 111,
+      "quoted_text": "Có thể truy cập đến các phần tử của danh sách thông qua chỉ số đặt trong cặp ngoặc vuông [ ]."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 12,
+    "goal": "Vận dụng trực tiếp các kiến thức vừa học để giải quyết các bài tập lập trình ngắn trên máy tính.",
+    "content": "Thực hiện giải các bài tập trong Phiếu học tập tương ứng với các mức độ Cơ bản, Đạt chuẩn, Nâng cao.",
+    "expected_product": "Mã nguồn Python chạy đúng yêu cầu của phiếu học tập.",
+    "step1_transfer": "Giáo viên giao Phiếu học tập cho các nhóm/cá nhân học sinh theo tỉ lệ 30% Cơ bản, 50% Đạt chuẩn, 20% Nâng cao.",
+    "step2_execute": "Học sinh làm việc độc lập trên máy tính, viết code, chạy thử nghiệm và sửa lỗi.",
+    "step3_report": "Học sinh nộp sản phẩm qua hệ thống hoặc gọi báo cáo kết quả chạy chương trình.",
+    "step4_conclude": "Giáo viên nhận xét chung, chiếu đoạn code mẫu chuẩn xác và lưu ý các lỗi thường gặp.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "Luyện tập",
+      "page_number": 113,
+      "quoted_text": "Viết chương trình tạo một danh sách các số thực..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 8,
+    "goal": "Vận dụng kiến thức về danh sách để giải quyết bài toán thực tế tổng hợp.",
+    "content": "Viết chương trình nhập danh sách điểm số từ bàn phím, tính điểm trung bình và tìm điểm số cao nhất.",
+    "expected_product": "Chương trình hoàn chỉnh giải quyết bài toán thực tế.",
+    "step1_transfer": "Giáo viên đưa bài toán vận dụng: Nhập vào số lượng học sinh và điểm số từng em, lưu vào danh sách, sau đó in ra danh sách điểm và điểm cao nhất.",
+    "step2_execute": "Học sinh thảo luận nhóm đôi, viết chương trình hoàn chỉnh vào máy tính.",
+    "step3_report": "Đại diện nhóm trình bày giải pháp và kết quả chạy thử trên máy chiếu.",
+    "step4_conclude": "Giáo viên đánh giá, tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 22,
+      "section_title": "Vận dụng",
+      "page_number": 113,
+      "quoted_text": "Viết chương trình nhập các số nguyên từ bàn phím vào một danh sách..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình tạo danh sách gồm 3 loài hoa và in ra phần tử thứ hai trong danh sách.",
+    "starter_code": "hoa = [\"Hong\", \"Cuc\", \"Mai\"]\nprint(hoa[___])",
+    "solution_code": "hoa = [\"Hong\", \"Cuc\", \"Mai\"]\nprint(hoa[1])",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "Cuc\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "Cuc\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên n, sau đó dùng vòng lặp nhập n số nguyên từ bàn phím và thêm vào một danh sách. In ra danh sách đó.",
+    "starter_code": "n = int(input())\ndsu = []\nfor i in range(n):\n    x = int(input())\n    dsu.append(x)\nprint(dsu)",
+    "solution_code": "n = int(input())\ndsu = []\nfor i in range(n):\n    x = int(input())\n    dsu.append(x)\nprint(dsu)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n10\n20\n30\n",
+      "expected_stdout": "[10, 20, 30]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n5\n",
+      "expected_stdout": "[5]\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập số lượng phần tử n, sau đó nhập n số nguyên vào danh sách. Tìm và in ra giá trị lớn nhất trong danh sách đó (xử lý trường hợp n >= 1).",
+    "starter_code": "n = int(input())\ndsu = []\nfor i in range(n):\n    dsu.append(int(input()))\nmax_val = dsu[0]\nfor x in dsu:\n    if x > max_val:\n        max_val = x\nprint(max_val)",
+    "solution_code": "n = int(input())\ndsu = []\nfor i in range(n):\n    dsu.append(int(input()))\nmax_val = dsu[0]\nfor x in dsu:\n    if x > max_val:\n        max_val = x\nprint(max_val)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n3\n9\n2\n5\n",
+      "expected_stdout": "9\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n-7\n",
+      "expected_stdout": "-7\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

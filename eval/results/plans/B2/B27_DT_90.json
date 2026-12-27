@@ -1,0 +1,237 @@
+{
+ "case_id": "B27_DT_90",
+ "config": "B2",
+ "request": {
+  "target_bai": 27,
+  "topic_name": "Tham số của hàm",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Biết cách thiết lập các tham số của hàm và hiểu được cách truyền giá trị thông qua đối số hàm. Viết được chương trình có sử dụng hàm tự định nghĩa có tham số.",
+  "general_competencies": "Năng lực tự chủ và tự học để hoàn thành nhiệm vụ học tập; năng lực giao tiếp và hợp tác trong thảo luận nhóm.",
+  "cs_competencies": "NLa, NLc",
+  "qualities": "Chăm chỉ, cẩn thận, có trách nhiệm trong thực hành lập trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, phòng máy tính (1 HS/1 máy), máy chiếu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, gợi mở về cách truyền dữ liệu vào hàm thông qua tham số và đối số.",
+    "content": "Học sinh quan sát các câu hỏi từ tài liệu và thảo luận về sự khác nhau giữa tham số và đối số khi gọi hàm.",
+    "expected_product": "Câu trả lời ban đầu của học sinh về tham số và đối số.",
+    "step1_transfer": "GV yêu cầu HS quan sát nội dung SGK và đặt câu hỏi: 'Khi gọi hàm, dữ liệu được truyền vào hàm được gọi là gì? Sự khác nhau giữa tham số và đối số là gì?'",
+    "step2_execute": "HS suy nghĩ cá nhân và trao đổi cặp đôi.",
+    "step3_report": "Đại diện HS trình bày câu trả lời.",
+    "step4_conclude": "GV nhận định, dẫn dắt vào bài mới: Bài 27 - Tham số của hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "SAU BÀI NÀY EM SẼ",
+      "page_number": 131,
+      "quoted_text": "Biết cách thiết lập các tham số của hàm. Hiểu được cách truyền giá trị thông qua đối số hàm. Quan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument)."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu cách thiết lập tham số, truyền đối số và viết hàm xử lý danh sách hoặc số nguyên tố.",
+    "content": "Tìm hiểu cách truyền dữ liệu qua tham số, xây dựng hàm f_sum(A, b) và hàm prime(k).",
+    "expected_product": "Hiểu cú pháp định nghĩa hàm có tham số và cách gọi hàm.",
+    "step1_transfer": "GV giao nhiệm vụ tìm hiểu Ví dụ 1, Hoạt động 1 và Nhiệm vụ 1 về thiết lập hàm f_sum(A, b).",
+    "step2_execute": "HS đọc SGK, thực hành gõ code mẫu lên máy tính.",
+    "step3_report": "HS trình bày kết quả chạy chương trình.",
+    "step4_conclude": "GV chốt kiến thức trọng tâm về tham số, đối số và cách kiểm tra giá trị đối số trong hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "THỰC HÀNH",
+      "page_number": 134,
+      "quoted_text": "Nhiệm vụ 1. Thiết lập hàm f_sum(A,b) có chức năng tính tổng các số của danh sách A theo quy định sau: – Nếu b = 0 thì tính tổng các số của danh sách A. – Nếu b khác 0 thì chỉ tính tổng các số dương của A."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Củng cố kiến thức về tham số của hàm qua việc giải các bài tập lập trình cơ bản và đạt chuẩn.",
+    "content": "Học sinh hoàn thành Phiếu học tập Cơ bản và Đạt chuẩn trực tiếp trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng các test case của Phiếu cơ bản và đạt chuẩn.",
+    "step1_transfer": "GV yêu cầu HS mở máy, làm bài tập trong phiếu học tập Cơ bản và Đạt chuẩn.",
+    "step2_execute": "HS viết code, kiểm tra và chạy thử.",
+    "step3_report": "HS nộp sản phẩm hoặc chia sẻ kết quả trên màn hình.",
+    "step4_conclude": "GV nhận xét, sửa lỗi cú pháp thường gặp khi dùng hàm.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Bài tập 27.1",
+      "page_number": 55,
+      "quoted_text": "Hàm tự định nghĩa trong Python có thể có bao nhiêu tham số?"
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức về tham số hàm để giải quyết bài toán thực tế (Nâng cao).",
+    "content": "Giải bài toán nâng cao trong phiếu học tập về xử lý danh sách với tham số.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh giải quyết yêu cầu nâng cao.",
+    "step1_transfer": "GV giao nhiệm vụ phần Vận dụng (Phiếu nâng cao) cho HS khá giỏi.",
+    "step2_execute": "HS lập trình giải bài toán, xử lý trường hợp biên.",
+    "step3_report": "Đại diện HS giải thích code trước lớp.",
+    "step4_conclude": "GV tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 27,
+      "section_title": "Ví dụ 2",
+      "page_number": 133,
+      "quoted_text": "Sử dụng hàm prime, em hãy viết chương trình in ra các số nguyên tố trong khoảng từ m đến n..."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành hàm tính tổng danh sách A với tham số b: nếu b == 0 tính tổng tất cả, ngược lại tính tổng số dương.",
+    "starter_code": "def f_sum(A, b):\n    s = 0\n    for x in A:\n        if b == 0:\n            s = s + x\n        else:\n            if x > 0:\n                s = s + x\n    ___ s\n\n# Nhập danh sách và b\n",
+    "solution_code": "def f_sum(A, b):\n    s = 0\n    for x in A:\n        if b == 0:\n            s = s + x\n        else:\n            if x > 0:\n                s = s + x\n    return s\n\ndata = [int(x) for x in input().split()]\nb = int(input())\nprint(f_sum(data, b))",
+    "test_cases": [
+     {
+      "stdin_data": "-1 2 3\n0",
+      "expected_stdout": "4",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-1 2 3\n1",
+      "expected_stdout": "5",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình định nghĩa hàm inc(n) nhận vào một số nguyên n và trả về giá trị n + 1. Nhập vào số nguyên k từ bàn phím và gọi hàm inc(k) để in ra kết quả.",
+    "starter_code": "# Viết hàm inc(n) ở đây\n\n# Nhập dữ liệu và gọi hàm\n",
+    "solution_code": "def inc(n):\n    return n + 1\n\nk = int(input())\nprint(inc(k))",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "6",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-1",
+      "expected_stdout": "0",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình định nghĩa hàm check_range(A, x) kiểm tra xem x có xuất hiện trong danh sách A hay không, trả về True hoặc False. Xử lý trường hợp danh sách rỗng.",
+    "starter_code": "# Viết hàm check_range(A, x) ở đây\n\n",
+    "solution_code": "def check_range(A, x):\n    for i in A:\n        if i == x:\n            return True\n    return False\n\nA = [int(i) for i in input().split()]\nx = int(input())\nprint(check_range(A, x))",
+    "test_cases": [
+     {
+      "stdin_data": "1 2 3 4\n3",
+      "expected_stdout": "True",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "\n5",
+      "expected_stdout": "False",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "SAU BÀI NÀY EM SẼ:",
+   "page_number": 131,
+   "quoted_text": "•  Biết cách thiết lập các tham số của hàm. Hiểu được cách truyền giá trị thông qua đối số hàm.\n\n•   Biết viết chương trình có sử dụng chương trình con.\n\nQuan sát các lệnh sau và cho biết sự khác nhau giữa tham số (parameter) và đối số (argument).\n\nTham số Đối số"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Ví dụ 2. Chương trình sử dụng chương trình con.",
+   "page_number": 133,
+   "quoted_text": "1. Sử dụng hàm prime, em hãy viết chương trình in ra các số nguyên tố trong khoảng từ m đến n, với m, n là hai số tự nhiên và 1< m < n.\n\n2. Em hãy nêu một công việc/bài toán nào đó mà có thể sử dụng hàm để giải."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Hoạt động 1 Phân biệt tham số và đối số",
+   "page_number": 131,
+   "quoted_text": "Quan sát ví dụ sau, tìm hiểu cách dữ liệu được truyền qua tham số vào hàm. Thảo luận để giải thích kết quả.\n\nVí dụ. Cách truyền dữ liệu qua tham số."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "THỰC HÀNH",
+   "page_number": 134,
+   "quoted_text": "Truyền giá trị cho đối số của hàm.\n\nNhiệm vụ 1. Thiết lập hàm f_sum(A,b) có chức năng tính tổng các số của danh sách A theo quy định sau:\n\n–  Nếu b = 0 thì tính tổng các số của danh sách A.\n\n–  Nếu b khác 0 thì chỉ tính tổng các số dương của A.\n\nHướng dẫn. Chương trình luôn kiểm tra giá trị của đối số b khi tính tổng các số của danh sách A.\n\nChương trình có thể như sau:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Ví dụ 1. Việc kiểm tra một số có là số nguyên tố được lặp đi lặp lại từ 1 đến n và do",
+   "page_number": 133,
+   "quoted_text": "Sử dụng hàm prime đã định nghĩa ở trên để kiểm tra số k: Hàm prime(k) sẽ trả lại True nếu k là số nguyên tố."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Bài tập 27.2",
+   "page_number": 55,
+   "quoted_text": "27.2. Khi gọi hàm, dữ liệu được truyền vào hàm được gọi là gì?\nA. Tham số. B. Hiệu số. C. Đối số. D. Hàm số."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 27,
+   "section_title": "Bài tập 27.1",
+   "page_number": 55,
+   "quoted_text": "27.1. Hàm tự định nghĩa trong Python có thể có bao nhiêu tham số?\nA. 0. B. 1. C. 2. D. Không hạn chế."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 27,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình con biểu diễn một thuật toán đơn giản và viết được chương trình có sử dụng chương trình con này."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 26,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "Viết được chương trình con biểu diễn một thuật toán đơn giản và viết được chương trình có sử dụng chương trình con này."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 26,
+   "section_title": "Ví dụ 1. Cách viết hàm có trả lại giá trị.",
+   "page_number": 128,
+   "quoted_text": "Tên hàm: inc.\n\nTham số hàm: số n.\n\nGiá trị trả lại: số n + 1."
+  }
+ ],
+ "critic_history": [],
+ "error": ""
+}

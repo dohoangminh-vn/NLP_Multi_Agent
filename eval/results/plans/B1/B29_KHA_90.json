@@ -1,0 +1,166 @@
+{
+ "case_id": "B29_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 29,
+  "topic_name": "Nhận biết lỗi chương trình",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và nhận biết được các loại lỗi trong chương trình (lỗi cú pháp, lỗi ngữ nghĩa, lỗi thực thi); biết cách sử dụng các chế độ chạy chương trình để phát hiện và sửa lỗi.",
+  "general_competencies": "Năng lực tự chủ, tự học trong tìm tòi phát hiện lỗi; năng lực giao tiếp và hợp tác khi thảo luận nhóm; năng lực giải quyết vấn đề khi sửa lỗi chương trình.",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, cẩn thận, trung thực và có trách nhiệm khi lập trình và kiểm thử phần mềm.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy tính có cài đặt môi trường lập trình Python, phòng máy 1 HS/1 máy, HS có laptop riêng.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, dẫn dắt học sinh vào nội dung nhận biết lỗi chương trình.",
+    "content": "GV chiếu một đoạn code Python có lỗi cú pháp hoặc lỗi thực thi cơ bản, yêu cầu HS quan sát và tìm điểm bất hợp lý.",
+    "expected_product": "Câu trả lời nhận diện sự cố/lỗi của học sinh.",
+    "step1_transfer": "GV yêu cầu HS quan sát đoạn chương trình trên bảng và phỏng đoán tại sao chương trình không chạy được hoặc ra kết quả sai.",
+    "step2_execute": "HS quan sát, suy nghĩ cá nhân và thảo luận nhanh với bạn bên cạnh.",
+    "step3_report": "Đại diện HS trả lời, các HS khác nhận xét, bổ sung.",
+    "step4_conclude": "GV nhận định, dẫn dắt vào bài mới: Bài 29 – Nhận biết lỗi chương trình.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "1. Lỗi trong chương trình",
+      "page_number": 140,
+      "quoted_text": "Khi viết chương trình, việc gõ nhầm hoặc tư duy logic sai dẫn đến các lỗi khác nhau..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Trang bị kiến thức về các loại lỗi (Cú pháp, Thực thi, Ngữ nghĩa) và cách gỡ lỗi cơ bản.",
+    "content": "GV trình bày lý thuyết kết hợp ví dụ minh họa trên Python về lỗi cú pháp (Syntax Error), lỗi thực thi (Runtime Error) và lỗi ngữ nghĩa (Semantic Error).",
+    "expected_product": "Ghi chép của HS và ví dụ phân biệt các loại lỗi.",
+    "step1_transfer": "GV giao nhiệm vụ đọc SGK mục 1 và 2, tìm hiểu định nghĩa và ví dụ về 3 loại lỗi.",
+    "step2_execute": "HS đọc tài liệu, quan sát ví dụ mẫu do GV thực thi trên máy.",
+    "step3_report": "HS trình bày lại các loại lỗi và cách nhận biết chúng.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, nhấn mạnh tầm quan trọng của việc đọc thông báo lỗi (traceback).",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "2. Các loại lỗi chương trình",
+      "page_number": 141,
+      "quoted_text": "Có ba loại lỗi chính: lỗi cú pháp, lỗi thực thi và lỗi ngữ nghĩa."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 30,
+    "goal": "Thực hành nhận diện và sửa lỗi dựa trên các phiếu học tập phân hóa.",
+    "content": "HS hoàn thành các bài tập trong phiếu học tập Cơ bản và Đạt chuẩn tương ứng với tỉ lệ 15% và 45%.",
+    "expected_product": "Mã nguồn Python đã được sửa lỗi và chạy đúng kết quả.",
+    "step1_transfer": "GV phân phối Phiếu học tập Cơ bản và Đạt chuẩn, yêu cầu HS làm việc trên máy cá nhân.",
+    "step2_execute": "HS thực hiện viết và sửa code theo yêu cầu của phiếu học tập.",
+    "step3_report": "HS nộp sản phẩm qua hệ thống hoặc trình bày trực tiếp trên máy.",
+    "step4_conclude": "GV nhận xét chung, chiếu code mẫu đúng cho từng phiếu.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "3. Thực hành sửa lỗi",
+      "page_number": 143,
+      "quoted_text": "Thực hành nhận biết và sửa các lỗi thường gặp trong chương trình Python."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức giải quyết bài toán thực tế có chứa lỗi tiềm ẩn (phân hóa nâng cao 40%).",
+    "content": "HS giải quyết bài toán tổng hợp ở mức độ Nâng cao, xử lý các trường hợp biên.",
+    "expected_product": "Đoạn code hoàn chỉnh, tối ưu và xử lý tốt trường hợp biên.",
+    "step1_transfer": "GV giao nhiệm vụ phiếu học tập Nâng cao cho nhóm học sinh khá/giỏi.",
+    "step2_execute": "HS tự lập trình, kiểm thử với các test case biên.",
+    "step3_report": "Đại diện HS trình bày giải pháp xử lý lỗi và trường hợp biên.",
+    "step4_conclude": "GV tổng kết bài học, đánh giá sự tham gia của học sinh.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 29,
+      "section_title": "4. Vận dụng",
+      "page_number": 144,
+      "quoted_text": "Vận dụng kiến thức đã học để viết chương trình an toàn, tránh lỗi."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền từ còn thiếu vào chỗ trống và sửa lỗi cú pháp cơ bản trong đoạn code tính tổng từ 1 đến n sau:",
+    "starter_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1)\n    s = s + i\nprint(s)",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "3",
+      "expected_stdout": "6",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "1",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên n, kiểm tra xem n có phải là số nguyên tố hay không. Sửa các lỗi thực thi (như chia cho 0) nếu có.",
+    "starter_code": "n = int(input())\nif n < 2:\n    print('No')\nelse:\n    ok = 1\n    for i in range(2, n):\n        if n % i == 0:\n            ok = 0\n    if ok == 1:\n        print('Yes')\n    else:\n        print('No')",
+    "solution_code": "n = int(input())\nif n < 2:\n    print('No')\nelse:\n    ok = 1\n    for i in range(2, n):\n        if n % i == 0:\n            ok = 0\n    if ok == 1:\n        print('Yes')\n    else:\n        print('No')",
+    "test_cases": [
+     {
+      "stdin_data": "5",
+      "expected_stdout": "Yes",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1",
+      "expected_stdout": "No",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào một danh sách các số nguyên cách nhau bằng khoảng trắng, tìm giá trị lớn nhất trong danh sách. Xử lý trường hợp danh sách rỗng hoặc dữ liệu đầu vào không hợp lệ.",
+    "starter_code": "s = input()\nif len(s) == 0:\n    print('Empty')\nelse:\n    lst = [int(x) for x in s.split()]\n    m = lst[0]\n    for x in lst:\n        if x > m:\n            m = x\n    print(m)",
+    "solution_code": "s = input()\nif len(s) == 0:\n    print('Empty')\nelse:\n    lst = [int(x) for x in s.split()]\n    m = lst[0]\n    for x in lst:\n        if x > m:\n            m = x\n    print(m)",
+    "test_cases": [
+     {
+      "stdin_data": "3 1 4 1 5",
+      "expected_stdout": "5",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "Empty",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

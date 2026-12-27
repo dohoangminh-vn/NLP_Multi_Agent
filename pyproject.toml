@@ -1,0 +1,52 @@
+[project]
+name = "multi-agent-cs-lesson-planner"
+version = "0.1.0"
+description = "Hệ thống Multi-Agent hỗ trợ giáo viên thiết kế kế hoạch bài dạy Tin học 10 THPT chuẩn Công văn 5512"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "langgraph>=0.2",
+    "langchain>=0.3",
+    "python-dotenv>=1.0",
+    "langchain-google-genai",
+    "langchain-groq",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "python-multipart>=0.0.9",
+    "python-docx>=1.1",
+    "pypdf>=4.0",
+    "pillow>=10.0",
+    "pyvi>=0.1.1",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "httpx>=0.26",
+]
+
+[project.optional-dependencies]
+rag-full = [
+    "qdrant-client>=1.12.0",
+    "pypdfium2>=4.30",
+    "docling>=2.0.0",
+    "sentence-transformers>=3.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

@@ -1,0 +1,166 @@
+{
+ "case_id": "B28_DT_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 28,
+  "topic_name": "Phạm vi của biến",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và phân biệt được phạm vi của biến (biến toàn cục - global variable, biến cục bộ - local variable); biết cách sử dụng từ khóa global khi cần thay đổi giá trị của biến toàn cục bên trong hàm.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu kiến thức về phạm vi biến), năng lực giao tiếp và hợp tác (thảo luận nhóm giải quyết bài tập lập trình).",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực và có trách nhiệm khi thực hiện các nhiệm vụ lập trình, cẩn thận khi đặt tên và quản lý tầm vực của biến.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy chiếu, phòng máy tính (1 học sinh/1 máy), hệ thống Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế học tập, gợi mở vấn đề về việc sử dụng tên biến trùng nhau bên trong và bên ngoài hàm.",
+    "content": "Học sinh quan sát đoạn chương trình ngắn có biến toàn cục và biến cục bộ trùng tên, dự đoán kết quả in ra màn hình.",
+    "expected_product": "Câu trả lời dự đoán của học sinh về giá trị của biến trước và sau khi gọi hàm.",
+    "step1_transfer": "Giáo viên chiếu đoạn code mẫu (SGK Tin học 10 Kết nối tri thức, Bài 28, tr. 138) và yêu cầu HS quan sát, dự đoán kết quả in ra màn hình.",
+    "step2_execute": "Học sinh quan sát, suy nghĩ độc lập và thảo luận nhanh với bạn bên cạnh.",
+    "step3_report": "Học sinh xung phong phát biểu dự đoán và giải thích theo suy nghĩ ban đầu.",
+    "step4_conclude": "Giáo viên nhận xét, chưa chốt kiến thức đúng mà dẫn dắt vào bài mới: Phạm vi của biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "1. Phạm vi của biến",
+      "page_number": 138,
+      "quoted_text": "Xét chương trình sau: x = 5 ... def f(): x = 10 ... print(x) ... f() ... print(x)"
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Hiểu khái niệm biến cục bộ, biến toàn cục và cách sử dụng từ khóa global.",
+    "content": "Tìm hiểu lý thuyết về phạm vi biến cục bộ, biến toàn cục và từ khóa global thông qua SGK và ví dụ minh họa trên máy.",
+    "expected_product": "Ghi chép và hiểu được định nghĩa, quy tắc truy cập biến cục bộ và toàn cục.",
+    "step1_transfer": "GV yêu cầu HS đọc SGK mục 1 và mục 2 (tr. 138, 139), tìm hiểu phạm vi của biến và từ khóa global.",
+    "step2_execute": "HS đọc sách, làm việc cá nhân, thử nghiệm các đoạn code ngắn trên Python để kiểm chứng.",
+    "step3_report": "Đại diện HS trình bày khái niệm biến cục bộ, biến toàn cục và tác dụng của từ khóa global.",
+    "step4_conclude": "GV chuẩn hóa kiến thức: Biến khai báo trong hàm là biến cục bộ; biến khai báo ngoài hàm là biến toàn cục; dùng global để thay đổi biến toàn cục trong hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "2. Từ khóa global",
+      "page_number": 139,
+      "quoted_text": "Trong trường hợp muốn thay đổi giá trị của biến toàn cục ngay bên trong hàm, ta phải dùng từ khóa global."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Vận dụng kiến thức về phạm vi biến để giải quyết các bài tập phân biệt biến cục bộ và toàn cục.",
+    "content": "Học sinh giải quyết các phiếu học tập phân theo 3 mức độ (Cơ bản, Đạt chuẩn, Nâng cao).",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng yêu cầu của phiếu học tập.",
+    "step1_transfer": "GV phân phối Phiếu học tập tương ứng với tỉ lệ Cơ bản (30%), Đạt chuẩn (50%), Nâng cao (20%).",
+    "step2_execute": "HS thực hành viết code trên máy tính theo phiếu học tập đã nhận.",
+    "step3_report": "HS nộp bài, đại diện một số em lên bảng trình bày hoặc chia sẻ màn hình kết quả.",
+    "step4_conclude": "GV nhận xét, chữa bài, lưu ý các lỗi thường gặp về phạm vi biến.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Luyện tập",
+      "page_number": 140,
+      "quoted_text": "Các bài tập củng cố về phạm vi biến và từ khóa global."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng kiến thức phạm vi biến vào giải quyết bài toán đếm số lần gọi hàm thực tế.",
+    "content": "Viết chương trình sử dụng biến toàn cục và từ khóa global để đếm số lần một hàm được gọi.",
+    "expected_product": "Đoạn code Python thực hiện việc đếm số lần gọi hàm và in kết quả ra màn hình.",
+    "step1_transfer": "GV giao bài toán vận dụng: Viết hàm tính tổng đồng thời đếm xem hàm đã được gọi bao nhiêu lần bằng cách sử dụng biến toàn cục và từ khóa global.",
+    "step2_execute": "HS viết chương trình, kiểm tra và chạy thử trên máy.",
+    "step3_report": "HS trình bày giải pháp và kết quả chạy chương trình.",
+    "step4_conclude": "GV tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 28,
+      "section_title": "Vận dụng",
+      "page_number": 140,
+      "quoted_text": "Viết chương trình thực tế vận dụng phạm vi biến."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình in ra giá trị của biến toàn cục và biến cục bộ.\nx = 5\ndef demo():\n    ___ x\n    x = 10\n    print(x)\ndemo()\nprint(x)",
+    "starter_code": "x = 5\ndef demo():\n    # Điền từ khóa thích hợp\n    x = 10\n    print(x)\ndemo()\nprint(x)",
+    "solution_code": "x = 5\ndef demo():\n    global x\n    x = 10\n    print(x)\ndemo()\nprint(x)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "10\n10\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "10\n10\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình có một biến toàn cục count = 0. Viết hàm tang() làm tăng giá trị của count lên 1 mỗi khi được gọi, có sử dụng từ khóa global. Gọi hàm 2 lần và in giá trị count ra màn hình.",
+    "starter_code": "count = 0\ndef tang():\n    # Viết code tại đây\n    pass\n\ntang()\ntang()\nprint(count)",
+    "solution_code": "count = 0\ndef tang():\n    global count\n    count = count + 1\n\ntang()\ntang()\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "",
+      "expected_stdout": "2\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "",
+      "expected_stdout": "2\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào một số nguyên n từ bàn phím. Định nghĩa hàm xu_ly() sử dụng biến toàn cục max_val = 0. Nếu n lớn hơn max_val, cập nhật max_val thành n (dùng global). In ra max_val sau khi gọi hàm với trường hợp biên n = 0 hoặc số âm.",
+    "starter_code": "max_val = 0\ndef xu_ly(n):\n    # Viết code tại đây\n    pass\n\nn = int(input())\nxu_ly(n)\nprint(max_val)",
+    "solution_code": "max_val = 0\ndef xu_ly(n):\n    global max_val\n    if n > max_val:\n        max_val = n\n\nn = int(input())\nxu_ly(n)\nprint(max_val)",
+    "test_cases": [
+     {
+      "stdin_data": "-5\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "10\n",
+      "expected_stdout": "10\n",
+      "is_edge_case": false
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

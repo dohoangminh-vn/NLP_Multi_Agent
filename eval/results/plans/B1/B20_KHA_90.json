@@ -1,0 +1,166 @@
+{
+ "case_id": "B20_KHA_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 20,
+  "topic_name": "Câu lệnh lặp for",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được câu lệnh lặp với số lần biết trước `for...in range(...)` trong Python; biết cách kết hợp vòng lặp for với các câu lệnh điều kiện và tính toán cơ bản.",
+  "general_competencies": "Năng lực tự chủ và tự học (tự nghiên cứu tài liệu và làm việc trên máy tính cá nhân), năng lực giao tiếp và hợp tác (trao đổi nhóm khi giải quyết bài tập lập trình).",
+  "cs_competencies": "NLc (Giải quyết vấn đề thông qua lập trình), NLa (Sử dụng và quản lý các phương tiện công nghệ thông tin).",
+  "qualities": "Chăm chỉ, trung thực trong học tập; có trách nhiệm khi sử dụng thiết bị phòng máy và máy tính cá nhân.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), phòng máy tính (1 HS/1 máy), máy tính cá nhân của học sinh đã cài đặt Python.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú, gợi mở vấn đề về sự cần thiết của câu lệnh lặp trong lập trình khi phải thực hiện lặp đi lặp lại một công việc.",
+    "content": "Giáo viên yêu cầu học sinh viết chương trình in ra dòng chữ \"Chao 10A1\" 5 lần bằng các lệnh print() thông thường, từ đó đặt vấn đề nếu in 100 lần thì làm thế nào.",
+    "expected_product": "Học sinh nhận thấy việc dùng nhiều lệnh print rất dài dòng và cần một cấu trúc lặp.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS viết chương trình in ra 5 lần một câu thông báo bất kỳ bằng lệnh print riêng lẻ.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS mở Python và thử gõ lệnh print lặp lại nhiều lần.",
+    "step3_report": "Báo cáo, thảo luận: HS trình bày cách làm và nêu khó khăn khi số lần lặp lớn.",
+    "step4_conclude": "Kết luận, nhận định: GV dẫn dắt vào bài học mới - Bài 20: Câu lệnh lặp for.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "1. Lặp với số lần biết trước và câu lệnh for",
+      "page_number": 97,
+      "quoted_text": "Trong lập trình, có những công việc phải thực hiện lặp đi lặp lại nhiều lần..."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 30,
+    "goal": "Hiểu cú pháp và cách hoạt động của câu lệnh lặp `for` kết hợp với hàm `range()` trong Python.",
+    "content": "Tìm hiểu cú pháp `for <biến> in range(<giới hạn>):`, ý nghĩa của hàm `range(start, stop, step)` và thực hành các ví dụ đơn giản.",
+    "expected_product": "Ghi nhớ cú pháp câu lệnh for và viết được chương trình tính tổng, in dãy số.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giảng giải cú pháp câu lệnh for, hàm range() và yêu cầu HS đọc SGK mục 1, 2.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc sách, ghi bài và gõ các ví dụ mẫu trên máy cá nhân.",
+    "step3_report": "Báo cáo, thảo luận: HS giải thích ý nghĩa của đoạn code ví dụ do GV đưa ra.",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hóa kiến thức về cú pháp vòng lặp for và hàm range().",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "2. Câu lệnh lặp for trong Python",
+      "page_number": 98,
+      "quoted_text": "Python sử dụng câu lệnh for để lặp với số lần biết trước. Cú pháp: for <biến> in range(...):"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 35,
+    "goal": "Củng cố kiến thức về vòng lặp for thông qua việc giải quyết các bài tập ở mức độ cơ bản và đạt chuẩn.",
+    "content": "Học sinh làm phiếu học tập tương ứng với các phân hóa Cơ bản (15%) và Đạt chuẩn (45%) trực tiếp trên máy tính.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập cơ bản và đạt chuẩn.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV phát Phiếu học tập Cơ bản và Đạt chuẩn cho các nhóm/học sinh tương ứng tỉ lệ.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS viết code, chạy thử và kiểm tra với các test case.",
+    "step3_report": "Báo cáo, thảo luận: HS nộp sản phẩm qua hệ thống hoặc trình bày kết quả trên màn hình.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét, sửa lỗi phổ biến cho học sinh.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Luyện tập",
+      "page_number": 100,
+      "quoted_text": "Viết chương trình tính tổng các số từ 1 đến n bằng câu lệnh for."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 15,
+    "goal": "Vận dụng vòng lặp for (phân hóa Nâng cao 40%) để giải quyết bài toán thực tế có chứa trường hợp biên.",
+    "content": "Giải bài toán nâng cao sử dụng vòng lặp for kết hợp câu lệnh điều kiện if.",
+    "expected_product": "Mã nguồn hoàn chỉnh, xử lý tốt các trường hợp biên.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao Phiếu học tập Nâng cao cho nhóm học sinh khá/giỏi.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS lập trình, kiểm thử với các bộ dữ liệu biên.",
+    "step3_report": "Báo cáo, thảo luận: Đại diện HS trình bày giải pháp và mã nguồn.",
+    "step4_conclude": "Kết luận, nhận định: GV tổng kết bài học, biểu dương các em hoàn thành tốt nhiệm vụ.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 20,
+      "section_title": "Vận dụng",
+      "page_number": 100,
+      "quoted_text": "Giải quyết các bài toán thực tế đòi hỏi cấu trúc lặp."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống (...) để hoàn thành chương trình in ra các số từ 1 đến n (với n nhập từ bàn phím).",
+    "starter_code": "n = int(input())\nfor i in range(1, ___):\n    print(___)",
+    "solution_code": "n = int(input())\nfor i in range(1, n + 1):\n    print(i)",
+    "test_cases": [
+     {
+      "stdin_data": "3\n",
+      "expected_stdout": "1\n2\n3\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào số nguyên dương n, tính và in ra tổng các số chẵn từ 1 đến n.",
+    "starter_code": "# Nhập n và tính tổng số chẵn từ 1 đến n\nn = int(input())\ns = 0\n# Viết tiếp mã nguồn ở đây\n",
+    "solution_code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        s = s + i\nprint(s)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "6\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào số nguyên dương n, đếm xem có bao nhiêu số từ 1 đến n chia hết cho cả 2 và 3.",
+    "starter_code": "# Nhập n và đếm số lượng số chia hết cho cả 2 và 3 từ 1 đến n\nn = int(input())\ncount = 0\n# Viết tiếp mã nguồn ở đây\n",
+    "solution_code": "n = int(input())\ncount = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        if i % 3 == 0:\n            count = count + 1\nprint(count)",
+    "test_cases": [
+     {
+      "stdin_data": "10\n",
+      "expected_stdout": "1\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "1\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

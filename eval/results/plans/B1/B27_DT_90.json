@@ -1,0 +1,166 @@
+{
+ "case_id": "B27_DT_90",
+ "config": "B1",
+ "request": {
+  "target_bai": 27,
+  "topic_name": "Tham số của hàm",
+  "scope_mode": "90m_full",
+  "target_minutes": 90,
+  "basic_ratio": 0.3,
+  "standard_ratio": 0.5,
+  "advanced_ratio": 0.2,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, có máy chiếu",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và biết cách sử dụng tham số trong hàm Python; phân biệt tham số hình thức và đối thực tế; biết cách truyền tham số cho hàm và sử dụng lệnh return để trả về kết quả.",
+  "general_competencies": "Năng lực tự chủ và tự học, năng lực giao tiếp và hợp tác, năng lực giải quyết vấn đề thông qua lập trình tính toán.",
+  "cs_competencies": "NLa, NLc, NLe",
+  "qualities": "Chăm chỉ, trung thực và trách nhiệm trong việc học tập và thực hành lập trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), phòng máy tính (1 HS/1 máy), máy chiếu, hệ thống phiếu học tập.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 10,
+    "goal": "Tạo hứng thú và gợi động cơ học tập về việc cần truyền tham số cho hàm để xử lý các dữ liệu khác nhau.",
+    "content": "Học sinh trả lời câu hỏi: Làm thế nào để viết một hàm tính tổng hai số bất kỳ do người dùng nhập vào mà không phải cố định số liệu trong thân hàm?",
+    "expected_product": "Câu trả lời ban đầu của học sinh về khái niệm tham số của hàm.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: Giáo viên đặt vấn đề thông qua bài toán tính toán với các giá trị thay đổi.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh suy nghĩ cá nhân và thảo luận nhanh với bạn bên cạnh.",
+    "step3_report": "Báo cáo, thảo luận: Một số học sinh trình bày ý kiến trước lớp.",
+    "step4_conclude": "Kết luận, nhận định: Giáo viên ghi nhận ý kiến, dẫn dắt vào bài học mới về tham số của hàm.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "1. Tham số của hàm",
+      "page_number": 135,
+      "quoted_text": "Trong Python, hàm có thể nhận các giá trị đầu vào thông qua danh sách tham số được khai báo trong ngoặc đơn."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 35,
+    "goal": "Hiểu cú pháp định nghĩa hàm có tham số, cách gọi hàm truyền đối số và sử dụng giá trị trả về.",
+    "content": "Tìm hiểu cú pháp `def <tên hàm>(<các tham số>):`, cách sử dụng từ khóa `return` và thực hành trên máy.",
+    "expected_product": "Ghi chép và đoạn code mẫu định nghĩa và gọi hàm có tham số thành công.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: Giáo viên yêu cầu đọc SGK mục 1 và 2, quan sát ví dụ mã nguồn trên bảng.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh đọc sách, tìm hiểu cú pháp và gõ thử chương trình mẫu vào máy tính.",
+    "step3_report": "Báo cáo, thảo luận: Học sinh giải thích ý nghĩa của các tham số hình thức và đối số thực tế.",
+    "step4_conclude": "Kết luận, nhận định: Giáo viên chuẩn hóa kiến thức về tham số, biến cục bộ trong hàm và lệnh return.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "2. Sử dụng tham số trong hàm",
+      "page_number": 136,
+      "quoted_text": "Các tham số được liệt kê trong ngoặc đơn sau tên hàm khi định nghĩa. Khi gọi hàm, ta truyền các đối số tương ứng."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 25,
+    "goal": "Củng cố kiến thức cơ bản và đạt chuẩn qua việc giải các bài tập lập trình trực tiếp trên máy.",
+    "content": "Hoàn thành Phiếu học tập Cơ bản và Đạt chuẩn.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: Giáo viên giao Phiếu học tập số 1 (Cơ bản) và số 2 (Đạt chuẩn) cho các nhóm/cá nhân.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh viết code, kiểm tra và chạy thử chương trình trên Python.",
+    "step3_report": "Báo cáo, thảo luận: Đại diện học sinh trình bày kết quả, chia sẻ đoạn code.",
+    "step4_conclude": "Kết luận, nhận định: Giáo viên nhận xét, sửa lỗi phổ biến và chốt đáp án đúng.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "Luyện tập",
+      "page_number": 138,
+      "quoted_text": "Viết hàm tính toán giá trị dựa trên các tham số đầu vào."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 20,
+    "goal": "Vận dụng kiến thức về tham số hàm để giải quyết bài toán thực tế, xử lý trường hợp biên (Phiếu nâng cao).",
+    "content": "Hoàn thành Phiếu học tập Nâng cao.",
+    "expected_product": "Đoạn code hoàn chỉnh giải quyết bài toán vận dụng có xét đến trường hợp đặc biệt.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: Giáo viên giao Phiếu học tập Nâng cao cho học sinh khá giỏi.",
+    "step2_execute": "Thực hiện nhiệm vụ: Học sinh phân tích đề, viết hàm xử lý dữ liệu và kiểm thử với các test case biên.",
+    "step3_report": "Báo cáo, thảo luận: Trình bày giải pháp và ý nghĩa của việc xử lý tham số.",
+    "step4_conclude": "Kết luận, nhận định: Giáo viên tổng kết bài học, biểu dương tinh thần học tập.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức",
+      "bai_so": 27,
+      "section_title": "Vận dụng",
+      "page_number": 138,
+      "quoted_text": "Vận dụng viết chương trình hoàn chỉnh sử dụng hàm."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành hàm tính tích hai số nguyên a và b:\n\ndef tinh_tich(a, b):\n    ___ a * b\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))",
+    "starter_code": "def tinh_tich(a, b):\n    # Điền tiếp code vào đây\n    pass\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))",
+    "solution_code": "def tinh_tich(a, b):\n    return a * b\n\nx = int(input())\ny = int(input())\nprint(tinh_tich(x, y))",
+    "test_cases": [
+     {
+      "stdin_data": "3\n4\n",
+      "expected_stdout": "12\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n5\n",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình định nghĩa hàm `tim_max(a, b, c)` nhận vào 3 số nguyên và trả về giá trị lớn nhất trong ba số đó. Nhập 3 số từ bàn phím và in kết quả ra màn hình.",
+    "starter_code": "def tim_max(a, b, c):\n    # Viết hàm của bạn ở đây\n    pass\n\nx = int(input())\ny = int(input())\nz = int(input())\nprint(tim_max(x, y, z))",
+    "solution_code": "def tim_max(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n\nx = int(input())\ny = int(input())\nz = int(input())\nprint(tim_max(x, y, z))",
+    "test_cases": [
+     {
+      "stdin_data": "5\n9\n2\n",
+      "expected_stdout": "9\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "7\n7\n7\n",
+      "expected_stdout": "7\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết hàm `kiem_tra_chan_le(n)` nhận vào một số nguyên `n`. Nếu `n` chia hết cho 2 thì trả về chuỗi \"Chan\", ngược lại trả về \"Le\". Xử lý trường hợp biên khi `n = 0`. Nhập `n` từ bàn phím và in kết quả.",
+    "starter_code": "def kiem_tra_chan_le(n):\n    # Viết hàm của bạn ở đây\n    pass\n\nx = int(input())\nprint(kiem_tra_chan_le(x))",
+    "solution_code": "def kiem_tra_chan_le(n):\n    if n % 2 == 0:\n        return \"Chan\"\n    else:\n        return \"Le\"\n\nx = int(input())\nprint(kiem_tra_chan_le(x))",
+    "test_cases": [
+     {
+      "stdin_data": "4\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n",
+      "expected_stdout": "Chan\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

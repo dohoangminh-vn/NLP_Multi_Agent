@@ -1,0 +1,166 @@
+{
+ "case_id": "B18_KHA_45mLT",
+ "config": "B1",
+ "request": {
+  "target_bai": 18,
+  "topic_name": "Các lệnh vào ra đơn giản",
+  "scope_mode": "45m_theory",
+  "target_minutes": 45,
+  "basic_ratio": 0.15,
+  "standard_ratio": 0.45,
+  "advanced_ratio": 0.4,
+  "lab_constraints": "Phòng máy 1 HS/1 máy, HS có laptop riêng",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được lệnh in dữ liệu ra màn hình (print) và lệnh nhập dữ liệu từ bàn phím (input) trong Python; biết cách chuyển đổi kiểu dữ liệu cơ bản.",
+  "general_competencies": "Năng lực tự chủ và tự học, năng lực giao tiếp và hợp tác, năng lực giải quyết vấn đề và sáng tạo.",
+  "cs_competencies": "NLa, NLc, NLd",
+  "qualities": "Chăm chỉ, trung thực, trách nhiệm trong việc thực hành lập trình.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 - Kết nối tri thức, máy tính, phòng máy 1 HS/1 máy, laptop cá nhân.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo hứng thú và gợi mở nhu cầu giao tiếp giữa người dùng và chương trình máy tính thông qua vào/ra dữ liệu.",
+    "content": "Học sinh trả lời câu hỏi: Làm thế nào để chương trình Python hiển thị một lời chào và nhận tên từ người dùng?",
+    "expected_product": "Câu trả lời ban đầu của học sinh về việc hiển thị và nhập dữ liệu.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV đặt câu hỏi khởi động liên quan đến việc giao tiếp với máy tính.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS suy nghĩ cá nhân và trả lời.",
+    "step3_report": "Báo cáo, thảo luận: HS xung phong phát biểu ý kiến.",
+    "step4_conclude": "Kết luận, nhận định: GV dẫn dắt vào bài học mới - Bài 18: Các lệnh vào ra đơn giản.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Lệnh vào ra đơn giản",
+      "page_number": 92,
+      "quoted_text": "Để chương trình có thể giao tiếp với người dùng, ta cần các lệnh vào ra đơn giản."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 15,
+    "goal": "Nắm vững cú pháp và cách sử dụng hàm print() và input().",
+    "content": "Tìm hiểu hàm print() để xuất dữ liệu và hàm input() để nhập dữ liệu, kết hợp hàm int(), float(), str().",
+    "expected_product": "Ghi chép và hiểu cú pháp các lệnh vào ra cơ bản.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV yêu cầu HS đọc SGK tìm hiểu cú pháp print() và input().",
+    "step2_execute": "Thực hiện nhiệm vụ: HS đọc SGK, quan sát ví dụ và thử gõ trên máy.",
+    "step3_report": "Báo cáo, thảo luận: HS trình bày cú pháp và ý nghĩa của print() và input().",
+    "step4_conclude": "Kết luận, nhận định: GV chuẩn hóa kiến thức về lệnh vào ra và ép kiểu dữ liệu.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "1. Lệnh ra màn hình print()",
+      "page_number": 92,
+      "quoted_text": "Lệnh print() dùng để đưa dữ liệu ra màn hình."
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 15,
+    "goal": "Giải quyết các bài tập lập trình cơ bản áp dụng lệnh print, input và ép kiểu.",
+    "content": "Thực hiện các phiếu học tập Cơ bản và Đạt chuẩn trên máy tính cá nhân.",
+    "expected_product": "Mã nguồn Python chạy đúng các yêu cầu của phiếu học tập.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao Phiếu học tập Cơ bản và Đạt chuẩn cho HS.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS viết code, chạy thử trên máy tính.",
+    "step3_report": "Báo cáo, thảo luận: HS chia sẻ kết quả và đoạn code của mình.",
+    "step4_conclude": "Kết luận, nhận định: GV nhận xét, sửa lỗi phổ biến cho HS.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Luyện tập",
+      "page_number": 94,
+      "quoted_text": "Viết chương trình nhập tên và tuổi, sau đó in ra lời chào."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 10,
+    "goal": "Vận dụng linh hoạt lệnh vào ra để giải quyết bài toán thực tế (Phiếu nâng cao).",
+    "content": "Giải bài toán tính tiền mua hàng hoặc xử lý trường hợp biên với dữ liệu đầu vào.",
+    "expected_product": "Đoạn code Python hoàn chỉnh giải quyết bài toán vận dụng.",
+    "step1_transfer": "Chuyển giao nhiệm vụ: GV giao Phiếu học tập Nâng cao cho HS.",
+    "step2_execute": "Thực hiện nhiệm vụ: HS phân tích bài toán, lập trình và kiểm thử với test case biên.",
+    "step3_report": "Báo cáo, thảo luận: HS trình bày giải pháp và kết quả chạy chương trình.",
+    "step4_conclude": "Kết luận, nhận định: GV tổng kết bài học, dặn dò về nhà.",
+    "citations": [
+     {
+      "doc_name": "Sách giáo khoa Tin học 10 - Kết nối tri thức",
+      "bai_so": 18,
+      "section_title": "Vận dụng",
+      "page_number": 94,
+      "quoted_text": "Giải quyết các bài toán thực tế sử dụng lệnh vào ra dữ liệu."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Điền vào chỗ trống để hoàn thành chương trình nhập tên và in ra lời chào:\nname = ___(input())\nprint(\"Xin chao\", name)",
+    "starter_code": "name = str(input())\nprint(\"Xin chao\", name)",
+    "solution_code": "name = str(input())\nprint(\"Xin chao\", name)",
+    "test_cases": [
+     {
+      "stdin_data": "An",
+      "expected_stdout": "Xin chao An\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Binh",
+      "expected_stdout": "Xin chao Binh\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập vào hai số nguyên a và b trên hai dòng, tính và in ra tổng của chúng.",
+    "starter_code": "# Nhập a và b, tính tổng\n",
+    "solution_code": "a = int(input())\nb = int(input())\nprint(a + b)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n10",
+      "expected_stdout": "15\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "-3\n3",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Viết chương trình nhập vào đơn giá (số nguyên) và số lượng (số nguyên) của một mặt hàng, sau đó in ra tổng tiền phải trả. Xử lý trường hợp số lượng bằng 0.",
+    "starter_code": "# Nhập đơn giá và số lượng, tính tổng tiền\n",
+    "solution_code": "dg = int(input())\nsl = int(input())\nprint(dg * sl)",
+    "test_cases": [
+     {
+      "stdin_data": "15000\n3",
+      "expected_stdout": "45000\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "20000\n0",
+      "expected_stdout": "0\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [],
+ "critic_history": [],
+ "error": ""
+}

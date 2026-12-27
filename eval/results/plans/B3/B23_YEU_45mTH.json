@@ -1,0 +1,271 @@
+{
+ "case_id": "B23_YEU_45mTH",
+ "config": "B3",
+ "request": {
+  "target_bai": 23,
+  "topic_name": "Một số lệnh làm việc với dữ liệu danh sách",
+  "scope_mode": "45m_practice",
+  "target_minutes": 45,
+  "basic_ratio": 0.5,
+  "standard_ratio": 0.4,
+  "advanced_ratio": 0.1,
+  "lab_constraints": "Phòng máy 2 HS/1 máy",
+  "bypass_hitl": true
+ },
+ "plan": {
+  "knowledge_goals": "Hiểu và sử dụng được toán tử in và các phương thức thao tác danh sách cơ bản như append, clear, insert, remove trong Python.",
+  "general_competencies": "Năng lực tự chủ và tự học (chủ động tìm hiểu các lệnh làm việc với danh sách); Năng lực giao tiếp và hợp tác (làm việc theo cặp 2 HS/1 máy, hỗ trợ lẫn nhau trong thực hành).",
+  "cs_competencies": "NLa/NLc: Sử dụng được toán tử in và các phương thức append, clear, insert, remove để xử lý dữ liệu danh sách; viết được chương trình giải quyết bài toán thực tế trên dãy số lưu trữ bằng danh sách.",
+  "qualities": "Chăm chỉ, cẩn thận khi viết và kiểm tra code; trung thực trong báo cáo kết quả thực hành theo cặp.",
+  "teaching_materials": "Sách giáo khoa Tin học 10 (Kết nối tri thức), Sách bài tập Tin học 10, máy tính cài sẵn Python (2 HS/1 máy), bảng phụ hoặc màn hình chiếu ví dụ trace mẫu.",
+  "activities": [
+   {
+    "activity_name": "Khởi động",
+    "duration_minutes": 5,
+    "goal": "Tạo tâm thế hứng thú, kết nối bài học qua trò chơi tìm phần tử trong danh sách và nhận diện nhu cầu sử dụng các phương thức bổ sung.",
+    "content": "Trò chơi \"Thử tài thám tử\": Cho danh sách học sinh [\"An\", \"Bình\", \"Chi\"], học sinh tìm nhanh cách kiểm tra \"Bình\" có trong danh sách hay không và thảo luận xem nếu muốn thêm hoặc xóa tên thì dùng cách nào.",
+    "expected_product": "Câu trả lời của học sinh về cách kiểm tra phần tử và nhu cầu sử dụng các lệnh/phương thức chuyên dụng cho danh sách.",
+    "step1_transfer": "GV chia lớp theo cặp (2 HS/1 máy), đưa ra bài toán nhỏ kiểm tra sự tồn tại của một phần tử trong danh sách bằng cách thủ công hoặc suy nghĩ về toán tử in.",
+    "step2_execute": "HS thảo luận theo cặp trong 2 phút để tìm phương án trả lời.",
+    "step3_report": "Đại diện các cặp trình bày ý kiến trước lớp.",
+    "step4_conclude": "GV nhận xét, dẫn dắt vào bài mới: Để làm việc hiệu quả với danh sách (kiểm tra, thêm, chèn, xóa), Python cung cấp toán tử in và các phương thức như append, clear, insert, remove.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 23,
+      "section_title": "Hoạt động 2 Tìm hiểu một số lệnh làm việc với danh sách",
+      "page_number": 116,
+      "quoted_text": "Quan sát ví dụ sau để tìm hiểu một số lệnh làm việc với dữ liệu kiểu danh sách."
+     }
+    ]
+   },
+   {
+    "activity_name": "Hình thành kiến thức",
+    "duration_minutes": 12,
+    "goal": "Khám phá toán tử in và các phương thức append, clear, insert, remove qua bảng trace mẫu.",
+    "content": "GV hướng dẫn học sinh tìm hiểu cú pháp và ý nghĩa của toán tử in ([1], [4]), lệnh clear() ([5]), lệnh insert() ([2]), cùng với các phương thức append(), remove() qua các bảng trace mẫu trên bảng/slide.",
+    "expected_product": "Ghi chép và hiểu được cú pháp, tác dụng của toán tử in, append, clear, insert, remove.",
+    "step1_transfer": "GV trình bày các ví dụ trong SGK về toán tử in, lệnh clear(), insert(), append(), remove() và giải thích cơ chế hoạt động bằng bảng trace.",
+    "step2_execute": "HS quan sát, theo dõi bảng trace, ghi chép và trao đổi với bạn cùng cặp về cách hoạt động của từng lệnh.",
+    "step3_report": "HS lên bảng hoặc trả lời tại chỗ giải thích kết quả của một đoạn code mẫu ngắn.",
+    "step4_conclude": "GV chuẩn hóa kiến thức, nhấn mạnh cú pháp và chú ý khi sử dụng các phương thức danh sách.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 23,
+      "section_title": "Ví dụ 1. Dùng toán tử in để kiểm tra một giá trị có nằm trong danh sách hay không.",
+      "page_number": 115,
+      "quoted_text": "<giá trị> in <danh sách>"
+     },
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 23,
+      "section_title": "Ví dụ 1. Lệnh clear() xoá toàn bộ một danh sách.",
+      "page_number": 116,
+      "quoted_text": "A = [1,2,3,4,5]\nA.clear()\nA\n[]"
+     }
+    ]
+   },
+   {
+    "activity_name": "Luyện tập",
+    "duration_minutes": 20,
+    "goal": "Thực hành theo cặp 2 HS/1 máy với 3 phiếu học tập phân hóa (Cơ bản - Đạt chuẩn - Nâng cao) để củng cố kỹ năng lập trình với danh sách.",
+    "content": "Học sinh thực hành giải quyết các bài tập trong 3 phiếu học tập tương ứng với các mức độ năng lực, luân phiên đổi vai trò gõ máy và kiểm tra.",
+    "expected_product": "Mã nguồn Python hoàn chỉnh và kết quả chạy đúng các test case của phiếu học tập.",
+    "step1_transfer": "GV phân phối 3 phiếu học tập (Cơ bản, Đạt chuẩn, Nâng cao) cho các nhóm phù hợp với đối tượng học sinh, yêu cầu đổi vai (1 HS gõ, 1 HS kiểm tra) giữa các phiếu.",
+    "step2_execute": "HS làm việc theo cặp trên máy tính, viết code, chạy thử và kiểm tra kết quả với các test case.",
+    "step3_report": "Các cặp đại diện trình bày kết quả, giải thích code hoặc chia sẻ cách sửa lỗi khi gặp sự cố.",
+    "step4_conclude": "GV nhận xét chung, đánh giá tinh thần hợp tác theo cặp và tổng kết các điểm lưu ý kỹ thuật.",
+    "citations": [
+     {
+      "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 23,
+      "section_title": "Bài tập 23.3",
+      "page_number": 48,
+      "quoted_text": "23.3. Cho A là một danh sách gồm các số nguyên. Em hãy viết các câu lệnh tạo và in ra danh sách B chỉ gồm các số chẵn có trong A."
+     }
+    ]
+   },
+   {
+    "activity_name": "Vận dụng",
+    "duration_minutes": 8,
+    "goal": "Giải bài toán thực tế quản lý danh sách lớp hoặc điểm số bằng Python, vận dụng linh hoạt các kiến thức đã học.",
+    "content": "Giải quyết bài toán thực tế: Cho dãy số nguyên lưu trữ điểm số hoặc giá trị A, viết chương trình tìm và xử lý dữ liệu theo yêu cầu thực tế.",
+    "expected_product": "Chương trình Python hoàn chỉnh giải quyết bài toán vận dụng thực tế.",
+    "step1_transfer": "GV giao bài toán vận dụng (tương tự bài toán tìm phần tử lớn nhất/nhỏ nhất hoặc lọc dữ liệu trong danh sách).",
+    "step2_execute": "Học sinh thảo luận theo cặp, viết chương trình vào máy.",
+    "step3_report": "Trình chiếu sản phẩm của một vài cặp lên màn hình chung, cả lớp nhận xét.",
+    "step4_conclude": "GV biểu dương các nhóm làm tốt, tổng kết bài học.",
+    "citations": [
+     {
+      "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+      "bai_so": 22,
+      "section_title": "VẬN DỤNG",
+      "page_number": 114,
+      "quoted_text": "Cho dãy số A. Viết chương trình tính giá trị và chỉ số của phần tử lớn nhất của A."
+     }
+    ]
+   }
+  ],
+  "worksheets": [
+   {
+    "tier": "Cơ bản",
+    "bloom_level": "Nhớ/Hiểu",
+    "prompt_text": "Danh sách môn học A cho trước. Điền vào hai chỗ trống ___: dùng toán tử in để kiểm tra môn x có trong A không, nếu có thì xoá x khỏi A bằng lệnh của danh sách.\nĐầu vào: Nhập tên một môn học x.\nĐầu ra: Danh sách A sau khi xử lí, in bằng print(A).",
+    "starter_code": "A = [\"Toan\", \"Tin\", \"Ly\", \"Hoa\"]\nx = input()\nif x ___ A:\n    A.___(___)\nprint(A)",
+    "solution_code": "A = [\"Toan\", \"Tin\", \"Ly\", \"Hoa\"]\nx = input()\nif x in A:\n    A.remove(x)\nprint(A)",
+    "test_cases": [
+     {
+      "stdin_data": "Tin",
+      "expected_stdout": "['Toan', 'Ly', 'Hoa']\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "Van",
+      "expected_stdout": "['Toan', 'Tin', 'Ly', 'Hoa']\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "Toan",
+      "expected_stdout": "['Tin', 'Ly', 'Hoa']\n",
+      "is_edge_case": false
+     }
+    ]
+   },
+   {
+    "tier": "Đạt chuẩn",
+    "bloom_level": "Vận dụng",
+    "prompt_text": "Viết chương trình nhập n số nguyên, tạo danh sách B gồm các giá trị KHÁC NHAU theo thứ tự xuất hiện lần đầu (dùng toán tử not in), rồi in từng phần tử của B trên một dòng bằng lệnh for x in B.\nĐầu vào: dòng đầu là n (n ≥ 0), n dòng tiếp theo mỗi dòng một số nguyên.\nĐầu ra: dòng 1: Số giá trị khác nhau: <k> ; k dòng tiếp theo là các phần tử của B.",
+    "starter_code": "n = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\nB = []\nfor x in A:\n    if x not in B:\n        B.append(x)\nprint(\"Số giá trị khác nhau:\", len(B))\nfor x in B:\n    print(x)",
+    "solution_code": "n = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\nB = []\nfor x in A:\n    if x not in B:\n        B.append(x)\nprint(\"Số giá trị khác nhau:\", len(B))\nfor x in B:\n    print(x)",
+    "test_cases": [
+     {
+      "stdin_data": "5\n1\n2\n1\n3\n2",
+      "expected_stdout": "Số giá trị khác nhau: 3\n1\n2\n3\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0",
+      "expected_stdout": "Số giá trị khác nhau: 0\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "3\n5\n5\n5",
+      "expected_stdout": "Số giá trị khác nhau: 1\n5\n",
+      "is_edge_case": true
+     }
+    ]
+   },
+   {
+    "tier": "Nâng cao",
+    "bloom_level": "Phân tích/Sáng tạo",
+    "prompt_text": "Cho danh sách A gồm n số nguyên đã sắp xếp tăng dần và một số x. Hãy chèn x vào A bằng lệnh insert() sao cho A vẫn tăng dần (không dùng sort). Gợi ý: tìm vị trí vt đầu tiên mà A[vt] ≥ x. Chú ý các trường hợp x nhỏ hơn mọi phần tử, x lớn hơn mọi phần tử, danh sách rỗng.\nĐầu vào: dòng đầu là n (n ≥ 0), n dòng tiếp theo là các phần tử tăng dần, dòng cuối là x.\nĐầu ra: danh sách A sau khi chèn, in bằng print(A).",
+    "starter_code": "n = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\nx = int(input())\nvt = len(A)\nfor i in range(len(A)):\n    if A[i] >= x:\n        vt = i\n        break\nA.insert(vt, x)\nprint(A)",
+    "solution_code": "n = int(input())\nA = []\nfor i in range(n):\n    A.append(int(input()))\nx = int(input())\nvt = len(A)\nfor i in range(len(A)):\n    if A[i] >= x:\n        vt = i\n        break\nA.insert(vt, x)\nprint(A)",
+    "test_cases": [
+     {
+      "stdin_data": "4\n1\n3\n5\n7\n4",
+      "expected_stdout": "[1, 3, 4, 5, 7]\n",
+      "is_edge_case": false
+     },
+     {
+      "stdin_data": "0\n5",
+      "expected_stdout": "[5]\n",
+      "is_edge_case": true
+     },
+     {
+      "stdin_data": "3\n2\n4\n6\n1",
+      "expected_stdout": "[1, 2, 4, 6]\n",
+      "is_edge_case": true
+     }
+    ]
+   }
+  ]
+ },
+ "retrieved_chunks": [
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Ví dụ 2. Sử dụng toán tử in để duyệt từng phần tử của danh sách.",
+   "page_number": 115,
+   "quoted_text": "```python\n<giá trị> in <danh sách>\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Ví dụ 3. Lệnh insert có chức năng chèn phần tử vào danh sách tại chỉ số cho trước.",
+   "page_number": 117,
+   "quoted_text": "Lệnh này chèn số 2 vào cuối danh sách A.\n\nMột số lệnh làm việc với dữ liệu danh sách:"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Hoạt động 2 Tìm hiểu một số lệnh làm việc với danh sách",
+   "page_number": 116,
+   "quoted_text": "Quan sát ví dụ sau để tìm hiểu một số lệnh làm việc với dữ liệu kiểu danh sách."
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Ví dụ 1. Dùng toán tử in để kiểm tra một giá trị có nằm trong danh sách hay không.",
+   "page_number": 115,
+   "quoted_text": "```python\n<giá trị> in <danh sách>\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Ví dụ 1. Lệnh clear() xoá toàn bộ một danh sách.",
+   "page_number": 116,
+   "quoted_text": "```pycon\n>>> A = [1,2,3,4,5]\n>>> A.clear()\n>>> A\n[]\n```"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Ví dụ 2. Sử dụng toán tử in để duyệt từng phần tử của danh sách.",
+   "page_number": 115,
+   "quoted_text": "• Có thể duyệt nhanh từng phần tử của danh sách bằng toán tử in và lệnh for mà không cần sử dụng lệnh range()."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Bài tập 23.3",
+   "page_number": 48,
+   "quoted_text": "23.3. Cho A là một danh sách gồm các số nguyên. Em hãy viết các câu lệnh tạo và in ra danh sách B chỉ gồm các số chẵn có trong A."
+  },
+  {
+   "doc_name": "SBT Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 23,
+   "section_title": "Bài tập 23.2",
+   "page_number": 48,
+   "quoted_text": "23.2. Cho A là một danh sách gồm các số nguyên. Em hãy viết các câu lệnh xác định và in ra số các phần tử lớn hơn 0 của A."
+  },
+  {
+   "doc_name": "Chương trình GDPT 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT)",
+   "bai_so": 23,
+   "section_title": "Lớp 10 / Chủ đề F. Giải quyết vấn đề với sự trợ giúp của máy tính / Lập trình cơ bản",
+   "page_number": 45,
+   "quoted_text": "mảng"
+  },
+  {
+   "doc_name": "SGK Tin học 10 - Kết nối tri thức với cuộc sống",
+   "bai_so": 22,
+   "section_title": "VẬN DỤNG",
+   "page_number": 114,
+   "quoted_text": "Cho dãy số A. Viết chương trình tính giá trị và chỉ số của phần tử lớn nhất của A.\n\nTương tự với bài toán tìm phần tử nhỏ nhất."
+  }
+ ],
+ "critic_history": [
+  {
+   "is_passed": true,
+   "ast_violations": [],
+   "sandbox_failures": [],
+   "faithfulness_score": 1.0,
+   "citation_precision": 1.0,
+   "yccd_coverage": 1.0,
+   "differentiation_score": 1.0,
+   "total_minutes_checked": 45,
+   "revision_instructions": ""
+  }
+ ],
+ "error": ""
+}
