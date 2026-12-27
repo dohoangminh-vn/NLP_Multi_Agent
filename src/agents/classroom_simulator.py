@@ -1,8 +1,8 @@
-"""Classroom Persona Simulator – mô phỏng 3 chân dung học sinh để phản biện độ vừa sức & phân hóa.
+"""Classroom Persona Simulator – mô phỏng 3 Student Personas để phản biện độ vừa sức & phân hóa.
 
 Lấy cảm hứng từ hướng Classroom Simulation trong arXiv:2503.11733v2 (§3.1, EMNLP 2025 Findings):
 - Chế độ Online: 1 lời gọi LLM có cấu trúc mô phỏng 3 học sinh (Cơ bản / Đạt chuẩn / Nâng cao).
-- Chế độ Offline: phân tích sư phạm tất định (độ rõ ràng đề bài, gợi ý scaffolding, code mẫu, trường hợp biên).
+- Chế độ Offline: phân tích sư phạm deterministic (rule-based) (độ rõ ràng đề bài, gợi ý scaffolding, code mẫu, trường hợp biên).
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def _offline_simulate(request: LessonRequest, plan: LessonPlan5512) -> list[Pers
             perceived_difficulty=b_diff,
             bottlenecks=b_bottlenecks,
             suggested_scaffolding=(
-                "Bổ sung bảng chạy tay (trace), gợi ý 1–2 dòng code mẫu và tách nhỏ câu hỏi."
+                "Bổ sung bảng trace (chạy tay), gợi ý 1–2 dòng code mẫu và tách nhỏ câu hỏi."
                 if b_bottlenecks
                 else "Cấu trúc có điểm tựa tốt, phù hợp để HS tự tin hoàn thành."
             ),
@@ -119,7 +119,7 @@ def _offline_simulate(request: LessonRequest, plan: LessonPlan5512) -> list[Pers
 
 
 class ClassroomPersonaSimulator:
-    """Node LangGraph mô phỏng phản hồi 3 chân dung học sinh sau bước thiết kế chi tiết."""
+    """Node LangGraph mô phỏng phản hồi 3 Student Personas sau bước thiết kế chi tiết."""
 
     def __init__(self, llm: Optional[LLMClient] = None):
         self.llm = llm

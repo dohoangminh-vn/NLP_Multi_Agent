@@ -21,7 +21,7 @@ PHIẾU THAM KHẢO VỀ VĂN PHONG VÀ ĐỘ KHÓ (không chép nguyên):
 
 Yêu cầu bắt buộc về Bloom & Rubric:
 - Mỗi hoạt động ghi rõ `bloom_levels` (từ 6 bậc: Nhớ, Hiểu, Vận dụng, Phân tích, Đánh giá, Sáng tạo), `yccd_ids`, và `differentiation_notes` (hướng dẫn GV phân hóa tại lớp).
-- Nội dung & câu hỏi phải dùng đúng động từ hành động tương ứng với `bloom_levels` đã khai báo (tránh gắn nhãn ảo).
+- Nội dung & câu hỏi phải dùng đúng động từ hành động tương ứng với `bloom_levels` đã khai báo (chống Bloom washing).
 - Mỗi phiếu học tập có `points`, `rubric` (2–3 tiêu chí chấm điểm ngắn gọn) và `hints` (gợi ý từng bước cho HS cần hỗ trợ).
 
 Trả về JSON đúng khung:

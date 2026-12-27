@@ -606,7 +606,7 @@ def _write_bloom_summary(doc, request: LessonRequest, critic_report: CriticRepor
     if rep.persona_feedback:
         pf_head = _new_par(doc, space_after=Pt(2))
         pf_head.paragraph_format.space_before = Pt(6)
-        _add_run(pf_head, "Nhận xét mô phỏng 3 chân dung học sinh:", bold=True)
+        _add_run(pf_head, "Phản hồi từ mô phỏng 3 Student Personas:", bold=True)
         diff_label = {"too_easy": "Hơi dễ", "appropriate": "Vừa sức", "too_hard": "Hơi khó"}
         for pf in rep.persona_feedback:
             p = _new_par(doc, space_after=Pt(1))
@@ -644,7 +644,7 @@ def _write_worksheets(doc, plan: LessonPlan5512) -> None:
         if ws.starter_code.strip():
             par = _new_par(doc)
             par.paragraph_format.keep_with_next = True
-            _add_run(par, "Chương trình khung:", bold=True)
+            _add_run(par, "Starter Code:", bold=True)
             _add_code_block(doc, ws.starter_code)
 
 

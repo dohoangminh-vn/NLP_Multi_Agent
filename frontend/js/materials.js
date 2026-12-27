@@ -17,11 +17,11 @@ export async function renderMaterials(container, ctx) {
 
       <div class="card">
         <h3 class="t-section" style="margin-bottom:8px">Tải lên PDF đề cương / bài học</h3>
-        <p class="t-caption" style="margin-bottom:14px">Hệ thống tự kiểm tra lỗi mã font (mojibake), tách văn bản theo đoạn/bảng, trích xuất hình minh họa (&ge; 120×80px) và lập chỉ mục BM25 cục bộ.</p>
+        <p class="t-caption" style="margin-bottom:14px">Hệ thống tự kiểm tra lỗi mã font (mojibake), tách văn bản theo đoạn/bảng, trích xuất hình minh họa (&ge; 120×80px) và tạo BM25 Index local.</p>
         <form id="pdf-upload-form">
           <div class="dropzone" id="pdf-dropzone">
             <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden>
-            <p style="font-weight:600;color:var(--primary)" id="pdf-file-label">Kéo thả tệp PDF vào đây hoặc bấm để chọn</p>
+            <p style="font-weight:600;color:var(--primary)" id="pdf-file-label">Kéo thả file PDF vào đây hoặc bấm để chọn</p>
             <p class="t-caption">Hỗ trợ đề cương, bài giảng hoặc các chương khác của SGK Tin học 10</p>
           </div>
           <div class="field" style="margin-top:12px">
@@ -199,7 +199,7 @@ export async function renderMaterials(container, ctx) {
   const fl = container.querySelector('#pdf-file-label');
   const setFile = (f) => {
     selectedFile = f;
-    fl.textContent = f ? `Đã chọn: ${f.name} (${(f.size / 1024).toFixed(1)} KB)` : 'Kéo thả tệp PDF vào đây hoặc bấm để chọn';
+    fl.textContent = f ? `Đã chọn: ${f.name} (${(f.size / 1024).toFixed(1)} KB)` : 'Kéo thả file PDF vào đây hoặc bấm để chọn';
     if (f && !container.querySelector('#pdf-title').value) {
       container.querySelector('#pdf-title').value = f.name.replace(/\.pdf$/i, '');
     }
@@ -213,7 +213,7 @@ export async function renderMaterials(container, ctx) {
   container.querySelector('#pdf-upload-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!selectedFile) {
-      showToast('warn', 'Chưa chọn tệp PDF');
+      showToast('warn', 'Chưa chọn file PDF');
       return;
     }
     const btn = container.querySelector('#pdf-upload-btn');

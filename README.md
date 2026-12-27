@@ -1,12 +1,12 @@
 # EduPlan AI — Multi-Agent Thiết Kế Hoạt Động Giảng Dạy Phân Hóa (Tin học 10)
 
-Hệ thống **Multi-Agent (LangGraph)** hỗ trợ giáo viên thiết kế **Kế hoạch bài dạy** bám sát đề cương, giáo trình (SGK/SBT Tin học 10 – Kết nối tri thức, **Chương trình GDPT 2018**) và tối ưu theo **trình độ phân hóa của lớp học** kèm bộ **4 chỉ số thang tư duy Bloom định lượng**, **mô phỏng 3 chân dung học sinh**, **xử lý PDF đa phương thức** và **kiểm định AST 3 tầng + Python Sandbox**.
+Hệ thống **Multi-Agent (LangGraph)** hỗ trợ giáo viên thiết kế **Kế hoạch bài dạy** bám sát đề cương, giáo trình (SGK/SBT Tin học 10 – Kết nối tri thức, **Chương trình GDPT 2018**) và tối ưu theo **trình độ phân hóa của lớp học** kèm bộ **4 chỉ số thang tư duy Bloom định lượng**, **mô phỏng 3 Student Personas**, **xử lý PDF đa phương thức** và **kiểm định AST 3 tầng + Python Sandbox**.
 
-> **Định hướng nhánh `minh` (đã tinh gọn khỏi các phân hệ LMS ngoài phạm vi):** Đã loại bỏ toàn bộ Auth/Đăng nhập, Quản lý tài khoản SV, Chấm bài nộp SV, Lịch tháng và Cổng sinh viên để tập trung 100% vào bài toán NLP Multi-Agent hỗ trợ giáo viên thiết kế hoạt động giảng dạy phân hóa. Bản CLI siêu gọn cũ được lưu đối chiếu tại `archive/core_minimal.py`.
+> **Kiến trúc EduPlan AI v2 (Lean Multi-Agent Workspace):** Tập trung 100% vào bài toán NLP Multi-Agent hỗ trợ giáo viên thiết kế kế hoạch bài dạy và hoạt động giảng dạy phân hóa (đã tinh gọn khỏi các phân hệ LMS ngoài phạm vi như Auth, Quản lý tài khoản SV, Chấm bài nộp SV, Lịch tháng và Cổng sinh viên). Bản CLI siêu gọn cũ được lưu đối chiếu tại `archive/core_minimal.py`.
 
 ---
 
-## 1. Kiến trúc Multi-Agent (7 Node + HITL + Vòng phản tỉnh)
+## 1. Kiến trúc Multi-Agent (7 Node + HITL + Reflection Loop)
 
 ```text
                 ┌─► 1. Multimodal Retriever (SGK + Hình + PDF tải lên) ─┐
@@ -22,7 +22,7 @@ START ──────────┤                                         
                                             │                                      │
                                             │                                      ▼
                                             │                     6. Classroom Persona Simulator
-                                            │                       (mô phỏng 3 chân dung HS: Cơ bản/Chuẩn/Nâng cao)
+                                            │                       (mô phỏng 3 Student Personas: Cơ bản/Chuẩn/Nâng cao)
                                             │                                      │
                                             │                                      ▼
                                             │                     7. Neuro-Symbolic Critic
@@ -61,9 +61,9 @@ START ──────────┤                                         
 1. **Tổng quan (AI-First):** Khung nhập yêu cầu nhanh + 4 chip gợi ý tự điền vào màn *Soạn giáo án*; 4 thẻ KPI thực từ SQLite; lưới *Kế hoạch bài dạy gần đây* và *Tác vụ AI gần đây*.
 2. **Soạn giáo án:** Chọn nguồn SGK Bài 16–29 **hoặc** PDF giáo viên tải lên; Donut phân hóa 3 tầng; kiểm tra trùng bài để hỏi tạo **phiên bản v2**; **Live Trace SSE 7 node**; **HITL** chỉnh tên/phút/bậc Bloom; 5 tab kết quả gồm **Phân tích Bloom & YCCĐ** (biểu đồ cột ghép SVG + 3 thẻ Persona) và **3 Phiếu học tập** có công tắc **Xem trước góc nhìn học sinh / Chế độ giáo viên**.
 3. **Lịch sử giáo án:** Trang độc lập có tìm kiếm, lọc bài/trạng thái/ngày, nhãn phiên bản (`v1, v2…`), mở lại, xuất `.docx` và xóa có xác nhận.
-4. **Kho học liệu & Xử lý PDF:** Drag & Drop tải lên PDF bất kỳ (tự phát hiện lỗi mã font *mojibake*, tách đoạn văn bản/bảng, trích ảnh PNG `≥ 120×80px`, lập chỉ mục BM25 cục bộ) + **PDF & SGK Inspector** (xem trực tiếp Text chunks, ảnh SGK, YCCĐ và phạm vi AST mở khóa từng bài).
+4. **Kho học liệu & Xử lý PDF:** Drag & Drop tải lên PDF bất kỳ (tự phát hiện lỗi mã font *mojibake*, tách đoạn văn bản/bảng, trích ảnh PNG `≥ 120×80px`, tạo BM25 Index local) + **PDF & SGK Inspector** (xem trực tiếp Text chunks, ảnh SGK, YCCĐ và phạm vi AST mở khóa từng bài).
 5. **Hồ sơ lớp học:** Quản lý bộ nhớ cấu hình phân hóa từng lớp kèm biểu đồ xem trước phân bố Bloom mục tiêu 6 bậc.
-6. **Trợ lý AI & Trung tâm Hướng dẫn:** Copilot ngữ cảnh (`/hoidap`, `/giaithich`, `/suagiaoan`, `/sinhbaitap`, `/tracnghiem` kèm rubric), hiển thị rõ `Offline tất định` vs `LLM Online`, cùng nút `?` mở hướng dẫn nhanh theo từng trang.
+6. **Trợ lý AI & Trung tâm Hướng dẫn:** Copilot ngữ cảnh (`/hoidap`, `/giaithich`, `/suagiaoan`, `/sinhbaitap`, `/tracnghiem` kèm rubric), hiển thị rõ `Offline Mode` vs `LLM Online`, cùng nút `?` mở hướng dẫn nhanh theo từng trang.
 
 ---
 
@@ -77,7 +77,7 @@ Yêu cầu **Python 3.10+**.
 
 # 2. Cấu hình môi trường (tùy chọn)
 copy .env.example .env
-# Để trống LLM_MODEL để chạy chế độ OFFLINE tất định ($0 chi phí API).
+# Để trống LLM_MODEL để chạy Offline Mode (Deterministic, $0 API cost).
 # Hoặc điền LLM_PROVIDER=google_genai / groq + API key để chạy LLM online.
 
 # 3. Khởi chạy Web UI + FastAPI
@@ -90,7 +90,7 @@ copy .env.example .env
 > Lưu ý: Không bắt buộc cài Docker để chạy cục bộ trên máy cá nhân. Khi đóng gói bằng Docker (Linux container), tiến trình Python chạy dưới user non-root `appuser`, `code_sandbox.py` được bật thêm giới hạn `RLIMIT_AS` + `RLIMIT_CPU` của Linux và sử dụng `init: true` để thu dọn tiến trình con sạch sẽ.
 
 ```powershell
-# Chạy cục bộ (mặc định offline $0 nếu để trống LLM_MODEL trong .env)
+# Chạy cục bộ (mặc định Offline Mode — Deterministic, $0 API cost nếu để trống LLM_MODEL trong .env)
 docker compose up -d --build
 # Mở http://127.0.0.1:8000
 

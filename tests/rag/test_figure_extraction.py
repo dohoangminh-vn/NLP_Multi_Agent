@@ -6,6 +6,9 @@ import io
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("pypdfium2")
+
 from PIL import Image
 from src.rag.config import RAGConfig
 from src.rag.exceptions import FigureExtractionError

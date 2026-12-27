@@ -124,7 +124,7 @@ class BloomMetrics(BaseModel):
 
 
 class PersonaFeedback(BaseModel):
-    """Phản hồi mô phỏng từ 1 chân dung học sinh trong lớp học phân hóa."""
+    """Phản hồi mô phỏng từ 1 Student Persona trong lớp học phân hóa."""
 
     tier: str = Field(..., description="Cơ bản | Đạt chuẩn | Nâng cao")
     persona_summary: str = ""

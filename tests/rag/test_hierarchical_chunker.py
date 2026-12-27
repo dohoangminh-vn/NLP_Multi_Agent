@@ -212,6 +212,10 @@ def test_export_chunks_to_jsonl(tmp_path: Path, chunker: HierarchicalCurriculumC
     assert parsed_line["metadata"]["bai_so"] == 20
 
 
+@pytest.mark.skipif(
+    not (PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf").is_file(),
+    reason="Raw SGK PDF not tracked in git",
+)
 def test_real_docling_parsed_pages_end_to_end_smoke() -> None:
     """Parse PDF pages 106-107 and cite their printed SGK pages 105-106."""
     pdf_path = PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf"

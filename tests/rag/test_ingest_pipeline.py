@@ -2,6 +2,10 @@
 
 import json
 
+import pytest
+
+pytest.importorskip("qdrant_client")
+
 from src.rag.config import RAGConfig
 from src.rag.indexing import PersistentBM25Repository, QdrantVectorRepository
 from src.rag.ingest import IngestionPipeline

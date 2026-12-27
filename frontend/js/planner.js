@@ -154,7 +154,7 @@ export async function renderPlanner(container, ctx, params = {}) {
           </label>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="cfg-sim" ${state.simulate ? 'checked' : ''}>
-            <span>Mô phỏng 3 chân dung học sinh</span>
+            <span>Mô phỏng 3 Student Personas</span>
           </label>
         </div>
 
@@ -183,7 +183,7 @@ export async function renderPlanner(container, ctx, params = {}) {
           <div class="empty-state" style="padding:56px 20px">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
             <h3 class="t-section" style="color:var(--text)">Sẵn sàng thiết kế hoạt động giảng dạy phân hóa</h3>
-            <p class="t-body" style="max-width:480px">Chọn bài học hoặc tài liệu PDF, điều chỉnh tỉ lệ phân hóa lớp ở cột trái rồi nhấn <strong>Bắt đầu thiết kế</strong> để xem 7 tác tử AI phối hợp, duyệt khung (HITL), phân tích chỉ số Bloom và xuất Word.</p>
+            <p class="t-body" style="max-width:480px">Chọn bài học hoặc tài liệu PDF, điều chỉnh tỉ lệ phân hóa lớp ở cột trái rồi nhấn <strong>Bắt đầu thiết kế</strong> để xem 7 AI Agent phối hợp, duyệt khung (HITL), phân tích chỉ số Bloom và xuất Word.</p>
           </div>
         </div>
       </section>
@@ -490,7 +490,7 @@ export async function renderPlanner(container, ctx, params = {}) {
           <div class="card kpi-card" style="padding:14px">
             <span class="t-caption">Verb Consistency</span>
             <div class="kpi-card__val" style="font-size:22px">${bm ? Math.round(bm.bloom_verb_consistency * 100) + '%' : '—'}</div>
-            <span class="t-caption">Chống gắn nhãn ảo</span>
+            <span class="t-caption">Chống Bloom Washing</span>
           </div>
         </div>
 
@@ -531,7 +531,7 @@ export async function renderPlanner(container, ctx, params = {}) {
           </div>
         </div>
 
-        <h4 class="t-card" style="margin-bottom:10px">Phản hồi từ Mô phỏng 3 chân dung học sinh</h4>
+        <h4 class="t-card" style="margin-bottom:10px">Phản hồi từ Mô phỏng 3 Student Personas</h4>
         ${personas.length ? `<div class="grid-3">${personas.map((pf) => `
           <div class="card" style="padding:16px;background:var(--surface)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -542,7 +542,7 @@ export async function renderPlanner(container, ctx, params = {}) {
             ${pf.bottlenecks?.length ? `<div class="t-caption" style="color:var(--danger);margin-bottom:6px"><strong>Điểm nghẽn:</strong> ${pf.bottlenecks.map((x) => escapeHtml(String(x).replace(/[.\s]+$/, ''))).join('; ')}.</div>` : ''}
             <div class="t-caption" style="color:var(--ok)"><strong>Gợi ý hỗ trợ:</strong> ${escapeHtml(pf.suggested_scaffolding)}</div>
           </div>
-        `).join('')}</div>` : '<p class="muted">Đã tắt mô phỏng chân dung học sinh ở lần chạy này.</p>'}
+        `).join('')}</div>` : '<p class="muted">Đã tắt mô phỏng Student Personas ở lần chạy này.</p>'}
       `;
     } else {
       const idx = Number(state.activeTab.replace('ws_', ''));
@@ -565,7 +565,7 @@ export async function renderPlanner(container, ctx, params = {}) {
           <h4 class="t-card" style="margin-bottom:8px">Đề bài</h4>
           <div>${renderRichMarkdown(ws.prompt_text)}</div>
           ${ws.hints?.length ? `<div class="diff-note" style="margin-top:12px"><strong>Gợi ý cho học sinh:</strong> ${ws.hints.map(escapeHtml).join(' · ')}</div>` : ''}
-          ${ws.starter_code ? `<h4 class="t-label" style="margin-top:12px">Chương trình khung (starter_code)</h4><pre class="code-pre">${escapeHtml(ws.starter_code)}</pre>` : ''}
+          ${ws.starter_code ? `<h4 class="t-label" style="margin-top:12px">Starter Code</h4><pre class="code-pre">${escapeHtml(ws.starter_code)}</pre>` : ''}
         </div>
         ${!isStudent ? `
           ${ws.rubric?.length ? `
@@ -585,9 +585,9 @@ export async function renderPlanner(container, ctx, params = {}) {
           ` : ''}
           ${ws.test_cases?.length ? `
             <div class="card" style="margin-top:14px">
-              <h4 class="t-card" style="margin-bottom:8px">Bộ test case kiểm thử</h4>
+              <h4 class="t-card" style="margin-bottom:8px">Test Cases</h4>
               <table class="data-table">
-                <thead><tr><th>#</th><th>Input</th><th>Output mong đợi</th><th>Biên?</th></tr></thead>
+                <thead><tr><th>#</th><th>Input</th><th>Output mong đợi</th><th>Edge Case?</th></tr></thead>
                 <tbody>${ws.test_cases.map((tc, ti) => `<tr><td>${ti + 1}</td><td class="mono" style="white-space:pre-wrap">${escapeHtml(tc.stdin_data)}</td><td class="mono" style="white-space:pre-wrap">${escapeHtml(tc.expected_stdout)}</td><td>${tc.is_edge_case ? 'Có' : 'Không'}</td></tr>`).join('')}</tbody>
               </table>
             </div>
@@ -651,12 +651,12 @@ export async function renderPlanner(container, ctx, params = {}) {
     else if (ev === 'node_end') {
       let detail = '';
       if (data.node === 'retriever') detail = `${data.summary?.n_chunks || 0} đoạn/hình`;
-      if (data.node === 'classroom_simulator') detail = `${data.summary?.personas?.length || 0} chân dung HS`;
+      if (data.node === 'classroom_simulator') detail = `${data.summary?.personas?.length || 0} Student Personas`;
       upsertTrace(data.node, data.label, 'done', detail);
     } else if (ev === 'critic') {
       const ok = data.status === 'green';
       const ba = data.scores?.bloom_alignment != null ? ` · Bloom ${Math.round(data.scores.bloom_alignment * 100)}%` : '';
-      upsertTrace('critic', `Kiểm định (vòng ${data.iteration || 1})`, ok ? 'done' : 'warn', (ok ? 'Đạt chuẩn' : 'Cần chỉnh sửa') + ba);
+      upsertTrace('critic', `Critic (vòng ${data.iteration || 1})`, ok ? 'done' : 'warn', (ok ? 'Đạt chuẩn' : 'Cần chỉnh sửa') + ba);
     } else if (ev === 'hitl_required') {
       upsertTrace('human_review', 'HITL – Chờ giáo viên duyệt khung', 'running');
       renderHitl(data);

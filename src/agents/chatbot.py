@@ -435,7 +435,6 @@ class LessonChatbot:
                 prompt = load_prompt("chat_intent").format(
                     message=message,
                     has_plan="Có" if has_plan else "Không",
-                    has_assignment="Không",
                 )
                 data = extract_json(self.llm.complete("Bạn phân loại ý định tin nhắn.", prompt).text) or {}
                 candidate = data.get("intent")
@@ -522,11 +521,6 @@ class LessonChatbot:
         lesson = self.rules.lesson(bai) or {}
         title = lesson.get("title", "")
         plan_status = "Đang mở (có thể giải thích hoặc sửa trực tiếp)" if has_plan else "Chưa mở giáo án nào"
-        if analytics_snapshot:
-            a = analytics_snapshot["assignment"]
-            assignment_status = f"Đang chọn đợt {a['code']} – {a['title']} (Lớp {a['class_name'] or 'chưa ghi'})"
-        else:
-            assignment_status = "Chưa chọn đợt bài tập nào"
 
         if self.llm is None:
             m = _norm(message)
@@ -551,7 +545,6 @@ class LessonChatbot:
             bai=bai,
             title=title,
             plan_status=plan_status,
-            assignment_status=assignment_status,
             history=_format_history(history),
             message=message,
         )

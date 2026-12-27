@@ -35,7 +35,7 @@ export async function renderChat(container, ctx, params = {}) {
               ${(ctx.meta?.lessons || []).map((l) => `<option value="${l.bai_so}" ${l.bai_so === targetBai ? 'selected' : ''}>Bài ${l.bai_so}</option>`).join('')}
             </select>
             <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px"><input type="checkbox" id="chat-scope-all"> Mở rộng Bài 16–29</label>
-            <span class="badge ${isOnline ? 'badge--ok' : 'badge--warn'}">${isOnline ? 'LLM Online' : 'Offline tất định'}</span>
+            <span class="badge ${isOnline ? 'badge--ok' : 'badge--warn'}">${isOnline ? 'LLM Online' : 'Offline Mode'}</span>
           </div>
         </div>
 

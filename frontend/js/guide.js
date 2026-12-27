@@ -18,17 +18,17 @@ export const GUIDE_SECTIONS = [
   {
     id: 'planner',
     title: '2. Soạn giáo án & Hoạt động phân hóa',
-    purpose: 'Vận hành đồ thị Multi-Agent 7 tác tử: Truy xuất học liệu → Phân hóa Bloom → Lập khung → Duyệt HITL → Soạn chi tiết → Mô phỏng 3 chân dung HS → Kiểm định Critic.',
+    purpose: 'Vận hành LangGraph Multi-Agent Workflow (7 Node): Multimodal Retriever → Class & Bloom Profiler → Outline Planner → HITL Review → Detail & Activity Designer → Classroom Persona Simulator (3 Student Personas) → Neuro-Symbolic Critic.',
     steps: [
       'Chọn nguồn SGK Tin học 10 (Bài 16–29) hoặc PDF tải lên.',
       'Chọn Hồ sơ lớp học có sẵn hoặc kéo 3 thanh trượt Cơ bản / Đạt chuẩn / Nâng cao (tổng tự cân bằng 100%).',
       'Giữ bật HITL để trực tiếp sửa tên hoạt động, thời lượng và bậc Bloom trước khi soạn chi tiết.',
-      'Mở Tab "Phân tích Bloom & YCCĐ" để xem biểu đồ Mục tiêu vs Thực tế, 4 chỉ số Bloom và nhận xét từ 3 chân dung HS.',
+      'Mở Tab "Phân tích Bloom & YCCĐ" để xem biểu đồ Mục tiêu vs Thực tế, 4 chỉ số Bloom và nhận xét từ 3 Student Personas.',
       'Dùng công tắc "Xem trước góc nhìn học sinh" trong từng Phiếu học tập để kiểm tra bản phát cho HS.',
     ],
     example: 'Bài 20 · 45p Thực hành · Tỉ lệ 55/35/10 · Bật HITL & Mô phỏng',
     output: 'Kế hoạch bài dạy chuẩn 4 hoạt động × 4 bước, 3 phiếu phân hóa kèm rubric, kiểm định AST/Sandbox và file Word (.docx).',
-    tips: 'Nếu chưa cấu hình API key, hệ thống tự chạy chế độ Offline tất định với $0 chi phí.',
+    tips: 'Nếu chưa cấu hình API key, hệ thống tự chạy chế độ Offline Mode (Deterministic, $0 API cost).',
   },
   {
     id: 'history',
@@ -49,12 +49,12 @@ export const GUIDE_SECTIONS = [
     purpose: 'Kiểm tra minh bạch nội dung trích xuất từ SGK/SBT và nạp thêm PDF đề cương hoặc bài học ngoài Chủ đề F.',
     steps: [
       'Kéo thả file PDF vào khung tải lên, đặt tiêu đề và chọn chế độ Tổng quát (không ép code Python) hoặc Lập trình.',
-      'Hệ thống tự đo tỷ lệ lỗi mã font (mojibake), cắt văn bản theo đoạn/bảng, tách hình ảnh (≥ 120×80px) và lập chỉ mục BM25.',
+      'Hệ thống tự đo tỷ lệ lỗi mã font (mojibake), cắt văn bản theo đoạn/bảng, tách hình ảnh (≥ 120×80px) và tạo BM25 Index.',
       'Dùng PDF & SGK Inspector phía dưới để xem trực tiếp đoạn văn bản, ảnh sơ đồ, YCCĐ và tập cú pháp AST mở khóa của từng bài.',
     ],
     example: 'Tải đề cương Chủ đề A (.pdf) với chế độ "Tổng quát".',
     output: 'Hiển thị số trang, số đoạn text, số hình đã tách và nút "Soạn bài" ngay bên cạnh.',
-    tips: 'Bản PDF in thử cũ bị lỗi mã font tiếng Việt sẽ được cảnh báo vàng tự động để tránh ảo giác RAG.',
+    tips: 'Bản PDF in thử cũ bị lỗi mã font tiếng Việt sẽ được cảnh báo vàng tự động để tránh RAG Hallucination.',
   },
   {
     id: 'profiles',
@@ -76,7 +76,7 @@ export const GUIDE_SECTIONS = [
     steps: [
       'Gõ tự nhiên hoặc dùng lệnh: /hoidap, /giaithich, /suagiaoan, /sinhbaitap, /tracnghiem.',
       'Bật "Mở rộng Bài 16–29" khi cần đối chiếu kiến thức nhiều bài.',
-      'Quan sát nhãn Offline tất định vs LLM Online ở góc phải để biết nguồn sinh câu trả lời.',
+      'Quan sát nhãn Offline Mode vs LLM Online ở góc phải để biết nguồn sinh câu trả lời.',
     ],
     example: '/suagiaoan tăng Luyện tập lên 20 phút',
     output: 'Tự cân bằng tổng phút đúng 45/90, chạy kiểm định AST/Sandbox/Bloom và lưu lại bản cập nhật.',

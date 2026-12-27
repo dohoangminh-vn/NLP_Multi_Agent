@@ -1,4 +1,4 @@
-"""StateGraph Multi-Agent (TV1): 6 node + điểm dừng HITL + vòng phản tỉnh Designer ↔ Critic.
+"""LangGraph StateGraph Multi-Agent: 7 node + HITL checkpoint + Reflection Loop (Designer ↔ Critic).
 
     START ─┬─ retriever ─┐
            └─ profiler ──┴─► outline_planner ─► (bypass_hitl?) ─┬─► detail_designer ◄──┐
@@ -121,7 +121,7 @@ def build_graph(llm=None, critic_node: Optional[Callable] = None, retriever: Any
                 designer: Optional[Callable] = None, outline_planner: Optional[Callable] = None,
                 profiler: Optional[Callable] = None, simulator: Optional[Callable] = None,
                 max_iterations: int = MAX_ITERATIONS, hitl: bool = True):
-    """Dựng & compile đồ thị 7 node + điểm dừng HITL + mô phỏng chân dung học sinh + vòng phản tỉnh."""
+    """Build & compile LangGraph workflow (7 node + HITL + 3 Student Personas simulator + Reflection Loop)."""
     g = StateGraph(GraphState)
     g.add_node("retriever", _wrap_retriever(retriever))
     g.add_node("profiler", profiler or ClassProfiler())

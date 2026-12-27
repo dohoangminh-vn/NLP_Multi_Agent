@@ -105,7 +105,7 @@ export async function renderDashboard(container, ctx) {
       <div class="card">
         <div class="card__head">
           <h3 class="t-section">Tác vụ AI gần đây</h3>
-          <span class="badge badge--neutral">Nhật ký thực thi</span>
+          <span class="badge badge--neutral">Execution Log</span>
         </div>
         <div id="dash-recent-logs"><div class="skeleton"></div></div>
       </div>

@@ -31,8 +31,8 @@ const ctx = {
         badge.title = `Mô hình đang dùng: ${ctx.meta.llm_model || ''}`;
       } else {
         badge.className = 'badge badge--warn';
-        badge.textContent = 'Offline tất định';
-        badge.title = 'Chưa cấu hình LLM_MODEL — chạy tất định ($0 chi phí)';
+        badge.textContent = 'Offline Mode';
+        badge.title = 'Chưa cấu hình LLM_MODEL — chạy Offline (Deterministic, $0 API cost)';
       }
     }
   },

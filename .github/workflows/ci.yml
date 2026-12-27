@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, minh]
+  pull_request:
+    branches: [main, minh]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: "Syntax, JS Check & Offline Tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Python bytecode compile check
+        run: python -m compileall -q src tests eval
+
+      - name: Frontend JS syntax check
+        run: |
+          for f in frontend/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run offline pytest suite
+        env:
+          LLM_MODEL: ""
+        run: pytest tests/ -q
+
+  docker-smoke:
+    name: "Docker Compose & Build Smoke"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Compose configs
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+
+      - name: Build Docker image
+        run: docker build -t eduplan-ai:ci .

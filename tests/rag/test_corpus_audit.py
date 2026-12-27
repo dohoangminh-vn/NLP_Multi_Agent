@@ -112,6 +112,10 @@ def test_auditor_reports_missing_and_corrupted_and_out_of_range(tmp_path: Path) 
     assert report.results[2].error is not None
 
 
+@pytest.mark.skipif(
+    not (PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt-unicode.pdf").is_file(),
+    reason="Raw PDFs not tracked in git",
+)
 def test_real_corpus_manifest_passes() -> None:
     raw_dir = PROJECT_ROOT / "data" / "raw_pdfs"
     manifest_path = raw_dir / "manifest.json"

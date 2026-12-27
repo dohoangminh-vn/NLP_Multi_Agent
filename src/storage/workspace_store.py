@@ -33,7 +33,7 @@ DEFAULT_CLASS_PROFILES = [
         "standard_ratio": 0.35,
         "advanced_ratio": 0.10,
         "lab_constraints": "Phòng máy 2 HS/1 máy, cần in code mẫu",
-        "notes": "Ưu tiên bảng chạy tay (trace), gợi ý từng bước và điền khuyết.",
+        "notes": "Ưu tiên bảng trace (chạy tay), gợi ý từng bước và điền khuyết.",
         "is_default": 0,
     },
     {

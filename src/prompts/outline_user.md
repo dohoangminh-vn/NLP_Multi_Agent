@@ -6,7 +6,7 @@ Hồ sơ lớp, phân bố Bloom mục tiêu và khung phút đề xuất:
 Yêu cầu cần đạt (YCCĐ) của bài:
 {yccd}
 
-Ngữ cảnh học liệu đã truy hồi:
+Ngữ cảnh học liệu (RAG retrieval):
 {context}
 
 Hãy hoàn thiện khung 4 hoạt động bám sát bài học và tối ưu theo phân bố Bloom mục tiêu của lớp (tên hoạt động nêu rõ nội dung chính; bậc Bloom tăng tiến hợp lý từ Khởi động → Vận dụng; 3 mục tiêu phiếu theo Bloom Cơ bản → Đạt chuẩn → Nâng cao). Giữ ĐÚNG 4 hoạt động, tổng activity_minutes = {minutes}.

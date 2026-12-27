@@ -173,7 +173,7 @@ class PDFDocumentService:
     ) -> PDFExtractionSummary:
         """Parse an uploaded PDF into text chunks + filtered PNG figures and register it."""
         if not file_bytes or not filename.lower().endswith(".pdf"):
-            raise ValueError("Vui lòng tải lên tệp PDF hợp lệ (.pdf).")
+            raise ValueError("Vui lòng tải lên file PDF hợp lệ (.pdf).")
         try:
             reader = PdfReader(io.BytesIO(file_bytes))
         except Exception as exc:

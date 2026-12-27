@@ -18,6 +18,11 @@ from src.rag.taxonomy import TaxonomyRepository
 DATA = Path(__file__).resolve().parents[2] / "data"
 RAW = DATA / "raw_pdfs"
 
+pytestmark = pytest.mark.skipif(
+    not (RAW / "sgk-tin-hoc-10-kntt-unicode.pdf").is_file(),
+    reason="Raw PDFs not tracked in git",
+)
+
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
