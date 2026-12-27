@@ -1,32 +1,53 @@
-FROM python:3.12-slim
+# Multi-stage Dockerfile for EduPlan AI (Lean Teacher Multi-Agent Workspace)
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /build
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt .
+ARG EXTRA_PACKAGES=""
+RUN pip install --no-cache-dir --prefer-binary -r requirements.txt \
+    && if [ -n "$EXTRA_PACKAGES" ]; then pip install --no-cache-dir --prefer-binary $EXTRA_PACKAGES; fi
+
+
+FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONIOENCODING=utf-8 \
-    LANG=C.UTF-8
+    LANG=C.UTF-8 \
+    PATH="/opt/venv/bin:$PATH" \
+    WORKSPACE_DB="/app/data/runtime/workspace.sqlite" \
+    MPLCONFIGDIR="/tmp/matplotlib"
 
 WORKDIR /app
 
-# 1. Cài đặt thư viện lõi + các gói kết nối LLM (đặt LLM_EXTRAS="" nếu chỉ cần build offline nhẹ)
-ARG LLM_EXTRAS="langchain-google-genai langchain-groq langchain-ollama"
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && if [ -n "$LLM_EXTRAS" ]; then pip install --no-cache-dir $LLM_EXTRAS; fi
+RUN groupadd --gid 1000 appgroup \
+    && useradd --uid 1000 --gid appgroup --no-create-home --shell /usr/sbin/nologin appuser
 
-# 2. Tách lớp dữ liệu & RAG để tận dụng Docker cache
-# (Kho chunks_grouped.jsonl, figure_chunks.jsonl, figures/*.png và lesson_enrichment.json
-#  đã được xử lý sẵn trong data/; retriever tự nạp trực tiếp khi khởi động, không cần chạy ingest lại.)
+COPY --from=builder /opt/venv /opt/venv
+
 COPY data ./data
-COPY src/__init__.py ./src/__init__.py
-COPY src/tools/__init__.py src/tools/ast_guard.py ./src/tools/
-COPY src/rag ./src/rag
+COPY src ./src
+COPY frontend ./frontend
+COPY tests/mocks/demo_cache ./tests/mocks/demo_cache
 
-# 3. Sao chép phần mã nguồn ứng dụng & giao diện còn lại
-COPY . .
+RUN mkdir -p /app/data/runtime /app/data/uploads/chunks /app/data/uploads/figures /app/data/processed/figures \
+    && chown -R appuser:appgroup /app/data/runtime /app/data/uploads
+
+USER appuser
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)" || exit 1
 
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Single worker keeps in-memory LangGraph HITL (MemorySaver) sessions consistent.
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -30,7 +30,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from src.schemas import Activity5512, LessonPlan5512, LessonRequest, WorksheetItem
+from src.schemas import Activity5512, CriticReport, LessonPlan5512, LessonRequest, WorksheetItem
 from src.utils.docx_rich_blocks import (
     BoardSummaryBoxRenderer,
     FigureBlockRenderer,
@@ -439,10 +439,10 @@ def _time_line(request: LessonRequest) -> str:
 # ---------------------------------------------------------------------------
 # Các phần của giáo án
 # ---------------------------------------------------------------------------
-def _write_header(doc, request: LessonRequest, school: str, teacher: str) -> None:
+def _write_header(doc, request: LessonRequest, school: str, teacher: str, department: str = "") -> None:
     for label, value in (
         ("Trường: ", school),
-        ("Tổ: ", TEACHING_GROUP),
+        ("Tổ: ", department.strip() or TEACHING_GROUP),
         ("Họ và tên giáo viên: ", teacher),
     ):
         par = _new_par(doc, space_after=Pt(0))
@@ -451,9 +451,18 @@ def _write_header(doc, request: LessonRequest, school: str, teacher: str) -> Non
 
     _heading(doc, "KẾ HOẠCH BÀI DẠY", center=True, size=Pt(14), space_before=Pt(18))
     topic = (request.topic_name or "").strip().upper()
-    title = f"TÊN BÀI DẠY: BÀI {request.target_bai}" + (f". {topic}" if topic else "")
+    if request.target_bai:
+        title = f"TÊN BÀI DẠY: BÀI {request.target_bai}" + (f". {topic}" if topic else "")
+    else:
+        title = f"TÊN BÀI DẠY: {topic or 'KẾ HOẠCH BÀI DẠY TỪ TÀI LIỆU PDF'}"
     _heading(doc, title, center=True, space_before=Pt(6))
-    for line in (f"Môn học: {SUBJECT}; Lớp: {GRADE}", _time_line(request)):
+    meta_lines = [f"Môn học: {SUBJECT}; Lớp: {GRADE}", _time_line(request)]
+    if getattr(request, "class_profile_name", ""):
+        meta_lines.append(
+            f"Hồ sơ lớp: {request.class_profile_name} "
+            f"(Cơ bản {request.basic_ratio:.0%} / Đạt chuẩn {request.standard_ratio:.0%} / Nâng cao {request.advanced_ratio:.0%})"
+        )
+    for line in meta_lines:
         par = _new_par(doc, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=Pt(0))
         _add_run(par, line)
     doc.add_paragraph()
@@ -486,9 +495,13 @@ def _citation_line(c) -> str:
 def _write_activity(doc, idx: int, act: Activity5512) -> None:
     name = act.activity_name.strip() or "(chưa đặt tên)"
     _heading(doc, f"Hoạt động {idx}: {name} ({act.duration_minutes} phút)", space_before=Pt(8))
+    if getattr(act, "bloom_levels", None):
+        _labeled(doc, "Mức tư duy Bloom:", ", ".join(act.bloom_levels))
     _labeled(doc, "a) Mục tiêu:", act.goal)
     _labeled(doc, "b) Nội dung:", act.content)
     _labeled(doc, "c) Sản phẩm:", act.expected_product)
+    if getattr(act, "differentiation_notes", ""):
+        _labeled(doc, "Điều chỉnh phân hóa tại lớp:", act.differentiation_notes)
     par = _new_par(doc)
     par.paragraph_format.keep_with_next = True
     _add_run(par, "d) Tổ chức thực hiện:", bold=True)
@@ -559,11 +572,59 @@ def _write_process(doc, plan: LessonPlan5512) -> None:
         _write_activity(doc, i, act)
 
 
+def _write_bloom_summary(doc, request: LessonRequest, critic_report: CriticReport | dict | None) -> None:
+    if not critic_report:
+        return
+    rep = critic_report if isinstance(critic_report, CriticReport) else CriticReport.model_validate(critic_report)
+    bm = rep.bloom_metrics
+    if bm is None:
+        return
+    _heading(doc, "IV. PHÂN TÍCH PHÂN HÓA & THANG TƯ DUY BLOOM", space_before=Pt(12))
+    metrics_par = _new_par(doc, space_after=Pt(4))
+    _add_run(metrics_par, "Chỉ số tổng hợp: ", bold=True)
+    _add_run(
+        metrics_par,
+        f"Bloom Alignment = {bm.bloom_alignment:.0%} · Bloom Coverage = {bm.bloom_coverage:.0%} · "
+        f"Bloom Progression = {bm.bloom_progression:.0%} · Verb Consistency = {bm.bloom_verb_consistency:.0%} · "
+        f"Độ phủ YCCĐ = {rep.yccd_coverage:.0%}",
+    )
+    levels = list(bm.target_distribution.keys()) or ["Nhớ", "Hiểu", "Vận dụng", "Phân tích", "Đánh giá", "Sáng tạo"]
+    table = _make_table(doc, 1 + len(levels), [Cm(4.5), Cm(5.75), Cm(5.75)])
+    _mark_header_row(table.rows[0])
+    for col, label in enumerate(("Bậc tư duy Bloom", "Mục tiêu theo hồ sơ lớp", "Thực tế kế hoạch bài dạy")):
+        _header_cell(table.cell(0, col), label)
+    for r, lvl in enumerate(levels, start=1):
+        _add_run(_new_par(table.cell(r, 0)), lvl, bold=True)
+        _add_run(
+            _new_par(table.cell(r, 1), align=WD_ALIGN_PARAGRAPH.CENTER),
+            f"{float(bm.target_distribution.get(lvl, 0.0)):.1%}",
+        )
+        _add_run(
+            _new_par(table.cell(r, 2), align=WD_ALIGN_PARAGRAPH.CENTER),
+            f"{float(bm.actual_distribution.get(lvl, 0.0)):.1%}",
+        )
+    if rep.persona_feedback:
+        pf_head = _new_par(doc, space_after=Pt(2))
+        pf_head.paragraph_format.space_before = Pt(6)
+        _add_run(pf_head, "Nhận xét mô phỏng 3 chân dung học sinh:", bold=True)
+        diff_label = {"too_easy": "Hơi dễ", "appropriate": "Vừa sức", "too_hard": "Hơi khó"}
+        for pf in rep.persona_feedback:
+            p = _new_par(doc, space_after=Pt(1))
+            _add_run(p, f"- Nhóm {pf.tier} ({diff_label.get(pf.perceived_difficulty, pf.perceived_difficulty)}): ", bold=True, size=SMALL_SIZE)
+            note = pf.suggested_scaffolding or "; ".join(pf.bottlenecks) or pf.persona_summary
+            _add_run(p, note, size=SMALL_SIZE)
+
+
 def _worksheet_title(k: int, ws: WorksheetItem) -> str:
     tier = (ws.tier or "").strip().upper()
     title = f"PHIẾU HỌC TẬP SỐ {k}" + (f" – NHÓM {tier}" if tier else "")
+    parts = []
     if ws.bloom_level.strip():
-        title += f" ({ws.bloom_level.strip()})"
+        parts.append(ws.bloom_level.strip())
+    if getattr(ws, "points", 0):
+        parts.append(f"{ws.points:g} điểm")
+    if parts:
+        title += f" ({' · '.join(parts)})"
     return title
 
 
@@ -578,6 +639,8 @@ def _write_worksheets(doc, plan: LessonPlan5512) -> None:
         par = _new_par(doc, space_after=Pt(8))
         _add_run(par, "Họ và tên: ………………………………………  Lớp: …………")
         _labeled(doc, "Đề bài:", ws.prompt_text)
+        if getattr(ws, "hints", None):
+            _labeled(doc, "Gợi ý:", "\n".join(f"- {h}" for h in ws.hints))
         if ws.starter_code.strip():
             par = _new_par(doc)
             par.paragraph_format.keep_with_next = True
@@ -654,6 +717,15 @@ def _write_answer_key(doc, plan: LessonPlan5512, verification: list[dict] | None
             par = _new_par(doc)
             _add_run(par, _verification_line(v), italic=True, size=SMALL_SIZE)
 
+        if getattr(ws, "rubric", None):
+            par = _new_par(doc)
+            par.paragraph_format.space_before = Pt(4)
+            par.paragraph_format.keep_with_next = True
+            _add_run(par, "Tiêu chí chấm điểm (Rubric):", bold=True)
+            for item in ws.rubric:
+                r_par = _new_par(doc, space_after=Pt(1))
+                _add_run(r_par, f"- {item}", size=SMALL_SIZE)
+
         if ws.test_cases:
             par = _new_par(doc)
             par.paragraph_format.keep_with_next = True
@@ -687,13 +759,17 @@ def build_lesson_document(
     verification: list[dict] | None = None,
     school: str = "",
     teacher: str = "",
+    *,
+    critic_report: CriticReport | dict | None = None,
+    department: str = "",
 ):
     """Dựng đối tượng `docx.Document` (dùng khi cần chỉnh thêm trước khi lưu)."""
     request, plan = _coerce(request, plan)
     doc = _setup_document(request, teacher)
-    _write_header(doc, request, school, teacher)
+    _write_header(doc, request, school, teacher, department=department)
     _write_objectives(doc, plan)
     _write_process(doc, plan)
+    _write_bloom_summary(doc, request, critic_report)
     _write_worksheets(doc, plan)
     _write_answer_key(doc, plan, verification)
     return doc
@@ -705,9 +781,15 @@ def export_lesson_docx(
     verification: list[dict] | None = None,
     school: str = "",
     teacher: str = "",
+    *,
+    critic_report: CriticReport | dict | None = None,
+    department: str = "",
 ) -> bytes:
     """Trả về nội dung file .docx (bytes) – dùng cho `GET /api/lesson/{thread_id}/export`."""
-    doc = build_lesson_document(request, plan, verification, school, teacher)
+    doc = build_lesson_document(
+        request, plan, verification, school, teacher,
+        critic_report=critic_report, department=department,
+    )
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()
@@ -720,9 +802,17 @@ def save_lesson_docx(
     verification: list[dict] | None = None,
     school: str = "",
     teacher: str = "",
+    *,
+    critic_report: CriticReport | dict | None = None,
+    department: str = "",
 ) -> Path:
     """Ghi file .docx ra `path` và trả về đường dẫn."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(export_lesson_docx(request, plan, verification, school, teacher))
+    out.write_bytes(
+        export_lesson_docx(
+            request, plan, verification, school, teacher,
+            critic_report=critic_report, department=department,
+        )
+    )
     return out

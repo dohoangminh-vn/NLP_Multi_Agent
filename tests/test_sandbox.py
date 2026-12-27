@@ -208,13 +208,3 @@ def test_security_gate_allows_normal_lesson_code_and_placeholders():
     # Chỗ trống `___` trong code mẫu cho HS điền: để runner báo NameError, không phải vi phạm an ninh
     assert security_violations("n = int(input())\nfor i in range(1, ___):\n    A.___(i)\n") == []
 
-
-def test_grader_batch_and_custom_stdin_also_blocked():
-    from src.classroom.grader import _run_batch_sandbox, _run_custom_stdin_sync
-
-    code = SANDBOX_ESCAPES["subclasses_wrap_close"]
-    batch = _run_batch_sandbox(code, ["", "1"])
-    assert [c["error_type"] for c in batch["cases"]] == ["SecurityViolation", "SecurityViolation"]
-    custom = _run_custom_stdin_sync(code, "", 20, "Cơ bản")
-    assert custom["status"] == "RUNTIME_ERROR"
-    assert custom["error_type"] == "SecurityViolation"

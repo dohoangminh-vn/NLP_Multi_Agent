@@ -20,11 +20,16 @@ venv/
 *.sqlite-journal
 *.local_bak
 data/runtime/
+data/uploads/
 mlruns/
 
 # Generated indexes & temporary artifacts
 data/indexes/*
 !data/indexes/.gitkeep
+
+# Local textbook PDFs & shortcuts
+books/
+*.lnk
 
 # OS
 .DS_Store

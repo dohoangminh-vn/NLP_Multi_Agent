@@ -21,7 +21,8 @@ import json
 from dataclasses import asdict, dataclass, field
 from typing import Callable, Iterable, List, Optional, Sequence
 
-from src.schemas import CriticReport, LessonPlan5512, LessonRequest, SourceCitation
+from src.agents.profiler import load_lesson_yccd_meta
+from src.schemas import BloomMetrics, CriticReport, LessonPlan5512, LessonRequest, PersonaFeedback, SourceCitation
 from src.rag.ingest import load_yccd
 from src.tools.ast_guard import (
     GuardResult,
@@ -33,6 +34,7 @@ from src.tools.ast_guard import (
     strip_accents,
     worksheet_label,
 )
+from src.tools.bloom_metrics import analyze_plan_bloom
 from src.tools.code_sandbox import DEFAULT_TIMEOUT_S, WorksheetSandboxResult, verify_worksheets
 from src.utils.llm import LLMClient, extract_json
 
@@ -281,7 +283,12 @@ class CriticResult:
                 "yccd_coverage": r.yccd_coverage,
                 "differentiation": r.differentiation_score,
                 "total_minutes": r.total_minutes_checked,
+                "bloom_alignment": r.bloom_metrics.bloom_alignment if r.bloom_metrics else 0.0,
+                "bloom_coverage": r.bloom_metrics.bloom_coverage if r.bloom_metrics else 0.0,
+                "bloom_progression": r.bloom_metrics.bloom_progression if r.bloom_metrics else 0.0,
+                "bloom_verb_consistency": r.bloom_metrics.bloom_verb_consistency if r.bloom_metrics else 0.0,
             },
+            "oracle_warnings": r.oracle_warnings,
             "gate_failures": self.gate_failures,
             "warnings": self.warnings,
         }
@@ -436,7 +443,7 @@ class CriticAgent:
         llm: Optional[LLMClient] = None,
         config: Optional[CriticConfig] = None,
         guard: Optional[SyllabusGuard] = None,
-        yccd_loader: Callable[[int], List[dict]] = load_yccd,
+        yccd_loader: Optional[Callable[[int], List[dict]]] = None,
     ):
         self.llm = llm
         self.config = config or CriticConfig()
@@ -450,11 +457,12 @@ class CriticAgent:
         request = _coerce(_get(state, "request"), LessonRequest)
         plan = _get(state, "draft_plan")
         chunks = [_coerce(c, SourceCitation) for c in (_get(state, "retrieved_chunks", []) or [])]
+        personas = [_coerce(p, PersonaFeedback) for p in (_get(state, "persona_feedback", []) or [])]
         iteration = int(_get(state, "iteration", 0) or 0)
         if plan is None:
             report = CriticReport(is_passed=False, revision_instructions="Chưa có draft_plan để kiểm định.")
         else:
-            report = self.review(request, _coerce(plan, LessonPlan5512), chunks).report
+            report = self.review(request, _coerce(plan, LessonPlan5512), chunks, persona_feedback=personas).report
         update = {"critic_report": report}
         if self.config.increment_iteration:
             update["iteration"] = iteration + 1
@@ -462,29 +470,60 @@ class CriticAgent:
 
     # ---------------- Kiểm định ----------------
 
-    def review(self, request: LessonRequest, plan: LessonPlan5512, retrieved_chunks: Sequence = ()) -> CriticResult:
+    def review(
+        self,
+        request: LessonRequest,
+        plan: LessonPlan5512,
+        retrieved_chunks: Sequence = (),
+        persona_feedback: Sequence[PersonaFeedback] = (),
+    ) -> CriticResult:
         cfg = self.config
         bai = request.target_bai
+        is_general = request.lesson_mode == "general"
         result = CriticResult(report=CriticReport())
 
         ast_msgs: List[str] = []
-        if cfg.use_ast:
+        if cfg.use_ast and not is_general:
             result.ast_results = self.guard.check_worksheets(plan.worksheets, bai)
             for g in result.ast_results:
                 ast_msgs.extend(g.messages())
                 result.warnings.extend(v.message for v in g.warnings)
 
         sbx_msgs: List[str] = []
-        if cfg.use_sandbox:
+        oracle_warnings: List[str] = []
+        if cfg.use_sandbox and not is_general:
             result.sandbox_results = verify_worksheets(plan.worksheets, timeout=cfg.sandbox_timeout)
-            for s in result.sandbox_results:
+            for idx_ws, s in enumerate(result.sandbox_results):
                 sbx_msgs.extend(s.failure_messages())
                 result.warnings.extend(s.warnings)
+                ast_ok = idx_ws >= len(result.ast_results) or result.ast_results[idx_ws].passed
+                if ast_ok:
+                    for c_idx, cr in enumerate(s.cases, start=1):
+                        if cr.status == "WRONG_ANSWER":
+                            oracle_warnings.append(
+                                f"[{s.worksheet}] Test #{c_idx}: code chạy không lỗi runtime; "
+                                f"expected={(cr.expected or '').strip()!r} nhưng Sandbox trả về actual={(cr.actual or '').strip()!r}. "
+                                "Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai."
+                            )
 
         result.duration = check_duration(plan, request.target_minutes)
-        result.citations = check_citations(plan, bai, retrieved_chunks, self.guard.rules)
+        if is_general:
+            det_cit_ok = sum(1 for _, _ in iter_citations(plan))
+            result.citations = CitationCheck(total=det_cit_ok, valid=det_cit_ok, leaks=0)
+        else:
+            result.citations = check_citations(plan, bai, retrieved_chunks, self.guard.rules)
         result.differentiation = check_differentiation_structure(plan.worksheets)
-        yccd = self.yccd_loader(bai) if self.yccd_loader else []
+        loader = self.yccd_loader
+        if loader is None:
+            from src.rag import ingest as _ingest
+
+            loader = _ingest.load_yccd
+        yccd = (loader(bai) if (not is_general and 16 <= bai <= 29) else [])
+        yccd_meta = load_lesson_yccd_meta(bai) if (not is_general and 16 <= bai <= 29) else {
+            "bloom_levels": ["Nhớ", "Hiểu", "Vận dụng", "Phân tích"],
+            "competency_codes": ["NLa", "NLc"],
+        }
+        bloom_metrics: BloomMetrics = analyze_plan_bloom(plan, request, yccd_meta["bloom_levels"])
 
         llm_scores: Optional[LLMScores] = None
         if cfg.use_llm and self.llm is not None:
@@ -494,9 +533,9 @@ class CriticAgent:
             except Exception as exc:  # lỗi mạng/rate-limit không được làm sập đồ thị
                 llm_scores = LLMScores(ok=False, issues=[f"Lỗi gọi LLM Critic: {exc}"])
             result.llm = llm_scores
-            if not cfg.use_ast:
+            if not cfg.use_ast and not is_general:
                 ast_msgs.extend(f"[LLM] {m}" for m in llm_scores.code_scope_issues)
-            if not cfg.use_sandbox:
+            if not cfg.use_sandbox and not is_general:
                 sbx_msgs.extend(f"[LLM] {m}" for m in llm_scores.code_runtime_issues)
 
         # ---- Hợp nhất điểm ----
@@ -519,6 +558,14 @@ class CriticAgent:
         else:
             diff = diff_struct
 
+        # Thu thập nút thắt từ Classroom Persona Simulator
+        sim_issues: List[str] = []
+        for pf in persona_feedback or ():
+            if pf.tier == "Cơ bản" and pf.perceived_difficulty == "too_hard":
+                sim_issues.append(f"[Persona Cơ bản] Quá khó: {'; '.join(pf.bottlenecks) or pf.suggested_scaffolding}")
+            elif pf.tier == "Nâng cao" and pf.perceived_difficulty == "too_easy":
+                sim_issues.append(f"[Persona Nâng cao] Chưa đủ thử thách: {'; '.join(pf.bottlenecks) or pf.suggested_scaffolding}")
+
         gates: List[str] = []
         if ast_msgs:
             gates.append(f"AST: {len(ast_msgs)} vi phạm phạm vi cú pháp")
@@ -528,10 +575,12 @@ class CriticAgent:
             gates.append(f"Thời lượng {result.duration.total}/{request.target_minutes} phút")
         if result.citations.leaks:
             gates.append(f"{result.citations.leaks} trích dẫn vượt bài")
-        if citation < cfg.min_citation_precision:
+        if result.citations.total > 0 and citation < cfg.min_citation_precision:
             gates.append(f"Citation Precision {citation:.2f} < {cfg.min_citation_precision}")
         if diff < cfg.min_differentiation:
             gates.append(f"Differentiation {diff:.2f} < {cfg.min_differentiation}")
+        if bloom_metrics.bloom_progression < 0.75:
+            gates.append(f"Bloom Progression {bloom_metrics.bloom_progression:.2f} < 0.75")
         if cfg.use_llm and self.llm is not None:
             if not llm_ok:
                 gates.append("LLM Critic không chấm được")
@@ -541,6 +590,7 @@ class CriticAgent:
                 if coverage < cfg.min_yccd_coverage:
                     gates.append(f"YCCĐ Coverage {coverage:.2f} < {cfg.min_yccd_coverage}")
         result.gate_failures = gates
+        result.warnings.extend(oracle_warnings)
 
         report = CriticReport(
             is_passed=not gates,
@@ -551,15 +601,32 @@ class CriticAgent:
             yccd_coverage=round(coverage, 4),
             differentiation_score=round(diff, 4),
             total_minutes_checked=result.duration.total,
+            bloom_metrics=bloom_metrics,
+            persona_feedback=list(persona_feedback or ()),
+            tt32_competencies_covered=list(yccd_meta["competency_codes"]),
+            oracle_warnings=oracle_warnings,
         )
-        report.revision_instructions = "" if report.is_passed else self._revision_text(result, ast_msgs, sbx_msgs, llm_scores)
+        report.revision_instructions = (
+            ""
+            if report.is_passed
+            else self._revision_text(result, ast_msgs, sbx_msgs, llm_scores, oracle_warnings, bloom_metrics.issues, sim_issues)
+        )
         result.report = report
         self.history.append(result)
         return result
 
     # ---------------- Revision Mode ----------------
 
-    def _revision_text(self, result: CriticResult, ast_msgs, sbx_msgs, llm_scores: Optional[LLMScores]) -> str:
+    def _revision_text(
+        self,
+        result: CriticResult,
+        ast_msgs,
+        sbx_msgs,
+        llm_scores: Optional[LLMScores],
+        oracle_warnings: Sequence[str] = (),
+        bloom_issues: Sequence[str] = (),
+        sim_issues: Sequence[str] = (),
+    ) -> str:
         out: List[str] = ["REVISION MODE – chỉ sửa các mục dưới đây, GIỮ NGUYÊN phần đã đạt."]
         hints = {v.message: v.hint for g in result.ast_results for v in g.errors if v.hint}
         if ast_msgs:
@@ -569,6 +636,9 @@ class CriticAgent:
         if sbx_msgs:
             out.append("\n[2] SANDBOX – solution_code chạy sai test_cases (sửa code hoặc expected_stdout cho đúng):")
             out.extend(f"  - {m}" for m in sbx_msgs)
+        if oracle_warnings:
+            out.append("\n[2b] KIỂM CHỨNG CHÉO TEST ORACLE (lưu ý đếm tay expected_stdout):")
+            out.extend(f"  - {w}" for w in oracle_warnings)
         det = []
         if result.duration and result.duration.issues:
             det.extend(result.duration.issues)
@@ -577,8 +647,14 @@ class CriticAgent:
         if result.differentiation and result.differentiation.issues:
             det.extend(result.differentiation.issues)
         if det:
-            out.append("\n[3] CẤU TRÚC 5512 / TRÍCH DẪN / PHÂN HOÁ:")
+            out.append("\n[3] CẤU TRÚC KẾ HOẠCH BÀI DẠY / TRÍCH DẪN / PHÂN HÓA:")
             out.extend(f"  - {m}" for m in det)
+        if bloom_issues:
+            out.append("\n[3b] CHỈ SỐ & ĐỘNG TỪ THANG TƯ DUY BLOOM:")
+            out.extend(f"  - {m}" for m in bloom_issues[:8])
+        if sim_issues:
+            out.append("\n[3c] PHẢN HỒI MÔ PHỎNG LỚP HỌC (PERSONA SIMULATOR):")
+            out.extend(f"  - {m}" for m in sim_issues[:6])
         if llm_scores and llm_scores.issues:
             out.append("\n[4] NHẬN XÉT SƯ PHẠM (LLM Critic):")
             out.extend(f"  - {m}" for m in llm_scores.issues[:15])

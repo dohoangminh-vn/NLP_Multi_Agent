@@ -1,12 +1,15 @@
-# Ghi đè Production dùng Image build sẵn từ CI/CD (GHCR) + tự động cập nhật qua Watchtower (tuỳ chọn).
-# Cách chạy:
+# Production override: pre-built GHCR image, read-only rootfs, optional Watchtower auto-update.
+# Usage:
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public up -d
-# Bật thêm tự động cập nhật (Auto-CD) khi có image mới trên GHCR:
+# With optional auto-deploy:
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public --profile autodeploy up -d
 
 services:
   app:
     image: ${APP_IMAGE:-ghcr.io/dohoangminh-vn/nlp_multi_agent:latest}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=128m
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
 

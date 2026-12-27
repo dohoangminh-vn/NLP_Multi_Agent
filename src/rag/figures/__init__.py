@@ -1,4 +1,4 @@
-"""Textbook figure extraction and figure chunking package."""
+"""Textbook figure extraction and figure chunking package (lazy optional renderer import)."""
 
 from src.rag.figures.catalog import ManifestFigureCatalog
 from src.rag.figures.chunk_builder import FigureChunkBuilder, load_figure_chunks
@@ -14,7 +14,15 @@ from src.rag.figures.models import (
     FigureManifest,
     FigureRecord,
 )
-from src.rag.figures.pdfium_renderer import PdfiumFigureRenderer
+
+
+def __getattr__(name: str):
+    if name == "PdfiumFigureRenderer":
+        from src.rag.figures.pdfium_renderer import PdfiumFigureRenderer
+
+        return PdfiumFigureRenderer
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "BoundingBox",

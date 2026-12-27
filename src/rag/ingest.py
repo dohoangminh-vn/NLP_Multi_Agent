@@ -15,7 +15,7 @@ from src.rag.config import RAGConfig
 from src.rag.corpus_audit import CorpusManifest
 from src.rag.exceptions import IndexBuildError
 from src.rag.figures.chunk_builder import load_figure_chunks
-from src.rag.indexing import PersistentBM25Repository, QdrantVectorRepository
+from src.rag.indexing import PersistentBM25Repository
 from src.rag.interfaces import (
     BM25IndexRepository,
     DocumentChunker,

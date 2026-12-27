@@ -1,18 +1,27 @@
-"""Class Profiler (TV3) – ánh xạ hồ sơ lớp → ma trận Bloom, năng lực Tin học, khung phút.
+"""Class & Bloom Profiler – ánh xạ hồ sơ lớp -> vector phân bố Bloom mục tiêu, năng lực Tin học, khung phút.
 
-Tất định (không gọi LLM) để chạy song song với Retriever và luôn ổn định khi benchmark.
+Tất định (không gọi LLM) để chạy song song với Retriever và luôn ổn định khi đánh giá.
 Đầu ra ghi vào `AgentState.bloom_matrix_json` (chuỗi JSON).
 """
 
 from __future__ import annotations
 
 import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, List
 
 from src.schemas import LessonRequest
-from src.tools.ast_guard import _get
+from src.tools.ast_guard import ROOT, _get
+from src.tools.bloom_metrics import (
+    BLOOM_LEVELS,
+    BLOOM_TO_GDPT2018,
+    compute_target_bloom_distribution,
+    default_activity_blooms,
+)
 
 ACTIVITIES = ["Khởi động", "Hình thành kiến thức", "Luyện tập", "Vận dụng"]
+TAXONOMY_PATH = ROOT / "data" / "yccd_taxonomy.json"
 
 # Khung phút chuẩn theo chế độ tiết (tổng đúng 45/90)
 BASE_MINUTES: Dict[str, List[int]] = {
@@ -55,6 +64,33 @@ TIERS = [
 ]
 
 
+@lru_cache(maxsize=1)
+def _load_taxonomy_lessons() -> dict[int, dict]:
+    if not TAXONOMY_PATH.is_file():
+        return {}
+    raw = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
+    return {int(row["bai_so"]): row for row in raw.get("lessons", [])}
+
+
+def load_lesson_yccd_meta(bai_so: int) -> dict:
+    """Trả về danh sách YCCĐ đầy đủ (kèm bloom_levels và competency_codes) cho bài học."""
+    row = _load_taxonomy_lessons().get(int(bai_so))
+    if not row:
+        return {"items": [], "bloom_levels": [], "competency_codes": []}
+    items = row.get("yccd_items", [])
+    blooms: list[str] = []
+    comps: list[str] = []
+    for item in items:
+        for b in item.get("bloom_levels", []):
+            if b not in blooms:
+                blooms.append(b)
+        for c in item.get("competency_codes", []):
+            if c not in comps:
+                comps.append(c)
+    ordered_blooms = [b for b in BLOOM_LEVELS if b in blooms]
+    return {"items": items, "bloom_levels": ordered_blooms, "competency_codes": comps}
+
+
 def target_minutes_for(scope_mode: str) -> int:
     return 90 if scope_mode == "90m_full" else 45
 
@@ -62,7 +98,7 @@ def target_minutes_for(scope_mode: str) -> int:
 def allocate_minutes(request: LessonRequest) -> List[int]:
     minutes = list(BASE_MINUTES.get(request.scope_mode, BASE_MINUTES["45m_theory"]))
     shift = 3 if request.target_minutes >= 90 else 2
-    # Lớp nhiều HS yếu: thêm thời gian hình thành kiến thức; lớp khá giỏi: thêm thời gian vận dụng
+    # Lớp nhiều HS cần hỗ trợ: thêm thời gian hình thành kiến thức; lớp khá giỏi: thêm thời gian vận dụng
     if request.basic_ratio >= 0.45 and minutes[3] - shift >= 5:
         minutes[1] += shift
         minutes[3] -= shift
@@ -83,27 +119,61 @@ def normalize_ratios(request: LessonRequest) -> List[float]:
 def build_profile(request: LessonRequest) -> dict:
     ratios = normalize_ratios(request)
     minutes = allocate_minutes(request)
+    target_bloom = compute_target_bloom_distribution(
+        ratios[0], ratios[1], ratios[2], request.scope_mode
+    )
+    yccd_meta = load_lesson_yccd_meta(request.target_bai) if request.lesson_mode == "programming" else {
+        "items": [], "bloom_levels": ["Nhớ", "Hiểu", "Vận dụng", "Phân tích"], "competency_codes": ["NLa", "NLc"],
+    }
     tiers = []
     for t, ratio in zip(TIERS, ratios):
-        tiers.append({**t, "ratio": ratio, "competency_text": [f"{c}: {CS_COMPETENCIES[c]}" for c in t["competencies"]]})
+        task_types = t["task_types"] if request.lesson_mode == "programming" else [
+            "Đọc hiểu & điền khuyết khái niệm" if t["tier"] == "Cơ bản"
+            else "Giải thích & áp dụng tình huống thực tế" if t["tier"] == "Đạt chuẩn"
+            else "Phân tích, phản biện và đề xuất giải pháp mới"
+        ]
+        tiers.append({
+            **t,
+            "task_types": task_types,
+            "ratio": ratio,
+            "competency_text": [f"{c}: {CS_COMPETENCIES[c]}" for c in t["competencies"]],
+        })
     dominant = max(range(3), key=lambda i: ratios[i])
     emphasis = [
         "Lớp nhiều HS cần hỗ trợ: tăng ví dụ mẫu, bảng trace, làm mẫu trước khi giao bài.",
         "Lớp đại trà: cân bằng giữa làm mẫu và tự luyện tập.",
-        "Lớp khá giỏi: rút ngắn làm mẫu, tăng bài toán mở và trường hợp biên.",
+        "Lớp khá giỏi: rút ngắn làm mẫu, tăng bài toán mở, phân tích trường hợp biên và sáng tạo.",
     ][dominant]
+    top_blooms = sorted(target_bloom.items(), key=lambda kv: kv[1], reverse=True)[:3]
+    bloom_guidance = (
+        "Trọng tâm Bloom của lớp: "
+        + ", ".join(f"{k} ({v:.0%} · {BLOOM_TO_GDPT2018[k]})" for k, v in top_blooms)
+        + "."
+    )
     lab = request.lab_constraints or ""
     lab_notes = []
     if "2 HS" in lab or "2 hs" in lab.lower():
         lab_notes.append("2 HS/1 máy: tổ chức theo cặp (1 HS gõ, 1 HS kiểm tra), đổi vai giữa các phiếu.")
     if "không" in lab.lower() and "máy chiếu" in lab.lower():
-        lab_notes.append("Không có máy chiếu: in sẵn code mẫu trên phiếu, GV viết bảng.")
+        lab_notes.append("Không có máy chiếu: in sẵn học liệu mẫu trên phiếu, GV viết bảng.")
+    activity_blooms = [
+        default_activity_blooms(act, ratios[0], ratios[2]) for act in ACTIVITIES
+    ]
     return {
         "target_bai": request.target_bai,
         "scope_mode": request.scope_mode,
+        "lesson_mode": request.lesson_mode,
         "target_minutes": request.target_minutes,
-        "activities": [{"activity": a, "minutes": m} for a, m in zip(ACTIVITIES, minutes)],
+        "class_profile_name": request.class_profile_name,
+        "activities": [
+            {"activity": a, "minutes": m, "bloom_levels": b}
+            for a, m, b in zip(ACTIVITIES, minutes, activity_blooms)
+        ],
         "tiers": tiers,
+        "target_bloom_distribution": target_bloom,
+        "expected_yccd_blooms": yccd_meta["bloom_levels"],
+        "expected_competencies": yccd_meta["competency_codes"],
+        "bloom_guidance": bloom_guidance,
         "emphasis": emphasis,
         "lab_notes": lab_notes,
         "general_competencies": ["Tự chủ và tự học", "Giao tiếp và hợp tác", "Giải quyết vấn đề và sáng tạo"],
@@ -112,7 +182,7 @@ def build_profile(request: LessonRequest) -> dict:
 
 
 class ClassProfiler:
-    """Node LangGraph: state → {"bloom_matrix_json": str}."""
+    """Node LangGraph: state -> {"bloom_matrix_json": str}."""
 
     def __call__(self, state) -> dict:
         req = _get(state, "request")

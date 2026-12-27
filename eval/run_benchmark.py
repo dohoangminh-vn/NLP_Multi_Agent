@@ -229,6 +229,10 @@ class CaseEvaluation:
     faithfulness: float = 0.0
     yccd_coverage: float = 0.0
     differentiation_score: float = 0.0
+    bloom_alignment: float = 0.0
+    bloom_coverage: float = 0.0
+    bloom_progression: float = 0.0
+    bloom_verb_consistency: float = 0.0
     judge_ok: bool = False
     judge_likert: Dict[str, int] = field(default_factory=dict)
     # retrieval
@@ -311,6 +315,16 @@ class Evaluator:
         ev.citations_total, ev.citation_leaks = cit.total, cit.leaks
         diff = check_differentiation_structure(ws)
         ev.differentiation_structure = diff.score
+        # Deterministic 6-level Bloom metrics ($0 API cost)
+        from src.agents.profiler import load_lesson_yccd_meta
+        from src.tools.bloom_metrics import analyze_plan_bloom
+
+        ym = load_lesson_yccd_meta(req.target_bai) if (req.lesson_mode == "programming" and 16 <= req.target_bai <= 29) else {"bloom_levels": []}
+        bm = analyze_plan_bloom(plan, req, ym["bloom_levels"])
+        ev.bloom_alignment = bm.bloom_alignment
+        ev.bloom_coverage = bm.bloom_coverage
+        ev.bloom_progression = bm.bloom_progression
+        ev.bloom_verb_consistency = bm.bloom_verb_consistency
         citation = cit.precision
         diff_score = diff.score
 
@@ -361,6 +375,10 @@ def summarize(evals: Sequence[CaseEvaluation], price_in: float = 0.0, price_out:
         "faithfulness": mean(e.faithfulness for e in judged) if judged else None,
         "yccd_coverage": mean(e.yccd_coverage for e in judged) if judged else None,
         "differentiation_score": mean(e.differentiation_score for e in evals),
+        "bloom_alignment": mean(e.bloom_alignment for e in evals),
+        "bloom_coverage": mean(e.bloom_coverage for e in evals),
+        "bloom_progression": mean(e.bloom_progression for e in evals),
+        "bloom_verb_consistency": mean(e.bloom_verb_consistency for e in evals),
         "recall_at_5": mean(e.recall_at_5 for e in evals),
         "mrr": mean(e.mrr for e in evals),
         "latency_s_mean": mean(e.latency_s for e in evals),

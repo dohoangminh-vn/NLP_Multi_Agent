@@ -1,17 +1,13 @@
-"""Trợ lý chat Tin học 10 toàn năng cho giảng viên.
+"""Trợ lý chat Tin học 10 dành cho giáo viên thiết kế hoạt động giảng dạy.
 
-6 năng lực cốt lõi:
+5 năng lực cốt lõi:
 1. `qa` (`/hoidap`): Hỏi đáp học liệu SGK/SBT/CT 2018 bằng Hybrid Search (mặc định lọc cứng
    `bai_so <= bài đang chọn`; hỗ trợ bật `scope_all=True` để so sánh toàn bộ Bài 16–29).
-2. `plan_qa` (`/giaithich`): Đọc & giải thích trực tiếp giáo án đang mở (`draft_plan` + `critic_report`).
-3. `edit` (`/suagiaoan`): Sửa giáo án (đổi phút tất định hoặc sửa nội dung LLM + kiểm định AST + Sandbox + Critic).
-4. `generate_coding` (`/sinhbaitap`): Sinh bài tập lập trình Python mới + kiểm định AST Guard & Batch Sandbox
-   (tự sửa 1 vòng nếu lỗi), trả thẻ bài tập sẵn sàng giao thẳng cho lớp.
-5. `generate_quiz` (`/tracnghiem`): Sinh câu hỏi trắc nghiệm / điền khuyết đúng phạm vi bài học.
-6. `classroom_analytics` (`/phantichlop`): Đọc báo cáo thống kê tất định của lớp (60+ SV) từ SQLite,
-   chỉ rõ lỗi sai phổ biến hoặc bài làm của 1 SV đích danh và gợi ý kịch bản chữa bài trên bảng.
-+ Hàm `suggest_question_reply()` giúp giảng viên soạn bản nháp trả lời thắc mắc sinh viên theo 2 chế độ:
-  `socratic` (gợi mở sư phạm, không lộ toàn bộ đáp án) hoặc `detailed` (giải chi tiết kèm code mẫu).
+2. `plan_qa` (`/giaithich`): Đọc & giải thích trực tiếp kế hoạch bài dạy đang mở (`draft_plan` + `critic_report`).
+3. `edit` (`/suagiaoan`): Sửa kế hoạch bài dạy (đổi phút tất định hoặc sửa nội dung LLM + kiểm định AST + Sandbox + Bloom Critic).
+4. `generate_coding` (`/sinhbaitap`): Sinh bài tập lập trình Python mới + kiểm định AST Guard & Sandbox
+   (tự sửa 1 vòng nếu lỗi).
+5. `generate_quiz` (`/tracnghiem`): Sinh câu hỏi trắc nghiệm / điền khuyết gắn bậc tư duy Bloom & rubric.
 """
 
 from __future__ import annotations
@@ -25,11 +21,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from src.agents.critic import CriticAgent, CriticConfig
 from src.agents.detail_designer import DetailDesigner
 from src.agents.profiler import build_profile
-from src.classroom.grader import _grade_cases_sync
 from src.prompts import load_prompt
 from src.schemas import CriticReport, LessonPlan5512, LessonRequest, SourceCitation, WorksheetItem
 from src.tools.ast_guard import SyllabusGuard, SyllabusRules, scope_summary, strip_accents, worksheet_label
-from src.tools.code_sandbox import verify_plan
+from src.tools.code_sandbox import verify_plan, verify_worksheets
 from src.utils.llm import LLMClient, extract_json
 
 MIN_ACTIVITY_MINUTES = 3
@@ -52,11 +47,9 @@ SLASH_COMMANDS: Dict[str, str] = {
     "/baitap": "generate_coding",
     "/tracnghiem": "generate_quiz",
     "/quiz": "generate_quiz",
-    "/phantichlop": "classroom_analytics",
-    "/lop": "classroom_analytics",
 }
 
-VALID_INTENTS = {"general", "qa", "plan_qa", "edit", "generate_coding", "generate_quiz", "classroom_analytics"}
+VALID_INTENTS = {"general", "qa", "plan_qa", "edit", "generate_coding", "generate_quiz"}
 WORKSHEET_BANK_PATH = Path(__file__).resolve().parents[1] / "prompts" / "worksheet_bank.json"
 
 _CS_KEYWORDS = (
@@ -119,7 +112,7 @@ def parse_slash_command(message: str) -> Tuple[Optional[str], str]:
 
 @dataclass
 class ChatReply:
-    intent: str  # "qa" | "plan_qa" | "edit" | "generate_coding" | "generate_quiz" | "classroom_analytics"
+    intent: str  # "general" | "qa" | "plan_qa" | "edit" | "generate_coding" | "generate_quiz"
     answer: str
     mode: str  # "llm" | "offline"
     citations: List[dict] = field(default_factory=list)
@@ -130,7 +123,6 @@ class ChatReply:
     verification: List[dict] = field(default_factory=list)
     generated_worksheets: List[dict] = field(default_factory=list)
     generated_quiz: Optional[dict] = None
-    analytics: Optional[dict] = None
     scope_bai: Optional[int] = None
 
     def to_dict(self) -> dict:
@@ -146,7 +138,6 @@ class ChatReply:
             "verification": self.verification,
             "generated_worksheets": self.generated_worksheets,
             "generated_quiz": self.generated_quiz,
-            "analytics": self.analytics,
             "scope_bai": self.scope_bai,
         }
 
@@ -183,28 +174,7 @@ def classify_intent_rules(
     if re.search(r"\b(sinh|tao|cho|viet|goi y|them)\s+(?:\d+\s+|them\s+)?(bai tap|de bai|phieu bai tap|bai lap trinh)\b", m):
         return "generate_coding"
 
-    # 3. Phân tích lớp học (khi đang mở đợt bài tập)
-    if has_assignment and any(
-        p in m
-        for p in (
-            "phan tich lop",
-            "thong ke lop",
-            "ket qua lop",
-            "bang diem",
-            "loi sai pho bien",
-            "sinh vien",
-            "bai nop",
-            "nhan xet bai",
-            "chua bai",
-            "diem thap",
-            "ai sai",
-            "bao nhieu em",
-            "bao nhieu sv",
-        )
-    ):
-        return "classroom_analytics"
-
-    # 4. Hỏi đáp / nhận xét trực tiếp về giáo án đang mở (KHÔNG sửa)
+    # 3. Hỏi đáp / nhận xét trực tiếp về giáo án đang mở (KHÔNG sửa)
     if has_plan and any(
         p in m
         for p in (
@@ -368,56 +338,6 @@ def _summarize_critic(report: Optional[CriticReport]) -> str:
     return "\n".join(lines)
 
 
-def _format_analytics_text(snapshot: Dict[str, Any]) -> str:
-    st = snapshot["stats"]
-    buckets = snapshot["score_buckets"]
-    lines = [
-        f"- Tổng SV tham gia: {st['n_active_students']} | Đã nộp bài: {st['n_submitted_students']} | Tổng lượt nộp: {st['n_submissions']}",
-        f"- Thắc mắc chờ trả lời: {st['n_open_questions']}/{st['n_total_questions']}",
-        f"- Phân bố điểm TB SV: Giỏi (8–10): {buckets['gioi_8_10']}, Khá (6.5–<8): {buckets['kha_65_8']}, "
-        f"TB (5–<6.5): {buckets['tb_5_65']}, Yếu (<5): {buckets['yeu_duoi_5']}",
-        f"- Thống kê kết quả chấm (verdict): {json.dumps(st['verdict_counts'], ensure_ascii=False)}",
-        "- Tỉ lệ theo từng phiếu:",
-    ]
-    for ws in st.get("worksheet_summary") or []:
-        lines.append(
-            f"  * Phiếu {ws['tier']}: {ws['n_accepted_students']}/{ws['n_students']} SV đạt 100% "
-            f"({ws['n_submissions']} lượt nộp, điểm TB: {ws['avg_score']})"
-        )
-    if snapshot.get("struggling_students"):
-        lines.append("- Nhóm SV điểm thấp / cần hỗ trợ:")
-        for s in snapshot["struggling_students"]:
-            lines.append(
-                f"  * {s['student_name']} ({s['student_code']}): TB {s['average_score']}/10, "
-                f"hoàn thành {s['completed']} phiếu, {s['runs']} lần chạy thử"
-            )
-    if snapshot.get("error_samples"):
-        lines.append("- Một số mẫu bài lỗi tiêu biểu:")
-        for idx, e in enumerate(snapshot["error_samples"], start=1):
-            ast_note = f" | AST: {'; '.join(e['ast_messages'])}" if not e["ast_pass"] else ""
-            lines.append(
-                f"  [Mẫu {idx}] {e['student_name']} ({e['student_code']}) – Phiếu {e['tier']} – "
-                f"{e['verdict']} ({e['passed']} test, {e['score']}/10){ast_note}\n"
-                f"  Code:\n```python\n{e['code']}\n```"
-            )
-    if snapshot.get("focus_student"):
-        fs = snapshot["focus_student"]
-        lines.append(
-            f"- SINH VIÊN ĐƯỢC HỎI ĐÍCH DANH: {fs['student_name']} ({fs['student_code']}) — "
-            f"TB {fs['average_score']}/10, hoàn thành {fs['completed_worksheets']}/{fs['total_worksheets']} phiếu."
-        )
-        for sub in snapshot.get("focus_submissions") or []:
-            lines.append(
-                f"  * Lần nộp #{sub['id']} (Phiếu {sub['tier']}): {sub['verdict']} {sub['score']}/10 ({sub['passed']} test)\n"
-                f"```python\n{sub['code']}\n```"
-            )
-    if snapshot.get("open_questions"):
-        lines.append("- Thắc mắc SV đang chờ trả lời:")
-        for q in snapshot["open_questions"]:
-            lines.append(f"  * {q['student_name']} ({q['student_code']}, Phiếu {q['tier']}): {q['question']}")
-    return "\n".join(lines)
-
-
 def _load_bank_worksheets(target_bai: int) -> List[WorksheetItem]:
     if not WORKSHEET_BANK_PATH.exists():
         return []
@@ -430,26 +350,38 @@ def _load_bank_worksheets(target_bai: int) -> List[WorksheetItem]:
 
 
 def _verify_generated_worksheet(ws: WorksheetItem, target_bai: int) -> Dict[str, Any]:
-    """Kiểm định 1 bài tập vừa sinh bằng AST Guard + Batch Sandbox."""
-    tc_dicts = [tc.model_dump() for tc in ws.test_cases]
-    graded = _grade_cases_sync(
-        ws.solution_code,
-        target_bai,
-        ws.tier,
-        tc_dicts,
-        ast_mode="strict",
-        hide_edge_cases=False,
-    )
-    sandbox_pass = graded["total_count"] > 0 and graded["passed_count"] == graded["total_count"]
+    """Kiểm định 1 bài tập vừa sinh bằng AST Guard + Sandbox."""
+    guard_res = SyllabusGuard.from_file().check_code(ws.solution_code, target_bai, worksheet_label(ws.tier))
+    ast_pass = guard_res.passed
+    ast_messages = guard_res.messages(include_warnings=False)
+    ast_warnings = [v.message for v in guard_res.warnings]
+    sbx_list = verify_worksheets([ws])
+    sbx = sbx_list[0] if sbx_list else None
+    cases_out: List[Dict[str, Any]] = []
+    n_passed = 0
+    total = len(ws.test_cases)
+    if sbx is not None:
+        n_passed = sbx.n_passed
+        total = sbx.total
+        for i, cr in enumerate(sbx.cases):
+            cases_out.append({
+                "index": i,
+                "status": cr.status,
+                "passed": cr.status == "PASS",
+                "expected": cr.expected,
+                "actual": cr.actual,
+                "error": cr.error,
+            })
+    sandbox_pass = total > 0 and n_passed == total
     return {
         "worksheet": ws.model_dump(),
-        "ast_pass": bool(graded["ast_pass"]),
-        "ast_messages": graded["ast_messages"],
-        "ast_warnings": graded["ast_warnings"],
+        "ast_pass": bool(ast_pass),
+        "ast_messages": ast_messages,
+        "ast_warnings": ast_warnings,
         "sandbox_pass": sandbox_pass,
-        "n_passed": graded["passed_count"],
-        "total": graded["total_count"],
-        "cases": graded["cases"],
+        "n_passed": n_passed,
+        "total": total,
+        "cases": cases_out,
     }
 
 
@@ -492,11 +424,10 @@ class LessonChatbot:
             return cmd_intent
 
         rule_intent = classify_intent_rules(message, has_plan=has_plan, has_assignment=has_assignment)
-        # Các intent rõ ràng từ từ khoá giao tiếp chung / sinh đề / phân tích lớp không cần tốn thêm 1 lượt gọi LLM
-        if rule_intent in ("general", "generate_coding", "generate_quiz", "classroom_analytics"):
+        if rule_intent in ("general", "generate_coding", "generate_quiz"):
             return rule_intent
 
-        if not has_plan and not has_assignment:
+        if not has_plan:
             return "qa"
 
         if self.llm is not None:
@@ -504,22 +435,18 @@ class LessonChatbot:
                 prompt = load_prompt("chat_intent").format(
                     message=message,
                     has_plan="Có" if has_plan else "Không",
-                    has_assignment="Có" if has_assignment else "Không",
+                    has_assignment="Không",
                 )
                 data = extract_json(self.llm.complete("Bạn phân loại ý định tin nhắn.", prompt).text) or {}
                 candidate = data.get("intent")
                 if candidate in VALID_INTENTS:
                     if candidate in ("edit", "plan_qa") and not has_plan:
                         return "qa"
-                    if candidate == "classroom_analytics" and not has_assignment:
-                        return "qa"
                     return candidate
             except Exception:
                 pass
 
         if rule_intent in ("edit", "plan_qa") and not has_plan:
-            return "qa"
-        if rule_intent == "classroom_analytics" and not has_assignment:
             return "qa"
         return rule_intent
 
@@ -578,9 +505,6 @@ class LessonChatbot:
         if intent == "generate_quiz":
             return self.generate_quiz(effective_msg, target_bai)
 
-        if intent == "classroom_analytics":
-            return self.analyze_classroom(effective_msg, target_bai, analytics_snapshot, history)
-
         return self.answer_question(effective_msg, target_bai, history, scope_all=scope_all)
 
     # ---------------- 0. Trò chuyện tự nhiên / Giới thiệu năng lực ----------------
@@ -607,18 +531,17 @@ class LessonChatbot:
         if self.llm is None:
             m = _norm(message)
             if any(w in m for w in ("cam on", "thank", "tks")):
-                reply = "Không có gì ạ! Thầy/cô cần hỏi kiến thức, sinh bài tập hay phân tích bài nộp của lớp cứ nhắn mình bất cứ lúc nào nhé."
+                reply = "Không có gì ạ! Thầy/cô cần hỏi kiến thức SGK, tinh chỉnh hoạt động hay sinh câu hỏi theo thang Bloom cứ nhắn mình bất cứ lúc nào nhé."
             elif any(w in m for w in ("tam biet", "bye")):
                 reply = "Chào thầy/cô nhé! Hẹn gặp lại ở tiết dạy tiếp theo."
             else:
                 lines = [
-                    f"Chào thầy/cô! Mình là **Trợ lý AI Tin học 10**, hiện đang đồng hành cùng **Bài {bai} – {title}**. Mình có thể giúp bạn 6 việc chính:",
-                    "1. **Hỏi đáp SGK/SBT (`/hoidap`)**: tra cứu kiến thức có trích dẫn trang sách (có công tắc mở rộng toàn bộ Bài 16–29).",
-                    "2. **Giải thích & nhận xét giáo án (`/giaithich`)**: phân tích cấu trúc giáo án đang mở.",
-                    "3. **Sửa giáo án trực tiếp (`/suagiaoan`)**: đổi số phút hoặc chỉnh sửa phiếu học tập kèm kiểm định AST + Sandbox.",
-                    "4. **Sinh bài tập lập trình (`/sinhbaitap`)**: tạo đề + code + test đã kiểm định, bấm 1 nút giao thẳng cho lớp.",
-                    "5. **Sinh câu hỏi trắc nghiệm (`/tracnghiem`)**: tạo bộ câu hỏi kiểm tra nhanh kèm nút sao chép đề/đáp án.",
-                    "6. **Phân tích bài nộp lớp học (`/phantichlop`)**: tổng hợp lỗi sai phổ biến của 60+ sinh viên và gợi ý chữa bài.",
+                    f"Chào thầy/cô! Mình là **Trợ lý AI Tin học 10**, hiện đang đồng hành cùng **Bài {bai} – {title}**. Mình có thể hỗ trợ 5 việc chính:",
+                    "1. **Hỏi đáp học liệu (`/hoidap`)**: tra cứu SGK/SBT/Chương trình GDPT 2018 có trích dẫn trang sách (có công tắc mở rộng toàn bộ Bài 16–29).",
+                    "2. **Giải thích & nhận xét kế hoạch bài dạy (`/giaithich`)**: phân tích cấu trúc 4 hoạt động, phân hóa lớp và chỉ số Bloom của bản đang mở.",
+                    "3. **Sửa kế hoạch bài dạy (`/suagiaoan`)**: đổi số phút hoặc chỉnh sửa phiếu học tập kèm kiểm định AST + Sandbox + Bloom.",
+                    "4. **Sinh bài tập lập trình (`/sinhbaitap`)**: tạo đề + code + test + rubric đã kiểm định đúng phạm vi bài học.",
+                    "5. **Sinh câu hỏi trắc nghiệm theo Bloom (`/tracnghiem`)**: tạo bộ câu hỏi kiểm tra nhanh kèm đáp án và rubric.",
                     "\nThầy/cô cứ gõ tự nhiên hoặc gõ dấu `/` để chọn lệnh muốn dùng ngay nhé!",
                 ]
                 reply = "\n".join(lines)
@@ -872,20 +795,32 @@ class LessonChatbot:
                 "questions": [
                     {
                         "kind": "fill",
-                        "bloom_level": "Nhớ/Hiểu",
+                        "bloom_level": "Nhớ",
+                        "points": 1.0,
+                        "rubric": "Nêu đúng tên khái niệm hoặc cú pháp cốt lõi trong SGK.",
                         "question": f"Nêu khái niệm hoặc cú pháp cốt lõi được giới thiệu trong Bài {bai} ({lesson.get('title', '')}).",
                         "options": [],
                         "answer": f"Xem tóm tắt SGK Bài {bai} (cấu hình LLM để sinh bộ trắc nghiệm A/B/C/D chi tiết).",
                         "explanation": "Chế độ offline chưa gọi mô hình ngôn ngữ.",
-                    }
+                    },
+                    {
+                        "kind": "short_answer",
+                        "bloom_level": "Phân tích",
+                        "points": 2.0,
+                        "rubric": "Giải thích đúng nguyên nhân/tình huống biên và đề xuất cách khắc phục hợp lý.",
+                        "question": f"Chỉ ra 1 lỗi thường gặp khi áp dụng kiến thức Bài {bai} ({lesson.get('title', '')}) và giải thích cách tránh lỗi đó.",
+                        "options": [],
+                        "answer": "Đối chiếu ví dụ minh họa và lưu ý lỗi thường gặp trong Kế hoạch bài dạy.",
+                        "explanation": "Gợi ý mẫu theo thang tư duy Bloom bậc Phân tích (offline).",
+                    },
                 ],
             }
             return ChatReply(
                 "generate_quiz",
-                f"Chế độ offline: cần cấu hình LLM để sinh bộ câu hỏi trắc nghiệm chi tiết cho Bài {bai}.",
+                f"Chế độ offline: đã tạo khung **2 câu hỏi mẫu theo thang Bloom** (`Nhớ`, `Phân tích`) kèm rubric cho Bài {bai}. Cấu hình LLM để sinh bộ trắc nghiệm A/B/C/D đầy đủ.",
                 "offline",
                 citations=[_citation_dict(c) for c in cits[:2]],
-                ok=False,
+                ok=True,
                 generated_quiz=fallback_quiz,
                 scope_bai=bai,
             )
@@ -930,150 +865,6 @@ class LessonChatbot:
             generated_quiz=quiz_obj,
             scope_bai=bai,
         )
-
-    # ---------------- 5. Phân tích dữ liệu lớp học Classroom ----------------
-
-    def analyze_classroom(
-        self,
-        question: str,
-        target_bai: int,
-        analytics_snapshot: Optional[Dict[str, Any]],
-        history: Sequence[dict] = (),
-    ) -> ChatReply:
-        if analytics_snapshot is None:
-            return ChatReply(
-                "classroom_analytics",
-                "Chưa có đợt bài tập nào được chọn để phân tích. Hãy mở tab **Bài tập & Bài nộp SV** và chọn một đợt bài tập (hoặc tạo đợt bài mới), rồi gõ `/phantichlop` nhé.",
-                self.mode,
-                ok=False,
-            )
-
-        a = analytics_snapshot["assignment"]
-        summary_text = _format_analytics_text(analytics_snapshot)
-        compact_card = {
-            "assignment_code": a["code"],
-            "assignment_title": a["title"],
-            "class_name": a["class_name"],
-            "stats": analytics_snapshot["stats"],
-            "score_buckets": analytics_snapshot["score_buckets"],
-        }
-
-        if self.llm is None:
-            answer = (
-                f"**Báo cáo thống kê lớp – {a['title']} (`{a['code']}`)** *(chế độ Offline)*:\n"
-                f"{summary_text}\n\n"
-                "*(Cấu hình LLM để AI phân tích sâu lỗi tư duy và đề xuất kịch bản chữa bài trên lớp.)*"
-            )
-            return ChatReply("classroom_analytics", answer, "offline", ok=True, analytics=compact_card, scope_bai=a["target_bai"])
-
-        prompt = load_prompt("chat_classroom_analytics").format(
-            assignment_title=a["title"],
-            assignment_code=a["code"],
-            class_name=a["class_name"] or "(chưa ghi lớp)",
-            bai=a["target_bai"],
-            topic_name=a["topic_name"],
-            question=question or "Phân tích tổng quan kết quả lớp, các lỗi sai phổ biến nhất và đề xuất cách chữa bài trên lớp.",
-            analytics_summary=summary_text,
-            history=_format_history(history),
-        )
-        try:
-            text = self.llm.complete(load_prompt("chat_system"), prompt).text.strip()
-        except Exception as exc:
-            return ChatReply("classroom_analytics", f"Không gọi được LLM ({exc}).\n\n{summary_text}", "llm", ok=False, analytics=compact_card, scope_bai=a["target_bai"])
-
-        return ChatReply("classroom_analytics", text, "llm", ok=True, analytics=compact_card, scope_bai=a["target_bai"])
-
-    # ---------------- 6. Gợi ý trả lời thắc mắc sinh viên cho Giảng viên ----------------
-
-    def suggest_question_reply(
-        self,
-        *,
-        target_bai: int,
-        tier: str,
-        prompt_text: str,
-        student_name: str,
-        student_code: str,
-        question_text: str,
-        code_snapshot: str = "",
-        latest_submission: Optional[Dict[str, Any]] = None,
-        style: str = "socratic",
-    ) -> Dict[str, Any]:
-        """Soạn bản nháp trả lời thắc mắc SV (`socratic` = gợi mở không lộ đáp án; `detailed` = giải chi tiết)."""
-        bai = self.rules.clamp_bai(target_bai)
-        lesson = self.rules.lesson(bai) or {}
-        style_norm = "detailed" if style == "detailed" else "socratic"
-
-        # Kiểm tra nhanh cú pháp/AST trên code_snapshot của sinh viên (0 tốn token!)
-        ast_notes: List[str] = []
-        if code_snapshot.strip():
-            g = SyllabusGuard.from_file().check_code(code_snapshot, bai, worksheet_label(tier))
-            ast_notes = g.messages(include_warnings=False)
-
-        sub_summary = "(Sinh viên chưa nộp bài ở phiếu này)"
-        if latest_submission:
-            failed = [c for c in (latest_submission.get("cases") or []) if not c.get("passed")][:2]
-            err_lines = []
-            for fc in failed:
-                if fc.get("error_type"):
-                    err_lines.append(f"Test #{fc.get('index', 0) + 1}: {fc['error_type']} dòng {fc.get('error_line')}: {fc.get('error_msg')}")
-                else:
-                    err_lines.append(
-                        f"Test #{fc.get('index', 0) + 1}: {fc.get('status')} (mong đợi {fc.get('expected')!r}, ra {fc.get('actual')!r})"
-                    )
-            sub_summary = (
-                f"Lần nộp gần nhất: {latest_submission.get('verdict')} — {latest_submission.get('passed_count')}/{latest_submission.get('total_count')} test "
-                f"({latest_submission.get('final_score')}/10). " + ("; ".join(err_lines) if err_lines else "")
-            )
-        if ast_notes:
-            sub_summary += "\nCảnh báo AST Guard trên đoạn code đính kèm: " + "; ".join(ast_notes[:3])
-
-        if self.llm is None:
-            parts = [f"Chào em {student_name},"]
-            if ast_notes:
-                parts.append("Thầy/cô kiểm tra đoạn code em gửi thấy có lỗi cú pháp/phạm vi: " + "; ".join(ast_notes[:2]) + ".")
-            elif latest_submission and latest_submission.get("verdict") != "ACCEPTED":
-                parts.append(f"Bài nộp gần nhất của em đang ở trạng thái {latest_submission.get('verdict')} ({latest_submission.get('passed_count')}/{latest_submission.get('total_count')} test). Em kiểm tra lại điều kiện biên và định dạng lệnh `print()` nhé.")
-            else:
-                parts.append(f"Em xem lại nội dung trọng tâm của Bài {bai} ({lesson.get('title', '')}) và chạy thử từng bước với test mẫu nhé.")
-            parts.append("(Gợi ý tạo ở chế độ offline — cấu hình LLM để AI phân tích sâu hơn câu hỏi và code của sinh viên.)")
-            return {"suggested_reply": "\n".join(parts), "style": style_norm, "mode": "offline", "ast_notes": ast_notes}
-
-        cits = self.retrieve(f"{question_text} {lesson.get('title', '')}", bai, k=3)
-        context = "\n\n".join(
-            f"[{i}] {_source_label(c.doc_name)} Bài {c.bai_so} tr.{c.page_number}: {c.quoted_text[:450]}"
-            for i, c in enumerate(cits, start=1)
-        )
-        mode_instruction = (
-            "SƯ PHẠM / GỢI MỞ (SOCRATIC): Chỉ rõ dòng code hoặc ý tưởng đang sai, giải thích ngắn nguyên nhân theo kiến thức Bài "
-            f"{bai} và đặt câu hỏi/gợi ý từng bước để sinh viên tự sửa. TUYỆT ĐỐI KHÔNG viết sẵn toàn bộ chương trình đáp án hoàn chỉnh."
-            if style_norm == "socratic"
-            else f"GIẢI CHI TIẾT: Giải thích cặn kẽ nguyên nhân lỗi và đưa ra đoạn code đã sửa hoàn chỉnh (CHỈ dùng cú pháp đến Bài {bai}) kèm giải thích từng bước."
-        )
-        prompt = load_prompt("chat_suggest_reply").format(
-            bai=bai,
-            title=lesson.get("title", ""),
-            mode_instruction=mode_instruction,
-            tier=tier,
-            prompt_text=prompt_text[:600],
-            scope=scope_summary(bai),
-            student_name=student_name,
-            student_code=student_code,
-            question_text=question_text,
-            code_snapshot=(code_snapshot or "# (sinh viên không đính kèm code)")[:1600],
-            latest_submission_summary=sub_summary,
-            context=context or "(không có)",
-        )
-        try:
-            reply_text = self.llm.complete(load_prompt("chat_system"), prompt).text.strip()
-        except Exception as exc:
-            return {
-                "suggested_reply": f"Không gọi được LLM để gợi ý câu trả lời ({exc}).",
-                "style": style_norm,
-                "mode": "llm",
-                "ast_notes": ast_notes,
-                "error": str(exc),
-            }
-        return {"suggested_reply": reply_text, "style": style_norm, "mode": "llm", "ast_notes": ast_notes}
 
     # ---------------- sửa giáo án ----------------
 
