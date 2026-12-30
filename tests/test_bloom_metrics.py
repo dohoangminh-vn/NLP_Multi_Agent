@@ -88,3 +88,30 @@ def test_general_lesson_mode_allows_non_programming_topics():
     assert len(plan.worksheets) == 3
     assert all(not w.solution_code for w in plan.worksheets)
     assert all(w.rubric and w.points > 0 for w in plan.worksheets)
+
+def test_verb_consistency_rejects_unknown_verb_for_high_order_label():
+    ok, msg = check_verb_consistency(
+        "Học sinh khám phá một tình huống mới.",
+        ["Sáng tạo"],
+    )
+
+    assert not ok
+    assert msg is not None
+
+def test_verb_consistency_accepts_matching_high_order_label():
+    ok, msg = check_verb_consistency(
+        "Học sinh thiết kế thuật toán mới để giải quyết bài toán.",
+        ["Sáng tạo"],
+    )
+
+    assert ok
+    assert msg is None
+
+def test_verb_consistency_accepts_adjacent_bloom_levels():
+    ok, msg = check_verb_consistency(
+        "Học sinh phân tích nguyên nhân và đề xuất cách sửa lỗi.",
+        ["Phân tích", "Đánh giá"],
+    )
+
+    assert ok
+    assert msg is None
