@@ -253,9 +253,72 @@ def _grade_cases_sync(
     ast_mode: str = "warn",
     hide_edge_cases: bool = True,
     per_case_timeout: float = DEFAULT_TIMEOUT_S,
+    starter_code: str = "",
+    solution_code: str = "",
+    enforce_student_effort: bool = False,
 ) -> Dict[str, Any]:
+    from src.classroom.exercise_pool import (
+        canonical_code_signature,
+        detect_hardcoded_output,
+        effective_hidden_flags,
+        has_unfilled_placeholder,
+        is_incomplete_or_untouched,
+    )
+
     t_start = time.perf_counter()
     label = worksheet_label(tier)
+    eff_hidden = effective_hidden_flags(test_cases, hide_edge_cases)
+
+    def _build_rejected_result(verdict_code: str, message: str, status_code: str = "INCOMPLETE") -> Dict[str, Any]:
+        duration_ms = int((time.perf_counter() - t_start) * 1000)
+        cases_rejected = [
+            {
+                "index": i,
+                "passed": False,
+                "status": status_code,
+                "is_edge_case": bool(tc.get("is_edge_case", False)) or eff_hidden[i],
+                "hidden": eff_hidden[i] and hide_edge_cases,
+                "stdin": tc.get("stdin_data", ""),
+                "expected": tc.get("expected_stdout", ""),
+                "actual": "",
+                "error_type": None,
+                "error_msg": message,
+                "error_line": None,
+                "duration_s": 0.0,
+            }
+            for i, tc in enumerate(test_cases)
+        ]
+        return {
+            "auto_score": 0.0,
+            "passed_count": 0,
+            "total_count": len(test_cases),
+            "verdict": verdict_code,
+            "ast_pass": False,
+            "ast_messages": [message],
+            "ast_warnings": [],
+            "cases": cases_rejected,
+            "duration_ms": duration_ms,
+        }
+
+    # Bước 0: Chặn nộp bài trống, còn chỗ khuyết `___`, hoặc giữ nguyên 100% `starter_code`
+    if enforce_student_effort:
+        sig = canonical_code_signature(code)
+        if not sig:
+            return _build_rejected_result(
+                "INCOMPLETE",
+                "Mã nguồn đang để trống hoặc chỉ có dòng chú thích. Hãy viết chương trình Python trước khi nộp bài.",
+            )
+        if has_unfilled_placeholder(code):
+            return _build_rejected_result(
+                "INCOMPLETE",
+                "Mã nguồn vẫn còn chỗ trống `___` chưa được điền. Hãy hoàn thiện đầy đủ các chỗ trống trước khi nộp bài.",
+            )
+        starter_sig = canonical_code_signature(starter_code)
+        if starter_sig and sig == starter_sig:
+            return _build_rejected_result(
+                "INCOMPLETE",
+                "Bạn chưa chỉnh sửa mã nguồn so với code khung ban đầu. Hãy tự viết hoặc sửa chương trình theo yêu cầu đề bài.",
+            )
 
     # Bước 1: Kiểm tra cú pháp ngay trên RAM (< 0.1ms, 0 subprocess)
     try:
@@ -268,8 +331,8 @@ def _grade_cases_sync(
                 "index": i,
                 "passed": False,
                 "status": "SYNTAX_ERROR",
-                "is_edge_case": bool(tc.get("is_edge_case", False)),
-                "hidden": bool(tc.get("is_edge_case", False)) and hide_edge_cases,
+                "is_edge_case": bool(tc.get("is_edge_case", False)) or eff_hidden[i],
+                "hidden": eff_hidden[i] and hide_edge_cases,
                 "stdin": tc.get("stdin_data", ""),
                 "expected": tc.get("expected_stdout", ""),
                 "actual": "",
@@ -291,6 +354,11 @@ def _grade_cases_sync(
             "cases": cases_out,
             "duration_ms": duration_ms,
         }
+
+    if enforce_student_effort:
+        inc, inc_reason = is_incomplete_or_untouched(code, starter_code)
+        if inc:
+            return _build_rejected_result("INCOMPLETE", inc_reason)
 
     # Bước 2: Kiểm định phạm vi kiến thức 3 tầng (AST Syllabus Guard)
     guard = SyllabusGuard.from_file()
@@ -325,7 +393,7 @@ def _grade_cases_sync(
             )
         for i, (tc, res) in enumerate(zip(test_cases, batch["cases"])):
             expected = str(tc.get("expected_stdout", "") or "")
-            is_edge = bool(tc.get("is_edge_case", False))
+            is_edge = bool(tc.get("is_edge_case", False)) or eff_hidden[i]
             actual = res.get("stdout", "")
             err_type = res.get("error_type")
             if err_type == "SyntaxError":
@@ -342,7 +410,7 @@ def _grade_cases_sync(
                     "passed": status == "PASS",
                     "status": status,
                     "is_edge_case": is_edge,
-                    "hidden": is_edge and hide_edge_cases,
+                    "hidden": eff_hidden[i] and hide_edge_cases,
                     "stdin": tc.get("stdin_data", ""),
                     "expected": expected,
                     "actual": actual,
@@ -357,7 +425,7 @@ def _grade_cases_sync(
         for i, tc in enumerate(test_cases):
             stdin_data = str(tc.get("stdin_data", "") or "")
             expected = str(tc.get("expected_stdout", "") or "")
-            is_edge = bool(tc.get("is_edge_case", False))
+            is_edge = bool(tc.get("is_edge_case", False)) or eff_hidden[i]
             ex = run_code(code, stdin_data, timeout=per_case_timeout)
             if ex.timed_out:
                 status = "TIMEOUT"
@@ -375,7 +443,7 @@ def _grade_cases_sync(
                     "passed": status == "PASS",
                     "status": status,
                     "is_edge_case": is_edge,
-                    "hidden": is_edge and hide_edge_cases,
+                    "hidden": eff_hidden[i] and hide_edge_cases,
                     "stdin": stdin_data,
                     "expected": expected,
                     "actual": ex.stdout,
@@ -388,6 +456,19 @@ def _grade_cases_sync(
 
     passed_count = sum(1 for c in cases_out if c["passed"])
     total_count = len(cases_out)
+
+    # Bước 4: Chống in cứng đáp án (hardcode kết quả mà không đọc input / không tính toán)
+    if enforce_student_effort and passed_count > 0:
+        hardcode_msg = detect_hardcoded_output(code, solution_code, test_cases)
+        if hardcode_msg:
+            for c in cases_out:
+                if c["passed"]:
+                    c["passed"] = False
+                    c["status"] = "WRONG_ANSWER"
+            passed_count = 0
+            ast_pass = False
+            ast_messages = [hardcode_msg] + list(ast_messages)
+
     raw_score = (passed_count / total_count) * 10.0 if total_count > 0 else 0.0
 
     # Tính điểm & kết luận
@@ -531,14 +612,32 @@ class ClassroomGrader:
         tier: str,
         public_test_cases: Sequence[Dict[str, Any]],
         custom_stdin: Optional[str] = None,
+        starter_code: str = "",
+        solution_code: str = "",
     ) -> Dict[str, Any]:
-        if custom_stdin is not None:
+        if custom_stdin is not None or not public_test_cases:
+            from src.classroom.exercise_pool import is_incomplete_or_untouched
+
+            if custom_stdin is None:
+                inc, inc_reason = is_incomplete_or_untouched(code, starter_code)
+                if inc:
+                    return {
+                        "mode": "public_tests",
+                        "verdict": "INCOMPLETE",
+                        "passed_count": 0,
+                        "total_count": 0,
+                        "ast_pass": False,
+                        "ast_messages": [inc_reason],
+                        "ast_warnings": [],
+                        "cases": [],
+                        "duration_ms": 0,
+                    }
             return await self._execute_guarded(
                 assignment_code,
                 student_code,
                 _run_custom_stdin_sync,
                 code,
-                custom_stdin,
+                custom_stdin or "",
                 target_bai,
                 tier,
             )
@@ -552,6 +651,9 @@ class ClassroomGrader:
             public_test_cases,
             ast_mode="warn",
             hide_edge_cases=False,
+            starter_code=starter_code,
+            solution_code=solution_code,
+            enforce_student_effort=True,
         )
         res["mode"] = "public_tests"
         return res
@@ -567,6 +669,8 @@ class ClassroomGrader:
         all_test_cases: Sequence[Dict[str, Any]],
         ast_mode: str = "warn",
         hide_edge_cases: bool = True,
+        starter_code: str = "",
+        solution_code: str = "",
     ) -> Dict[str, Any]:
         return await self._execute_guarded(
             assignment_code,
@@ -578,4 +682,7 @@ class ClassroomGrader:
             all_test_cases,
             ast_mode=ast_mode,
             hide_edge_cases=hide_edge_cases,
+            starter_code=starter_code,
+            solution_code=solution_code,
+            enforce_student_effort=True,
         )

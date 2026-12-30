@@ -3,11 +3,49 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
+from collections import Counter
 from pathlib import Path
 
-from rank_bm25 import BM25L
+try:
+    from rank_bm25 import BM25L
+except ImportError:  # pragma: no cover - lightweight venv without rank_bm25
+
+    class BM25L:  # type: ignore[no-redef]
+        def __init__(self, corpus: list[list[str]], k1: float = 1.5, b: float = 0.75, delta: float = 0.5) -> None:
+            self._corpus = corpus
+            self._k1 = k1
+            self._b = b
+            self._delta = delta
+            self._n = len(corpus)
+            self._avgdl = sum(len(doc) for doc in corpus) / max(1, self._n)
+            self._tf = [Counter(doc) for doc in corpus]
+            df: Counter[str] = Counter()
+            for tf in self._tf:
+                for tok in tf:
+                    df[tok] += 1
+            self._idf = {
+                tok: math.log((self._n + 1.0) / (freq + 0.5))
+                for tok, freq in df.items()
+            }
+
+        def get_scores(self, query: list[str]) -> list[float]:
+            scores: list[float] = []
+            for doc, tf in zip(self._corpus, self._tf):
+                dl = len(doc) or 1
+                denom_norm = 1.0 - self._b + self._b * dl / max(1.0, self._avgdl)
+                s = 0.0
+                for q in query:
+                    idf = self._idf.get(q)
+                    if idf is None:
+                        continue
+                    ctd = tf.get(q, 0) / denom_norm
+                    if ctd > 0:
+                        s += idf * ((self._k1 + 1.0) * (ctd + self._delta)) / (self._k1 + ctd + self._delta)
+                scores.append(s)
+            return scores
 
 from src.rag.exceptions import IndexBuildError
 from src.rag.interfaces import VietnameseTokenizer

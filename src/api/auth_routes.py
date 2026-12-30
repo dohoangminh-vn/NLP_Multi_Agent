@@ -13,6 +13,7 @@ from src.classroom.auth import (
     SESSION_TTL_SECONDS,
     STUDENT_COOKIE,
     TEACHER_COOKIE,
+    LoginRateLimiter,
     google_oauth_client_id,
     teacher_invite_code,
     verify_google_id_token,
@@ -27,7 +28,9 @@ from src.classroom.schemas import (
     TeacherGoogleAuthBody,
     TeacherLoginBody,
     TeacherRegisterBody,
+    UpdateClassBody,
     UpdateScheduleEventBody,
+    UpdateStudentBody,
     UpdateTeacherProfileBody,
 )
 from src.classroom.store import ClassroomStore, GoogleEmailConflictError, GoogleSignupNotAllowedError
@@ -68,9 +71,22 @@ def require_teacher(request: Request, store: ClassroomStore) -> Dict:
     return teacher
 
 
+def _client_ip(request: Request) -> str:
+    cf_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf_ip:
+        return cf_ip
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 def get_current_student(request: Request, store: ClassroomStore) -> Optional[Dict]:
     token = request.cookies.get(STUDENT_COOKIE)
-    return store.get_session_user(token, expected_role="student")
+    student = store.get_session_user(token, expected_role="student")
+    if student is not None and not student.get("is_active", True):
+        return None
+    return student
 
 
 def require_student(request: Request, store: ClassroomStore) -> Dict:
@@ -80,8 +96,12 @@ def require_student(request: Request, store: ClassroomStore) -> Dict:
     return student
 
 
-def build_auth_router(store: ClassroomStore) -> APIRouter:
+def build_auth_router(
+    store: ClassroomStore,
+    rate_limiter: Optional[LoginRateLimiter] = None,
+) -> APIRouter:
     router = APIRouter(tags=["auth", "classes"])
+    limiter = rate_limiter or LoginRateLimiter()
 
     # ==================================================================
     # CẤU HÌNH XÁC THỰC CÔNG KHAI (cho Frontend biết các phương thức bật)
@@ -117,9 +137,23 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
 
     @router.post("/api/auth/teacher/login")
     def teacher_login(body: TeacherLoginBody, request: Request, response: Response) -> dict:
+        ip = _client_ip(request)
+        locked_s = limiter.check_locked("teacher", ip, body.username)
+        if locked_s > 0:
+            raise HTTPException(
+                429,
+                f"Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau {max(1, (locked_s + 59) // 60)} phút ({locked_s} giây).",
+            )
         teacher = store.authenticate_teacher(body.username, body.password)
         if not teacher:
+            new_lock = limiter.record_failure("teacher", ip, body.username)
+            if new_lock > 0:
+                raise HTTPException(
+                    429,
+                    f"Tài khoản tạm bị khoá đăng nhập do nhập sai nhiều lần. Vui lòng thử lại sau {max(1, new_lock // 60)} phút.",
+                )
             raise HTTPException(401, "Sai tên đăng nhập / email / số điện thoại hoặc mật khẩu.")
+        limiter.record_success("teacher", ip, body.username)
         ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS
         token = store.create_session("teacher", teacher["id"], ttl_seconds=ttl)
         _set_auth_cookie(response, TEACHER_COOKIE, token, request, max_age=ttl if body.remember_me else None)
@@ -243,11 +277,32 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
 
     @router.post("/api/auth/student/login")
     def student_login(body: StudentLoginBody, request: Request, response: Response) -> dict:
-        student = store.authenticate_student(body.student_code, body.password)
+        ip = _client_ip(request)
+        locked_s = limiter.check_locked("student", ip, body.student_code)
+        if locked_s > 0:
+            raise HTTPException(
+                429,
+                f"Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau {max(1, (locked_s + 59) // 60)} phút ({locked_s} giây).",
+            )
+        student, err_code = store.check_student_login(body.student_code, body.password)
+        if err_code == "locked":
+            raise HTTPException(403, "Tài khoản của bạn đang bị giảng viên tạm khoá. Vui lòng liên hệ giảng viên để được mở lại.")
         if not student:
+            new_lock = limiter.record_failure("student", ip, body.student_code)
+            if new_lock > 0:
+                raise HTTPException(
+                    429,
+                    f"Tài khoản tạm bị khoá đăng nhập do nhập sai 5 lần liên tiếp. Vui lòng thử lại sau {max(1, new_lock // 60)} phút.",
+                )
             raise HTTPException(401, "Sai mã sinh viên/học sinh hoặc mật khẩu.")
+        limiter.record_success("student", ip, body.student_code)
         ttl = SESSION_REMEMBER_TTL_SECONDS if body.remember_me else SESSION_TTL_SECONDS
-        token = store.create_session("student", student["id"], ttl_seconds=ttl)
+        token = store.create_session(
+            "student",
+            student["id"],
+            ttl_seconds=ttl,
+            replace_existing=bool(student.get("single_session")),
+        )
         _set_auth_cookie(response, STUDENT_COOKIE, token, request, max_age=ttl if body.remember_me else None)
         return {
             "authenticated": True,
@@ -264,7 +319,10 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
     @router.post("/api/auth/student/change-password")
     def student_change_password(body: ChangePasswordBody, request: Request) -> dict:
         student = require_student(request, store)
-        if not store.change_student_password(student["id"], body.old_password, body.new_password):
+        if body.old_password == body.new_password:
+            raise HTTPException(400, "Mật khẩu mới không được trùng với mật khẩu hiện tại.")
+        cur_token = request.cookies.get(STUDENT_COOKIE)
+        if not store.change_student_password(student["id"], body.old_password, body.new_password, except_token=cur_token):
             raise HTTPException(400, "Mật khẩu hiện tại không đúng.")
         return {"ok": True}
 
@@ -286,9 +344,30 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
                 name=body.name,
                 academic_year=body.academic_year,
                 description=body.description,
+                force_pwd_change=body.force_pwd_change,
+                single_session=body.single_session,
             )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+
+    @router.patch("/api/classes/{class_id}")
+    def update_class(class_id: int, body: UpdateClassBody, request: Request) -> dict:
+        teacher = require_teacher(request, store)
+        try:
+            updated = store.update_class(
+                class_id,
+                teacher["id"],
+                name=body.name,
+                academic_year=body.academic_year,
+                description=body.description,
+                force_pwd_change=body.force_pwd_change,
+                single_session=body.single_session,
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        if not updated:
+            raise HTTPException(404, "Không tìm thấy lớp học.")
+        return updated
 
     @router.get("/api/classes/{class_id}")
     def get_class_detail(class_id: int, request: Request) -> dict:
@@ -324,12 +403,39 @@ def build_auth_router(store: ClassroomStore) -> APIRouter:
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 
+    @router.patch("/api/classes/{class_id}/students/{student_id}")
+    def update_class_student(
+        class_id: int,
+        student_id: int,
+        body: UpdateStudentBody,
+        request: Request,
+    ) -> dict:
+        teacher = require_teacher(request, store)
+        if not store.get_class_by_id(class_id, teacher_id=teacher["id"]):
+            raise HTTPException(404, "Không tìm thấy lớp học.")
+        try:
+            updated = store.update_student(
+                student_id,
+                teacher["id"],
+                student_code=body.student_code,
+                full_name=body.full_name,
+                is_active=body.is_active,
+                class_id=body.class_id,
+                add_class_id=body.add_class_id,
+                clear_initial_password=body.clear_initial_password,
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        if not updated:
+            raise HTTPException(404, "Không tìm thấy sinh viên trong lớp.")
+        return updated
+
     @router.delete("/api/classes/{class_id}/students/{student_id}")
     def remove_student_from_class(class_id: int, student_id: int, request: Request) -> dict:
         teacher = require_teacher(request, store)
         if not store.get_class_by_id(class_id, teacher_id=teacher["id"]):
             raise HTTPException(404, "Không tìm thấy lớp học.")
-        if not store.delete_student(student_id, teacher["id"]):
+        if not store.delete_student(student_id, teacher["id"], class_id=class_id):
             raise HTTPException(404, "Không tìm thấy sinh viên trong lớp.")
         return {"deleted": True, "id": student_id}
 

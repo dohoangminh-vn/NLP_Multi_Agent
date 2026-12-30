@@ -11,6 +11,7 @@
     ACCEPTED: ['ACCEPTED · Đạt 100%', 'ok'],
     SCOPE_VIOLATION: ['Vượt phạm vi AST', 'warn'],
     PARTIAL: ['Đạt một phần', 'warn'],
+    INCOMPLETE: ['Chưa làm (code mẫu)', 'bad'],
     WRONG_ANSWER: ['Sai kết quả', 'bad'],
     SYNTAX_ERROR: ['Lỗi cú pháp', 'bad'],
     RUNTIME_ERROR: ['Lỗi khi chạy', 'bad'],
@@ -42,6 +43,11 @@
     pollTimer: null,
     customWorksheets: null,
     customTargetBai: null,
+    modalSeedWorksheets: [],
+    modalPreparedWorksheets: [],
+    modalCountsDirty: false,
+    modalAutoTitle: '',
+    preparingWorksheets: false,
   };
 
   window.getActiveClassroomAssignment = function () {
@@ -161,30 +167,307 @@
     });
   }
 
-  /* ---------------- Modal Giao bài tập (từ Giáo án hoặc từ bài tập AI sinh trong Chat) ---------------- */
+  /* ---------------- Modal Giao bài tập (hỗ trợ tuỳ chỉnh số lượng bài ở từng mức độ) ---------------- */
+
+  const FALLBACK_LESSONS = [
+    { bai: 16, title: 'Ngôn ngữ lập trình bậc cao và Python' },
+    { bai: 17, title: 'Biến và lệnh gán' },
+    { bai: 18, title: 'Các lệnh vào ra đơn giản' },
+    { bai: 19, title: 'Câu lệnh rẽ nhánh if' },
+    { bai: 20, title: 'Câu lệnh lặp for' },
+    { bai: 21, title: 'Câu lệnh lặp while' },
+    { bai: 22, title: 'Kiểu dữ liệu danh sách' },
+    { bai: 23, title: 'Một số lệnh làm việc với dữ liệu danh sách' },
+    { bai: 24, title: 'Xâu kí tự' },
+    { bai: 25, title: 'Một số lệnh làm việc với xâu kí tự' },
+    { bai: 26, title: 'Hàm trong Python' },
+    { bai: 27, title: 'Tham số của hàm' },
+    { bai: 28, title: 'Phạm vi của biến' },
+    { bai: 29, title: 'Nhận biết lỗi chương trình' },
+  ];
+
+  function availableLessons() {
+    const list = asArray(state && state.lessons);
+    return list.length ? list : FALLBACK_LESSONS;
+  }
+
+  function detectTierKey(tierStr) {
+    const raw = String(tierStr || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    if (raw.indexOf('co ban') >= 0 || raw.indexOf('basic') >= 0) return 'basic';
+    if (raw.indexOf('nang cao') >= 0 || raw.indexOf('advanced') >= 0) return 'advanced';
+    return 'standard';
+  }
+
+  function countWorksheetsByTier(worksheets) {
+    const counts = { basic: 0, standard: 0, advanced: 0 };
+    asArray(worksheets).forEach((ws) => {
+      counts[detectTierKey(ws && ws.tier)] += 1;
+    });
+    return counts;
+  }
+
+  function getStepperCounts() {
+    const clamp = (v) => Math.max(0, Math.min(10, Math.round(Number(v) || 0)));
+    return {
+      basic: clamp($('assign-cnt-basic') && $('assign-cnt-basic').value),
+      standard: clamp($('assign-cnt-standard') && $('assign-cnt-standard').value),
+      advanced: clamp($('assign-cnt-advanced') && $('assign-cnt-advanced').value),
+    };
+  }
+
+  function setStepperCounts(counts) {
+    if ($('assign-cnt-basic')) $('assign-cnt-basic').value = String(counts.basic || 0);
+    if ($('assign-cnt-standard')) $('assign-cnt-standard').value = String(counts.standard || 0);
+    if ($('assign-cnt-advanced')) $('assign-cnt-advanced').value = String(counts.advanced || 0);
+    updateTierCountSummary();
+  }
+
+  function updateTierCountSummary() {
+    const wanted = getStepperCounts();
+    const totalWanted = wanted.basic + wanted.standard + wanted.advanced;
+    const loaded = countWorksheetsByTier(cls.modalPreparedWorksheets);
+    const selectedBai = Number(($('assign-bai-select') && $('assign-bai-select').value) || cls.customTargetBai || DEFAULT_LESSON);
+    const customReq = ($('assign-custom-req') && $('assign-custom-req').value.trim()) || '';
+
+    const mismatch = (
+      wanted.basic !== loaded.basic ||
+      wanted.standard !== loaded.standard ||
+      wanted.advanced !== loaded.advanced ||
+      selectedBai !== Number(cls.customTargetBai) ||
+      Boolean(customReq)
+    );
+    cls.modalCountsDirty = mismatch;
+
+    const lbl = $('assign-total-count-label');
+    if (lbl) {
+      lbl.textContent = 'Tổng: ' + totalWanted + ' bài (' +
+        wanted.basic + ' Cơ bản · ' + wanted.standard + ' Đạt chuẩn · ' + wanted.advanced + ' Nâng cao)';
+    }
+    const prepBtn = $('assign-prepare-btn');
+    if (prepBtn && !cls.preparingWorksheets) {
+      prepBtn.textContent = mismatch ? ('Áp dụng & Tạo ' + totalWanted + ' bài') : 'Tạo lại bộ đề';
+      prepBtn.classList.toggle('assign-prepare-btn--dirty', mismatch);
+    }
+  }
+
+  function populateAssignLessonSelect(selectedBai) {
+    const sel = $('assign-bai-select');
+    if (!sel) return;
+    clear(sel);
+    availableLessons().forEach((ls) => {
+      const opt = h('option', { value: String(ls.bai) }, 'Bài ' + ls.bai + ' – ' + ls.title);
+      if (Number(ls.bai) === Number(selectedBai)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function defaultTitleForBai(bai) {
+    const lesson = findLesson(bai) || availableLessons().find((l) => Number(l.bai) === Number(bai));
+    return 'Bài tập Bài ' + bai + (lesson && lesson.title ? ' – ' + lesson.title : '');
+  }
+
+  function makeDeleteSvgButton(tip, onClick) {
+    const btn = h('button', {
+      type: 'button',
+      class: 'ico-del-btn has-tip',
+      'aria-label': tip,
+      'data-tip': tip,
+      onclick: onClick,
+    });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p1.setAttribute('d', 'M18 6L6 18');
+    const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p2.setAttribute('d', 'M6 6l12 12');
+    svg.appendChild(p1);
+    svg.appendChild(p2);
+    btn.appendChild(svg);
+    return btn;
+  }
+
+  function renderPreparedWorksheetsList() {
+    const checksBox = $('assign-ws-checkboxes');
+    if (!checksBox) return;
+    clear(checksBox);
+    const list = asArray(cls.modalPreparedWorksheets);
+    if (!list.length) {
+      checksBox.appendChild(h('p', { class: 'muted', style: 'margin:4px 0;font-size:13px' },
+        'Chưa có đề bài nào trong danh sách. Hãy chọn số lượng bài ở trên rồi bấm Áp dụng.'));
+      return;
+    }
+
+    list.forEach((ws, i) => {
+      const nTests = asArray(ws.test_cases).length;
+      const hiddenTests = asArray(ws.test_cases).filter((t) => t && t.is_edge_case).length;
+      const tkey = detectTierKey(ws.tier);
+      const chk = h('input', { type: 'checkbox', value: String(i), checked: true });
+      const firstLine = String(ws.prompt_text || '').split('\n')[0].trim();
+
+      const editorWrap = h('div', { class: 'assign-ws-editor', hidden: true });
+      const promptTa = h('textarea', {
+        class: 'input textarea',
+        rows: '3',
+        oninput: (e) => { ws.prompt_text = e.target.value; },
+      }, ws.prompt_text || '');
+      const starterTa = h('textarea', {
+        class: 'input textarea mono',
+        rows: '3',
+        oninput: (e) => { ws.starter_code = e.target.value; },
+      }, ws.starter_code || '');
+      editorWrap.appendChild(h('div', { class: 'field' },
+        h('span', { class: 'field__label' }, 'Nội dung đề bài hiển thị cho sinh viên'),
+        promptTa
+      ));
+      editorWrap.appendChild(h('div', { class: 'field' },
+        h('span', { class: 'field__label' }, 'Code khung ban đầu (`starter_code` – không chứa đáp án)'),
+        starterTa
+      ));
+
+      const editToggle = h('button', {
+        type: 'button',
+        class: 'link-btn',
+        onclick: () => {
+          editorWrap.hidden = !editorWrap.hidden;
+          editToggle.textContent = editorWrap.hidden ? 'Xem / sửa đề' : 'Thu gọn';
+        },
+      }, 'Xem / sửa đề');
+
+      const removeBtn = makeDeleteSvgButton('Bỏ phiếu này khỏi đợt giao', async () => {
+        const label = 'Phiếu ' + textOrDash(ws.tier);
+        if (typeof window.confirmDeleteDialog === 'function') {
+          const ok = await window.confirmDeleteDialog(
+            'Bạn có chắc chắn muốn bỏ "' + label + '" khỏi đợt giao bài tập này không?',
+            'Bỏ phiếu bài tập?'
+          );
+          if (!ok) return;
+        }
+        cls.modalPreparedWorksheets.splice(i, 1);
+        setStepperCounts(countWorksheetsByTier(cls.modalPreparedWorksheets));
+        renderPreparedWorksheetsList();
+      });
+
+      const row = h('div', { class: 'assign-ws-item' },
+        h('div', { class: 'assign-ws-item__head' },
+          h('label', { class: 'checkbox assign-ws-item__chk' },
+            chk,
+            h('span', { class: 'assign-tier-dot assign-tier-dot--' + tkey, 'aria-hidden': 'true' }),
+            h('strong', null, 'Phiếu ' + textOrDash(ws.tier)),
+            h('span', { class: 'assign-ws-item__meta' },
+              textOrDash(ws.bloom_level) + ' · ' + nTests + ' test' + (hiddenTests ? ' (' + hiddenTests + ' ẩn)' : '')
+            )
+          ),
+          h('div', { class: 'assign-ws-item__actions' }, editToggle, removeBtn)
+        ),
+        firstLine ? h('div', { class: 'assign-ws-item__preview' }, firstLine) : null,
+        editorWrap
+      );
+      checksBox.appendChild(row);
+    });
+  }
+
+  async function requestPrepareWorksheets(reuseSeeds) {
+    const errEl = $('assign-create-error');
+    const statusEl = $('assign-prepare-status');
+    const prepBtn = $('assign-prepare-btn');
+    if (errEl) errEl.hidden = true;
+
+    const counts = getStepperCounts();
+    const total = counts.basic + counts.standard + counts.advanced;
+    if (total <= 0) {
+      if (errEl) {
+        errEl.textContent = 'Tổng số lượng bài tập phải lớn hơn hoặc bằng 1.';
+        errEl.hidden = false;
+      }
+      return false;
+    }
+
+    const selectedBai = Number(($('assign-bai-select') && $('assign-bai-select').value) || cls.customTargetBai || DEFAULT_LESSON);
+    const sameBaiAsSeeds = Number(selectedBai) === Number(cls.customTargetBai);
+    const customReq = ($('assign-custom-req') && $('assign-custom-req').value.trim()) || '';
+
+    cls.preparingWorksheets = true;
+    if (prepBtn) {
+      prepBtn.disabled = true;
+      prepBtn.textContent = 'Đang chuẩn bị ' + total + ' bài…';
+    }
+    if (statusEl) {
+      statusEl.textContent = 'Đang tạo và kiểm định AST + Sandbox cho ' + total + ' bài tập Bài ' + selectedBai + '…';
+      statusEl.hidden = false;
+    }
+
+    try {
+      const seeds = (reuseSeeds && sameBaiAsSeeds)
+        ? (cls.modalPreparedWorksheets.length ? cls.modalPreparedWorksheets : cls.modalSeedWorksheets)
+        : [];
+      const res = await clsFetch('/api/assignments/prepare-worksheets', {
+        method: 'POST',
+        body: JSON.stringify({
+          target_bai: selectedBai,
+          basic_count: counts.basic,
+          standard_count: counts.standard,
+          advanced_count: counts.advanced,
+          seed_worksheets: seeds,
+          custom_request: customReq,
+          reuse_seeds: Boolean(reuseSeeds && sameBaiAsSeeds && !customReq),
+        }),
+      });
+      cls.customTargetBai = Number(res.target_bai) || selectedBai;
+      cls.modalPreparedWorksheets = objs(res.worksheets);
+      cls.customWorksheets = cls.modalPreparedWorksheets;
+      if ($('assign-custom-req')) $('assign-custom-req').value = '';
+      setStepperCounts(countWorksheetsByTier(cls.modalPreparedWorksheets));
+      renderPreparedWorksheetsList();
+      if (statusEl) {
+        const modeTxt = res.mode === 'llm_hybrid' ? 'AI + Kiểm định AST/Sandbox' : 'Kho đề chuẩn kiểm định AST/Sandbox';
+        statusEl.textContent = 'Đã sẵn sàng ' + cls.modalPreparedWorksheets.length + ' bài tập (' + modeTxt + ', đã lọc sạch chống lộ đáp án).';
+        statusEl.hidden = false;
+      }
+      return true;
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || 'Không chuẩn bị được bộ bài tập.';
+        errEl.hidden = false;
+      }
+      if (statusEl) statusEl.hidden = true;
+      return false;
+    } finally {
+      cls.preparingWorksheets = false;
+      if (prepBtn) prepBtn.disabled = false;
+      updateTierCountSummary();
+    }
+  }
 
   function populateAssignModal(worksheets, bai, titleText) {
-    const lesson = findLesson(bai);
-    $('assign-title-input').value = titleText || ('Bài tập Bài ' + bai + (lesson && lesson.title ? ' – ' + lesson.title : ''));
+    const resolvedBai = Number(bai) || DEFAULT_LESSON;
+    cls.customTargetBai = resolvedBai;
+    cls.modalSeedWorksheets = objs(worksheets).map((w) => Object.assign({}, w));
+    cls.modalPreparedWorksheets = objs(worksheets).map((w) => Object.assign({}, w));
+
+    populateAssignLessonSelect(resolvedBai);
+    const autoTitle = defaultTitleForBai(resolvedBai);
+    cls.modalAutoTitle = autoTitle;
+    $('assign-title-input').value = titleText || autoTitle;
     $('assign-create-error').hidden = true;
+    if ($('assign-prepare-status')) $('assign-prepare-status').hidden = true;
+    if ($('assign-custom-req')) $('assign-custom-req').value = '';
     populateAssignClassSelect();
 
-    const checksBox = $('assign-ws-checkboxes');
-    clear(checksBox);
-    worksheets.forEach((ws, i) => {
-      const nTests = asArray(ws.test_cases).length;
-      const chk = h('input', { type: 'checkbox', value: String(i), checked: true });
-      checksBox.appendChild(h('label', { class: 'checkbox' },
-        chk,
-        h('span', null,
-          h('strong', null, 'Phiếu ' + textOrDash(ws.tier)),
-          ' (' + textOrDash(ws.bloom_level) + ' · ' + nTests + ' test case)'
-        )
-      ));
-    });
+    if (cls.modalPreparedWorksheets.length) {
+      setStepperCounts(countWorksheetsByTier(cls.modalPreparedWorksheets));
+    } else {
+      setStepperCounts({ basic: 1, standard: 1, advanced: 1 });
+    }
+    renderPreparedWorksheetsList();
 
     $('assign-modal').hidden = false;
     $('assign-title-input').focus();
+
+    if (!cls.modalPreparedWorksheets.length) {
+      requestPrepareWorksheets(false);
+    }
   }
 
   function openAssignModal() {
@@ -193,12 +476,17 @@
     const run = state.run;
     const plan = run && run.final && run.final.plan;
     const worksheets = objs(plan && plan.worksheets);
-    if (!worksheets.length) {
-      showAlert('error', 'Chưa có phiếu học tập:', 'Hãy soạn xong giáo án (hoặc chạy xong kịch bản Demo) trước khi giao bài tập.');
-      return;
-    }
-    const bai = (run && run.lessonBai) || Number($('lesson-select').value) || DEFAULT_LESSON;
+    const bai = (run && run.lessonBai) || Number($('lesson-select') && $('lesson-select').value) || DEFAULT_LESSON;
     populateAssignModal(worksheets, bai, null);
+  }
+
+  function openStandaloneAssignModal() {
+    cls.customWorksheets = null;
+    const run = state.run;
+    const plan = run && run.final && run.final.plan;
+    const bai = (run && run.lessonBai) || Number($('lesson-select') && $('lesson-select').value) || DEFAULT_LESSON;
+    const seeds = (run && Number(run.lessonBai) === Number(bai)) ? objs(plan && plan.worksheets) : [];
+    populateAssignModal(seeds, bai, null);
   }
 
   window.openAssignModalWithWorksheets = function (worksheets, targetBai, suggestedTitle) {
@@ -213,6 +501,9 @@
     $('assign-modal').hidden = true;
     cls.customWorksheets = null;
     cls.customTargetBai = null;
+    cls.modalSeedWorksheets = [];
+    cls.modalPreparedWorksheets = [];
+    cls.modalCountsDirty = false;
   }
 
   async function submitCreateAssignment(e) {
@@ -220,11 +511,17 @@
     const errEl = $('assign-create-error');
     errEl.hidden = true;
 
+    // Nếu giảng viên vừa chỉnh số lượng bài hoặc đổi Bài học mà chưa bấm "Áp dụng", tự động đồng bộ trước khi tạo!
+    if (cls.modalCountsDirty || !cls.modalPreparedWorksheets.length) {
+      const ok = await requestPrepareWorksheets(true);
+      if (!ok) return;
+    }
+
     const run = state.run;
-    const plan = run && run.final && run.final.plan;
-    const worksheets = cls.customWorksheets || objs(plan && plan.worksheets);
+    const worksheets = cls.modalPreparedWorksheets;
     const checked = Array.from($('assign-ws-checkboxes').querySelectorAll('input[type="checkbox"]:checked'))
-      .map((el) => Number(el.value));
+      .map((el) => Number(el.value))
+      .filter((idx) => idx >= 0 && idx < worksheets.length);
 
     if (!checked.length) {
       errEl.textContent = 'Hãy chọn ít nhất 1 phiếu học tập để giao.';
@@ -232,8 +529,8 @@
       return;
     }
 
-    const bai = cls.customTargetBai || (run && run.lessonBai) || Number($('lesson-select').value) || DEFAULT_LESSON;
-    const lesson = findLesson(bai);
+    const bai = Number(($('assign-bai-select') && $('assign-bai-select').value) || cls.customTargetBai || DEFAULT_LESSON);
+    const lesson = findLesson(bai) || availableLessons().find((l) => Number(l.bai) === Number(bai));
     $('assign-submit-btn').disabled = true;
 
     const classSel = $('assign-class-select');
@@ -248,7 +545,7 @@
           class_id: selectedClassId,
           target_bai: bai,
           topic_name: (lesson && lesson.title) || '',
-          thread_id: cls.customWorksheets ? null : ((run && run.threadId) || null),
+          thread_id: (run && Number(run.lessonBai) === Number(bai) && run.threadId) ? run.threadId : null,
           worksheets,
           selected_indices: checked,
           teacher_note: $('assign-note-input').value.trim(),
@@ -262,7 +559,7 @@
       closeAssignModal();
       cls.selectedId = created.id;
       switchMainView('classroom');
-      clsNotify('info', 'Đã tạo đợt bài tập ' + created.code + '!', 'Sao chép đường link bên dưới để gửi cho cả lớp vào làm bài.');
+      clsNotify('info', 'Đã tạo đợt bài tập ' + created.code + ' (' + checked.length + ' bài)!', 'Sao chép đường link bên dưới để gửi cho cả lớp vào làm bài.');
     } catch (err) {
       errEl.textContent = err.message || 'Không tạo được đợt bài tập.';
       errEl.hidden = false;
@@ -333,10 +630,15 @@
         },
       },
         h('div', { class: 'cls-item__top' },
-          h('span', { class: 'mono', style: 'font-weight:800;color:var(--primary)' }, a.code),
-          h('div', { style: 'display:flex;gap:4px;align-items:center' },
+          h('span', { class: 'cls-item__code' }, a.code),
+          h('div', { style: 'display:flex;gap:6px;align-items:center' },
             a.n_open_questions > 0 ? badge(a.n_open_questions + ' hỏi', 'bad') : null,
-            badge(a.status === 'open' ? 'Mở' : 'Đóng', a.status === 'open' ? 'ok' : 'muted')
+            h('span', {
+              class: 'cls-status-dot cls-item__status-dot ' + (a.status === 'open' ? 'is-open' : 'is-closed'),
+              title: a.status === 'open' ? 'Đang mở nhận bài' : 'Đã đóng nộp bài',
+              'aria-label': a.status === 'open' ? 'Đang mở nhận bài' : 'Đã đóng nộp bài',
+              role: 'img',
+            })
           )
         ),
         h('div', { class: 'cls-item__title' }, a.title),
@@ -541,7 +843,7 @@
         });
 
         tbody.appendChild(h('tr', null,
-          h('td', { class: 'mono cls-nowrap', style: 'font-weight:700' }, st.student_code),
+          h('td', { class: 'cls-nowrap cls-num-cell' }, st.student_code),
           h('td', { class: 'cls-nowrap' }, h('strong', null, st.student_name)),
           h('td', { class: 'cls-nowrap' }, statePill(st.activity_state)),
           h('td', { class: 'cls-nowrap' }, st.completed_worksheets + '/' + st.total_worksheets),
@@ -904,7 +1206,7 @@
             h('div', { class: 'cls-q-meta' },
               h('strong', { class: 'cls-q-author' }, q.student_name),
               h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
-              h('span', { class: 'mono muted', style: 'font-size:12.5px' }, q.student_code),
+              h('span', { class: 'muted cls-num-cell', style: 'font-size:12.5px' }, q.student_code),
               h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
               h('span', { style: 'font-size:12.5px;color:var(--text-2)' }, 'Phiếu ' + (q.tier || '#' + (q.worksheet_index + 1))),
               h('span', { class: 'cls-sum-sep', 'aria-hidden': 'true' }, '·'),
@@ -1003,6 +1305,44 @@
 
     if ($('assign-open-btn')) {
       $('assign-open-btn').addEventListener('click', openAssignModal);
+    }
+    if ($('cls-new-assign-btn')) {
+      $('cls-new-assign-btn').addEventListener('click', openStandaloneAssignModal);
+    }
+    if ($('cls-empty-new-btn')) {
+      $('cls-empty-new-btn').addEventListener('click', openStandaloneAssignModal);
+    }
+    if ($('assign-bai-select')) {
+      $('assign-bai-select').addEventListener('change', () => {
+        const nextBai = Number($('assign-bai-select').value) || DEFAULT_LESSON;
+        const curTitle = $('assign-title-input').value.trim();
+        if (!curTitle || curTitle === cls.modalAutoTitle) {
+          const nextTitle = defaultTitleForBai(nextBai);
+          $('assign-title-input').value = nextTitle;
+          cls.modalAutoTitle = nextTitle;
+        }
+        updateTierCountSummary();
+      });
+    }
+    document.querySelectorAll('#assign-tier-counts [data-tier-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tierKey = btn.getAttribute('data-tier-step');
+        const delta = Number(btn.getAttribute('data-delta')) || 0;
+        const inputEl = $('assign-cnt-' + tierKey);
+        if (!inputEl) return;
+        const nextVal = Math.max(0, Math.min(10, (Number(inputEl.value) || 0) + delta));
+        inputEl.value = String(nextVal);
+        updateTierCountSummary();
+      });
+    });
+    ['assign-cnt-basic', 'assign-cnt-standard', 'assign-cnt-advanced'].forEach((id) => {
+      if ($(id)) $(id).addEventListener('input', updateTierCountSummary);
+    });
+    if ($('assign-custom-req')) {
+      $('assign-custom-req').addEventListener('input', updateTierCountSummary);
+    }
+    if ($('assign-prepare-btn')) {
+      $('assign-prepare-btn').addEventListener('click', () => requestPrepareWorksheets(true));
     }
     $('assign-modal-close').addEventListener('click', closeAssignModal);
     $('assign-cancel-btn').addEventListener('click', closeAssignModal);

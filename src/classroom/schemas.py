@@ -29,6 +29,16 @@ class AssignmentSettings(BaseModel):
     )
 
 
+class PrepareWorksheetsBody(BaseModel):
+    target_bai: int = Field(20, ge=16, le=29)
+    basic_count: int = Field(1, ge=0, le=10)
+    standard_count: int = Field(1, ge=0, le=10)
+    advanced_count: int = Field(1, ge=0, le=10)
+    seed_worksheets: Optional[List[WorksheetItem]] = None
+    custom_request: str = Field("", max_length=600)
+    reuse_seeds: bool = True
+
+
 class CreateAssignmentBody(BaseModel):
     title: str = Field("", max_length=200)
     class_id: Optional[int] = None
@@ -67,18 +77,18 @@ class StudentIdentityMixin(BaseModel):
 
 
 class StudentRunBody(StudentIdentityMixin):
-    worksheet_index: int = Field(..., ge=0, le=20)
+    worksheet_index: int = Field(..., ge=0, le=50)
     code: str = Field(..., max_length=16384)
     custom_stdin: Optional[str] = Field(None, max_length=4096)
 
 
 class StudentSubmitBody(StudentIdentityMixin):
-    worksheet_index: int = Field(..., ge=0, le=20)
+    worksheet_index: int = Field(..., ge=0, le=50)
     code: str = Field(..., min_length=1, max_length=16384)
 
 
 class StudentQuestionBody(StudentIdentityMixin):
-    worksheet_index: int = Field(0, ge=0, le=20)
+    worksheet_index: int = Field(0, ge=0, le=50)
     question_text: str = Field(..., min_length=2, max_length=2000)
     code_snapshot: str = Field("", max_length=16384)
 
@@ -142,6 +152,25 @@ class CreateClassBody(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     academic_year: str = Field("", max_length=40)
     description: str = Field("", max_length=300)
+    force_pwd_change: bool = False
+    single_session: bool = False
+
+
+class UpdateClassBody(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=80)
+    academic_year: Optional[str] = Field(None, max_length=40)
+    description: Optional[str] = Field(None, max_length=300)
+    force_pwd_change: Optional[bool] = None
+    single_session: Optional[bool] = None
+
+
+class UpdateStudentBody(BaseModel):
+    student_code: Optional[str] = Field(None, min_length=1, max_length=60)
+    full_name: Optional[str] = Field(None, min_length=1, max_length=100)
+    is_active: Optional[bool] = None
+    class_id: Optional[int] = None
+    add_class_id: Optional[int] = None
+    clear_initial_password: bool = False
 
 
 class StudentRosterEntry(BaseModel):

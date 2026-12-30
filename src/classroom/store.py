@@ -26,7 +26,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from src.classroom.auth import (
     SESSION_TTL_SECONDS,
+    decrypt_initial_password,
     default_teacher_credentials,
+    encrypt_initial_password,
     generate_session_token,
     generate_student_password,
     hash_password,
@@ -218,12 +220,25 @@ class ClassroomStore:
                     full_name TEXT NOT NULL,
                     password_hash TEXT NOT NULL,
                     must_change_password INTEGER NOT NULL DEFAULT 1,
+                    initial_password TEXT NOT NULL DEFAULT '',
+                    is_active INTEGER NOT NULL DEFAULT 1,
+                    last_login_at TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE,
                     FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE CASCADE
                 );
                 CREATE INDEX IF NOT EXISTS idx_students_class ON students(class_id);
                 CREATE INDEX IF NOT EXISTS idx_students_teacher ON students(teacher_id);
+
+                CREATE TABLE IF NOT EXISTS class_enrollments (
+                    student_id INTEGER NOT NULL,
+                    class_id INTEGER NOT NULL,
+                    enrolled_at TEXT NOT NULL,
+                    PRIMARY KEY (student_id, class_id),
+                    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+                    FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_enrollments_class ON class_enrollments(class_id);
 
                 CREATE TABLE IF NOT EXISTS auth_sessions (
                     token TEXT PRIMARY KEY,
@@ -272,6 +287,22 @@ class ClassroomStore:
                     FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE SET NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_tevents_teacher_date ON teacher_events(teacher_id, event_date ASC, start_time ASC);
+
+                CREATE TABLE IF NOT EXISTS class_profiles (
+                    id TEXT PRIMARY KEY,
+                    owner_teacher_id INTEGER,
+                    name TEXT NOT NULL,
+                    grade TEXT NOT NULL DEFAULT '10',
+                    basic_ratio REAL NOT NULL DEFAULT 0.30,
+                    standard_ratio REAL NOT NULL DEFAULT 0.50,
+                    advanced_ratio REAL NOT NULL DEFAULT 0.20,
+                    lab_constraints TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    is_default INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_cprofiles_teacher ON class_profiles(owner_teacher_id, is_default DESC, name ASC);
                 """
             )
             # Nâng cấp nhẹ các bảng có sẵn (nếu DB được tạo từ phiên bản trước)
@@ -279,6 +310,8 @@ class ClassroomStore:
                 ("assignments", "owner_teacher_id INTEGER"),
                 ("assignments", "class_id INTEGER"),
                 ("chat_threads", "owner_teacher_id INTEGER"),
+                ("chat_threads", "material_ids_json TEXT NOT NULL DEFAULT '[]'"),
+                ("chat_threads", "source_mode TEXT NOT NULL DEFAULT 'hybrid'"),
                 ("teachers", "email TEXT NOT NULL DEFAULT ''"),
                 ("teachers", "email_norm TEXT NOT NULL DEFAULT ''"),
                 ("teachers", "phone TEXT NOT NULL DEFAULT ''"),
@@ -289,11 +322,57 @@ class ClassroomStore:
                 ("teachers", "avatar_url TEXT NOT NULL DEFAULT ''"),
                 ("teachers", "updated_at TEXT NOT NULL DEFAULT ''"),
                 ("students", "initial_password TEXT NOT NULL DEFAULT ''"),
+                ("students", "is_active INTEGER NOT NULL DEFAULT 1"),
+                ("students", "last_login_at TEXT NOT NULL DEFAULT ''"),
+                ("classes", "force_pwd_change INTEGER NOT NULL DEFAULT 0"),
+                ("classes", "single_session INTEGER NOT NULL DEFAULT 0"),
+                ("submissions", "student_id INTEGER"),
+                ("student_progress", "student_id INTEGER"),
+                ("student_questions", "student_id INTEGER"),
             ):
                 cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
                 col_name = col_def.split()[0]
                 if col_name not in cols:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+
+            # Đồng bộ bảng ghi danh nhiều lớp cho mọi sinh viên đã tồn tại từ phiên bản trước
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO class_enrollments (student_id, class_id, enrolled_at)
+                SELECT id, class_id, created_at FROM students
+                """
+            )
+            # Tự động mã hoá mọi `initial_password` plaintext còn sót trong SQLite cũ
+            plain_rows = conn.execute(
+                "SELECT id, initial_password FROM students WHERE initial_password != '' AND initial_password NOT LIKE 'enc:v1:%'"
+            ).fetchall()
+            for pr in plain_rows:
+                conn.execute(
+                    "UPDATE students SET initial_password = ? WHERE id = ?",
+                    (encrypt_initial_password(pr["initial_password"]), int(pr["id"])),
+                )
+            # Gắn `student_id` cho các bản ghi lịch sử cũ nếu chưa có
+            conn.execute(
+                """
+                UPDATE submissions
+                SET student_id = (SELECT s.id FROM students s WHERE s.student_code_norm = submissions.student_code_norm)
+                WHERE student_id IS NULL
+                """
+            )
+            conn.execute(
+                """
+                UPDATE student_progress
+                SET student_id = (SELECT s.id FROM students s WHERE s.student_code_norm = student_progress.student_code_norm)
+                WHERE student_id IS NULL
+                """
+            )
+            conn.execute(
+                """
+                UPDATE student_questions
+                SET student_id = (SELECT s.id FROM students s WHERE s.student_code_norm = student_questions.student_code_norm)
+                WHERE student_id IS NULL
+                """
+            )
 
             # Tự khởi tạo tài khoản Giảng viên mặc định nếu chưa có tài khoản nào
             t_count = conn.execute("SELECT COUNT(*) AS c FROM teachers").fetchone()["c"]
@@ -354,7 +433,13 @@ class ClassroomStore:
         resolved_topic = (topic_name or lesson.get("title") or "").strip()
         resolved_title = (title or f"Bài tập Bài {target_bai}" + (f" – {resolved_topic}" if resolved_topic else "")).strip()
         cfg = settings or AssignmentSettings()
-        ws_dump = [w.model_dump() if hasattr(w, "model_dump") else dict(w) for w in worksheets]
+        from src.classroom.exercise_pool import sanitize_worksheet_item
+
+        ws_dump = []
+        for w in worksheets:
+            ws_obj = w if isinstance(w, WorksheetItem) else WorksheetItem.model_validate(w)
+            ws_clean = sanitize_worksheet_item(ws_obj, run_sandbox_check=True)
+            ws_dump.append(ws_clean.model_dump())
         now = _utc_iso()
 
         resolved_class_name = class_name.strip()
@@ -400,31 +485,26 @@ class ClassroomStore:
         hide_edge = bool(settings.get("hide_edge_cases", True))
 
         if not include_solutions:
+            from src.classroom.exercise_pool import sanitize_starter_code, split_public_and_hidden_tests
+
             sanitized_ws = []
             for i, ws in enumerate(worksheets):
                 all_tcs = ws.get("test_cases") or []
-                public_tcs = []
-                hidden_count = 0
-                for idx_tc, tc in enumerate(all_tcs):
-                    is_edge = bool(tc.get("is_edge_case", False))
-                    if is_edge and hide_edge:
-                        hidden_count += 1
-                    else:
-                        public_tcs.append(
-                            {
-                                "index": idx_tc,
-                                "stdin_data": tc.get("stdin_data", ""),
-                                "expected_stdout": tc.get("expected_stdout", ""),
-                                "is_edge_case": is_edge,
-                            }
-                        )
+                public_tcs, hidden_count = split_public_and_hidden_tests(all_tcs, hide_edge)
+                clean_starter = sanitize_starter_code(
+                    ws.get("starter_code", ""),
+                    ws.get("solution_code", ""),
+                    ws.get("tier", f"Phiếu #{i + 1}"),
+                    all_tcs,
+                    run_sandbox_check=False,
+                )
                 sanitized_ws.append(
                     {
                         "index": i,
                         "tier": ws.get("tier", f"Phiếu #{i + 1}"),
                         "bloom_level": ws.get("bloom_level", ""),
                         "prompt_text": ws.get("prompt_text", ""),
-                        "starter_code": ws.get("starter_code", ""),
+                        "starter_code": clean_starter,
                         "public_test_cases": public_tcs,
                         "total_test_cases": len(all_tcs),
                         "hidden_test_cases": hidden_count,
@@ -458,7 +538,7 @@ class ClassroomStore:
                 f"""
                 SELECT
                     a.*,
-                    (SELECT COUNT(*) FROM students st WHERE st.class_id = a.class_id) AS roster_size,
+                    (SELECT COUNT(DISTINCT st.id) FROM students st LEFT JOIN class_enrollments ce ON ce.student_id = st.id WHERE st.class_id = a.class_id OR ce.class_id = a.class_id) AS roster_size,
                     (SELECT COUNT(DISTINCT student_code_norm) FROM student_progress sp WHERE sp.assignment_id = a.id) AS n_active_students,
                     (SELECT COUNT(DISTINCT student_code_norm) FROM submissions s WHERE s.assignment_id = a.id) AS n_submitted_students,
                     (SELECT COUNT(*) FROM submissions s WHERE s.assignment_id = a.id) AS n_submissions,
@@ -583,6 +663,7 @@ class ClassroomStore:
         student_code: str,
         worksheet_index: int,
         code: str,
+        student_id: Optional[int] = None,
     ) -> int:
         norm = _norm_student_code(student_code)
         now = _utc_iso()
@@ -591,16 +672,17 @@ class ClassroomStore:
                 """
                 INSERT INTO student_progress (
                     assignment_id, student_code_norm, student_code, student_name,
-                    worksheet_index, run_count, submit_count, last_code, last_active_at
-                ) VALUES (?, ?, ?, ?, ?, 1, 0, ?, ?)
+                    worksheet_index, run_count, submit_count, last_code, last_active_at, student_id
+                ) VALUES (?, ?, ?, ?, ?, 1, 0, ?, ?, ?)
                 ON CONFLICT(assignment_id, student_code_norm, worksheet_index) DO UPDATE SET
                     student_name = excluded.student_name,
                     student_code = excluded.student_code,
+                    student_id = COALESCE(excluded.student_id, student_progress.student_id),
                     run_count = student_progress.run_count + 1,
                     last_code = excluded.last_code,
                     last_active_at = excluded.last_active_at
                 """,
-                (assignment_id, norm, student_code.strip(), student_name.strip(), worksheet_index, code, now),
+                (assignment_id, norm, student_code.strip(), student_name.strip(), worksheet_index, code, now, student_id),
             )
             row = conn.execute(
                 "SELECT run_count FROM student_progress WHERE assignment_id = ? AND student_code_norm = ? AND worksheet_index = ?",
@@ -635,6 +717,7 @@ class ClassroomStore:
         ast_warnings: List[str],
         cases: List[Dict[str, Any]],
         duration_ms: int,
+        student_id: Optional[int] = None,
     ) -> Dict[str, Any]:
         norm = _norm_student_code(student_code)
         now = _utc_iso()
@@ -653,8 +736,8 @@ class ClassroomStore:
                     assignment_id, student_code_norm, student_code, student_name,
                     worksheet_index, tier, code, auto_score, passed_count, total_count,
                     verdict, ast_pass, ast_messages_json, ast_warnings_json, cases_json,
-                    duration_ms, run_count_at_submit, submitted_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    duration_ms, run_count_at_submit, submitted_at, student_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     assignment_id,
@@ -675,6 +758,7 @@ class ClassroomStore:
                     int(duration_ms),
                     run_cnt,
                     now,
+                    student_id,
                 ),
             )
             sub_id = int(cur.lastrowid)
@@ -683,11 +767,12 @@ class ClassroomStore:
                 """
                 INSERT INTO student_progress (
                     assignment_id, student_code_norm, student_code, student_name,
-                    worksheet_index, run_count, submit_count, best_score, latest_score, last_code, last_active_at
-                ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+                    worksheet_index, run_count, submit_count, best_score, latest_score, last_code, last_active_at, student_id
+                ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
                 ON CONFLICT(assignment_id, student_code_norm, worksheet_index) DO UPDATE SET
                     student_name = excluded.student_name,
                     student_code = excluded.student_code,
+                    student_id = COALESCE(excluded.student_id, student_progress.student_id),
                     submit_count = student_progress.submit_count + 1,
                     best_score = excluded.best_score,
                     latest_score = excluded.latest_score,
@@ -705,6 +790,7 @@ class ClassroomStore:
                     round(float(auto_score), 2),
                     code,
                     now,
+                    student_id,
                 ),
             )
         return self.get_submission_by_id(sub_id)
@@ -836,8 +922,14 @@ class ClassroomStore:
             ).fetchall()
             roster_rows = (
                 conn.execute(
-                    "SELECT student_code_norm, student_code, full_name FROM students WHERE class_id = ? ORDER BY student_code ASC",
-                    (int(assignment["class_id"]),),
+                    """
+                    SELECT DISTINCT s.student_code_norm, s.student_code, s.full_name
+                    FROM students s
+                    LEFT JOIN class_enrollments ce ON ce.student_id = s.id
+                    WHERE s.class_id = ? OR ce.class_id = ?
+                    ORDER BY s.student_code ASC
+                    """,
+                    (int(assignment["class_id"]), int(assignment["class_id"])),
                 ).fetchall()
                 if assignment.get("class_id") is not None
                 else []
@@ -1020,6 +1112,7 @@ class ClassroomStore:
         tier: str,
         question_text: str,
         code_snapshot: str = "",
+        student_id: Optional[int] = None,
     ) -> Dict[str, Any]:
         norm = _norm_student_code(student_code)
         now = _utc_iso()
@@ -1028,8 +1121,8 @@ class ClassroomStore:
                 """
                 INSERT INTO student_questions (
                     assignment_id, student_code_norm, student_code, student_name,
-                    worksheet_index, tier, question_text, code_snapshot, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)
+                    worksheet_index, tier, question_text, code_snapshot, status, created_at, student_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
                 """,
                 (
                     int(assignment_id),
@@ -1041,6 +1134,7 @@ class ClassroomStore:
                     question_text.strip(),
                     code_snapshot,
                     now,
+                    student_id,
                 ),
             )
             qid = int(cur.lastrowid)
@@ -1247,19 +1341,46 @@ class ClassroomStore:
         lesson_thread_id: Optional[str] = None,
         assignment_id: Optional[int] = None,
         owner_teacher_id: Optional[int] = None,
+        material_ids: Optional[List[str]] = None,
+        source_mode: str = "hybrid",
     ) -> Dict[str, Any]:
         tid = "chat_" + secrets.token_hex(6)
         now = _utc_iso()
         clean_title = (title or "Hội thoại mới").strip()[:120]
+        clean_mats = [str(m).strip() for m in (material_ids or []) if str(m).strip()]
+        clean_mode = source_mode if source_mode in ("pdf_only", "hybrid", "sgk_only") else "hybrid"
         with self._write_lock, self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO chat_threads (id, title, target_bai, scope_all, lesson_thread_id, assignment_id, owner_teacher_id, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO chat_threads (
+                    id, title, target_bai, scope_all, lesson_thread_id, assignment_id,
+                    owner_teacher_id, material_ids_json, source_mode, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (tid, clean_title, int(target_bai), 1 if scope_all else 0, lesson_thread_id, assignment_id, owner_teacher_id, now, now),
+                (
+                    tid,
+                    clean_title,
+                    int(target_bai),
+                    1 if scope_all else 0,
+                    lesson_thread_id,
+                    assignment_id,
+                    owner_teacher_id,
+                    json.dumps(clean_mats, ensure_ascii=False),
+                    clean_mode,
+                    now,
+                    now,
+                ),
             )
         return self.get_chat_thread(tid, include_messages=True)
+
+    @staticmethod
+    def _parse_material_ids(raw: Any) -> List[str]:
+        try:
+            data = json.loads(raw or "[]")
+            return [str(x) for x in data if x] if isinstance(data, list) else []
+        except Exception:
+            return []
 
     def list_chat_threads(self, limit: int = 40, owner_teacher_id: Optional[int] = None) -> List[Dict[str, Any]]:
         where = "WHERE t.owner_teacher_id = ?" if owner_teacher_id is not None else ""
@@ -1277,21 +1398,26 @@ class ClassroomStore:
                 """,
                 params,
             ).fetchall()
-        return [
-            {
-                "id": r["id"],
-                "title": r["title"],
-                "target_bai": r["target_bai"],
-                "scope_all": bool(r["scope_all"]),
-                "lesson_thread_id": r["lesson_thread_id"],
-                "assignment_id": r["assignment_id"],
-                "owner_teacher_id": r["owner_teacher_id"],
-                "n_messages": int(r["n_messages"] or 0),
-                "created_at": r["created_at"],
-                "updated_at": r["updated_at"],
-            }
-            for r in rows
-        ]
+        out = []
+        for r in rows:
+            keys = set(r.keys())
+            out.append(
+                {
+                    "id": r["id"],
+                    "title": r["title"],
+                    "target_bai": r["target_bai"],
+                    "scope_all": bool(r["scope_all"]),
+                    "lesson_thread_id": r["lesson_thread_id"],
+                    "assignment_id": r["assignment_id"],
+                    "owner_teacher_id": r["owner_teacher_id"],
+                    "material_ids": self._parse_material_ids(r["material_ids_json"]) if "material_ids_json" in keys else [],
+                    "source_mode": (r["source_mode"] if "source_mode" in keys else "hybrid") or "hybrid",
+                    "n_messages": int(r["n_messages"] or 0),
+                    "created_at": r["created_at"],
+                    "updated_at": r["updated_at"],
+                }
+            )
+        return out
 
     def get_chat_thread(
         self,
@@ -1326,6 +1452,7 @@ class ClassroomStore:
                             "created_at": m["created_at"],
                         }
                     )
+        keys = set(row.keys())
         out = {
             "id": row["id"],
             "title": row["title"],
@@ -1334,12 +1461,58 @@ class ClassroomStore:
             "lesson_thread_id": row["lesson_thread_id"],
             "assignment_id": row["assignment_id"],
             "owner_teacher_id": row["owner_teacher_id"],
+            "material_ids": self._parse_material_ids(row["material_ids_json"]) if "material_ids_json" in keys else [],
+            "source_mode": (row["source_mode"] if "source_mode" in keys else "hybrid") or "hybrid",
             "created_at": row["created_at"],
             "updated_at": row["updated_at"],
         }
         if include_messages:
             out["messages"] = msgs
         return out
+
+    def update_chat_thread(
+        self,
+        chat_thread_id: str,
+        *,
+        owner_teacher_id: Optional[int] = None,
+        title: Optional[str] = None,
+        target_bai: Optional[int] = None,
+        scope_all: Optional[bool] = None,
+        material_ids: Optional[List[str]] = None,
+        source_mode: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        cur = self.get_chat_thread(chat_thread_id, include_messages=False, owner_teacher_id=owner_teacher_id)
+        if not cur:
+            return None
+        updates: List[str] = []
+        vals: List[Any] = []
+        if title is not None:
+            clean_t = " ".join(title.strip().split())[:120]
+            if not clean_t:
+                raise ValueError("Tiêu đề hội thoại không được để trống.")
+            updates.append("title = ?")
+            vals.append(clean_t)
+        if target_bai is not None:
+            updates.append("target_bai = ?")
+            vals.append(int(target_bai))
+        if scope_all is not None:
+            updates.append("scope_all = ?")
+            vals.append(1 if scope_all else 0)
+        if material_ids is not None:
+            clean_mats = [str(m).strip() for m in material_ids if str(m).strip()]
+            updates.append("material_ids_json = ?")
+            vals.append(json.dumps(clean_mats, ensure_ascii=False))
+        if source_mode is not None and source_mode in ("pdf_only", "hybrid", "sgk_only"):
+            updates.append("source_mode = ?")
+            vals.append(source_mode)
+        if not updates:
+            return cur
+        updates.append("updated_at = ?")
+        vals.append(_utc_iso())
+        vals.append(chat_thread_id)
+        with self._write_lock, self._connect() as conn:
+            conn.execute(f"UPDATE chat_threads SET {', '.join(updates)} WHERE id = ?", vals)
+        return self.get_chat_thread(chat_thread_id, include_messages=False, owner_teacher_id=owner_teacher_id)
 
     def append_chat_message(
         self,
@@ -1354,6 +1527,8 @@ class ClassroomStore:
         scope_all: Optional[bool] = None,
         lesson_thread_id: Optional[str] = None,
         assignment_id: Optional[int] = None,
+        material_ids: Optional[List[str]] = None,
+        source_mode: Optional[str] = None,
     ) -> int:
         now = _utc_iso()
         with self._write_lock, self._connect() as conn:
@@ -1394,6 +1569,13 @@ class ClassroomStore:
             if assignment_id is not None:
                 updates.append("assignment_id = ?")
                 vals.append(int(assignment_id))
+            if material_ids is not None:
+                clean_mats = [str(m).strip() for m in material_ids if str(m).strip()]
+                updates.append("material_ids_json = ?")
+                vals.append(json.dumps(clean_mats, ensure_ascii=False))
+            if source_mode is not None and source_mode in ("pdf_only", "hybrid", "sgk_only"):
+                updates.append("source_mode = ?")
+                vals.append(source_mode)
 
             vals.append(chat_thread_id)
             conn.execute(f"UPDATE chat_threads SET {', '.join(updates)} WHERE id = ?", vals)
@@ -1690,16 +1872,51 @@ class ClassroomStore:
             conn.execute("UPDATE teachers SET password_hash = ? WHERE id = ?", (hash_password(new_password), int(teacher_id)))
             return True
 
-    def create_session(self, role: str, user_id: int, ttl_seconds: int = SESSION_TTL_SECONDS) -> str:
+    def create_session(
+        self,
+        role: str,
+        user_id: int,
+        ttl_seconds: int = SESSION_TTL_SECONDS,
+        replace_existing: bool = False,
+    ) -> str:
         token = generate_session_token()
         exp = time.time() + ttl_seconds
         now = _utc_iso()
         with self._write_lock, self._connect() as conn:
+            if replace_existing:
+                conn.execute(
+                    "DELETE FROM auth_sessions WHERE role = ? AND user_id = ?",
+                    (role, int(user_id)),
+                )
             conn.execute(
                 "INSERT INTO auth_sessions (token, role, user_id, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
                 (token, role, int(user_id), exp, now),
             )
+        if replace_existing:
+            self._invalidate_user_sessions_cache()
         return token
+
+    def revoke_user_sessions(
+        self,
+        role: str,
+        user_id: int,
+        except_token: Optional[str] = None,
+    ) -> int:
+        with self._write_lock, self._connect() as conn:
+            if except_token:
+                cur = conn.execute(
+                    "DELETE FROM auth_sessions WHERE role = ? AND user_id = ? AND token != ?",
+                    (role, int(user_id), except_token),
+                )
+            else:
+                cur = conn.execute(
+                    "DELETE FROM auth_sessions WHERE role = ? AND user_id = ?",
+                    (role, int(user_id)),
+                )
+            removed = cur.rowcount
+        if removed:
+            self._invalidate_user_sessions_cache()
+        return removed
 
     def get_session_user(self, token: Optional[str], expected_role: str) -> Optional[Dict[str, Any]]:
         if not token:
@@ -1874,6 +2091,8 @@ class ClassroomStore:
         name: str,
         academic_year: str = "",
         description: str = "",
+        force_pwd_change: bool = False,
+        single_session: bool = False,
     ) -> Dict[str, Any]:
         clean_name = " ".join((name or "").strip().split())
         if not clean_name:
@@ -1886,11 +2105,64 @@ class ClassroomStore:
             ).fetchone():
                 raise ValueError(f"Lớp '{clean_name}' đã tồn tại trong tài khoản của bạn.")
             cur = conn.execute(
-                "INSERT INTO classes (teacher_id, name, academic_year, description, created_at) VALUES (?, ?, ?, ?, ?)",
-                (int(teacher_id), clean_name, academic_year.strip(), description.strip(), now),
+                """
+                INSERT INTO classes (teacher_id, name, academic_year, description, force_pwd_change, single_session, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    int(teacher_id),
+                    clean_name,
+                    academic_year.strip(),
+                    description.strip(),
+                    1 if force_pwd_change else 0,
+                    1 if single_session else 0,
+                    now,
+                ),
             )
             cid = int(cur.lastrowid)
         return self.get_class_by_id(cid, teacher_id=teacher_id)
+
+    def update_class(
+        self,
+        class_id: int,
+        teacher_id: int,
+        *,
+        name: Optional[str] = None,
+        academic_year: Optional[str] = None,
+        description: Optional[str] = None,
+        force_pwd_change: Optional[bool] = None,
+        single_session: Optional[bool] = None,
+    ) -> Optional[Dict[str, Any]]:
+        current = self.get_class_by_id(class_id, teacher_id=teacher_id)
+        if not current:
+            return None
+        new_name = current["name"] if name is None else " ".join(name.strip().split())
+        if not new_name:
+            raise ValueError("Tên lớp không được để trống.")
+        new_year = current["academic_year"] if academic_year is None else academic_year.strip()
+        new_desc = current["description"] if description is None else description.strip()
+        new_force = int(current["force_pwd_change"] if force_pwd_change is None else bool(force_pwd_change))
+        new_single = int(current["single_session"] if single_session is None else bool(single_session))
+
+        with self._write_lock, self._connect() as conn:
+            if new_name.lower() != current["name"].lower() and conn.execute(
+                "SELECT 1 FROM classes WHERE teacher_id = ? AND LOWER(name) = LOWER(?) AND id != ?",
+                (int(teacher_id), new_name, int(class_id)),
+            ).fetchone():
+                raise ValueError(f"Lớp '{new_name}' đã tồn tại trong tài khoản của bạn.")
+            conn.execute(
+                """
+                UPDATE classes
+                SET name = ?, academic_year = ?, description = ?, force_pwd_change = ?, single_session = ?
+                WHERE id = ? AND teacher_id = ?
+                """,
+                (new_name, new_year, new_desc, new_force, new_single, int(class_id), int(teacher_id)),
+            )
+            if new_name != current["name"]:
+                conn.execute("UPDATE assignments SET class_name = ? WHERE class_id = ?", (new_name, int(class_id)))
+        self._invalidate_cache()
+        self._invalidate_user_sessions_cache()
+        return self.get_class_by_id(class_id, teacher_id=teacher_id)
 
     def list_classes(self, teacher_id: int) -> List[Dict[str, Any]]:
         with self._connect() as conn:
@@ -1898,7 +2170,12 @@ class ClassroomStore:
                 """
                 SELECT
                     c.*,
-                    (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS n_students,
+                    (
+                        SELECT COUNT(DISTINCT s.id)
+                        FROM students s
+                        LEFT JOIN class_enrollments ce ON ce.student_id = s.id
+                        WHERE s.class_id = c.id OR ce.class_id = c.id
+                    ) AS n_students,
                     (SELECT COUNT(*) FROM assignments a WHERE a.class_id = c.id) AS n_assignments
                 FROM classes c
                 WHERE c.teacher_id = ?
@@ -1913,6 +2190,8 @@ class ClassroomStore:
                 "name": r["name"],
                 "academic_year": r["academic_year"],
                 "description": r["description"],
+                "force_pwd_change": bool(r["force_pwd_change"]),
+                "single_session": bool(r["single_session"]),
                 "n_students": int(r["n_students"] or 0),
                 "n_assignments": int(r["n_assignments"] or 0),
                 "created_at": r["created_at"],
@@ -1933,19 +2212,41 @@ class ClassroomStore:
                 return None
             students = conn.execute(
                 """
-                SELECT id, class_id, student_code, full_name, must_change_password, initial_password, created_at
-                FROM students
-                WHERE class_id = ?
-                ORDER BY student_code ASC
+                SELECT DISTINCT s.id, s.class_id, s.student_code, s.full_name,
+                                s.must_change_password, s.initial_password,
+                                s.is_active, s.last_login_at, s.created_at
+                FROM students s
+                LEFT JOIN class_enrollments ce ON ce.student_id = s.id
+                WHERE s.class_id = ? OR ce.class_id = ?
+                ORDER BY s.student_code ASC
                 """,
-                (int(class_id),),
+                (int(class_id), int(class_id)),
             ).fetchall()
+            # Tra cứu thêm các lớp khác mà từng sinh viên đang tham gia
+            other_map: Dict[int, List[str]] = {}
+            if students:
+                s_ids = [int(s["id"]) for s in students]
+                placeholders = ",".join("?" for _ in s_ids)
+                en_rows = conn.execute(
+                    f"""
+                    SELECT ce.student_id, c.name
+                    FROM class_enrollments ce
+                    JOIN classes c ON c.id = ce.class_id
+                    WHERE ce.student_id IN ({placeholders}) AND ce.class_id != ?
+                    ORDER BY c.name ASC
+                    """,
+                    (*s_ids, int(class_id)),
+                ).fetchall()
+                for er in en_rows:
+                    other_map.setdefault(int(er["student_id"]), []).append(er["name"])
         return {
             "id": row["id"],
             "teacher_id": row["teacher_id"],
             "name": row["name"],
             "academic_year": row["academic_year"],
             "description": row["description"],
+            "force_pwd_change": bool(row["force_pwd_change"]),
+            "single_session": bool(row["single_session"]),
             "created_at": row["created_at"],
             "students": [
                 {
@@ -1954,7 +2255,10 @@ class ClassroomStore:
                     "student_code": s["student_code"],
                     "full_name": s["full_name"],
                     "must_change_password": bool(s["must_change_password"]),
-                    "initial_password": (s["initial_password"] or "") if s["must_change_password"] else "",
+                    "initial_password": decrypt_initial_password(s["initial_password"]) if s["must_change_password"] else "",
+                    "is_active": bool(s["is_active"]),
+                    "last_login_at": s["last_login_at"] or "",
+                    "other_classes": other_map.get(int(s["id"]), []),
                     "created_at": s["created_at"],
                 }
                 for s in students
@@ -1963,11 +2267,40 @@ class ClassroomStore:
 
     def delete_class(self, class_id: int, teacher_id: int) -> bool:
         with self._write_lock, self._connect() as conn:
-            cur = conn.execute("DELETE FROM classes WHERE id = ? AND teacher_id = ?", (int(class_id), int(teacher_id)))
-            deleted = cur.rowcount > 0
-        if deleted:
-            self._invalidate_user_sessions_cache()
-        return deleted
+            row = conn.execute(
+                "SELECT id FROM classes WHERE id = ? AND teacher_id = ?",
+                (int(class_id), int(teacher_id)),
+            ).fetchone()
+            if not row:
+                return False
+            affected = conn.execute(
+                """
+                SELECT DISTINCT s.id, s.class_id
+                FROM students s
+                LEFT JOIN class_enrollments ce ON ce.student_id = s.id
+                WHERE s.class_id = ? OR ce.class_id = ?
+                """,
+                (int(class_id), int(class_id)),
+            ).fetchall()
+
+            conn.execute("DELETE FROM class_enrollments WHERE class_id = ?", (int(class_id),))
+            for st in affected:
+                sid = int(st["id"])
+                other = conn.execute(
+                    "SELECT class_id FROM class_enrollments WHERE student_id = ? ORDER BY enrolled_at ASC LIMIT 1",
+                    (sid,),
+                ).fetchone()
+                if other:
+                    if int(st["class_id"]) == int(class_id):
+                        conn.execute("UPDATE students SET class_id = ? WHERE id = ?", (int(other["class_id"]), sid))
+                else:
+                    conn.execute("DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ?", (sid,))
+                    conn.execute("DELETE FROM students WHERE id = ?", (sid,))
+
+            conn.execute("DELETE FROM classes WHERE id = ? AND teacher_id = ?", (int(class_id), int(teacher_id)))
+        self._invalidate_cache()
+        self._invalidate_user_sessions_cache()
+        return True
 
     @staticmethod
     def parse_roster_text(raw_text: str) -> List[Dict[str, Optional[str]]]:
@@ -2028,9 +2361,14 @@ class ClassroomStore:
                     if int(existing["teacher_id"]) != int(teacher_id):
                         skipped.append({"student_code": raw_code, "reason": "Mã SV đã thuộc tài khoản giảng viên khác"})
                         continue
+                    # Cập nhật họ tên & GHI DANH THÊM vào lớp mới (không xoá sinh viên khỏi lớp cũ!)
                     conn.execute(
-                        "UPDATE students SET class_id = ?, student_code = ?, full_name = ? WHERE id = ?",
-                        (int(class_id), raw_code, full_name, int(existing["id"])),
+                        "UPDATE students SET student_code = ?, full_name = ? WHERE id = ?",
+                        (raw_code, full_name, int(existing["id"])),
+                    )
+                    conn.execute(
+                        "INSERT OR IGNORE INTO class_enrollments (student_id, class_id, enrolled_at) VALUES (?, ?, ?)",
+                        (int(existing["id"]), int(class_id), now),
                     )
                     updated.append({"id": existing["id"], "student_code": raw_code, "full_name": full_name})
                     continue
@@ -2049,14 +2387,28 @@ class ClassroomStore:
                     """
                     INSERT INTO students (
                         class_id, teacher_id, student_code_norm, student_code, full_name,
-                        password_hash, must_change_password, initial_password, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                        password_hash, must_change_password, initial_password, is_active, last_login_at, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1, '', ?)
                     """,
-                    (int(class_id), int(teacher_id), norm, raw_code, full_name, hash_password(plain_pwd), plain_pwd, now),
+                    (
+                        int(class_id),
+                        int(teacher_id),
+                        norm,
+                        raw_code,
+                        full_name,
+                        hash_password(plain_pwd),
+                        encrypt_initial_password(plain_pwd),
+                        now,
+                    ),
+                )
+                new_sid = int(cur.lastrowid)
+                conn.execute(
+                    "INSERT OR IGNORE INTO class_enrollments (student_id, class_id, enrolled_at) VALUES (?, ?, ?)",
+                    (new_sid, int(class_id), now),
                 )
                 created.append(
                     {
-                        "id": int(cur.lastrowid),
+                        "id": new_sid,
                         "student_code": raw_code,
                         "full_name": full_name,
                         "initial_password": plain_pwd,
@@ -2070,8 +2422,156 @@ class ClassroomStore:
             "skipped": skipped,
         }
 
-    def delete_student(self, student_id: int, teacher_id: int) -> bool:
+    def update_student(
+        self,
+        student_id: int,
+        teacher_id: int,
+        *,
+        student_code: Optional[str] = None,
+        full_name: Optional[str] = None,
+        is_active: Optional[bool] = None,
+        class_id: Optional[int] = None,
+        add_class_id: Optional[int] = None,
+        clear_initial_password: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        """Cập nhật thông tin sinh viên, đồng bộ lịch sử bài nộp khi đổi Mã SV/Họ tên, khoá/mở TK, chuyển/thêm lớp."""
         with self._write_lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM students WHERE id = ? AND teacher_id = ?",
+                (int(student_id), int(teacher_id)),
+            ).fetchone()
+            if not row:
+                return None
+
+            old_norm = row["student_code_norm"]
+            new_code = row["student_code"] if student_code is None else " ".join(student_code.strip().split())
+            new_norm = _norm_student_code(new_code)
+            if not new_code:
+                raise ValueError("Mã sinh viên không được để trống.")
+            if new_norm != old_norm and conn.execute(
+                "SELECT 1 FROM students WHERE student_code_norm = ? AND id != ?",
+                (new_norm, int(student_id)),
+            ).fetchone():
+                raise ValueError(f"Mã sinh viên '{new_code}' đã tồn tại trên hệ thống.")
+
+            new_name = row["full_name"] if full_name is None else " ".join(full_name.strip().split())
+            if not new_name:
+                raise ValueError("Họ và tên sinh viên không được để trống.")
+
+            new_active = int(row["is_active"]) if is_active is None else (1 if is_active else 0)
+            new_primary_class = int(row["class_id"])
+            if class_id is not None:
+                c_ok = conn.execute(
+                    "SELECT id FROM classes WHERE id = ? AND teacher_id = ?",
+                    (int(class_id), int(teacher_id)),
+                ).fetchone()
+                if not c_ok:
+                    raise ValueError("Không tìm thấy lớp đích thuộc quyền quản lý của bạn.")
+                new_primary_class = int(class_id)
+                conn.execute(
+                    "INSERT OR IGNORE INTO class_enrollments (student_id, class_id, enrolled_at) VALUES (?, ?, ?)",
+                    (int(student_id), new_primary_class, _utc_iso()),
+                )
+
+            if add_class_id is not None:
+                a_ok = conn.execute(
+                    "SELECT id FROM classes WHERE id = ? AND teacher_id = ?",
+                    (int(add_class_id), int(teacher_id)),
+                ).fetchone()
+                if not a_ok:
+                    raise ValueError("Không tìm thấy lớp cần ghi danh thêm.")
+                conn.execute(
+                    "INSERT OR IGNORE INTO class_enrollments (student_id, class_id, enrolled_at) VALUES (?, ?, ?)",
+                    (int(student_id), int(add_class_id), _utc_iso()),
+                )
+
+            new_init_pwd = "" if clear_initial_password else (row["initial_password"] or "")
+            conn.execute(
+                """
+                UPDATE students
+                SET student_code = ?, student_code_norm = ?, full_name = ?,
+                    is_active = ?, class_id = ?, initial_password = ?
+                WHERE id = ? AND teacher_id = ?
+                """,
+                (new_code, new_norm, new_name, new_active, new_primary_class, new_init_pwd, int(student_id), int(teacher_id)),
+            )
+
+            # Đồng bộ lịch sử bài nộp, tiến độ & câu hỏi để không bao giờ mất điểm khi sửa Mã SV / Họ tên
+            if new_norm != old_norm or new_name != row["full_name"] or new_code != row["student_code"]:
+                # Tránh xung đột khoá chính trên `student_progress` nếu có dòng trùng
+                if new_norm != old_norm:
+                    conn.execute(
+                        """
+                        UPDATE OR IGNORE student_progress
+                        SET student_code = ?, student_code_norm = ?, student_name = ?, student_id = ?
+                        WHERE (student_id = ? OR student_code_norm = ?)
+                          AND assignment_id IN (SELECT id FROM assignments WHERE owner_teacher_id = ?)
+                        """,
+                        (new_code, new_norm, new_name, int(student_id), int(student_id), old_norm, int(teacher_id)),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        UPDATE student_progress
+                        SET student_code = ?, student_name = ?, student_id = ?
+                        WHERE (student_id = ? OR student_code_norm = ?)
+                          AND assignment_id IN (SELECT id FROM assignments WHERE owner_teacher_id = ?)
+                        """,
+                        (new_code, new_name, int(student_id), int(student_id), old_norm, int(teacher_id)),
+                    )
+                conn.execute(
+                    """
+                    UPDATE submissions
+                    SET student_code = ?, student_code_norm = ?, student_name = ?, student_id = ?
+                    WHERE (student_id = ? OR student_code_norm = ?)
+                      AND assignment_id IN (SELECT id FROM assignments WHERE owner_teacher_id = ?)
+                    """,
+                    (new_code, new_norm, new_name, int(student_id), int(student_id), old_norm, int(teacher_id)),
+                )
+                conn.execute(
+                    """
+                    UPDATE student_questions
+                    SET student_code = ?, student_code_norm = ?, student_name = ?, student_id = ?
+                    WHERE (student_id = ? OR student_code_norm = ?)
+                      AND assignment_id IN (SELECT id FROM assignments WHERE owner_teacher_id = ?)
+                    """,
+                    (new_code, new_norm, new_name, int(student_id), int(student_id), old_norm, int(teacher_id)),
+                )
+
+            # Khoá tài khoản -> thu hồi ngay lập tức toàn bộ phiên đăng nhập đang mở
+            if new_active == 0:
+                conn.execute("DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ?", (int(student_id),))
+
+        self._invalidate_user_sessions_cache()
+        return self.get_student_by_id(student_id)
+
+    def delete_student(self, student_id: int, teacher_id: int, class_id: Optional[int] = None) -> bool:
+        with self._write_lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT id, class_id FROM students WHERE id = ? AND teacher_id = ?",
+                (int(student_id), int(teacher_id)),
+            ).fetchone()
+            if not row:
+                return False
+
+            if class_id is not None:
+                conn.execute(
+                    "DELETE FROM class_enrollments WHERE student_id = ? AND class_id = ?",
+                    (int(student_id), int(class_id)),
+                )
+                remaining = conn.execute(
+                    "SELECT class_id FROM class_enrollments WHERE student_id = ? ORDER BY enrolled_at ASC LIMIT 1",
+                    (int(student_id),),
+                ).fetchone()
+                if remaining:
+                    if int(row["class_id"]) == int(class_id):
+                        conn.execute(
+                            "UPDATE students SET class_id = ? WHERE id = ?",
+                            (int(remaining["class_id"]), int(student_id)),
+                        )
+                    self._invalidate_user_sessions_cache()
+                    return True
+
             cur = conn.execute("DELETE FROM students WHERE id = ? AND teacher_id = ?", (int(student_id), int(teacher_id)))
             deleted = cur.rowcount > 0
             if deleted:
@@ -2091,7 +2591,7 @@ class ClassroomStore:
             plain = (new_password or "").strip() or generate_student_password(6)
             conn.execute(
                 "UPDATE students SET password_hash = ?, must_change_password = 1, initial_password = ? WHERE id = ?",
-                (hash_password(plain), plain, int(student_id)),
+                (hash_password(plain), encrypt_initial_password(plain), int(student_id)),
             )
             conn.execute("DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ?", (int(student_id),))
         self._invalidate_user_sessions_cache()
@@ -2102,37 +2602,75 @@ class ClassroomStore:
             row = conn.execute(
                 """
                 SELECT s.id, s.class_id, s.teacher_id, s.student_code, s.full_name,
-                       s.must_change_password, s.created_at, c.name AS class_name
+                       s.must_change_password, s.is_active, s.last_login_at, s.created_at,
+                       c.name AS class_name, c.force_pwd_change, c.single_session
                 FROM students s
                 JOIN classes c ON c.id = s.class_id
                 WHERE s.id = ?
                 """,
                 (int(student_id),),
             ).fetchone()
-        if not row:
-            return None
+            if not row:
+                return None
+            cls_rows = conn.execute(
+                """
+                SELECT DISTINCT c.id, c.name, c.force_pwd_change, c.single_session
+                FROM classes c
+                LEFT JOIN class_enrollments ce ON ce.class_id = c.id
+                WHERE ce.student_id = ? OR c.id = ?
+                ORDER BY c.name ASC
+                """,
+                (int(student_id), int(row["class_id"])),
+            ).fetchall()
+        class_ids = [int(r["id"]) for r in cls_rows]
+        class_names = [r["name"] for r in cls_rows]
+        force_pwd = any(bool(r["force_pwd_change"]) for r in cls_rows)
+        single_sess = any(bool(r["single_session"]) for r in cls_rows)
         return {
             "id": row["id"],
             "class_id": row["class_id"],
             "class_name": row["class_name"],
+            "class_ids": class_ids,
+            "class_names": class_names,
             "teacher_id": row["teacher_id"],
             "student_code": row["student_code"],
             "full_name": row["full_name"],
             "must_change_password": bool(row["must_change_password"]),
+            "is_active": bool(row["is_active"]),
+            "last_login_at": row["last_login_at"] or "",
+            "force_pwd_change": force_pwd,
+            "single_session": single_sess,
             "created_at": row["created_at"],
         }
 
-    def authenticate_student(self, student_code: str, password: str) -> Optional[Dict[str, Any]]:
+    def check_student_login(self, student_code: str, password: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+        """Kiểm tra đăng nhập sinh viên -> `(student_dict, None)` hoặc `(None, 'invalid' | 'locked')`."""
         norm = _norm_student_code(student_code)
         if not norm:
-            return None
+            return None, "invalid"
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM students WHERE student_code_norm = ?", (norm,)).fetchone()
         if not row or not verify_password(password, row["password_hash"]):
-            return None
-        return self.get_student_by_id(row["id"])
+            return None, "invalid"
+        if not bool(row["is_active"]):
+            return None, "locked"
+        now = _utc_iso()
+        with self._write_lock, self._connect() as conn:
+            conn.execute("UPDATE students SET last_login_at = ? WHERE id = ?", (now, int(row["id"])))
+        self._invalidate_user_sessions_cache()
+        return self.get_student_by_id(row["id"]), None
 
-    def change_student_password(self, student_id: int, old_password: str, new_password: str) -> bool:
+    def authenticate_student(self, student_code: str, password: str) -> Optional[Dict[str, Any]]:
+        st, _ = self.check_student_login(student_code, password)
+        return st
+
+    def change_student_password(
+        self,
+        student_id: int,
+        old_password: str,
+        new_password: str,
+        except_token: Optional[str] = None,
+    ) -> bool:
         with self._write_lock, self._connect() as conn:
             row = conn.execute("SELECT password_hash FROM students WHERE id = ?", (int(student_id),)).fetchone()
             if not row or not verify_password(old_password, row["password_hash"]):
@@ -2141,21 +2679,36 @@ class ClassroomStore:
                 "UPDATE students SET password_hash = ?, must_change_password = 0, initial_password = '' WHERE id = ?",
                 (hash_password(new_password), int(student_id)),
             )
+            # Thu hồi mọi phiên đăng nhập cũ ở thiết bị khác (giữ lại đúng phiên đang thao tác nếu có)
+            if except_token:
+                conn.execute(
+                    "DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ? AND token != ?",
+                    (int(student_id), except_token),
+                )
+            else:
+                conn.execute(
+                    "DELETE FROM auth_sessions WHERE role = 'student' AND user_id = ?",
+                    (int(student_id),),
+                )
         self._invalidate_user_sessions_cache()
         return True
 
     def list_assignments_for_student(self, student: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Lấy tất cả đợt bài tập gắn với lớp của sinh viên (kèm tiến độ đã làm của riêng sinh viên đó)."""
+        """Lấy tất cả đợt bài tập gắn với mọi lớp của sinh viên (kèm tiến độ đã làm của riêng sinh viên đó)."""
         norm = _norm_student_code(student["student_code"])
+        class_ids = [int(cid) for cid in (student.get("class_ids") or [student["class_id"]]) if cid is not None]
+        if not class_ids:
+            return []
+        placeholders = ",".join("?" for _ in class_ids)
         with self._connect() as conn:
             rows = conn.execute(
-                """
+                f"""
                 SELECT a.*
                 FROM assignments a
-                WHERE a.class_id = ?
+                WHERE a.class_id IN ({placeholders})
                 ORDER BY CASE WHEN a.status = 'open' THEN 0 ELSE 1 END, a.id DESC
                 """,
-                (int(student["class_id"]),),
+                tuple(class_ids),
             ).fetchall()
             out = []
             for r in rows:
@@ -2416,3 +2969,226 @@ class ClassroomStore:
                 (int(event_id), int(teacher_id)),
             )
             return cur.rowcount > 0
+
+    # ------------------------------------------------------------------
+    # Hồ sơ phân hoá lớp mẫu (Class Differentiation Profiles) & Kiểm tra trùng bài
+    # ------------------------------------------------------------------
+
+    _DEFAULT_CLASS_PROFILES = (
+        ("10A1 — Đại trà", "10", 0.30, 0.50, 0.20, "Phòng máy 1 HS/1 máy, có máy chiếu", "Lớp đại trà cân bằng 3 nhóm trình độ", 1),
+        ("10A3 — Cần tăng hỗ trợ", "10", 0.55, 0.35, 0.10, "Phòng máy 2 HS/1 máy, ưu tiên ví dụ mẫu & bảng trace", "Lớp nhiều học sinh cần củng cố nền tảng", 0),
+        ("10Chuyên — Nâng cao", "10", 0.15, 0.40, 0.45, "Phòng máy 1 HS/1 máy, tăng bài biên & tối ưu thuật toán", "Lớp mũi nhọn / khá giỏi", 0),
+    )
+
+    @staticmethod
+    def _row_to_class_profile(row: sqlite3.Row) -> Dict[str, Any]:
+        return {
+            "id": row["id"],
+            "owner_teacher_id": row["owner_teacher_id"],
+            "name": row["name"],
+            "grade": row["grade"],
+            "basic_ratio": float(row["basic_ratio"]),
+            "standard_ratio": float(row["standard_ratio"]),
+            "advanced_ratio": float(row["advanced_ratio"]),
+            "lab_constraints": row["lab_constraints"],
+            "notes": row["notes"],
+            "is_default": bool(row["is_default"]),
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def _ensure_default_profiles(self, owner_teacher_id: Optional[int]) -> None:
+        with self._write_lock, self._connect() as conn:
+            if owner_teacher_id is None:
+                existing = conn.execute(
+                    "SELECT COUNT(*) FROM class_profiles WHERE owner_teacher_id IS NULL"
+                ).fetchone()[0]
+            else:
+                existing = conn.execute(
+                    "SELECT COUNT(*) FROM class_profiles WHERE owner_teacher_id = ?",
+                    (int(owner_teacher_id),),
+                ).fetchone()[0]
+            if existing > 0:
+                return
+            now = _utc_iso()
+            for name, grade, b, s, a, lab, notes, is_def in self._DEFAULT_CLASS_PROFILES:
+                pid = f"prof_{secrets.token_hex(5)}"
+                conn.execute(
+                    """
+                    INSERT INTO class_profiles (
+                        id, owner_teacher_id, name, grade,
+                        basic_ratio, standard_ratio, advanced_ratio,
+                        lab_constraints, notes, is_default, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (pid, owner_teacher_id, name, grade, b, s, a, lab, notes, is_def, now, now),
+                )
+
+    def list_class_profiles(self, owner_teacher_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        self._ensure_default_profiles(owner_teacher_id)
+        with self._connect() as conn:
+            if owner_teacher_id is None:
+                rows = conn.execute(
+                    "SELECT * FROM class_profiles WHERE owner_teacher_id IS NULL ORDER BY is_default DESC, name ASC"
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM class_profiles WHERE owner_teacher_id = ? ORDER BY is_default DESC, name ASC",
+                    (int(owner_teacher_id),),
+                ).fetchall()
+        return [self._row_to_class_profile(r) for r in rows]
+
+    def get_class_profile(self, profile_id: str, owner_teacher_id: Optional[int] = None) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            if owner_teacher_id is None:
+                row = conn.execute(
+                    "SELECT * FROM class_profiles WHERE id = ? AND owner_teacher_id IS NULL",
+                    (profile_id,),
+                ).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT * FROM class_profiles WHERE id = ? AND owner_teacher_id = ?",
+                    (profile_id, int(owner_teacher_id)),
+                ).fetchone()
+        return self._row_to_class_profile(row) if row else None
+
+    def create_class_profile(
+        self,
+        data: Dict[str, Any],
+        *,
+        owner_teacher_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        name = " ".join(str(data.get("name") or "").strip().split())
+        if not name:
+            raise ValueError("Tên hồ sơ lớp không được để trống.")
+        pid = f"prof_{secrets.token_hex(5)}"
+        now = _utc_iso()
+        is_default = 1 if data.get("is_default") else 0
+        with self._write_lock, self._connect() as conn:
+            if is_default:
+                if owner_teacher_id is None:
+                    conn.execute("UPDATE class_profiles SET is_default = 0 WHERE owner_teacher_id IS NULL")
+                else:
+                    conn.execute(
+                        "UPDATE class_profiles SET is_default = 0 WHERE owner_teacher_id = ?",
+                        (int(owner_teacher_id),),
+                    )
+            conn.execute(
+                """
+                INSERT INTO class_profiles (
+                    id, owner_teacher_id, name, grade,
+                    basic_ratio, standard_ratio, advanced_ratio,
+                    lab_constraints, notes, is_default, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    pid,
+                    owner_teacher_id,
+                    name,
+                    str(data.get("grade") or "10").strip()[:20],
+                    float(data.get("basic_ratio", 0.3)),
+                    float(data.get("standard_ratio", 0.5)),
+                    float(data.get("advanced_ratio", 0.2)),
+                    str(data.get("lab_constraints") or "").strip()[:300],
+                    str(data.get("notes") or "").strip()[:500],
+                    is_default,
+                    now,
+                    now,
+                ),
+            )
+            row = conn.execute("SELECT * FROM class_profiles WHERE id = ?", (pid,)).fetchone()
+        return self._row_to_class_profile(row)
+
+    def update_class_profile(
+        self,
+        profile_id: str,
+        patch: Dict[str, Any],
+        *,
+        owner_teacher_id: Optional[int] = None,
+    ) -> Optional[Dict[str, Any]]:
+        cur = self.get_class_profile(profile_id, owner_teacher_id=owner_teacher_id)
+        if not cur:
+            return None
+        allowed = ("name", "grade", "basic_ratio", "standard_ratio", "advanced_ratio", "lab_constraints", "notes", "is_default")
+        fields: List[str] = []
+        vals: List[Any] = []
+        with self._write_lock, self._connect() as conn:
+            if patch.get("is_default"):
+                if owner_teacher_id is None:
+                    conn.execute("UPDATE class_profiles SET is_default = 0 WHERE owner_teacher_id IS NULL")
+                else:
+                    conn.execute(
+                        "UPDATE class_profiles SET is_default = 0 WHERE owner_teacher_id = ?",
+                        (int(owner_teacher_id),),
+                    )
+            for k in allowed:
+                if k in patch and patch[k] is not None:
+                    v = patch[k]
+                    if k == "name":
+                        v = " ".join(str(v).strip().split())
+                        if not v:
+                            raise ValueError("Tên hồ sơ lớp không được để trống.")
+                    elif k == "is_default":
+                        v = 1 if v else 0
+                    fields.append(f"{k} = ?")
+                    vals.append(v)
+            if not fields:
+                return cur
+            fields.append("updated_at = ?")
+            vals.append(_utc_iso())
+            vals.append(profile_id)
+            conn.execute(f"UPDATE class_profiles SET {', '.join(fields)} WHERE id = ?", vals)
+            row = conn.execute("SELECT * FROM class_profiles WHERE id = ?", (profile_id,)).fetchone()
+        return self._row_to_class_profile(row) if row else None
+
+    def delete_class_profile(self, profile_id: str, *, owner_teacher_id: Optional[int] = None) -> bool:
+        with self._write_lock, self._connect() as conn:
+            if owner_teacher_id is None:
+                cur = conn.execute(
+                    "DELETE FROM class_profiles WHERE id = ? AND owner_teacher_id IS NULL",
+                    (profile_id,),
+                )
+            else:
+                cur = conn.execute(
+                    "DELETE FROM class_profiles WHERE id = ? AND owner_teacher_id = ?",
+                    (profile_id, int(owner_teacher_id)),
+                )
+            return cur.rowcount > 0
+
+    def check_existing_lessons(
+        self,
+        *,
+        teacher_id: Optional[int],
+        bai_so: int,
+        class_profile_name: str = "",
+        scope_mode: str = "",
+    ) -> Dict[str, Any]:
+        if teacher_id is None:
+            return {"exists": False, "count": 0, "items": []}
+        with self._connect() as conn:
+            clauses = ["teacher_id = ?", "target_bai = ?"]
+            params: List[Any] = [int(teacher_id), int(bai_so)]
+            if scope_mode:
+                clauses.append("scope_mode = ?")
+                params.append(scope_mode)
+            rows = conn.execute(
+                f"SELECT thread_id, target_bai, topic_name, scope_mode, target_minutes, request_json, updated_at "
+                f"FROM teacher_lessons WHERE {' AND '.join(clauses)} ORDER BY updated_at DESC LIMIT 10",
+                params,
+            ).fetchall()
+        items: List[Dict[str, Any]] = []
+        for r in rows:
+            req_d = json.loads(r["request_json"] or "{}")
+            prof = str(req_d.get("class_profile_name") or "")
+            if class_profile_name and prof and prof.lower() != class_profile_name.strip().lower():
+                continue
+            items.append({
+                "thread_id": r["thread_id"],
+                "target_bai": r["target_bai"],
+                "topic_name": r["topic_name"],
+                "scope_mode": r["scope_mode"],
+                "target_minutes": r["target_minutes"],
+                "class_profile_name": prof,
+                "updated_at": r["updated_at"],
+            })
+        return {"exists": bool(items), "count": len(items), "items": items}

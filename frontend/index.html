@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect width='48' height='48' rx='12' fill='%23F4F9FD'/%3E%3Cpath d='M6 14.5V35.5C11.5 34.8 18 36.2 24 39.5' stroke='%230A88C6' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M42 14.5V35.5C36.5 34.8 30 36.2 24 39.5' stroke='%23111827' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 38.5C19 34.8 14 33.4 9.5 33.8V11.2C14.2 10.8 19.2 12.2 24 15.6C28.8 12.2 33.8 10.8 38.5 11.2V33.8C34 33.4 29 34.8 24 38.5Z' fill='%23FFFFFF' stroke='%230A88C6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M18.2 20.5L14.5 24.2L18.2 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M29.8 20.5L33.5 24.2L29.8 27.9' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25.7 19.2L22.3 29.2' stroke='%23111827' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261227a">
+  <link rel="stylesheet" href="styles.css?v=20261230b">
 </head>
 <body>
   <!-- ============ CỔNG ĐĂNG NHẬP / ĐĂNG KÝ GIẢNG VIÊN (SPLIT SOFT-UI) ============ -->
@@ -32,9 +32,18 @@
         </div>
 
         <ul class="auth-aside__list">
-          <li><span class="auth-aside__dot"></span><span>Đăng nhập bằng Tên đăng nhập, Email hoặc SĐT</span></li>
-          <li><span class="auth-aside__dot"></span><span>Hỗ trợ đăng nhập Google khi triển khai public</span></li>
-          <li><span class="auth-aside__dot"></span><span>Lưu phiên an toàn trên mọi thiết bị (HTTPS/Cookie)</span></li>
+          <li>
+            <svg class="auth-aside__ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Soạn giáo án 5512 từ SGK &amp; tài liệu PDF</span>
+          </li>
+          <li>
+            <svg class="auth-aside__ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Giao bài tập, chấm code Python tự động</span>
+          </li>
+          <li>
+            <svg class="auth-aside__ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Trợ lý AI &amp; lịch giảng dạy riêng biệt</span>
+          </li>
         </ul>
 
         <div class="auth-aside__foot">SGK Kết nối tri thức · Chuẩn Công văn 5512</div>
@@ -73,21 +82,6 @@
           </div>
           <div class="auth-error-box" id="auth-login-error" role="alert" hidden></div>
           <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-login-submit">Đăng nhập</button>
-
-          <div class="auth-divider"><span>Hoặc tiếp tục với</span></div>
-          <div id="auth-google-mount" class="auth-google-mount" hidden></div>
-          <button type="button" class="auth-google-btn" id="auth-google-btn">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.05H12v3.88h5.38a4.6 4.6 0 01-2 3.02v2.5h3.24c1.9-1.75 2.98-4.32 2.98-7.35z"/>
-              <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.24-2.5c-.9.6-2.04.96-3.38.96-2.6 0-4.81-1.76-5.6-4.12H3.06v2.58A10 10 0 0012 22z"/>
-              <path fill="#FBBC05" d="M6.4 13.92a5.97 5.97 0 010-3.84V7.5H3.06a10 10 0 000 9l3.34-2.58z"/>
-              <path fill="#EA4335" d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.87-2.87C16.95 2.98 14.7 2 12 2A10 10 0 003.06 7.5l3.34 2.58c.79-2.36 3-4.12 5.6-4.12z"/>
-            </svg>
-            <span>Đăng nhập bằng Google</span>
-          </button>
-          <p class="auth-google-note" id="auth-google-note" hidden></p>
-
-          <p class="field__note auth-hint">Sinh viên làm bài tập? <a href="student.html">Mở Cổng sinh viên</a></p>
         </form>
 
         <form id="teacher-register-form" class="form auth-form" novalidate hidden>
@@ -138,6 +132,8 @@
           <div class="auth-error-box" id="auth-reg-error" role="alert" hidden></div>
           <button type="submit" class="btn btn--primary btn--block auth-submit-btn" id="auth-reg-submit">Đăng ký &amp; Đăng nhập</button>
         </form>
+
+        <p class="field__note auth-hint">Sinh viên làm bài tập? <a href="student.html">Mở Cổng sinh viên</a></p>
       </div>
     </div>
   </div>
@@ -399,25 +395,63 @@
 
       <!-- ============ MÀN HÌNH 3: SOẠN GIÁO ÁN ============ -->
       <main class="layout" id="planner-view" hidden>
-    <!-- ============ CỘT TRÁI: CẤU HÌNH (UC-01) ============ -->
+    <!-- ============ CỘT TRÁI: CẤU HÌNH TIẾT DẠY ============ -->
     <aside class="layout__side">
       <section class="panel" id="config-panel" aria-labelledby="config-title">
         <div class="panel__head">
           <h2 class="panel__title" id="config-title">Cấu hình tiết dạy</h2>
-          <span class="panel__hint">UC-01</span>
         </div>
 
         <form id="config-form" class="form" novalidate>
           <div class="field">
+            <span class="field__label">Chế độ soạn bài</span>
+            <div class="ratio-seg ratio-seg--2" id="lesson-mode-group" role="group" aria-label="Chế độ soạn bài">
+              <button type="button" class="ratio-seg__btn has-tip is-active" data-lesson-mode="programming" data-tip="SGK Tin học 10 · Bài 16–29" aria-pressed="true">Lập trình Python</button>
+              <button type="button" class="ratio-seg__btn has-tip" data-lesson-mode="general" data-tip="Soạn từ tài liệu PDF ngoài hoặc chủ đề tổng quát" aria-pressed="false">Tài liệu PDF</button>
+            </div>
+          </div>
+
+          <div class="field" id="programming-lesson-field">
             <label class="field__label" for="lesson-select">Bài học (SGK Tin học 10)</label>
             <select id="lesson-select" class="input" required></select>
             <p class="field__note" id="meta-note" hidden></p>
+          </div>
+
+          <div class="field" id="general-topic-field" hidden>
+            <label class="field__label" for="general-topic-input">Tên bài dạy / Chủ đề (từ PDF hoặc tự nhập)</label>
+            <input type="text" id="general-topic-input" class="input" maxlength="160" placeholder="Ví dụ: Bài 1 – Thông tin và xử lí thông tin">
+            <div class="general-bai-row">
+              <label class="field__note" for="general-bai-input">Số bài (tuỳ chọn, 0–34):</label>
+              <input type="number" id="general-bai-input" class="input input--sm" min="0" max="34" value="0" style="width:76px">
+            </div>
           </div>
 
           <div class="field">
             <label class="field__label" for="scope-select">Chế độ thời lượng</label>
             <select id="scope-select" class="input" required></select>
             <p class="field__note">Thời lượng mục tiêu: <strong id="target-minutes-label">45 phút</strong></p>
+          </div>
+
+          <div class="field" id="class-profile-field">
+            <div class="profile-head-row">
+              <label class="field__label" for="class-profile-select" style="margin:0">Hồ sơ phân hoá lớp mẫu</label>
+              <div class="profile-head-actions">
+                <button type="button" class="ico-action-btn has-tip" id="profile-save-open-btn" aria-label="Lưu tỉ lệ hiện tại thành hồ sơ mới" data-tip="Lưu thành hồ sơ lớp mới">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+                <button type="button" class="ico-del-btn has-tip" id="profile-delete-btn" aria-label="Xoá hồ sơ lớp đang chọn" data-tip="Xoá hồ sơ đang chọn" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <select id="class-profile-select" class="input">
+              <option value="">— Tuỳ chỉnh thủ công —</option>
+            </select>
+            <div class="profile-save-row" id="profile-save-row" hidden>
+              <input type="text" id="profile-name-input" class="input input--sm" maxlength="80" placeholder="Tên hồ sơ (vd: 10A2 – Khá giỏi)">
+              <button type="button" class="btn btn--primary btn--sm" id="profile-save-confirm">Lưu</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="profile-save-cancel">Huỷ</button>
+            </div>
           </div>
 
           <fieldset class="field fieldset ratio-widget" id="ratio-widget">
@@ -494,6 +528,25 @@
               placeholder="Ví dụ: 20 máy cho 40 HS (2 HS/máy), chỉ có Python IDLE, không có Internet…"></textarea>
           </div>
 
+          <div class="field pdf-box" id="pdf-materials-box">
+            <div class="profile-head-row">
+              <span class="field__label" style="margin:0">Học liệu PDF ngoài (tuỳ chọn)</span>
+              <label class="ico-action-btn has-tip" for="pdf-upload-input" aria-label="Tải lên file PDF" data-tip="Tải lên file PDF (.pdf)" style="cursor:pointer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <input type="file" id="pdf-upload-input" accept="application/pdf,.pdf" hidden>
+              </label>
+            </div>
+            <p class="field__note" id="pdf-upload-status" hidden></p>
+            <div id="pdf-materials-list" class="pdf-mat-list">
+              <p class="field__note">Chưa có tài liệu PDF tải lên. Bấm biểu tượng tải lên để trích xuất văn bản &amp; hình ảnh.</p>
+            </div>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" id="enable-simulation" checked>
+            <span>Mô phỏng 3 học sinh phản biện trước kiểm định</span>
+          </label>
+
           <label class="checkbox">
             <input type="checkbox" id="bypass-hitl">
             <span>Bỏ qua bước duyệt khung (bypass HITL)</span>
@@ -556,7 +609,7 @@
         <button type="button" class="btn btn--ghost btn--sm" id="toggle-trace-btn">Xem quá trình AI</button>
       </div>
 
-      <!-- Live Execution Trace (UC-02) -->
+      <!-- Tiến trình AI thực hiện -->
       <section class="panel" id="trace-section" hidden aria-labelledby="trace-title">
         <div class="panel__head">
           <div>
@@ -578,7 +631,7 @@
         <ol id="trace-list" class="trace"></ol>
       </section>
 
-      <!-- HITL review (UC-03) -->
+      <!-- Duyệt khung hoạt động -->
       <section class="panel panel--accent" id="hitl-section" hidden aria-labelledby="hitl-title">
         <div class="panel__head">
           <div>
@@ -630,7 +683,7 @@
         </div>
       </section>
 
-      <!-- Plan viewer (UC-04, UC-05) -->
+      <!-- Trình xem giáo án & tải xuống -->
       <section class="panel" id="plan-section" hidden aria-labelledby="plan-title">
         <div class="panel__head panel__head--wrap">
           <div>
@@ -638,12 +691,47 @@
             <p class="panel__meta" id="plan-subtitle"></p>
           </div>
           <div class="plan-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="back-to-calendar-btn">Xem Lịch dạy</button>
-            <button type="button" class="btn btn--ghost" id="assign-open-btn">Giao bài tập</button>
-            <button type="button" class="btn btn--primary" id="download-btn">Tải Word (.docx)</button>
+            <button type="button" class="plan-action-btn" id="assign-open-btn">Giao bài tập</button>
+            <div class="export-menu-wrap" id="download-menu-wrap">
+              <button type="button" class="plan-action-btn plan-action-btn--primary" id="download-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="download-menu">
+                <svg class="plan-action-btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="download-btn-label">Tải xuống</span>
+                <svg class="plan-action-btn__caret" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="export-menu" id="download-menu" role="menu" aria-label="Chọn định dạng tải xuống" hidden>
+                <button type="button" class="export-menu__item" role="menuitem" data-export-fmt="pdf">
+                  <span class="export-menu__ext">PDF</span>
+                  <span class="export-menu__info">
+                    <strong>Tài liệu PDF (.pdf)</strong>
+                    <span>Bản in A4 cố định bố cục</span>
+                  </span>
+                </button>
+                <button type="button" class="export-menu__item" role="menuitem" data-export-fmt="docx">
+                  <span class="export-menu__ext">DOCX</span>
+                  <span class="export-menu__info">
+                    <strong>Microsoft Word (.docx)</strong>
+                    <span>Bản đầy đủ chuẩn Công văn 5512</span>
+                  </span>
+                </button>
+                <button type="button" class="export-menu__item" role="menuitem" data-export-fmt="md">
+                  <span class="export-menu__ext">MD</span>
+                  <span class="export-menu__info">
+                    <strong>Markdown (.md)</strong>
+                    <span>Văn bản thuần dễ chỉnh sửa</span>
+                  </span>
+                </button>
+                <button type="button" class="export-menu__item" role="menuitem" data-export-fmt="json">
+                  <span class="export-menu__ext">JSON</span>
+                  <span class="export-menu__info">
+                    <strong>Dữ liệu JSON (.json)</strong>
+                    <span>Cấu trúc dữ liệu đầy đủ</span>
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <div id="plan-stats" class="stats"></div>
+        <div id="plan-stats" class="plan-kpi-strip"></div>
         <div class="tabs" role="tablist" id="plan-tabs" aria-label="Nội dung giáo án"></div>
         <div id="plan-panels"></div>
       </section>
@@ -656,9 +744,14 @@
       <section class="panel" aria-labelledby="cls-list-title">
         <div class="panel__head">
           <h2 class="panel__title" id="cls-list-title">Đợt bài tập đã giao</h2>
-          <button type="button" class="ico-refresh-btn has-tip" id="cls-refresh-list" aria-label="Làm mới danh sách bài tập" data-tip="Làm mới danh sách bài tập">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          </button>
+          <div class="cls-head-actions">
+            <button type="button" class="ico-action-btn has-tip" id="cls-new-assign-btn" aria-label="Giao bài mới" data-tip="Giao bài mới">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" class="ico-refresh-btn has-tip" id="cls-refresh-list" aria-label="Làm mới danh sách bài tập" data-tip="Làm mới danh sách bài tập">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+          </div>
         </div>
         <div id="cls-assignment-list" class="cls-assignment-list"></div>
       </section>
@@ -669,7 +762,10 @@
 
       <section class="panel empty" id="cls-empty-state">
         <h2 class="empty__title">Chưa chọn hoặc chưa có đợt bài tập nào</h2>
-        <p class="empty__text">Sau khi soạn giáo án (hoặc chạy kịch bản Demo), hãy bấm <strong>Giao bài tập trực tuyến</strong> ở khung Giáo án để tạo mã bài tập &amp; đường link cho cả lớp vào làm bài.</p>
+        <p class="empty__text">Bạn có thể tạo đợt bài tập mới với số lượng bài tuỳ chỉnh ở từng mức độ (Cơ bản / Đạt chuẩn / Nâng cao), hoặc giao trực tiếp từ giáo án vừa soạn.</p>
+        <div style="margin-top:14px">
+          <button type="button" class="btn btn--primary" id="cls-empty-new-btn">Tạo đợt bài tập mới</button>
+        </div>
       </section>
 
       <div id="cls-detail-wrap" hidden>
@@ -680,7 +776,7 @@
               <h2 class="cls-linear-title" id="cls-detail-title">Đợt bài tập</h2>
               <span class="cls-linear-status" id="cls-detail-badges"></span>
               <button type="button" class="cls-code-copy has-tip" id="cls-copy-link-btn" aria-label="Sao chép đường link làm bài" data-tip="Bấm để sao chép link gửi SV">
-                <span class="mono" id="cls-share-code-val">B20-XXXX</span>
+                <span class="cls-code-text" id="cls-share-code-val">B20-XXXX</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
               </button>
               <input type="hidden" id="cls-share-url" value="">
@@ -699,9 +795,8 @@
               <a id="cls-open-student-link" href="student.html" target="_blank" rel="noopener" class="ico-action-btn has-tip" aria-label="Mở Cổng sinh viên" data-tip="Mở Cổng sinh viên">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
               </a>
-              <button type="button" class="cls-csv-btn" id="cls-export-csv-btn">
+              <button type="button" class="ico-action-btn has-tip" id="cls-export-csv-btn" aria-label="Tải bảng điểm CSV" data-tip="Tải bảng điểm CSV">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-                <span>Tải CSV</span>
               </button>
             </div>
           </div>
@@ -788,6 +883,16 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
               </button>
             </div>
+          </div>
+          <div class="roster-sec-bar">
+            <label class="checkbox roster-sec-chk">
+              <input type="checkbox" id="roster-force-pwd-chk">
+              <span>Bắt buộc SV đổi mật khẩu mặc định trước khi làm bài</span>
+            </label>
+            <label class="checkbox roster-sec-chk">
+              <input type="checkbox" id="roster-single-sess-chk">
+              <span>Chỉ cho phép 1 thiết bị đăng nhập cùng lúc (chống làm hộ)</span>
+            </label>
           </div>
         </section>
 
@@ -878,6 +983,10 @@
               <span>Tạo mới</span>
             </button>
           </div>
+          <div class="chat-inbox-search">
+            <svg class="chat-inbox-search__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" id="chat-thread-search" class="chat-inbox-search__input" placeholder="Tìm cuộc hội thoại…" aria-label="Tìm cuộc hội thoại">
+          </div>
           <div id="chat-thread-list" class="chats-thread-list" role="list"></div>
         </aside>
 
@@ -887,7 +996,16 @@
               <div class="chat-brand__avatar" aria-hidden="true">AI</div>
               <div class="chat-brand__info">
                 <div class="chat-brand__title-row">
-                  <h2 class="panel__title" id="chat-title">Trợ lý Tin học 10</h2>
+                  <h2 class="panel__title" id="chat-title">Trợ lý AI Tin học 10</h2>
+                  <form id="chat-rename-form" class="chat-rename-inline" hidden>
+                    <input type="text" id="chat-rename-input" class="chat-rename-inline__input" maxlength="120" aria-label="Tên cuộc hội thoại mới">
+                    <button type="submit" class="ico-ghost-btn" title="Lưu tên">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    </button>
+                    <button type="button" class="ico-ghost-btn" id="chat-rename-cancel" title="Huỷ">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+                    </button>
+                  </form>
                 </div>
                 <p class="panel__meta" style="margin-top:2px">
                   <span id="chat-online-status" class="chats-online-text">Online</span>
@@ -896,11 +1014,22 @@
               </div>
             </div>
             <div class="chat-header__actions">
-              <span id="chat-mode" class="chip chip--muted">—</span>
+              <span id="chat-mode" class="chip chip--muted" hidden>—</span>
+              <select id="chat-source-mode" class="chat-source-select" aria-label="Nguồn tri thức tra cứu" title="Chọn nguồn tra cứu cho cuộc hội thoại này">
+                <option value="hybrid">PDF + SGK</option>
+                <option value="pdf_only">Chỉ PDF</option>
+                <option value="sgk_only">Chỉ SGK</option>
+              </select>
               <label class="chat-scope-toggle" title="Bật để hỏi so sánh toàn bộ Bài 16–29">
                 <input type="checkbox" id="chat-scope-all">
                 <span id="chat-scope-label">Khóa ≤ Bài 20</span>
               </label>
+              <button type="button" class="ico-ghost-btn has-tip" id="chat-model-toggle" aria-label="Bật/tắt hiển thị tên mô hình AI" aria-pressed="false" data-tip="Hiện tên mô hình AI">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3"/><path d="M15 1v3"/><path d="M9 20v3"/><path d="M15 20v3"/><path d="M20 9h3"/><path d="M20 15h3"/><path d="M1 9h3"/><path d="M1 15h3"/></svg>
+              </button>
+              <button type="button" class="ico-ghost-btn has-tip" id="chat-rename-thread" aria-label="Đổi tên hội thoại" data-tip="Đổi tên hội thoại" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </button>
               <button type="button" class="ico-del-btn has-tip" id="chat-delete-thread" aria-label="Xoá hội thoại đang mở" data-tip="Xoá hội thoại">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
               </button>
@@ -914,20 +1043,47 @@
           <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Lịch sử hội thoại"></div>
 
           <div class="chat-footer">
-            <div class="chat-suggest-wrap">
+            <div class="chat-suggest-wrap" id="chat-suggest-wrap">
               <div id="chat-suggestions" class="chat-suggest" aria-label="Gợi ý câu hỏi"></div>
+              <button type="button" class="chat-suggest-close" id="chat-suggest-close" aria-label="Ẩn gợi ý" title="Ẩn gợi ý">×</button>
             </div>
+            <div id="chat-attached-bar" class="chat-attached-bar" hidden aria-label="Tài liệu PDF đang đính kèm"></div>
             <div class="chat-composer-wrap">
               <div id="chat-slash-menu" class="chat-slash-menu" role="listbox" aria-label="Lệnh nhanh" hidden></div>
+              <div id="chat-attach-popover" class="chat-attach-popover" role="dialog" aria-label="Đính kèm tài liệu PDF" hidden>
+                <div class="chat-attach-popover__head">
+                  <strong>Tài liệu PDF đính kèm</strong>
+                  <div class="chat-attach-popover__tools">
+                    <label class="chat-attach-upload-btn" for="chat-pdf-upload-input" title="Tải file PDF mới lên kho">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <span>Tải PDF mới</span>
+                    </label>
+                    <input type="file" id="chat-pdf-upload-input" accept="application/pdf,.pdf" hidden>
+                    <button type="button" class="citation-detail__close" id="chat-attach-close" aria-label="Đóng">×</button>
+                  </div>
+                </div>
+                <p id="chat-attach-status" class="chat-attach-popover__status" hidden></p>
+                <div id="chat-pdf-picker-list" class="chat-attach-popover__list"></div>
+              </div>
               <form id="chat-form" class="chats-composer-row" novalidate>
+                <button type="button" class="chat-attach-btn" id="chat-attach-btn" aria-label="Đính kèm hoặc tải tài liệu PDF" title="Đính kèm PDF (tải mới hoặc chọn từ kho)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                  <span id="chat-attach-count" class="chat-attach-btn__count" hidden>0</span>
+                </button>
                 <textarea id="chat-input" class="chat-composer__input" rows="1" maxlength="2000"
                   aria-label="Tin nhắn cho trợ lý"
-                  placeholder="Nhập tin nhắn hoặc gõ / để mở lệnh nhanh…"></textarea>
+                  placeholder="Hỏi về PDF đính kèm, SGK, giáo án hoặc gõ / để mở lệnh nhanh…"></textarea>
+                <button type="button" class="chat-slash-icon-btn" id="chat-suggest-toggle" aria-label="Bật/tắt thanh gợi ý" aria-pressed="true" title="Tắt/bật gợi ý nhanh">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.74V16a1 1 0 001 1h6a1 1 0 001-1v-1.26A7 7 0 0012 2z"/></svg>
+                </button>
+                <button type="button" class="chat-slash-icon-btn" id="chat-slash-btn" aria-label="Mở lệnh nhanh" title="Mở danh sách lệnh nhanh /">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4L8 20"/></svg>
+                </button>
+                <button type="button" class="chat-stop-btn" id="chat-stop" aria-label="Dừng phản hồi" title="Dừng phản hồi đang sinh" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
                 <button type="submit" class="chat-circle-send" id="chat-send" aria-label="Gửi tin nhắn" title="Gửi (Enter)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
-                </button>
-                <button type="button" class="chat-circle-cmd" id="chat-slash-btn" aria-label="Mở lệnh nhanh" title="Mở danh sách lệnh nhanh /">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
                 </button>
               </form>
             </div>
@@ -1245,19 +1401,25 @@
 
   <!-- ============ HỘP THOẠI TẠO ĐỢT GIAO BÀI TẬP ============ -->
   <div class="modal-backdrop" id="assign-modal" hidden role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
-    <div class="modal-card panel">
+    <div class="modal-card panel assign-modal-card">
       <div class="panel__head">
         <div>
           <h2 class="panel__title" id="assign-modal-title">Giao bài tập trực tuyến cho lớp</h2>
-          <p class="panel__meta">Tạo link làm bài &amp; chấm tự động AST + Sandbox từ các phiếu học tập của giáo án này.</p>
+          <p class="panel__meta">Tuỳ chỉnh số lượng bài ở từng mức độ, kiểm định tự động AST + Sandbox và cấp link làm bài cho lớp.</p>
         </div>
         <button type="button" class="alert__close" id="assign-modal-close" aria-label="Đóng">×</button>
       </div>
 
       <form id="assign-create-form" class="form" novalidate>
-        <div class="field">
-          <label class="field__label" for="assign-title-input">Tiêu đề đợt bài tập</label>
-          <input type="text" id="assign-title-input" class="input" maxlength="200" required>
+        <div class="cls-form-grid">
+          <div class="field">
+            <label class="field__label" for="assign-bai-select">Bài học SGK Tin học 10</label>
+            <select id="assign-bai-select" class="input"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="assign-title-input">Tiêu đề đợt bài tập</label>
+            <input type="text" id="assign-title-input" class="input" maxlength="200" required>
+          </div>
         </div>
 
         <div class="field">
@@ -1265,7 +1427,7 @@
           <select id="assign-class-select" class="input">
             <option value="">Không giới hạn theo lớp (mọi SV có mã đều vào được)</option>
           </select>
-          <p class="field__note">Khi chọn lớp, chỉ sinh viên thuộc lớp đó mới truy cập được và bảng điểm sẽ tự động liệt kê đủ 100% sĩ số (kể cả em chưa vào làm).</p>
+          <p class="field__note">Khi chọn lớp, chỉ sinh viên thuộc lớp đó mới truy cập được và bảng điểm sẽ tự động liệt kê đủ 100% sĩ số.</p>
         </div>
 
         <div class="cls-form-grid">
@@ -1280,7 +1442,67 @@
         </div>
 
         <div class="field">
-          <span class="field__label">Chọn các phiếu học tập muốn giao</span>
+          <div class="assign-tier-head">
+            <span class="field__label">Số lượng bài tập theo từng mức độ (0–10 bài mỗi mức)</span>
+            <span class="assign-tier-total" id="assign-total-count-label">Tổng: 3 bài</span>
+          </div>
+          <div class="assign-tier-bar" id="assign-tier-counts">
+            <div class="assign-tier-cell">
+              <div class="assign-tier-cell__info">
+                <span class="assign-tier-dot assign-tier-dot--basic" aria-hidden="true"></span>
+                <div>
+                  <div class="assign-tier-cell__name">Cơ bản</div>
+                  <div class="assign-tier-cell__sub">Nhớ / Hiểu</div>
+                </div>
+              </div>
+              <div class="assign-stepper">
+                <button type="button" class="assign-stepper__btn" data-tier-step="basic" data-delta="-1" aria-label="Giảm bài Cơ bản">−</button>
+                <input type="number" id="assign-cnt-basic" class="assign-stepper__input" min="0" max="10" value="1" aria-label="Số bài Cơ bản">
+                <button type="button" class="assign-stepper__btn" data-tier-step="basic" data-delta="1" aria-label="Tăng bài Cơ bản">+</button>
+              </div>
+            </div>
+
+            <div class="assign-tier-cell">
+              <div class="assign-tier-cell__info">
+                <span class="assign-tier-dot assign-tier-dot--standard" aria-hidden="true"></span>
+                <div>
+                  <div class="assign-tier-cell__name">Đạt chuẩn</div>
+                  <div class="assign-tier-cell__sub">Vận dụng</div>
+                </div>
+              </div>
+              <div class="assign-stepper">
+                <button type="button" class="assign-stepper__btn" data-tier-step="standard" data-delta="-1" aria-label="Giảm bài Đạt chuẩn">−</button>
+                <input type="number" id="assign-cnt-standard" class="assign-stepper__input" min="0" max="10" value="1" aria-label="Số bài Đạt chuẩn">
+                <button type="button" class="assign-stepper__btn" data-tier-step="standard" data-delta="1" aria-label="Tăng bài Đạt chuẩn">+</button>
+              </div>
+            </div>
+
+            <div class="assign-tier-cell">
+              <div class="assign-tier-cell__info">
+                <span class="assign-tier-dot assign-tier-dot--advanced" aria-hidden="true"></span>
+                <div>
+                  <div class="assign-tier-cell__name">Nâng cao</div>
+                  <div class="assign-tier-cell__sub">Phân tích / Sửa lỗi</div>
+                </div>
+              </div>
+              <div class="assign-stepper">
+                <button type="button" class="assign-stepper__btn" data-tier-step="advanced" data-delta="-1" aria-label="Giảm bài Nâng cao">−</button>
+                <input type="number" id="assign-cnt-advanced" class="assign-stepper__input" min="0" max="10" value="1" aria-label="Số bài Nâng cao">
+                <button type="button" class="assign-stepper__btn" data-tier-step="advanced" data-delta="1" aria-label="Tăng bài Nâng cao">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="assign-gen-toolbar">
+            <input type="text" id="assign-custom-req" class="input input--sm assign-custom-req" maxlength="500"
+              placeholder="Yêu cầu chủ đề bổ sung khi tạo thêm bài (tuỳ chọn, VD: bài toán tiền điện, xử lý điểm thi…)">
+            <button type="button" class="btn btn--ghost btn--sm" id="assign-prepare-btn">Cập nhật danh sách bài</button>
+          </div>
+          <p class="field__note" id="assign-prepare-status" hidden></p>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Danh sách đề bài sẽ giao (có thể xem trước, chỉnh sửa hoặc bỏ chọn)</span>
           <div id="assign-ws-checkboxes" class="cls-ws-checks"></div>
         </div>
 
@@ -1295,7 +1517,7 @@
           <div class="field" style="justify-content:end">
             <label class="checkbox">
               <input type="checkbox" id="assign-hide-edge" checked>
-              <span>Ẩn chi tiết input/output của test biên (chống <code>print()</code> cứng đáp án)</span>
+              <span>Ẩn chi tiết test chấm điểm (chống lộ kết quả &amp; <code>print()</code> cứng đáp án)</span>
             </label>
           </div>
         </div>
@@ -1303,13 +1525,55 @@
         <div class="field">
           <label class="field__label" for="assign-note-input">Lời dặn cho sinh viên (tuỳ chọn)</label>
           <textarea id="assign-note-input" class="input textarea" rows="2" maxlength="1000"
-            placeholder="VD: Hoàn thành tối thiểu Phiếu Cơ bản và Đạt chuẩn trong 25 phút thực hành…"></textarea>
+            placeholder="VD: Hoàn thành đầy đủ các phiếu được giao trong thời gian thực hành…"></textarea>
         </div>
 
         <p class="field__error" id="assign-create-error" hidden></p>
         <div class="actions-row">
           <button type="button" class="btn btn--ghost" id="assign-cancel-btn">Huỷ</button>
           <button type="submit" class="btn btn--primary" id="assign-submit-btn">Tạo mã &amp; Lấy link giao bài</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ HỘP THOẠI SỬA THÔNG TIN SINH VIÊN ============ -->
+  <div class="modal-backdrop" id="roster-edit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-edit-title">
+    <div class="modal-card panel" style="max-width:460px">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="roster-edit-title">Sửa thông tin sinh viên</h2>
+          <p class="panel__meta">Đổi Mã SV hoặc Họ tên sẽ tự động đồng bộ toàn bộ lịch sử bài nộp &amp; điểm số.</p>
+        </div>
+        <button type="button" class="alert__close" id="roster-edit-close" aria-label="Đóng">×</button>
+      </div>
+      <form id="roster-edit-form" class="form" novalidate>
+        <div class="field">
+          <label class="field__label" for="roster-edit-code">Mã sinh viên / học sinh</label>
+          <input type="text" id="roster-edit-code" class="input" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="roster-edit-name">Họ và tên</label>
+          <input type="text" id="roster-edit-name" class="input" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="roster-edit-class">Lớp chính</label>
+          <select id="roster-edit-class" class="input"></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="roster-edit-add-class">Ghi danh thêm vào lớp khác (tuỳ chọn)</label>
+          <select id="roster-edit-add-class" class="input">
+            <option value="">Không thêm lớp khác</option>
+          </select>
+        </div>
+        <label class="checkbox" id="roster-edit-clear-pwd-wrap">
+          <input type="checkbox" id="roster-edit-clear-pwd">
+          <span>Xoá bản lưu mật khẩu gốc đã mã hoá (chỉ giữ hash bảo mật)</span>
+        </label>
+        <div class="auth-error-box" id="roster-edit-error" role="alert" hidden></div>
+        <div class="actions-row">
+          <button type="button" class="btn btn--ghost" id="roster-edit-cancel">Huỷ</button>
+          <button type="submit" class="btn btn--primary" id="roster-edit-save">Lưu thay đổi</button>
         </div>
       </form>
     </div>
@@ -1352,10 +1616,10 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261227a" defer></script>
-  <script src="chat.js?v=20261223g" defer></script>
-  <script src="classroom.js?v=20261223j" defer></script>
+  <script src="app.js?v=20261229f" defer></script>
+  <script src="chat.js?v=20261229h" defer></script>
+  <script src="classroom.js?v=20261228b" defer></script>
   <script src="calendar.js?v=20261223g" defer></script>
-  <script src="auth_teacher.js?v=20261223j" defer></script>
+  <script src="auth_teacher.js?v=20261230a" defer></script>
 </body>
 </html>

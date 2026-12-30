@@ -9,10 +9,16 @@ data/raw_pdfs/*_unicode.pdf
 data/*.sqlite
 data/*.sqlite-*
 data/runtime
+data/uploads
+data/.secret_key
 .env
 .env.*
 !.env.example
 .github
+docs
+slides
+tests
 *.log
 .DS_Store
 Thumbs.db
+~$*

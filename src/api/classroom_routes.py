@@ -10,9 +10,15 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from src.api.auth_routes import get_current_student, get_current_teacher, require_student, require_teacher
+from src.classroom.exercise_pool import (
+    prepare_worksheets_by_counts,
+    sanitize_starter_code,
+    split_public_and_hidden_tests,
+)
 from src.classroom.grader import ClassroomGrader, GradingQueueFullError, StudentBusyError
 from src.classroom.schemas import (
     CreateAssignmentBody,
+    PrepareWorksheetsBody,
     StudentQuestionBody,
     StudentRunBody,
     StudentSubmitBody,
@@ -73,24 +79,30 @@ def build_classroom_router(
         raw_assignment: dict,
         body_code: str = "",
         body_name: str = "",
-    ) -> Tuple[str, str]:
-        """Xác thực sinh viên và đối chiếu ánh xạ lớp học; trả về `(student_code, student_name)` chính chủ."""
+    ) -> Tuple[str, str, Optional[int]]:
+        """Xác thực sinh viên và đối chiếu ánh xạ lớp học; trả về `(student_code, student_name, student_id)` chính chủ."""
         student = require_student(request, cls_store) if require_auth else get_current_student(request, cls_store)
         if student is not None:
-            if raw_assignment.get("class_id") is not None and int(student["class_id"]) != int(raw_assignment["class_id"]):
+            if student.get("force_pwd_change") and student.get("must_change_password"):
+                raise HTTPException(
+                    403,
+                    "MUST_CHANGE_PASSWORD: Lớp học yêu cầu bạn đổi mật khẩu mặc định trước khi vào làm bài tập.",
+                )
+            student_class_ids = set(student.get("class_ids") or [student["class_id"]])
+            if raw_assignment.get("class_id") is not None and int(raw_assignment["class_id"]) not in student_class_ids:
                 raise HTTPException(
                     403,
                     f"Đợt bài tập này chỉ dành cho lớp {raw_assignment['class_name'] or raw_assignment['class_id']}. "
-                    f"Tài khoản của bạn đang thuộc lớp {student['class_name']}.",
+                    f"Tài khoản của bạn đang thuộc lớp {', '.join(student.get('class_names') or [student['class_name']])}.",
                 )
-            return student["student_code"], student["full_name"]
+            return student["student_code"], student["full_name"], int(student["id"])
 
         # Chế độ không bật bắt buộc đăng nhập (chỉ dùng trong unit test cô lập)
         code = (body_code or "").strip()
         name = (body_name or "").strip()
         if not code or not name:
             raise HTTPException(422, "Thiếu thông tin mã sinh viên hoặc họ tên.")
-        return code, name
+        return code, name, None
 
     # ==================================================================
     # NHÓM API GIẢNG VIÊN (cô lập theo owner_teacher_id)
@@ -100,6 +112,32 @@ def build_classroom_router(
     def queue_status(request: Request) -> dict:
         _teacher_id(request)
         return cls_grader.queue_metrics()
+
+    @router.post("/api/assignments/prepare-worksheets")
+    def prepare_assignment_worksheets(body: PrepareWorksheetsBody, request: Request) -> dict:
+        _teacher_id(request)
+        llm_client = getattr(chatbot, "llm", None) if chatbot is not None else None
+
+        def _retrieve_ctx(query_str: str, bai_num: int) -> str:
+            if chatbot is None or not hasattr(chatbot, "retrieve"):
+                return ""
+            cits = chatbot.retrieve(query_str, bai_num, k=3)
+            return "\n\n".join(f"[{i}] Bài {c.bai_so} tr.{c.page_number}: {c.quoted_text[:450]}" for i, c in enumerate(cits, 1))
+
+        try:
+            return prepare_worksheets_by_counts(
+                target_bai=body.target_bai,
+                basic_count=body.basic_count,
+                standard_count=body.standard_count,
+                advanced_count=body.advanced_count,
+                seed_worksheets=body.seed_worksheets,
+                custom_request=body.custom_request,
+                llm=llm_client,
+                retriever_fn=_retrieve_ctx,
+                reuse_seeds=body.reuse_seeds,
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @router.post("/api/assignments")
     def create_assignment(body: CreateAssignmentBody, request: Request) -> dict:
@@ -259,12 +297,19 @@ def build_classroom_router(
         if not pub:
             raise HTTPException(404, f"Không tìm thấy mã bài tập {(code or '').upper()!r}. Hãy kiểm tra lại mã giảng viên gửi.")
         student = require_student(request, cls_store) if require_auth else get_current_student(request, cls_store)
-        if student is not None and pub.get("class_id") is not None and int(student["class_id"]) != int(pub["class_id"]):
-            raise HTTPException(
-                403,
-                f"Đợt bài tập này chỉ dành cho lớp {pub['class_name'] or pub['class_id']}. "
-                f"Tài khoản của bạn đang thuộc lớp {student['class_name']}.",
-            )
+        if student is not None:
+            if student.get("force_pwd_change") and student.get("must_change_password"):
+                raise HTTPException(
+                    403,
+                    "MUST_CHANGE_PASSWORD: Lớp học yêu cầu bạn đổi mật khẩu mặc định trước khi vào làm bài tập.",
+                )
+            student_class_ids = set(student.get("class_ids") or [student["class_id"]])
+            if pub.get("class_id") is not None and int(pub["class_id"]) not in student_class_ids:
+                raise HTTPException(
+                    403,
+                    f"Đợt bài tập này chỉ dành cho lớp {pub['class_name'] or pub['class_id']}. "
+                    f"Tài khoản của bạn đang thuộc lớp {', '.join(student.get('class_names') or [student['class_name']])}.",
+                )
         return {
             **pub,
             "scope_summary": scope_summary(pub["target_bai"]),
@@ -277,7 +322,7 @@ def build_classroom_router(
         student_code: Optional[str] = Query(None, max_length=60),
     ) -> dict:
         raw = _require_raw_assignment(code)
-        eff_code, _ = _resolve_student_for_assignment(request, raw, body_code=student_code or "", body_name="student")
+        eff_code, _, _ = _resolve_student_for_assignment(request, raw, body_code=student_code or "", body_name="student")
         hide_edge = bool(raw["settings"].get("hide_edge_cases", True))
         hist = cls_store.get_student_history(raw["id"], eff_code, hide_edge_cases=hide_edge)
         questions = cls_store.list_questions(raw["id"], student_code=eff_code)
@@ -286,16 +331,24 @@ def build_classroom_router(
     @router.post("/api/student/assignments/{code}/run")
     async def student_run_code(code: str, body: StudentRunBody, request: Request) -> dict:
         raw = _require_raw_assignment(code)
-        eff_code, eff_name = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
+        eff_code, eff_name, eff_sid = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
         worksheets = raw["worksheets"]
         if body.worksheet_index < 0 or body.worksheet_index >= len(worksheets):
             raise HTTPException(422, "Chỉ số phiếu bài tập không hợp lệ.")
         ws = worksheets[body.worksheet_index]
         hide_edge = bool(raw["settings"].get("hide_edge_cases", True))
         all_tcs = ws.get("test_cases") or []
-        public_tcs = [tc for tc in all_tcs if not (bool(tc.get("is_edge_case", False)) and hide_edge)]
+        pub_meta, _ = split_public_and_hidden_tests(all_tcs, hide_edge)
+        public_tcs = [all_tcs[m["index"]] for m in pub_meta if 0 <= m["index"] < len(all_tcs)]
         if not public_tcs and all_tcs and not hide_edge:
             public_tcs = all_tcs
+        clean_starter = sanitize_starter_code(
+            ws.get("starter_code", ""),
+            ws.get("solution_code", ""),
+            ws.get("tier", ""),
+            all_tcs,
+            run_sandbox_check=False,
+        )
 
         try:
             result = await cls_grader.run_trial(
@@ -306,6 +359,8 @@ def build_classroom_router(
                 tier=ws.get("tier", ""),
                 public_test_cases=public_tcs,
                 custom_stdin=body.custom_stdin,
+                starter_code=clean_starter,
+                solution_code=ws.get("solution_code", ""),
             )
         except StudentBusyError as exc:
             raise HTTPException(429, str(exc)) from exc
@@ -318,13 +373,14 @@ def build_classroom_router(
             eff_code,
             body.worksheet_index,
             body.code,
+            student_id=eff_sid,
         )
         return {**result, "run_count": run_count}
 
     @router.post("/api/student/assignments/{code}/submit")
     async def student_submit_code(code: str, body: StudentSubmitBody, request: Request) -> dict:
         raw = _require_raw_assignment(code)
-        eff_code, eff_name = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
+        eff_code, eff_name, eff_sid = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
         if raw["status"] != "open" or _is_past_due(raw.get("due_at")):
             raise HTTPException(403, "Đợt bài tập này đã đóng hoặc hết hạn nộp bài.")
 
@@ -343,6 +399,13 @@ def build_classroom_router(
         hide_edge = bool(settings.get("hide_edge_cases", True))
         ast_mode = str(settings.get("ast_mode", "warn"))
         all_tcs = ws.get("test_cases") or []
+        clean_starter = sanitize_starter_code(
+            ws.get("starter_code", ""),
+            ws.get("solution_code", ""),
+            ws.get("tier", ""),
+            all_tcs,
+            run_sandbox_check=False,
+        )
 
         try:
             graded = await cls_grader.grade_submission(
@@ -354,6 +417,8 @@ def build_classroom_router(
                 all_test_cases=all_tcs,
                 ast_mode=ast_mode,
                 hide_edge_cases=hide_edge,
+                starter_code=clean_starter,
+                solution_code=ws.get("solution_code", ""),
             )
         except StudentBusyError as exc:
             raise HTTPException(429, str(exc)) from exc
@@ -376,13 +441,14 @@ def build_classroom_router(
             ast_warnings=graded["ast_warnings"],
             cases=graded["cases"],
             duration_ms=graded["duration_ms"],
+            student_id=eff_sid,
         )
         return cls_store.get_submission_by_id(saved["id"], mask_hidden_cases=hide_edge)
 
     @router.post("/api/student/assignments/{code}/questions")
     def student_ask_question(code: str, body: StudentQuestionBody, request: Request) -> dict:
         raw = _require_raw_assignment(code)
-        eff_code, eff_name = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
+        eff_code, eff_name, eff_sid = _resolve_student_for_assignment(request, raw, body.student_code, body.student_name)
         worksheets = raw["worksheets"]
         ws_idx = body.worksheet_index if 0 <= body.worksheet_index < len(worksheets) else 0
         tier = worksheets[ws_idx].get("tier", f"Phiếu #{ws_idx + 1}") if worksheets else ""
@@ -394,6 +460,7 @@ def build_classroom_router(
             tier=tier,
             question_text=body.question_text,
             code_snapshot=body.code_snapshot,
+            student_id=eff_sid,
         )
 
     @router.get("/api/student/assignments/{code}/questions")
@@ -403,7 +470,7 @@ def build_classroom_router(
         student_code: Optional[str] = Query(None, max_length=60),
     ) -> dict:
         raw = _require_raw_assignment(code)
-        eff_code, _ = _resolve_student_for_assignment(request, raw, body_code=student_code or "", body_name="student")
+        eff_code, _, _ = _resolve_student_for_assignment(request, raw, body_code=student_code or "", body_name="student")
         return {"items": cls_store.list_questions(raw["id"], student_code=eff_code)}
 
     return router, cls_store, cls_grader

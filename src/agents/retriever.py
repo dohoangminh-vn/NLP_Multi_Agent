@@ -365,7 +365,7 @@ class _ChatbotSearchAdapter:
 
 
 class WorkflowRetrieverAdapter:
-    """Adapter bridging CurriculumRetriever to TV1 workflow.py and TV5 chatbot.py contracts."""
+    """Bộ chuyển đổi kết nối CurriculumRetriever với đồ thị LangGraph và Chatbot."""
 
     def __init__(
         self,
@@ -389,7 +389,40 @@ class WorkflowRetrieverAdapter:
             if isinstance(request, Mapping)
             else str(getattr(request, "topic_name", ""))
         )
-        query = f"Bài {target_bai} {topic_name}".strip()
+        custom_ids = (
+            list(request.get("custom_material_ids") or [])
+            if isinstance(request, Mapping)
+            else list(getattr(request, "custom_material_ids", None) or [])
+        )
+        lesson_mode = (
+            str(request.get("lesson_mode", "programming"))
+            if isinstance(request, Mapping)
+            else str(getattr(request, "lesson_mode", "programming"))
+        )
+        query = f"Bài {target_bai} {topic_name}".strip() if target_bai else topic_name.strip()
+
+        if custom_ids:
+            from src.rag.pdf_service import PDFDocumentService
+
+            custom_hits = PDFDocumentService().search_custom_materials(
+                custom_ids, query or "kiến thức trọng tâm", top_k=6
+            )
+            if lesson_mode == "general" or not (16 <= target_bai <= 29):
+                self.last_meta = {
+                    "rewrites": 0,
+                    "attempts": 1,
+                    "grade_ok": bool(custom_hits),
+                    "missing": [],
+                    "source": "custom_pdf",
+                }
+                return [SchemaSourceCitation.model_validate(c.model_dump()) for c in custom_hits]
+        else:
+            custom_hits = []
+
+        if lesson_mode == "general" or not (16 <= target_bai <= 29):
+            self.last_meta = {"rewrites": 0, "attempts": 1, "grade_ok": False, "missing": ["custom_pdf"]}
+            return []
+
         result = self._retriever.retrieve(target_bai, query)
         missing: list[str] = list(result.coverage.missing_yccd_ids)
         if result.coverage.missing_example:
@@ -406,10 +439,12 @@ class WorkflowRetrieverAdapter:
             "grade_ok": result.coverage.is_complete,
             "missing": missing,
         }
-        return [
+        merged = [
             SchemaSourceCitation.model_validate(citation.model_dump())
             for citation in result.retrieved_chunks
         ]
+        merged.extend(SchemaSourceCitation.model_validate(c.model_dump()) for c in custom_hits)
+        return merged
 
     def __call__(self, state: Mapping[str, object]) -> dict[str, object]:
         import json
@@ -425,7 +460,7 @@ _SHARED_WORKFLOW_RETRIEVER: WorkflowRetrieverAdapter | None = None
 
 
 def build_benchmark_retriever() -> WorkflowRetrieverAdapter:
-    """Factory bridging TV1 workflow/chatbot/benchmark to TV2's CurriculumRetriever."""
+    """Khởi tạo bộ truy xuất học liệu dùng chung cho luồng soạn giáo án, chatbot và đánh giá."""
     global _SHARED_WORKFLOW_RETRIEVER
     if _SHARED_WORKFLOW_RETRIEVER is not None:
         return _SHARED_WORKFLOW_RETRIEVER

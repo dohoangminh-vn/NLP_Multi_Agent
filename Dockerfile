@@ -7,6 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# 0. Cài font Unicode tiếng Việt (DejaVu Sans) phục vụ xuất giáo án PDF
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 # 1. Cài đặt thư viện lõi + các gói kết nối LLM (đặt LLM_EXTRAS="" nếu chỉ cần build offline nhẹ)
 ARG LLM_EXTRAS="langchain-google-genai langchain-groq langchain-ollama"
 COPY requirements.txt .

@@ -20,12 +20,15 @@ venv/
 *.sqlite-journal
 *.local_bak
 data/runtime/
+data/uploads/
+data/.secret_key
 mlruns/
 
 # Generated indexes & temporary artifacts
 data/indexes/*
 !data/indexes/.gitkeep
 
-# OS
+# OS & Office temp lock files
 .DS_Store
 Thumbs.db
+~$*

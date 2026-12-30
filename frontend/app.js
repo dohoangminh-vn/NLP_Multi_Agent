@@ -16,13 +16,18 @@ const API = {
   demoList: '/api/demo/list',
   start: '/api/lesson/start',
   resume: '/api/lesson/resume',
+  profiles: '/api/profiles',
+  profile: (id) => '/api/profiles/' + encodeURIComponent(id),
+  materials: '/api/materials',
+  materialUpload: '/api/materials/upload',
+  material: (id) => '/api/materials/' + encodeURIComponent(id),
   demoStream: (scenario, speed) => {
     const qs = new URLSearchParams();
     qs.set('speed', String(speed || 1));
     if (scenario) qs.set('scenario', String(scenario));
     return '/api/demo/stream?' + qs.toString();
   },
-  exportDocx: (threadId) => '/api/lesson/' + encodeURIComponent(threadId) + '/export',
+  exportDocx: (threadId, fmt) => '/api/lesson/' + encodeURIComponent(threadId) + '/export' + (fmt ? '?format=' + encodeURIComponent(fmt) : ''),
 };
 
 const FALLBACK_LESSONS = [
@@ -76,13 +81,29 @@ const TIERS = ['Cơ bản', 'Đạt chuẩn', 'Nâng cao'];
 const DEMO_MIN_GAP_MS = 450;
 
 const NODE_META = {
-  retriever: { title: 'Truy xuất SGK (Hybrid RAG)', short: 'RAG' },
-  profiler: { title: 'Phân tích hồ sơ lớp học', short: 'HS' },
+  retriever: { title: 'Truy xuất học liệu (Multimodal RAG)', short: 'RAG' },
+  profiler: { title: 'Phân tích hồ sơ lớp & Bloom', short: 'HS' },
   outline_planner: { title: 'Lập khung hoạt động', short: 'KH' },
   human_review: { title: 'Giáo viên duyệt khung (HITL)', short: 'GV' },
   detail_designer: { title: 'Thiết kế chi tiết & Phiếu học tập', short: 'TK' },
-  critic: { title: 'Kiểm định AST + Sandbox + Critic', short: 'KĐ' },
+  classroom_simulator: { title: 'Mô phỏng 3 học sinh phản biện', short: 'MP' },
+  critic: { title: 'Kiểm định Bloom + AST + Sandbox', short: 'KĐ' },
   export: { title: 'Đóng gói giáo án', short: 'XU' },
+};
+
+const BLOOM_LEVELS = ['Nhớ', 'Hiểu', 'Vận dụng', 'Phân tích', 'Đánh giá', 'Sáng tạo'];
+const BLOOM_TO_GDPT = {
+  'Nhớ': 'Nhận biết',
+  'Hiểu': 'Thông hiểu',
+  'Vận dụng': 'Vận dụng',
+  'Phân tích': 'Vận dụng cao',
+  'Đánh giá': 'Vận dụng cao',
+  'Sáng tạo': 'Vận dụng cao',
+};
+const PERSONA_DIFF_LABEL = {
+  too_easy: { text: 'Hơi dễ', kind: 'warn' },
+  appropriate: { text: 'Vừa sức', kind: 'ok' },
+  too_hard: { text: 'Hơi khó', kind: 'bad' },
 };
 
 const SCORE_LABELS = [
@@ -531,6 +552,11 @@ const state = {
   lessons: FALLBACK_LESSONS.slice(),
   scopeModes: FALLBACK_SCOPE_MODES.slice(),
   demoItems: DEFAULT_DEMO_ITEMS.slice(),
+  lessonMode: 'programming',
+  profiles: [],
+  selectedProfileId: '',
+  materials: [],
+  selectedMaterialIds: new Set(),
   ratios: { basic: 30, standard: 50, advanced: 20 },
   busy: false,
   run: null,
@@ -815,8 +841,16 @@ function renderRatios() {
 }
 
 function validateConfig() {
-  const bai = Number($('lesson-select').value);
-  if (!Number.isInteger(bai) || bai < 16 || bai > 29) return 'Vui lòng chọn một bài từ 16 đến 29.';
+  if (state.lessonMode === 'general') {
+    const topic = ($('general-topic-input') && $('general-topic-input').value || '').trim();
+    const bai = Number(($('general-bai-input') && $('general-bai-input').value) || 0);
+    if (!topic && state.selectedMaterialIds.size === 0 && !(bai >= 1 && bai <= 34)) {
+      return 'Chế độ PDF / Tổng quát cần nhập tên chủ đề hoặc chọn ít nhất 1 tài liệu PDF.';
+    }
+  } else {
+    const bai = Number($('lesson-select').value);
+    if (!Number.isInteger(bai) || bai < 16 || bai > 29) return 'Vui lòng chọn một bài từ 16 đến 29.';
+  }
   const total = sumRatios(state.ratios);
   if (total !== 100) return 'Không thể bắt đầu: tổng tỉ lệ phân hoá đang là ' + total + '%, cần đúng 100%.';
   return null;
@@ -837,14 +871,31 @@ function updateStartButton() {
   $('cancel-btn').hidden = !state.busy;
 }
 
+function setLessonMode(mode) {
+  state.lessonMode = mode === 'general' ? 'general' : 'programming';
+  document.querySelectorAll('#lesson-mode-group [data-lesson-mode]').forEach((btn) => {
+    const active = btn.getAttribute('data-lesson-mode') === state.lessonMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  if ($('programming-lesson-field')) $('programming-lesson-field').hidden = state.lessonMode !== 'programming';
+  if ($('general-topic-field')) $('general-topic-field').hidden = state.lessonMode !== 'general';
+  updateStartButton();
+}
+
 function buildLessonRequest() {
-  const bai = Number($('lesson-select').value);
-  const lesson = findLesson(bai);
+  const isGeneral = state.lessonMode === 'general';
+  const bai = isGeneral
+    ? Math.max(0, Math.min(34, Math.round(Number(($('general-bai-input') && $('general-bai-input').value) || 0))))
+    : Number($('lesson-select').value);
+  const lesson = !isGeneral ? findLesson(bai) : null;
+  const generalTopic = ($('general-topic-input') && $('general-topic-input').value || '').trim();
   const scope = currentScope();
   const r = state.ratios;
+  const selProf = state.profiles.find((p) => p.id === state.selectedProfileId);
   return {
     target_bai: bai,
-    topic_name: lesson ? lesson.title : '',
+    topic_name: isGeneral ? generalTopic : (lesson ? lesson.title : ''),
     scope_mode: scope.value,
     target_minutes: scope.minutes === 90 ? 90 : 45,
     basic_ratio: r.basic / 100,
@@ -852,7 +903,225 @@ function buildLessonRequest() {
     advanced_ratio: r.advanced / 100,
     lab_constraints: $('lab-constraints').value.trim(),
     bypass_hitl: $('bypass-hitl').checked,
+    lesson_mode: state.lessonMode,
+    enable_simulation: $('enable-simulation') ? $('enable-simulation').checked : true,
+    custom_material_ids: Array.from(state.selectedMaterialIds),
+    class_profile_name: selProf ? selProf.name : '',
   };
+}
+
+async function loadProfiles() {
+  try {
+    const data = await fetchJSON(API.profiles, 5000);
+    state.profiles = objs(data && data.items);
+  } catch (_) {
+    state.profiles = [];
+  }
+  renderProfileSelect();
+}
+
+function renderProfileSelect() {
+  const sel = $('class-profile-select');
+  const delBtn = $('profile-delete-btn');
+  if (!sel) return;
+  const prev = state.selectedProfileId;
+  clear(sel);
+  const optEmpty = document.createElement('option');
+  optEmpty.value = '';
+  optEmpty.textContent = '— Tuỳ chỉnh thủ công —';
+  sel.appendChild(optEmpty);
+  state.profiles.forEach((p) => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    const pct = Math.round((p.basic_ratio || 0) * 100) + '/' + Math.round((p.standard_ratio || 0) * 100) + '/' + Math.round((p.advanced_ratio || 0) * 100);
+    opt.textContent = p.name + ' (' + pct + ')';
+    sel.appendChild(opt);
+  });
+  if (prev && state.profiles.some((p) => p.id === prev)) {
+    sel.value = prev;
+  } else {
+    state.selectedProfileId = '';
+    sel.value = '';
+  }
+  if (delBtn) delBtn.hidden = !state.selectedProfileId;
+}
+
+function applySelectedProfile(profileId) {
+  state.selectedProfileId = profileId || '';
+  const delBtn = $('profile-delete-btn');
+  if (delBtn) delBtn.hidden = !state.selectedProfileId;
+  const p = state.profiles.find((it) => it.id === state.selectedProfileId);
+  if (!p) return;
+  const b = Math.round((p.basic_ratio || 0) * 100);
+  const s = Math.round((p.standard_ratio || 0) * 100);
+  const a = Math.max(0, 100 - b - s);
+  state.ratios = { basic: b, standard: s, advanced: a };
+  if ($('lab-constraints') && p.lab_constraints != null) {
+    $('lab-constraints').value = p.lab_constraints;
+  }
+  renderRatios();
+}
+
+async function saveCurrentProfile() {
+  const inp = $('profile-name-input');
+  const name = (inp && inp.value || '').trim();
+  if (!name) {
+    showAlert('error', 'Thiếu tên hồ sơ lớp.', 'Vui lòng nhập tên hồ sơ trước khi lưu.');
+    return;
+  }
+  const r = state.ratios;
+  try {
+    const resp = await fetch(API.profiles, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        grade: '10',
+        basic_ratio: r.basic / 100,
+        standard_ratio: r.standard / 100,
+        advanced_ratio: r.advanced / 100,
+        lab_constraints: ($('lab-constraints') && $('lab-constraints').value || '').trim(),
+      }),
+    });
+    if (!resp.ok) throw new Error(await describeHttpError(resp));
+    const created = await resp.json();
+    if (inp) inp.value = '';
+    if ($('profile-save-row')) $('profile-save-row').hidden = true;
+    state.selectedProfileId = created.id || '';
+    await loadProfiles();
+    showAlert('info', 'Đã lưu hồ sơ lớp.', 'Hồ sơ "' + name + '" đã sẵn sàng để tái sử dụng.');
+  } catch (err) {
+    showAlert('error', 'Không lưu được hồ sơ lớp.', err && err.message ? err.message : String(err));
+  }
+}
+
+async function deleteSelectedProfile() {
+  const pid = state.selectedProfileId;
+  const prof = state.profiles.find((p) => p.id === pid);
+  if (!pid || !prof) return;
+  const ok = typeof window.confirmDeleteDialog === 'function'
+    ? await window.confirmDeleteDialog('Bạn có chắc chắn muốn xoá hồ sơ lớp "' + prof.name + '" không?')
+    : window.confirm('Xoá hồ sơ lớp "' + prof.name + '"?');
+  if (!ok) return;
+  try {
+    const resp = await fetch(API.profile(pid), { method: 'DELETE' });
+    if (!resp.ok) throw new Error(await describeHttpError(resp));
+    state.selectedProfileId = '';
+    await loadProfiles();
+  } catch (err) {
+    showAlert('error', 'Không xoá được hồ sơ lớp.', err && err.message ? err.message : String(err));
+  }
+}
+
+async function loadMaterials() {
+  try {
+    const data = await fetchJSON(API.materials, 5000);
+    state.materials = objs(data && data.items).filter((m) => m.source_type === 'upload');
+  } catch (_) {
+    state.materials = [];
+  }
+  const validIds = new Set(state.materials.map((m) => m.material_id));
+  Array.from(state.selectedMaterialIds).forEach((id) => {
+    if (!validIds.has(id)) state.selectedMaterialIds.delete(id);
+  });
+  renderMaterialsList();
+  updateStartButton();
+}
+
+function renderMaterialsList() {
+  const wrap = $('pdf-materials-list');
+  if (!wrap) return;
+  clear(wrap);
+  if (!state.materials.length) {
+    wrap.appendChild(h('p', { class: 'field__note' }, 'Chưa có tài liệu PDF tải lên. Bấm biểu tượng tải lên để trích xuất văn bản & hình ảnh.'));
+    return;
+  }
+  state.materials.forEach((m) => {
+    const checked = state.selectedMaterialIds.has(m.material_id);
+    const cb = h('input', {
+      type: 'checkbox',
+      checked: checked || null,
+      onchange: () => {
+        if (cb.checked) state.selectedMaterialIds.add(m.material_id);
+        else state.selectedMaterialIds.delete(m.material_id);
+        updateStartButton();
+      },
+    });
+    const delBtn = h('button', {
+      type: 'button',
+      class: 'ico-del-btn has-tip',
+      'aria-label': 'Xoá tài liệu PDF',
+      'data-tip': 'Xoá tài liệu PDF',
+      onclick: async () => {
+        const ok = typeof window.confirmDeleteDialog === 'function'
+          ? await window.confirmDeleteDialog('Bạn có chắc chắn muốn xoá tài liệu PDF "' + m.title + '" không?')
+          : window.confirm('Xoá tài liệu "' + m.title + '"?');
+        if (!ok) return;
+        try {
+          const resp = await fetch(API.material(m.material_id), { method: 'DELETE' });
+          if (!resp.ok) throw new Error(await describeHttpError(resp));
+          state.selectedMaterialIds.delete(m.material_id);
+          await loadMaterials();
+        } catch (err) {
+          showAlert('error', 'Không xoá được tài liệu PDF.', err && err.message ? err.message : String(err));
+        }
+      },
+    });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p1.setAttribute('d', 'M18 6L6 18');
+    const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p2.setAttribute('d', 'M6 6l12 12');
+    svg.appendChild(p1);
+    svg.appendChild(p2);
+    delBtn.appendChild(svg);
+
+    const meta = (m.page_count || 0) + ' tr · ' + (m.text_chunks_count || 0) + ' đoạn' +
+      (m.figures_count ? ' · ' + m.figures_count + ' hình' : '') +
+      (m.encoding_warning ? ' · Cảnh báo mã font' : '');
+    wrap.appendChild(
+      h('div', { class: 'pdf-mat-item' + (m.encoding_warning ? ' is-warn' : '') },
+        h('label', { class: 'pdf-mat-item__check' },
+          cb,
+          h('span', { class: 'pdf-mat-item__info' },
+            h('strong', { class: 'pdf-mat-item__title' }, textOrDash(m.title)),
+            h('span', { class: 'pdf-mat-item__meta' }, meta))),
+        delBtn)
+    );
+  });
+}
+
+async function handlePdfUpload(file) {
+  if (!file) return;
+  const st = $('pdf-upload-status');
+  if (st) {
+    st.textContent = 'Đang xử lý "' + file.name + '"…';
+    st.hidden = false;
+  }
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('title', file.name.replace(/\.pdf$/i, ''));
+    fd.append('lesson_mode', state.lessonMode);
+    const resp = await fetch(API.materialUpload, { method: 'POST', body: fd });
+    if (!resp.ok) throw new Error(await describeHttpError(resp));
+    const summary = await resp.json();
+    if (summary && summary.material_id) {
+      state.selectedMaterialIds.add(summary.material_id);
+      if (state.lessonMode === 'general' && $('general-topic-input') && !$('general-topic-input').value.trim()) {
+        $('general-topic-input').value = summary.title || '';
+      }
+    }
+    await loadMaterials();
+    if (st) {
+      st.textContent = 'Đã nạp "' + summary.title + '" (' + summary.text_chunks_count + ' đoạn, ' + summary.figures_count + ' hình).' +
+        (summary.encoding_warning ? ' Lưu ý: phát hiện mã font bất thường.' : '');
+    }
+  } catch (err) {
+    if (st) st.textContent = 'Lỗi tải PDF: ' + (err && err.message ? err.message : String(err));
+  }
 }
 
 function setBusy(busy) {
@@ -869,21 +1138,34 @@ function setBusy(busy) {
  * Tiện ích hiển thị trích dẫn nguồn (dùng chung cho Live Trace & Giáo án)
  * ------------------------------------------------------------------ */
 
-function sourceShort(docName) {
+function sourceShort(docName, baiSo) {
   const d = String(docName || '');
   if (/SBT|bài tập/i.test(d)) return 'SBT';
   if (/Chương trình|Thông tư|CT ?2018/i.test(d)) return 'CT 2018';
+  if (baiSo != null && Number(baiSo) === 0 && !/SGK|sách giáo khoa/i.test(d)) return 'PDF';
   return 'SGK';
 }
 
 function citationShort(c) {
-  return sourceShort(c.doc_name) + ' · Bài ' + textOrDash(c.bai_so) + ' · tr.' + textOrDash(c.page_number) +
-    (c.section_title ? ' · ' + c.section_title : '');
+  const bai = Number(c && c.bai_so) || 0;
+  const page = textOrDash(c && c.page_number);
+  const sec = String((c && c.section_title) || '').trim();
+  if (bai <= 0) {
+    if (c && c.image_path) return 'Hình tr.' + page;
+    const isRedundantSec = !sec || sec.toLowerCase() === ('trang ' + page).toLowerCase() || sec.toLowerCase() === ('hình trang ' + page).toLowerCase();
+    return sourceShort(c && c.doc_name, bai) + ' · tr.' + page + (isRedundantSec ? '' : ' · ' + sec);
+  }
+  return sourceShort(c && c.doc_name, bai) + ' · Bài ' + bai + ' · tr.' + page + (sec ? ' · ' + sec : '');
 }
 
 function resolveFigureUrl(imagePath) {
   if (!imagePath) return null;
-  const raw = String(imagePath).replace(/\\/g, '/').split('/').pop() || '';
+  const norm = String(imagePath).replace(/\\/g, '/');
+  const upMatch = /uploads\/figures\/(mat_[a-f0-9]+)\/([A-Za-z0-9._-]+\.png)$/i.exec(norm);
+  if (upMatch) {
+    return '/api/uploads/figures/' + encodeURIComponent(upMatch[1]) + '/' + encodeURIComponent(upMatch[2]);
+  }
+  const raw = norm.split('/').pop() || '';
   if (!/^[A-Za-z0-9._-]+\.(png|jpg|jpeg|webp|svg)$/i.test(raw)) return null;
   return '/api/figures/' + encodeURIComponent(raw);
 }
@@ -908,15 +1190,45 @@ function renderFigureCard(c) {
   return fig;
 }
 
+function makeDocMiniIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'citation-detail__ico');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const p1 = document.createElementNS(ns, 'path');
+  p1.setAttribute('d', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z');
+  const p2 = document.createElementNS(ns, 'polyline');
+  p2.setAttribute('points', '14 2 14 8 20 8');
+  const p3 = document.createElementNS(ns, 'line');
+  p3.setAttribute('x1', '8'); p3.setAttribute('y1', '13'); p3.setAttribute('x2', '16'); p3.setAttribute('y2', '13');
+  const p4 = document.createElementNS(ns, 'line');
+  p4.setAttribute('x1', '8'); p4.setAttribute('y1', '17'); p4.setAttribute('x2', '13'); p4.setAttribute('y2', '17');
+  svg.appendChild(p1);
+  svg.appendChild(p2);
+  svg.appendChild(p3);
+  svg.appendChild(p4);
+  return svg;
+}
+
 function createInteractiveCitations(citations, showShortSection) {
   const cits = objs(citations);
   if (!cits.length) return null;
   const detail = h('div', { class: 'citation-detail', hidden: true });
   let openIdx = -1;
+  const closeDetail = () => {
+    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    openIdx = -1;
+    detail.hidden = true;
+  };
   const buttons = cits.map((c, idx) => {
+    const bai = Number(c && c.bai_so) || 0;
+    const page = textOrDash(c && c.page_number);
     const label = showShortSection
       ? citationShort(c)
-      : sourceShort(c.doc_name) + ', Bài ' + textOrDash(c.bai_so) + ', tr.' + textOrDash(c.page_number);
+      : (bai > 0
+          ? sourceShort(c.doc_name, bai) + ' · Bài ' + bai + ' · tr.' + page
+          : sourceShort(c.doc_name, bai) + ' · tr.' + page);
     const btn = h('button', {
       type: 'button',
       class: 'citation-badge',
@@ -924,21 +1236,33 @@ function createInteractiveCitations(citations, showShortSection) {
       title: 'Bấm để xem đoạn trích gốc trong tài liệu nguồn',
     }, label);
     btn.addEventListener('click', () => {
-      buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
       if (openIdx === idx) {
-        openIdx = -1;
-        detail.hidden = true;
+        closeDetail();
         return;
       }
+      buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
       openIdx = idx;
       btn.setAttribute('aria-expanded', 'true');
       clear(detail);
       const figCard = renderFigureCard(c);
+      const sec = String((c && c.section_title) || '').trim();
+      const redundantSec = !sec || sec.toLowerCase() === ('trang ' + page).toLowerCase() || sec.toLowerCase() === ('hình trang ' + page).toLowerCase();
+      const pageMeta = (bai > 0 ? 'Bài ' + bai + ' · ' : '') + 'Trang ' + page;
       appendChild(detail, [
         h('div', { class: 'citation-detail__head' },
-          h('strong', null, textOrDash(c.doc_name)),
-          h('span', { class: 'muted' }, ' · Bài ' + textOrDash(c.bai_so) + ' · Trang ' + textOrDash(c.page_number))),
-        h('div', { class: 'citation-detail__section' }, 'Mục: ', h('strong', null, textOrDash(c.section_title))),
+          h('div', { class: 'citation-detail__source' },
+            makeDocMiniIcon(),
+            h('strong', null, textOrDash(c.doc_name)),
+            !redundantSec ? h('span', { class: 'muted' }, ' · ' + sec) : null),
+          h('div', { class: 'citation-detail__meta' },
+            h('span', null, pageMeta),
+            h('button', {
+              type: 'button',
+              class: 'citation-detail__close',
+              'aria-label': 'Đóng trích dẫn',
+              title: 'Đóng',
+              onclick: closeDetail,
+            }, '×'))),
         c.quoted_text ? h('blockquote', { class: 'citation-detail__quote prewrap' }, textOrDash(c.quoted_text)) : null,
         figCard,
       ]);
@@ -959,13 +1283,42 @@ function setRunStatus(status, text) {
   el.textContent = text || STATUS_TEXT[status] || status;
 }
 
+function makeMarkerIcon(status) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  if (status === 'done' || status === 'green') {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M3.5 8.5L6.5 11.5L12.5 4.8');
+    svg.appendChild(p);
+  } else if (status === 'red' || status === 'error') {
+    const p1 = document.createElementNS(ns, 'path');
+    p1.setAttribute('d', 'M4.5 4.5L11.5 11.5');
+    const p2 = document.createElementNS(ns, 'path');
+    p2.setAttribute('d', 'M11.5 4.5L4.5 11.5');
+    svg.appendChild(p1);
+    svg.appendChild(p2);
+  } else {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '8');
+    c.setAttribute('cy', '8');
+    c.setAttribute('r', '2.5');
+    c.setAttribute('fill', 'currentColor');
+    c.setAttribute('stroke', 'none');
+    svg.appendChild(c);
+  }
+  return svg;
+}
+
 function createCard(run, node, label) {
   const meta = NODE_META[node] || { title: node || 'Bước', short: '•' };
+  const markerEl = h('div', { class: 'trace-card__marker', 'aria-hidden': 'true' });
   const statusEl = h('span', { class: 'pill' });
   const bodyEl = h('div', { class: 'trace-card__body' });
   const labelEl = h('span', { class: 'trace-card__label' }, label && label !== meta.title ? label : '');
   const el = h('li', { class: 'trace-card', 'data-node': node },
-    h('div', { class: 'trace-card__marker', 'aria-hidden': 'true' }, meta.short),
+    markerEl,
     h('div', { class: 'trace-card__main' },
       h('div', { class: 'trace-card__head' },
         h('div', { class: 'trace-card__titles' },
@@ -975,7 +1328,7 @@ function createCard(run, node, label) {
       bodyEl));
   $('trace-list').appendChild(el);
   const card = {
-    node, el, statusEl, bodyEl, labelEl,
+    node, el, markerEl, statusEl, bodyEl, labelEl,
     status: null, closed: false, verdict: null, hitlRound: false, startSeen: false, endSeen: false,
   };
   run.cards.push(card);
@@ -988,6 +1341,10 @@ function setCardStatus(card, status) {
   card.status = status;
   card.el.classList.remove('is-running', 'is-done', 'is-waiting', 'is-red', 'is-green', 'is-error', 'is-stopped');
   card.el.classList.add('is-' + status);
+  if (card.markerEl) {
+    clear(card.markerEl);
+    card.markerEl.appendChild(makeMarkerIcon(status));
+  }
   card.statusEl.className = 'pill ' + (STATUS_PILL[status] || 'pill--muted');
   clear(card.statusEl);
   if (status === 'running') card.statusEl.appendChild(h('span', { class: 'spinner', 'aria-hidden': 'true' }));
@@ -1087,10 +1444,24 @@ function renderNodeSummary(run, node, s) {
     case 'profiler': return renderProfilerSummary(run, s);
     case 'outline_planner': return s.outline ? renderOutlineSummary(s.outline) : renderGenericSummary(s);
     case 'detail_designer': return renderDesignerSummary(s);
+    case 'classroom_simulator': return renderSimulatorSummary(s);
     case 'export': return h('p', { class: 'trace-text' }, s.ready ? 'Đã sẵn sàng xuất file Word (.docx) chuẩn CV 5512.' : 'Đang chuẩn bị file xuất.');
     case 'human_review': return s.outline ? renderOutlineSummary(s.outline) : renderGenericSummary(s);
     default: return renderGenericSummary(s);
   }
+}
+
+function renderSimulatorSummary(s) {
+  const personas = objs(s.personas);
+  if (!personas.length) return h('p', { class: 'trace-text muted' }, 'Đã hoàn tất mô phỏng lớp học.');
+  return h('div', { class: 'persona-mini-grid' }, personas.map((pf) => {
+    const info = PERSONA_DIFF_LABEL[pf.perceived_difficulty] || { text: textOrDash(pf.perceived_difficulty), kind: 'muted' };
+    return h('div', { class: 'persona-mini' },
+      h('div', { class: 'persona-mini__head' },
+        h('strong', null, 'HS ' + textOrDash(pf.tier)),
+        badge(info.text, info.kind)),
+      h('p', { class: 'persona-mini__note' }, pf.suggested_scaffolding || (asArray(pf.bottlenecks)[0] || pf.persona_summary || '')));
+  }));
 }
 
 function renderRetrieverSummary(s) {
@@ -1114,7 +1485,7 @@ function renderProfilerSummary(run, s) {
   const tiers = objs(p.tiers);
   return [
     h('div', { class: 'kv-grid' },
-      p.target_bai != null ? kv('Bài', String(p.target_bai)) : null,
+      Number(p.target_bai) > 0 ? kv('Bài', String(p.target_bai)) : null,
       p.target_minutes != null ? kv('Thời lượng', p.target_minutes + ' phút') : null,
       p.emphasis ? kv('Định hướng', p.emphasis) : null),
     tiers.length ? h('div', { class: 'chip-list' },
@@ -1243,7 +1614,7 @@ function closeRunningCards(run, status) {
 }
 
 /* ------------------------------------------------------------------ *
- * HITL – duyệt khung (UC-03)
+ * Duyệt khung hoạt động trước khi sinh chi tiết
  * ------------------------------------------------------------------ */
 
 function onHitlRequired(run, data) {
@@ -1471,7 +1842,7 @@ function onHitlReset() {
 }
 
 /* ------------------------------------------------------------------ *
- * Trình xem giáo án (UC-04)
+ * Trình xem giáo án & phiếu học tập
  * ------------------------------------------------------------------ */
 
 function updateAiSummaryBar(run, data, hasTraceCards) {
@@ -1582,28 +1953,52 @@ function renderPlan(run, data) {
   const bai = inferLessonBai(run, plan);
   const lesson = bai ? findLesson(bai) : null;
 
+  const reqTopic = (run.request && run.request.topic_name) || '';
+  const isGeneral = run.request && run.request.lesson_mode === 'general';
   $('plan-section').hidden = false;
-  $('plan-title').textContent = 'Giáo án ' + (bai ? 'Bài ' + bai : '') + (lesson && lesson.title ? ' – ' + lesson.title : '');
+  $('plan-title').textContent = bai
+    ? ('Giáo án Bài ' + bai + ((lesson && lesson.title) ? ' – ' + lesson.title : (reqTopic ? ' – ' + reqTopic : '')))
+    : ('Giáo án: ' + (reqTopic || 'Tài liệu PDF'));
   const totalMin = objs(plan.activities).reduce((s, a) => s + (Number(a.duration_minutes) || 0), 0);
-  $('plan-subtitle').textContent = 'SGK Tin học 10 – Kết nối tri thức · ' + totalMin + ' phút · Mã phiên: ' + textOrDash(run.threadId);
+  $('plan-subtitle').textContent = (isGeneral ? 'Chế độ PDF / Tổng quát' : 'SGK Tin học 10 – Kết nối tri thức') +
+    ' · ' + totalMin + ' phút · Mã phiên: ' + textOrDash(run.threadId);
   $('download-btn').disabled = !run.threadId;
+  closeDownloadMenu();
 
   const stats = $('plan-stats');
   clear(stats);
   const nPassWs = verification.filter((v) => v.ast_pass && v.sandbox_pass).length;
-  appendChild(stats, [
-    statTile('Trạng thái kiểm định', report ? (report.is_passed ? 'Đạt chuẩn' : 'Cần xem lại') : '—', report ? (report.is_passed ? 'ok' : 'bad') : null),
-    statTile('Lượt AI tự rà soát', textOrDash(data.iterations)),
-    statTile('Phiếu qua AST + Sandbox', verification.length ? nPassWs + '/' + verification.length : '—',
-      verification.length ? (nPassWs === verification.length ? 'ok' : 'bad') : null),
-    statTile('Độ chính xác trích dẫn', report ? formatPct(report.citation_precision) : '—'),
-    statTile('Tổng thời lượng', (report && report.total_minutes_checked ? report.total_minutes_checked : totalMin) + ' phút'),
-  ]);
+  const bm = report && report.bloom_metrics && typeof report.bloom_metrics === 'object' ? report.bloom_metrics : null;
+  const minutesVal = (report && report.total_minutes_checked ? report.total_minutes_checked : totalMin) + ' phút';
+  const kpiItems = [
+    planKpiItem(
+      'Kiểm định',
+      report ? (report.is_passed ? 'Đạt chuẩn' : 'Cần xem lại') : '—',
+      report ? (report.is_passed ? 'ok' : 'bad') : null,
+      true
+    ),
+    verification.length
+      ? planKpiItem('AST + Sandbox', nPassWs + '/' + verification.length, nPassWs === verification.length ? 'ok' : 'bad', false)
+      : planKpiItem('Khớp Bloom', bm ? formatPct(bm.bloom_alignment) : '—', bm && bm.bloom_alignment >= 0.7 ? 'ok' : null, false),
+    bm
+      ? planKpiItem('Tăng tiến Bloom', formatPct(bm.bloom_progression), bm.bloom_progression >= 0.75 ? 'ok' : 'bad', false)
+      : planKpiItem('Trích dẫn', report ? formatPct(report.citation_precision) : '—', null, false),
+    planKpiItem('Thời lượng', minutesVal, null, false),
+    planKpiItem('Rà soát AI', textOrDash(data.iterations) + ' lượt', null, false),
+  ];
+  stats.appendChild(h('div', { class: 'plan-kpi-strip__row' }, kpiItems));
   if (report && report.revision_instructions && !report.is_passed) {
-    stats.appendChild(h('p', { class: 'note note--warn stats__note' }, 'Hướng dẫn sửa còn lại: ', report.revision_instructions));
+    stats.appendChild(h('p', { class: 'note note--warn plan-kpi-strip__note' }, 'Hướng dẫn sửa còn lại: ', report.revision_instructions));
   }
 
   const tabs = [{ id: 'plan', label: 'Giáo án 5512', render: () => renderPlanTab(plan) }];
+  if (bm || (report && objs(report.persona_feedback).length)) {
+    tabs.push({
+      id: 'bloom',
+      label: 'Bloom & Mô phỏng',
+      render: () => renderBloomAndPersonasTab(report),
+    });
+  }
   const worksheets = objs(plan.worksheets);
   const used = new Set();
   TIERS.forEach((tier, i) => {
@@ -1634,6 +2029,33 @@ function findVerification(list, ws, index) {
 function statTile(label, value, kind) {
   return h('div', { class: 'stat' + (kind ? ' stat--' + kind : '') },
     h('span', { class: 'stat__label' }, label), h('span', { class: 'stat__value' }, value));
+}
+
+function planKpiItem(label, value, kind, withDot) {
+  const valCls = 'plan-kpi__value' + (kind ? ' plan-kpi__value--' + kind : '');
+  return h('div', { class: 'plan-kpi' },
+    h('span', { class: 'plan-kpi__label' }, label),
+    h('span', { class: valCls },
+      withDot && kind ? h('span', { class: 'plan-kpi__dot plan-kpi__dot--' + kind, 'aria-hidden': 'true' }) : null,
+      value
+    )
+  );
+}
+
+function closeDownloadMenu() {
+  const menu = $('download-menu');
+  const btn = $('download-btn');
+  if (menu) menu.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleDownloadMenu() {
+  const menu = $('download-menu');
+  const btn = $('download-btn');
+  if (!menu || !btn || btn.disabled) return;
+  const open = menu.hidden;
+  menu.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function renderTabs(tabs) {
@@ -1745,16 +2167,81 @@ function renderActivityFigures(citations) {
   return cards.length ? h('div', { class: 'sgk-figure-grid' }, cards) : null;
 }
 
+function renderBloomAndPersonasTab(report) {
+  const bm = report && report.bloom_metrics && typeof report.bloom_metrics === 'object' ? report.bloom_metrics : null;
+  const personas = report ? objs(report.persona_feedback) : [];
+  const oracleWarns = report ? asArray(report.oracle_warnings) : [];
+  const blocks = [];
+
+  if (bm) {
+    const kpiRow = h('div', { class: 'bloom-kpi-grid' },
+      statTile('Độ khớp Bloom (Alignment)', formatPct(bm.bloom_alignment), bm.bloom_alignment >= 0.7 ? 'ok' : null),
+      statTile('Độ phủ YCCĐ Bloom', formatPct(bm.bloom_coverage), bm.bloom_coverage >= 0.75 ? 'ok' : null),
+      statTile('Độ tăng tiến (Progression)', formatPct(bm.bloom_progression), bm.bloom_progression >= 0.75 ? 'ok' : 'bad'),
+      statTile('Nhất quán động từ', formatPct(bm.bloom_verb_consistency), bm.bloom_verb_consistency >= 0.8 ? 'ok' : 'warn'));
+
+    const target = bm.target_distribution || {};
+    const actual = bm.actual_distribution || {};
+    const rows = BLOOM_LEVELS.map((lvl) => {
+      const tVal = Math.max(0, Math.min(1, Number(target[lvl]) || 0));
+      const aVal = Math.max(0, Math.min(1, Number(actual[lvl]) || 0));
+      return h('div', { class: 'bloom-bar-row' },
+        h('div', { class: 'bloom-bar-row__lbl' },
+          h('strong', null, lvl),
+          h('span', { class: 'bloom-bar-row__gdpt' }, BLOOM_TO_GDPT[lvl] || '')),
+        h('div', { class: 'bloom-bar-row__tracks' },
+          h('div', { class: 'bloom-track' },
+            h('div', { class: 'bloom-track__fill bloom-track__fill--target', style: 'width:' + (tVal * 100).toFixed(1) + '%' }),
+            h('span', { class: 'bloom-track__val' }, 'Mục tiêu ' + Math.round(tVal * 100) + '%')),
+          h('div', { class: 'bloom-track' },
+            h('div', { class: 'bloom-track__fill bloom-track__fill--actual', style: 'width:' + (aVal * 100).toFixed(1) + '%' }),
+            h('span', { class: 'bloom-track__val' }, 'Thực tế ' + Math.round(aVal * 100) + '%'))));
+    });
+
+    blocks.push(section('Phân tích định lượng thang tư duy Bloom (6 bậc)',
+      kpiRow,
+      h('div', { class: 'bloom-legend' },
+        h('span', { class: 'bloom-legend__item' }, h('i', { class: 'bloom-dot bloom-dot--target' }), 'Mục tiêu theo hồ sơ lớp'),
+        h('span', { class: 'bloom-legend__item' }, h('i', { class: 'bloom-dot bloom-dot--actual' }), 'Thực tế giáo án')),
+      h('div', { class: 'bloom-chart' }, rows),
+      asArray(bm.issues).length ? issueList('Lưu ý động từ & tiến trình Bloom', bm.issues, 'warn') : null));
+  }
+
+  if (personas.length) {
+    blocks.push(section('Phản hồi từ mô phỏng 3 nhóm học sinh (Classroom Persona Simulator)',
+      h('div', { class: 'persona-grid' }, personas.map((pf) => {
+        const diff = PERSONA_DIFF_LABEL[pf.perceived_difficulty] || { text: textOrDash(pf.perceived_difficulty), kind: 'muted' };
+        const bns = asArray(pf.bottlenecks);
+        return h('article', { class: 'persona-card' },
+          h('header', { class: 'persona-card__head' },
+            h('h4', { class: 'persona-card__title' }, 'Học sinh nhóm ' + textOrDash(pf.tier)),
+            badge(diff.text, diff.kind)),
+          pf.persona_summary ? h('p', { class: 'persona-card__summary' }, pf.persona_summary) : null,
+          bns.length ? h('ul', { class: 'persona-card__list' }, bns.map((b) => h('li', null, String(b)))) : null,
+          pf.suggested_scaffolding ? h('p', { class: 'persona-card__hint' }, h('strong', null, 'Gợi ý hỗ trợ: '), pf.suggested_scaffolding) : null);
+      }))));
+  }
+
+  if (oracleWarns.length) {
+    blocks.push(issueList('Cảnh báo kiểm chứng chéo Test Oracle', oracleWarns, 'warn'));
+  }
+
+  return h('div', { class: 'doc' }, blocks.length ? blocks : [h('p', { class: 'muted' }, 'Chưa có dữ liệu phân tích Bloom / Mô phỏng.')]);
+}
+
 function renderActivity(a, i) {
   const interactive = createInteractiveCitations(a.citations, false);
   const figureGrid = renderActivityFigures(a.citations);
   const stepRows = STEP_LABELS.map(([k, label]) =>
     h('tr', null, h('th', { scope: 'row' }, label), h('td', null, renderFormattedText(a[k]))));
+  const bloomLvls = asArray(a.bloom_levels);
 
   return h('article', { class: 'activity' },
     h('header', { class: 'activity__head' },
       h('h4', { class: 'activity__title' }, 'Hoạt động ' + (i + 1) + ': ' + textOrDash(a.activity_name)),
-      h('span', { class: 'badge badge--info' }, textOrDash(a.duration_minutes) + ' phút')),
+      h('div', { class: 'activity__tags' },
+        bloomLvls.length ? h('span', { class: 'badge badge--muted' }, 'Bloom: ' + bloomLvls.join(', ')) : null,
+        h('span', { class: 'badge badge--info' }, textOrDash(a.duration_minutes) + ' phút'))),
     interactive
       ? h('div', { class: 'citation-row' }, h('span', { class: 'citation-row__label' }, 'Nguồn:'), interactive.buttons)
       : h('div', { class: 'citation-row' }, badge('Chưa có trích dẫn nguồn', 'warn')),
@@ -1763,6 +2250,7 @@ function renderActivity(a, i) {
     docField('a) Mục tiêu', a.goal),
     docField('b) Nội dung', a.content),
     docField('c) Sản phẩm', a.expected_product, 'product'),
+    a.differentiation_notes ? docField('Điều chỉnh phân hoá tại lớp', a.differentiation_notes) : null,
     h('div', { class: 'doc-field' },
       h('div', { class: 'doc-field__label' }, 'd) Tổ chức thực hiện'),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table table--steps' }, h('tbody', null, stepRows)))));
@@ -1771,30 +2259,33 @@ function renderActivity(a, i) {
 function renderWorksheetTab(ws, ver, tier) {
   if (!ws) return h('p', { class: 'muted' }, 'Giáo án không có phiếu học tập mức ' + tier + '.');
   const tests = objs(ws.test_cases);
+  const hints = asArray(ws.hints);
+  const rubric = asArray(ws.rubric);
 
   const badges = h('div', { class: 'trace-row' });
   if (ws.bloom_level) badges.appendChild(badge('Bloom: ' + ws.bloom_level, 'info'));
+  if (Number(ws.points) > 0) badges.appendChild(badge(ws.points + ' điểm', 'muted'));
   if (ver) {
     badges.appendChild(badge(ver.ast_pass ? 'AST PASS' : 'AST FAIL', ver.ast_pass ? 'ok' : 'bad', 'Kiểm tra phạm vi cú pháp theo SGK'));
     const n = Number(ver.n_passed) || 0;
     const total = Number(ver.total) || 0;
     const ok = ver.sandbox_pass && n === total;
     badges.appendChild(badge('Sandbox ' + n + '/' + total, ok ? 'ok' : 'bad', 'Số test case chạy đúng trong sandbox'));
-  } else {
-    badges.appendChild(badge('Chưa có kết quả kiểm định', 'muted'));
   }
 
   const solutionWrap = h('div', { class: 'solution', hidden: true },
-    h('h4', { class: 'sub-title' }, 'Đáp án (solution_code)'),
-    codeBlock(ws.solution_code, '(Chưa có đáp án)'),
-    h('h4', { class: 'sub-title' }, 'Kết quả chạy Sandbox'),
-    renderCaseResults(ver));
-  const toggle = h('button', { type: 'button', class: 'btn btn--ghost', 'aria-expanded': 'false' }, 'Hiện đáp án & kết quả Sandbox');
+    ws.solution_code && ws.solution_code.trim() ? h('h4', { class: 'sub-title' }, 'Đáp án (solution_code)') : null,
+    ws.solution_code && ws.solution_code.trim() ? codeBlock(ws.solution_code, '(Chưa có đáp án)') : null,
+    rubric.length ? h('h4', { class: 'sub-title' }, 'Tiêu chí chấm điểm (Rubric)') : null,
+    rubric.length ? h('ul', { class: 'plain-list' }, rubric.map((r) => h('li', null, String(r)))) : null,
+    ver ? h('h4', { class: 'sub-title' }, 'Kết quả chạy Sandbox') : null,
+    ver ? renderCaseResults(ver) : null);
+  const toggle = h('button', { type: 'button', class: 'btn btn--ghost', 'aria-expanded': 'false' }, 'Hiện đáp án, Rubric & Sandbox');
   toggle.addEventListener('click', () => {
     const show = solutionWrap.hidden;
     solutionWrap.hidden = !show;
     toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
-    toggle.textContent = show ? 'Ẩn đáp án' : 'Hiện đáp án & kết quả Sandbox';
+    toggle.textContent = show ? 'Ẩn đáp án & Rubric' : 'Hiện đáp án, Rubric & Sandbox';
   });
 
   return h('div', { class: 'worksheet' },
@@ -1805,17 +2296,18 @@ function renderWorksheetTab(ws, ver, tier) {
     ver ? issueList('Cảnh báo AST', ver.ast_warnings, 'warn') : null,
     h('h4', { class: 'sub-title' }, 'Đề bài'),
     h('div', { class: 'worksheet__prompt' }, renderFormattedText(ws.prompt_text)),
-    h('h4', { class: 'sub-title' }, 'Code khởi đầu (starter_code)'),
-    codeBlock(ws.starter_code),
-    h('h4', { class: 'sub-title' }, 'Bộ test (' + tests.length + ')'),
+    hints.length ? h('h4', { class: 'sub-title' }, 'Gợi ý từng bước') : null,
+    hints.length ? h('ul', { class: 'plain-list' }, hints.map((ht) => h('li', null, String(ht)))) : null,
+    ws.starter_code && ws.starter_code.trim() ? h('h4', { class: 'sub-title' }, 'Code khởi đầu (starter_code)') : null,
+    ws.starter_code && ws.starter_code.trim() ? codeBlock(ws.starter_code) : null,
+    tests.length ? h('h4', { class: 'sub-title' }, 'Bộ test (' + tests.length + ')') : null,
     tests.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
       h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Đầu vào (stdin)'), h('th', null, 'Kết quả mong đợi'), h('th', null, 'Loại'))),
       h('tbody', null, tests.map((t, i) => h('tr', null,
         h('td', null, String(i + 1)),
         h('td', null, h('pre', { class: 'cell-code' }, String(t.stdin_data == null ? '' : t.stdin_data))),
         h('td', null, h('pre', { class: 'cell-code' }, String(t.expected_stdout == null ? '' : t.expected_stdout))),
-        h('td', null, t.is_edge_case ? badge('Biên', 'warn') : badge('Thường', 'muted'))))))) :
-      h('p', { class: 'muted' }, 'Chưa có test case.'),
+        h('td', null, t.is_edge_case ? badge('Biên', 'warn') : badge('Thường', 'muted'))))))) : null,
     h('div', { class: 'actions-row actions-row--start' }, toggle),
     solutionWrap);
 }
@@ -1839,7 +2331,7 @@ function renderCaseResults(ver) {
 }
 
 /* ------------------------------------------------------------------ *
- * Tải file Word (UC-05)
+ * Tải xuống giáo án (PDF / DOCX / MD / JSON)
  * ------------------------------------------------------------------ */
 
 function filenameFromDisposition(header) {
@@ -1852,7 +2344,10 @@ function filenameFromDisposition(header) {
   return plain ? plain[1].trim() : null;
 }
 
-async function onDownload() {
+async function onDownload(fmt) {
+  const allowed = { docx: '.docx', pdf: '.pdf', md: '.md', json: '.json' };
+  const format = allowed[fmt] ? fmt : 'docx';
+  closeDownloadMenu();
   const run = state.run;
   const exportId = run && (run.threadId || run.demoScenario);
   if (!exportId) {
@@ -1860,15 +2355,17 @@ async function onDownload() {
     return;
   }
   const btn = $('download-btn');
-  const oldText = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'Đang tạo file…';
+  const lbl = $('download-btn-label');
+  const oldLabel = lbl ? lbl.textContent : 'Tải xuống';
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = 'Đang xuất ' + format.toUpperCase() + '…';
   try {
-    const resp = await fetch(API.exportDocx(exportId));
+    const resp = await fetch(API.exportDocx(exportId, format));
     if (!resp.ok) throw new Error(await describeHttpError(resp));
     const blob = await resp.blob();
+    const ext = allowed[format];
     const name = filenameFromDisposition(resp.headers.get('Content-Disposition')) ||
-      'giao_an_' + (run.lessonBai ? 'bai' + run.lessonBai : exportId) + '.docx';
+      'giao_an_' + (run.lessonBai ? 'bai' + run.lessonBai : exportId) + ext;
     const url = URL.createObjectURL(blob);
     const a = h('a', { href: url, download: name, class: 'visually-hidden' });
     document.body.appendChild(a);
@@ -1876,10 +2373,10 @@ async function onDownload() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   } catch (err) {
-    showAlert('error', 'Không tải được file Word.', err && err.message ? err.message : String(err));
+    showAlert('error', 'Không tải được file giáo án.', err && err.message ? err.message : String(err));
   } finally {
-    btn.disabled = false;
-    btn.textContent = oldText;
+    if (btn) btn.disabled = false;
+    if (lbl) lbl.textContent = oldLabel;
   }
 }
 
@@ -2137,7 +2634,58 @@ function init() {
   $('hitl-reset').addEventListener('click', onHitlReset);
   const balanceBtn = $('hitl-balance-btn');
   if (balanceBtn) balanceBtn.addEventListener('click', onHitlAutoBalance);
-  $('download-btn').addEventListener('click', onDownload);
+  $('download-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDownloadMenu();
+  });
+  document.querySelectorAll('#download-menu [data-export-fmt]').forEach((item) => {
+    item.addEventListener('click', () => {
+      const fmt = item.getAttribute('data-export-fmt') || 'docx';
+      onDownload(fmt);
+    });
+  });
+  document.addEventListener('click', (e) => {
+    const wrap = $('download-menu-wrap');
+    if (wrap && !wrap.contains(e.target)) closeDownloadMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDownloadMenu();
+  });
+
+  document.querySelectorAll('#lesson-mode-group [data-lesson-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (state.busy) return;
+      setLessonMode(btn.getAttribute('data-lesson-mode'));
+    });
+  });
+  if ($('general-topic-input')) $('general-topic-input').addEventListener('input', updateStartButton);
+  if ($('general-bai-input')) $('general-bai-input').addEventListener('input', updateStartButton);
+
+  if ($('class-profile-select')) {
+    $('class-profile-select').addEventListener('change', (e) => applySelectedProfile(e.target.value));
+  }
+  if ($('profile-save-open-btn')) {
+    $('profile-save-open-btn').addEventListener('click', () => {
+      const row = $('profile-save-row');
+      if (!row) return;
+      row.hidden = !row.hidden;
+      if (!row.hidden && $('profile-name-input')) $('profile-name-input').focus();
+    });
+  }
+  if ($('profile-save-cancel')) {
+    $('profile-save-cancel').addEventListener('click', () => {
+      if ($('profile-save-row')) $('profile-save-row').hidden = true;
+    });
+  }
+  if ($('profile-save-confirm')) $('profile-save-confirm').addEventListener('click', saveCurrentProfile);
+  if ($('profile-delete-btn')) $('profile-delete-btn').addEventListener('click', deleteSelectedProfile);
+  if ($('pdf-upload-input')) {
+    $('pdf-upload-input').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handlePdfUpload(f);
+      e.target.value = '';
+    });
+  }
 
   function showCalendarHome() {
     if (typeof window !== 'undefined' && typeof window.switchMainView === 'function') {
@@ -2161,6 +2709,8 @@ function init() {
   loadMeta();
   loadDemoList();
   loadHealth();
+  loadProfiles();
+  loadMaterials();
 
   if (typeof window !== 'undefined') {
     window.loadSavedLessonPlan = loadSavedLessonPlan;
@@ -2168,6 +2718,9 @@ function init() {
       const detail = (ev && ev.detail) || {};
       if (!detail.teacher && detail.authRequired) {
         resetTeacherWorkspaceView();
+      } else if (detail.teacher) {
+        loadProfiles();
+        loadMaterials();
       }
     });
   }

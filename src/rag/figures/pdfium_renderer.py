@@ -5,8 +5,15 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-import pypdfium2 as pdfium
-from PIL import Image
+try:
+    import pypdfium2 as pdfium
+except ImportError:  # pragma: no cover - optional in lightweight venv
+    pdfium = None
+
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - optional in lightweight venv
+    Image = None
 from pypdf import PdfReader
 
 from src.rag.exceptions import FigureExtractionError

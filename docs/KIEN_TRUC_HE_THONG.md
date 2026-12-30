@@ -1,8 +1,7 @@
 # **TÀI LIỆU THIẾT KẾ HỆ THỐNG & TỔNG HỢP BIỂU ĐỒ (SYSTEM DESIGN SPECIFICATION)**
 
-> **Dự án:** Hệ thống Multi-Agent hỗ trợ giáo viên thiết kế hoạt động giảng dạy bám sát đề cương, giáo trình và tối ưu theo trình độ phân hóa lớp học (Môn Tin học THPT)  
-> **Phạm vi MVP:** Chủ đề F – Lập trình Python (Bộ SGK/SBT *Tin học 10 Kết nối tri thức với cuộc sống*, Bài 16 – 29), xuất giáo án chuẩn Phụ lục IV – Công văn 5512/BGDĐT-GDTrH kèm trích dẫn SGK và 3 Phiếu học tập phân hóa theo Bloom.  
-> **Tài liệu Kế hoạch triển khai:** [ke_hoach.md](./ke_hoach.md)
+> **Dự án:** Hệ thống hỗ trợ giảng viên thiết kế kế hoạch bài dạy Tin học THPT chuẩn Công văn 5512, kiểm định bài tập tự động và quản lý lớp học trực tuyến.  
+> **Hướng dẫn sử dụng:** [HUONG_DAN_SU_DUNG.md](./HUONG_DAN_SU_DUNG.md)
 
 ---
 
@@ -91,7 +90,7 @@ Kiến trúc điều phối 6 node bằng **LangGraph**, tích hợp cơ chế r
 flowchart TD
     REQ["Đầu vào: LessonRequest (Bài 16-29, scope_mode 45p hoặc 90p, tỷ lệ 3 nhóm)"] --> PAR_START(("Khởi chạy song song"))
 
-    subgraph RAG_PIPE["Nhánh 1: Curriculum Retriever (TV2)"]
+    subgraph RAG_PIPE["Nhánh 1: Curriculum Retriever"]
         KB[("Kho PDF: CT GDPT 2018 + SGK + SBT Tin 10")] --> HYB["Hybrid Search: VN-BM25 + Dense + Lọc bai_so <= k"]
         HYB --> RERANK["Cross-Encoder Reranker"]
         RERANK --> GRADE{"Đủ YCCĐ và ngữ cảnh?"}
@@ -99,7 +98,7 @@ flowchart TD
         REWRITE --> HYB
     end
 
-    subgraph PROF_PIPE["Nhánh 2: Class Profiler (TV3)"]
+    subgraph PROF_PIPE["Nhánh 2: Class Profiler"]
         PROF["Ánh xạ phân hóa lớp: Thang Bloom + Năng lực NLa-NLc + Khung phút"]
     end
 
@@ -116,7 +115,7 @@ flowchart TD
 
     DESIGNER --> CRITIC_HUB
 
-    subgraph CRITIC_HUB["Cụm Kiểm định & Phản biện (TV4)"]
+    subgraph CRITIC_HUB["Cụm Kiểm định & Phản biện"]
         AST["AST Syllabus Guard: 3 tầng AST Nodes, Built-ins, Methods trên solution_code"]
         SBX["Code Sandbox: Subprocess cô lập, timeout 2s, UTF-8, input() rỗng"]
         LLM_C["Pedagogy & Grounding Critic: Faithfulness, Citation, YCCĐ, 45p/90p, Bloom"]
@@ -342,49 +341,25 @@ classDiagram
 ## **5. Kiến trúc Cấu trúc Thư mục & Phân tầng Module**
 
 ```text
-multi-agent-cs-lesson-planner/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                 # (TV1) Auto-run pytest Schema & AST Guard trên mọi PR
+.
+├── .github/workflows/ci.yml       # Kiểm thử tự động (Lint, Bảo mật, Pytest) trên mỗi PR
 ├── data/
-│   ├── raw_pdfs/                  # (TV2) PDF CT GDPT 2018 (TT 32) & SGK/SBT Tin học 10 KNTT
-│   ├── processed/                 # (TV2) Markdown sạch + metadata JSON (có page_number)
-│   ├── yccd_taxonomy.json         # (TV2 + TV3) Chuẩn hóa mã YCCĐ & NLa-NLe theo Bài 16-29
-│   └── syllabus_rules.json        # (TV4) Quy ước 3 tầng (AST, Built-ins, Methods) Bài 16-29
+│   ├── raw_pdfs/                  # Học liệu PDF gốc (CT GDPT 2018, SGK, SBT Tin học 10)
+│   ├── processed/                 # Kho đoạn trích đã chuẩn hoá và chỉ mục tìm kiếm
+│   ├── yccd_taxonomy.json         # Chuẩn hoá Yêu cầu cần đạt & năng lực theo Bài 16–29
+│   └── syllabus_rules.json        # Quy ước cú pháp Python 3 tầng mở khoá theo từng bài
 ├── src/
-│   ├── schemas.py                 # (TV1) Pydantic models chung (Contract Freeze sau 48h)
-│   ├── rag/
-│   │   ├── ingest.py              # (TV2) Docling parser, VN segmentation, Vector + BM25 index
-│   │   └── hybrid_search.py       # (TV2) Hybrid Search (bai_so <= k) + Cross-Encoder Reranker
-│   ├── tools/
-│   │   ├── ast_guard.py           # (TV4) Kiểm định cú pháp 3 tầng trên solution_code
-│   │   └── code_sandbox.py        # (TV4) Chạy kiểm thử solution_code & test_cases (UTF-8, 2s)
-│   ├── prompts/                   # (TV3) System prompts chuẩn CV 5512, Bloom & Revision Mode
-│   ├── agents/
-│   │   ├── retriever.py           # (TV2) Node truy xuất đề cương + Grader + Query Rewriter
-│   │   ├── profiler.py            # (TV3) Node phân tích lớp học (45p/90p) & ma trận Bloom
-│   │   ├── outline_planner.py     # (TV3) Node sinh khung 4 hoạt động phục vụ HITL
-│   │   ├── detail_designer.py     # (TV3) Node sinh chi tiết 5512 + 3 phiếu + Revision Mode
-│   │   └── critic.py              # (TV4) Node kiểm định tổng hợp (AST + Sandbox + LLM Critic)
-│   ├── graph/
-│   │   └── workflow.py            # (TV1) StateGraph 6 node, HITL Checkpointer, Reflection Loop
-│   ├── utils/
-│   │   └── docx_exporter.py       # (TV3) Xuất file Word chuẩn Phụ lục IV – CV 5512
-│   └── api/
-│       └── main.py                # (TV5) FastAPI SSE Streaming, HITL resume & DOCX export
-├── frontend/                      # (TV5) Web UI (Slider 100%, Live Trace, Citations, HITL)
-├── eval/
-│   ├── retrieval_queries.json     # (TV2) 30-50 câu truy vấn chuẩn đánh giá Recall@5 & MRR
-│   ├── retrieval_eval.py          # (TV2) Script đo hiệu năng tầng Hybrid RAG
-│   ├── test_dataset.json          # (TV4 + TV2) 10-15 bài học x hồ sơ lớp mẫu
-│   ├── baselines.py               # (TV4) Code chạy B1 (Zero-shot), B2 (Single+RAG), B3 (No AST/Sandbox)
-│   ├── run_benchmark.py           # (TV4) Script chạy Ablation 4 mức & log MLflow
-│   └── verify_report_metrics.py   # (TV4) Script kiểm toán số liệu báo cáo khớp 100% MLflow/JSON
-├── tests/
-│   ├── mocks/                     # (TV1) Mock JSON cho các node & mock SSE stream
-│   ├── test_schemas.py            # (TV1) Unit test Pydantic contract
-│   ├── test_ast_guard.py          # (TV4) Unit test bắt lỗi 3 tầng vượt chương trình
-│   └── test_sandbox.py            # (TV4) Unit test cô lập, timeout & UTF-8 I/O
-├── docker-compose.yml             # (TV5)
-└── README.md
+│   ├── schemas.py                 # Mô hình dữ liệu Pydantic dùng chung
+│   ├── rag/                       # Xử lý tài liệu PDF tải lên, sửa font SGK & Hybrid Search
+│   ├── tools/                     # Kiểm định cú pháp AST Guard, Code Sandbox & Thang Bloom
+│   ├── prompts/                   # Hệ thống prompt tiếng Việt và ngân hàng phiếu mẫu
+│   ├── agents/                    # Các tác tử soạn bài, mô phỏng học sinh, Critic & Chatbot
+│   ├── classroom/                 # Lưu trữ SQLite, xác thực, quản lý lớp, lịch dạy & chấm bài
+│   ├── graph/workflow.py          # Đồ thị điều phối LangGraph & Checkpointer duyệt khung
+│   ├── utils/                     # Kết nối LLM và bộ xuất file Word / PDF chuẩn 5512
+│   └── api/                       # FastAPI endpoints (SSE streaming, lớp học, xác thực)
+├── frontend/                      # Giao diện web Giảng viên và Cổng Sinh viên
+├── eval/                          # Bộ đánh giá chất lượng truy hồi & thực nghiệm Ablation
+├── tests/                         # Bộ kiểm thử tự động toàn diện
+└── docker-compose.yml             # Cấu hình đóng gói Docker & Cloudflare Tunnel
 ```

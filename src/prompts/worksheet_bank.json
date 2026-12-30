@@ -31,7 +31,7 @@
         {
           "tier": "Cơ bản",
           "bloom_level": "Nhớ/Hiểu",
-          "prompt_text": "Điền phép toán thích hợp vào hai chỗ trống ___ để chương trình in ra thương nguyên và số dư của phép chia 17 cho 5.\nĐầu vào: không có.\nĐầu ra: dòng 1 là thương nguyên (3), dòng 2 là số dư (2).",
+          "prompt_text": "Điền phép toán thích hợp vào hai chỗ trống ___ để chương trình tính và in ra thương nguyên cùng số dư của phép chia 17 cho 5.\nĐầu vào: không có.\nĐầu ra: dòng 1 là thương nguyên, dòng 2 là số dư.",
           "starter_code": "print(17 ___ 5)\nprint(17 ___ 5)",
           "solution_code": "print(17 // 5)\nprint(17 % 5)",
           "test_cases": [
@@ -55,7 +55,7 @@
         {
           "tier": "Đạt chuẩn",
           "bloom_level": "Vận dụng",
-          "prompt_text": "Một bộ phim dài 3725 giây. Chỉ dùng lệnh print() và các phép toán //, %, hãy viết chương trình đổi 3725 giây ra giờ, phút, giây.\nĐầu vào: không có.\nĐầu ra: một dòng dạng: 1 giờ 2 phút 5 giây",
+          "prompt_text": "Một bộ phim dài 3725 giây. Chỉ dùng lệnh print() và các phép toán //, %, hãy viết chương trình đổi 3725 giây ra giờ, phút, giây.\nĐầu vào: không có.\nĐầu ra: một dòng theo đúng mẫu: <số giờ> giờ <số phút> phút <số giây> giây",
           "starter_code": "# Gợi ý: 1 giờ = 3600 giây, 1 phút = 60 giây\nprint(...)",
           "solution_code": "print(3725 // 3600, \"giờ\", 3725 % 3600 // 60, \"phút\", 3725 % 60, \"giây\")",
           "test_cases": [
@@ -79,7 +79,7 @@
         {
           "tier": "Nâng cao",
           "bloom_level": "Phân tích/Sáng tạo",
-          "prompt_text": "Chương trình dưới đây có 2 lỗi lôgic do thứ tự ưu tiên phép toán:\n- Dòng 1 muốn in trung bình cộng của 4, 7, 10 (kết quả đúng là 7.0) nhưng in ra 14.333...\n- Dòng 2 muốn in (-2) mũ 2 (kết quả đúng là 4) nhưng in ra -4.\nHãy giải thích nguyên nhân và sửa bằng cách thêm cặp ngoặc tròn.\nĐầu vào: không có. Đầu ra: dòng 1 là 7.0, dòng 2 là 4.",
+          "prompt_text": "Chương trình dưới đây có 2 lỗi lôgic do thứ tự ưu tiên phép toán:\n- Dòng 1 muốn tính trung bình cộng của ba số 4, 7 và 10 nhưng phép chia lại được thực hiện trước phép cộng.\n- Dòng 2 muốn tính bình phương của số âm (-2) nhưng toán tử luỹ thừa lại thực hiện trước dấu trừ.\nHãy giải thích nguyên nhân và sửa bằng cách thêm cặp ngoặc tròn đúng vị trí.\nĐầu vào: không có. Đầu ra: dòng 1 là trung bình cộng, dòng 2 là bình phương của (-2).",
           "starter_code": "print(4 + 7 + 10 / 3)\nprint(-2 ** 2)",
           "solution_code": "print((4 + 7 + 10) / 3)\nprint((-2) ** 2)",
           "test_cases": [
@@ -108,7 +108,7 @@
         {
           "tier": "Cơ bản",
           "bloom_level": "Nhớ/Hiểu",
-          "prompt_text": "Điền vào chỗ trống ___ một lệnh gán đồng thời để hoán đổi giá trị của hai biến a và b.\nĐầu vào: không có.\nĐầu ra: một dòng: 8 3",
+          "prompt_text": "Điền vào chỗ trống ___ một lệnh gán đồng thời để hoán đổi giá trị của hai biến a và b (ban đầu a = 3, b = 8).\nĐầu vào: không có.\nĐầu ra: một dòng in hai giá trị a và b sau khi hoán đổi (cách nhau một dấu cách).",
           "starter_code": "a, b = 3, 8\na, b = ___\nprint(a, b)",
           "solution_code": "a, b = 3, 8\na, b = b, a\nprint(a, b)",
           "test_cases": [
@@ -132,7 +132,7 @@
         {
           "tier": "Đạt chuẩn",
           "bloom_level": "Vận dụng",
-          "prompt_text": "Một bạn mua 4 quyển vở, mỗi quyển giá 25000 đồng, được giảm 10000 đồng trên tổng hoá đơn và đưa cho người bán 100000 đồng. Hãy dùng các biến don_gia, so_luong, giam_gia, tien_dua và lệnh gán để tính tổng tiền phải trả và tiền thừa.\nĐầu vào: không có.\nĐầu ra: dòng 1: Tổng tiền: 90000 ; dòng 2: Tiền thừa: 10000",
+          "prompt_text": "Một bạn mua 4 quyển vở, mỗi quyển giá 25000 đồng, được giảm 10000 đồng trên tổng hoá đơn và đưa cho người bán 100000 đồng. Hãy dùng các biến don_gia, so_luong, giam_gia, tien_dua và lệnh gán để tính tổng tiền phải trả và tiền thừa.\nĐầu vào: không có.\nĐầu ra: dòng 1 theo mẫu Tổng tiền: <giá trị> ; dòng 2 theo mẫu Tiền thừa: <giá trị>",
           "starter_code": "don_gia = 25000\nso_luong = 4\n# Khai báo tiếp các biến và tính toán",
           "solution_code": "don_gia = 25000\nso_luong = 4\ngiam_gia = 10000\ntien_dua = 100000\ntong = don_gia * so_luong - giam_gia\ntien_thua = tien_dua - tong\nprint(\"Tổng tiền:\", tong)\nprint(\"Tiền thừa:\", tien_thua)",
           "test_cases": [
@@ -156,7 +156,7 @@
         {
           "tier": "Nâng cao",
           "bloom_level": "Phân tích/Sáng tạo",
-          "prompt_text": "Chương trình dưới đây muốn \"xoay vòng\" ba biến: a nhận giá trị của b, b nhận giá trị của c, c nhận giá trị ban đầu của a. Kết quả đúng phải là 2 3 1, nhưng chương trình in ra 2 3 2.\nHãy lần vết giá trị các biến sau mỗi lệnh để tìm lỗi, rồi sửa lại bằng một biến trung gian tg (không dùng lệnh gán đồng thời).\nĐầu vào: không có. Đầu ra: 2 3 1",
+          "prompt_text": "Chương trình dưới đây muốn \"xoay vòng\" giá trị ba biến (ban đầu a = 1, b = 2, c = 3): a nhận giá trị của b, b nhận giá trị của c, c nhận giá trị ban đầu của a. Tuy nhiên do gán đè trực tiếp nên giá trị ban đầu của a bị mất.\nHãy lần vết giá trị các biến sau mỗi lệnh để tìm lỗi, rồi sửa lại bằng một biến trung gian tg (không dùng lệnh gán đồng thời).\nĐầu vào: không có. Đầu ra: một dòng in ba giá trị a, b, c sau khi xoay vòng.",
           "starter_code": "a = 1\nb = 2\nc = 3\na = b\nb = c\nc = a\nprint(a, b, c)",
           "solution_code": "a = 1\nb = 2\nc = 3\ntg = a\na = b\nb = c\nc = tg\nprint(a, b, c)",
           "test_cases": [

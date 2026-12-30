@@ -4,7 +4,7 @@
   "activity_titles": [
    "Khởi động: Tình huống/bài toán gợi nhu cầu học câu lệnh lặp for",
    "Hình thành kiến thức: Tìm hiểu câu lệnh lặp for qua ví dụ SGK",
-   "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hoá",
+   "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hóa",
    "Vận dụng: Vận dụng câu lệnh lặp for giải bài toán thực tế"
   ],
   "activity_minutes": [
@@ -17,6 +17,43 @@
    "Cơ bản (Nhớ/Hiểu): đọc hiểu, trace và điền khuyết code về câu lệnh lặp for",
    "Đạt chuẩn (Vận dụng): tự viết chương trình chuẩn SGK dùng câu lệnh lặp for",
    "Nâng cao (Phân tích/Sáng tạo): xử lí trường hợp biên / sửa lỗi lôgic với câu lệnh lặp for"
+  ],
+  "activity_bloom_levels": [
+   [
+    "Nhớ",
+    "Hiểu"
+   ],
+   [
+    "Hiểu",
+    "Vận dụng"
+   ],
+   [
+    "Hiểu",
+    "Vận dụng",
+    "Phân tích"
+   ],
+   [
+    "Vận dụng",
+    "Phân tích",
+    "Sáng tạo"
+   ]
+  ],
+  "activity_yccd_ids": [
+   [
+    "F10.B20.YC1"
+   ],
+   [
+    "F10.B20.YC1",
+    "F10.B20.YC2"
+   ],
+   [
+    "F10.B20.YC1",
+    "F10.B20.YC2"
+   ],
+   [
+    "F10.B20.YC1",
+    "F10.B20.YC2"
+   ]
   ],
   "is_approved": false
  }

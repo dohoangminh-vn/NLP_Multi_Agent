@@ -1,1 +1,1 @@
-"""Data & Agentic Hybrid RAG subsystem (TV2)."""
+"""Phân hệ xử lý tài liệu PDF và tìm kiếm học liệu Hybrid RAG."""

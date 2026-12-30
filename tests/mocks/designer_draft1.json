@@ -24,7 +24,10 @@
       "page_number": 105,
       "quoted_text": "Lặp với số lần biết trước"
      }
-    ]
+    ],
+    "bloom_levels": [],
+    "yccd_ids": [],
+    "differentiation_notes": ""
    },
    {
     "activity_name": "Hình thành kiến thức",
@@ -51,7 +54,10 @@
       "page_number": 106,
       "quoted_text": "Lệnh range()"
      }
-    ]
+    ],
+    "bloom_levels": [],
+    "yccd_ids": [],
+    "differentiation_notes": ""
    },
    {
     "activity_name": "Luyện tập",
@@ -71,7 +77,10 @@
       "page_number": 107,
       "quoted_text": "Luyện tập"
      }
-    ]
+    ],
+    "bloom_levels": [],
+    "yccd_ids": [],
+    "differentiation_notes": ""
    },
    {
     "activity_name": "Vận dụng",
@@ -98,7 +107,10 @@
       "page_number": 112,
       "quoted_text": "Kiểu danh sách"
      }
-    ]
+    ],
+    "bloom_levels": [],
+    "yccd_ids": [],
+    "differentiation_notes": ""
    }
   ],
   "worksheets": [
@@ -124,7 +136,10 @@
       "expected_stdout": "0",
       "is_edge_case": true
      }
-    ]
+    ],
+    "rubric": [],
+    "points": 0.0,
+    "hints": []
    },
    {
     "tier": "Đạt chuẩn",
@@ -148,7 +163,10 @@
       "expected_stdout": "1",
       "is_edge_case": true
      }
-    ]
+    ],
+    "rubric": [],
+    "points": 0.0,
+    "hints": []
    },
    {
     "tier": "Nâng cao",
@@ -172,7 +190,10 @@
       "expected_stdout": "-1",
       "is_edge_case": true
      }
-    ]
+    ],
+    "rubric": [],
+    "points": 0.0,
+    "hints": []
    }
   ]
  },

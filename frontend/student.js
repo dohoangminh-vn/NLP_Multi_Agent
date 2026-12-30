@@ -93,11 +93,27 @@
     ACCEPTED: { label: 'ĐẠT 100% (ACCEPTED)', pill: 'pill--green', banner: 'ok' },
     SCOPE_VIOLATION: { label: 'Đúng test · Vượt phạm vi bài', pill: 'pill--waiting', banner: 'warn' },
     PARTIAL: { label: 'Đạt một phần (PARTIAL)', pill: 'pill--waiting', banner: 'warn' },
+    INCOMPLETE: { label: 'Chưa hoàn thiện bài làm', pill: 'pill--red', banner: 'bad' },
     WRONG_ANSWER: { label: 'Sai kết quả (WRONG ANSWER)', pill: 'pill--red', banner: 'bad' },
     SYNTAX_ERROR: { label: 'Lỗi cú pháp (SYNTAX ERROR)', pill: 'pill--red', banner: 'bad' },
     RUNTIME_ERROR: { label: 'Lỗi khi chạy (RUNTIME ERROR)', pill: 'pill--red', banner: 'bad' },
     TIMEOUT: { label: 'Quá thời gian 2s (TIMEOUT)', pill: 'pill--red', banner: 'bad' },
   };
+
+  function stripCodeForEffortCheck(src) {
+    return String(src || '')
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map((ln) => ln.split('#')[0].trim().replace(/\s+/g, ' '))
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function hasUnfilledBlank(src) {
+    return String(src || '')
+      .split('\n')
+      .some((ln) => /(?:^|[^A-Za-z0-9])_{3,}(?:$|[^A-Za-z0-9])/.test(ln.split('#')[0]));
+  }
 
   const state = {
     student: null,
@@ -250,6 +266,21 @@
     if (!resp.ok) {
       const err = new Error(formatApiDetail(data && data.detail, resp.status));
       err.status = resp.status;
+      // Nếu phiên đăng nhập hết hạn / bị đá ra do đăng nhập máy khác / bị khoá tài khoản
+      if (resp.status === 401 && url.indexOf('/api/auth/student/login') === -1 && state.student) {
+        clearStudentLocalData();
+        state.student = null;
+        state.assignment = null;
+        state.classAssignments = [];
+        state.code = '';
+        if (state.pollTimer) clearInterval(state.pollTimer);
+        showStudentScreen('login');
+        const loginErr = $('st-login-error');
+        if (loginErr) {
+          loginErr.textContent = 'Phiên đăng nhập đã kết thúc (do đăng nhập trên thiết bị khác, đổi mật khẩu hoặc tài khoản bị khoá). Vui lòng đăng nhập lại.';
+          loginErr.hidden = false;
+        }
+      }
       throw err;
     }
     return data;
@@ -306,6 +337,18 @@
     if (screen !== 'workspace') {
       $('st-header-title').textContent = 'Cổng Làm Bài Tập Lập Trình';
     }
+  }
+
+  function clearStudentLocalData() {
+    try {
+      localStorage.removeItem(STORAGE_ID_KEY);
+      const keysToDrop = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('tin10_draft:') === 0) keysToDrop.push(k);
+      }
+      keysToDrop.forEach((k) => localStorage.removeItem(k));
+    } catch (_) { /* ignore */ }
   }
 
   function renderDashboard() {
@@ -365,6 +408,11 @@
       state.studentCode = data.student.student_code;
       state.classAssignments = data.assignments || [];
       renderDashboard();
+      if (data.student.force_pwd_change && data.student.must_change_password) {
+        showStudentScreen('dashboard');
+        openPwdModal(true);
+        return true;
+      }
       if (autoOpenPending && state.pendingUrlCode) {
         const codeToOpen = state.pendingUrlCode;
         state.pendingUrlCode = '';
@@ -471,9 +519,10 @@
     $('st-scope-text').textContent = a.scope_summary || '';
 
     const hiddenCnt = Number(ws.hidden_test_cases || 0);
-    $('st-hidden-test-note').textContent = hiddenCnt > 0
-      ? ('+ ' + hiddenCnt + ' test biên ẩn khi nộp bài')
-      : 'Hiển thị toàn bộ test';
+    const pubCnt = (ws.public_test_cases || []).length;
+    $('st-hidden-test-note').textContent = (pubCnt === 0 && hiddenCnt > 0)
+      ? ('Chấm bằng ' + hiddenCnt + ' test ẩn (ẩn đáp án mẫu)')
+      : (hiddenCnt > 0 ? ('+ ' + hiddenCnt + ' test chấm ẩn khi nộp bài') : 'Hiển thị toàn bộ test');
 
     renderPublicTests(ws.public_test_cases || []);
 
@@ -493,7 +542,8 @@
     const box = $('st-public-tests');
     clear(box);
     if (!publicCases.length) {
-      box.appendChild(h('p', { class: 'muted' }, 'Phiếu này chỉ dùng bộ test ẩn khi chấm điểm.'));
+      box.appendChild(h('p', { class: 'muted' },
+        'Bài tập này chấm điểm tự động trên bộ test ẩn (không hiển thị trước đáp án đầu ra). Hãy viết câu lệnh/biểu thức theo yêu cầu đề bài và bấm Chạy thử để kiểm tra kết quả chương trình của bạn.'));
       return;
     }
     const tbody = h('tbody');
@@ -594,6 +644,12 @@
         h('span', { class: 'field__label' }, 'Kết quả in ra màn hình (stdout):'),
         h('pre', { class: 'code' }, h('code', null, res.stdout || '(không có dữ liệu in ra)'))
       ));
+    } else if (res.verdict === 'INCOMPLETE') {
+      $('st-result-title').textContent = 'Chưa hoàn thiện mã nguồn';
+      pill.className = 'pill pill--red';
+      pill.textContent = 'CHƯA LÀM BÀI';
+      const astBox = renderAstAlerts(res.ast_messages, res.ast_warnings);
+      if (astBox) body.appendChild(astBox);
     } else {
       $('st-result-title').textContent = 'Kết quả chạy thử trên bộ Test mẫu';
       const allPass = res.passed_count === res.total_count && res.total_count > 0;
@@ -818,8 +874,22 @@
   async function handleSubmit() {
     if (state.busy) return;
     const code = $('st-code-area').value;
-    if (!code.trim()) {
-      notify('error', 'Chưa có code:', 'Hãy viết chương trình Python trước khi nộp bài.');
+    const ws = currentWorksheet();
+    const cleanedCode = stripCodeForEffortCheck(code);
+    if (!cleanedCode) {
+      notify('error', 'Chưa có câu lệnh Python:', 'Mã nguồn đang để trống hoặc chỉ có dòng chú thích. Hãy viết chương trình trước khi nộp bài.');
+      $('st-code-area').focus();
+      return;
+    }
+    if (hasUnfilledBlank(code)) {
+      notify('error', 'Chưa hoàn thiện chỗ trống:', 'Mã nguồn vẫn còn chỗ khuyết `___` chưa được điền. Hãy hoàn thiện trước khi nộp chấm điểm.');
+      $('st-code-area').focus();
+      return;
+    }
+    const cleanedStarter = stripCodeForEffortCheck(ws && ws.starter_code);
+    if (cleanedStarter && cleanedCode === cleanedStarter) {
+      notify('error', 'Bạn chưa làm bài:', 'Mã nguồn hiện tại vẫn giữ nguyên 100% code khung ban đầu. Hãy viết hoặc sửa lời giải theo yêu cầu đề bài trước khi nộp.');
+      $('st-code-area').focus();
       return;
     }
     state.busy = true;
@@ -951,17 +1021,24 @@
     });
   }
 
-  function openPwdModal() {
+  let forcePwdMode = false;
+
+  function openPwdModal(forced) {
+    forcePwdMode = Boolean(forced);
     $('st-pwd-old').value = '';
     $('st-pwd-new').value = '';
     $('st-pwd-confirm').value = '';
     $('st-pwd-error').hidden = true;
+    if ($('st-pwd-close')) $('st-pwd-close').hidden = forcePwdMode;
+    if ($('st-pwd-cancel')) $('st-pwd-cancel').hidden = forcePwdMode;
+    if ($('st-pwd-force-note')) $('st-pwd-force-note').hidden = !forcePwdMode;
     resetPasswordToggles($('st-pwd-modal'));
     $('st-pwd-modal').hidden = false;
     $('st-pwd-old').focus();
   }
 
   function closePwdModal() {
+    if (forcePwdMode) return;
     resetPasswordToggles($('st-pwd-modal'));
     $('st-pwd-modal').hidden = true;
   }
@@ -1035,16 +1112,21 @@
 
     $('st-logout-btn').addEventListener('click', async () => {
       try { await apiFetch('/api/auth/student/logout', { method: 'POST' }); } catch (_) {}
+      clearStudentLocalData();
       state.student = null;
       state.assignment = null;
       state.classAssignments = [];
       state.code = '';
+      if ($('st-login-code')) $('st-login-code').value = '';
+      if ($('st-code-area')) $('st-code-area').value = '';
       if (state.pollTimer) clearInterval(state.pollTimer);
+      forcePwdMode = false;
+      if ($('st-pwd-modal')) $('st-pwd-modal').hidden = true;
       showStudentScreen('login');
     });
 
-    $('st-pwd-open-btn').addEventListener('click', openPwdModal);
-    $('st-banner-pwd-btn').addEventListener('click', openPwdModal);
+    $('st-pwd-open-btn').addEventListener('click', () => openPwdModal(false));
+    $('st-banner-pwd-btn').addEventListener('click', () => openPwdModal(false));
     $('st-pwd-close').addEventListener('click', closePwdModal);
     $('st-pwd-cancel').addEventListener('click', closePwdModal);
     $('st-pwd-modal').addEventListener('click', (e) => {
@@ -1074,12 +1156,19 @@
           method: 'POST',
           body: JSON.stringify({ old_password, new_password }),
         });
+        const wasForced = forcePwdMode;
+        forcePwdMode = false;
         if (state.student) {
           state.student.must_change_password = false;
           $('st-must-change-pwd-banner').hidden = true;
         }
         closePwdModal();
-        notify('info', 'Đã đổi mật khẩu thành công!', 'Từ lần đăng nhập sau, hãy dùng mật khẩu mới này.');
+        notify('info', 'Đã đổi mật khẩu thành công!', 'Các thiết bị khác (nếu có) đã được đăng xuất để bảo vệ tài khoản của bạn.');
+        if (wasForced && state.pendingUrlCode) {
+          const codeToOpen = state.pendingUrlCode;
+          state.pendingUrlCode = '';
+          await enterAssignment(codeToOpen);
+        }
       } catch (err) {
         errEl.textContent = err.message || 'Không đổi được mật khẩu.';
         errEl.hidden = false;

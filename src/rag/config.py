@@ -5,7 +5,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
+try:
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+except ImportError:  # pragma: no cover - lightweight venv without pydantic-settings
+    from pydantic import BaseModel as BaseSettings
+    from pydantic import ConfigDict as _ConfigDict
+
+    def SettingsConfigDict(**kwargs):  # type: ignore[misc]
+        kwargs.pop("env_prefix", None)
+        return _ConfigDict(**kwargs)
 
 
 class RAGConfig(BaseSettings):

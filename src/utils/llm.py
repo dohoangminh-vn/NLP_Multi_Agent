@@ -124,6 +124,47 @@ class LangChainLLM:
             model=self.model_name,
         )
 
+    def stream(self, system: str, user: str):
+        """Stream từng đoạn văn bản trực tiếp từ LangChain chat model (fallback sang complete nếu không hỗ trợ)."""
+        from langchain_core.messages import HumanMessage, SystemMessage
+
+        if not hasattr(self.chat_model, "stream"):
+            yield self.complete(system, user).text
+            return
+
+        messages = [SystemMessage(content=system), HumanMessage(content=user)]
+        model = self.chat_model
+        current_max = getattr(self.chat_model, "max_tokens", None)
+        clamped_once = False
+        attempt = 0
+        while True:
+            yielded_any = False
+            try:
+                for chunk in model.stream(messages):
+                    content = getattr(chunk, "content", "")
+                    if isinstance(content, list):
+                        text = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+                    else:
+                        text = str(content or "")
+                    if text:
+                        yielded_any = True
+                        yield text
+                return
+            except Exception as exc:
+                if yielded_any:
+                    raise
+                if not clamped_once and hasattr(self.chat_model, "bind"):
+                    reduced = _clamped_max_tokens(exc, current_max)
+                    if reduced is not None:
+                        model = self.chat_model.bind(max_tokens=reduced)
+                        clamped_once = True
+                        continue
+                wait = _transient_rate_limit_wait(exc, attempt) if attempt < self.max_rate_limit_retries else None
+                if wait is None:
+                    raise
+                time.sleep(wait)
+                attempt += 1
+
 
 _FIXED_SAMPLING_GEMINI_PREFIXES = ("gemini-4-", "gemini-3.5-", "gemini-3.6-", "gemini-3.7-", "gemini-3.8-")
 

@@ -1,4 +1,4 @@
-"""FastAPI backend (TV5): SSE Live Trace, HITL resume, xuất DOCX, ghi & phát lại demo cache.
+"""FastAPI backend: luồng soạn giáo án SSE, duyệt khung hoạt động, Trợ lý AI và xuất PDF/DOCX/MD/JSON.
 
 Khởi chạy máy chủ:
     uvicorn src.api.main:app --reload --port 8000        # mở http://localhost:8000
@@ -18,17 +18,21 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import importlib.util
 import json
 import os
 import re
 import sys
 import time
 import uuid
+from email.parser import BytesParser
+from email.policy import default as email_policy_default
 from pathlib import Path
 from typing import Any, AsyncIterator, Iterator, List, Literal, Optional, Tuple
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -39,6 +43,7 @@ from src.agents.chatbot import LessonChatbot, classify_intent_rules
 from src.api.auth_routes import build_auth_router, get_current_teacher, require_teacher
 from src.api.classroom_routes import build_classroom_router
 from src.graph.workflow import NODE_LABELS, build_graph, sqlite_checkpointer, thread_config
+from src.rag.pdf_service import PDFDocumentService
 from src.schemas import CriticReport, LessonOutline, LessonPlan5512, LessonRequest
 from src.tools.ast_guard import ROOT, SyllabusRules
 from src.tools.code_sandbox import verify_plan
@@ -105,6 +110,11 @@ load_local_env()
 LLM, LLM_NAME = _make_llm()
 GRAPH = build_graph(llm=LLM, checkpointer=_make_checkpointer())
 CHATBOT = LessonChatbot(llm=LLM)
+PDF_SERVICE = PDFDocumentService()
+_HAS_MULTIPART = (
+    importlib.util.find_spec("multipart") is not None
+    or importlib.util.find_spec("python_multipart") is not None
+)
 AUTH_REQUIRED = os.environ.get("AUTH_REQUIRED", "1").strip().lower() not in ("0", "false", "no")
 _THREAD_OWNERS: dict[str, int] = {}
 
@@ -143,21 +153,55 @@ class ChatTurn(BaseModel):
 
 class ChatBody(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
-    target_bai: Optional[int] = Field(None, ge=16, le=29)
+    target_bai: Optional[int] = Field(None, ge=0, le=34)
     thread_id: Optional[str] = None
     chat_thread_id: Optional[str] = None
     assignment_id: Optional[int] = None
     scope_all: bool = False
     command: Optional[str] = None
+    material_ids: List[str] = Field(default_factory=list, max_length=12)
+    source_mode: Literal["pdf_only", "hybrid", "sgk_only"] = "hybrid"
     history: List[ChatTurn] = Field(default_factory=list, max_length=20)
 
 
 class CreateChatThreadBody(BaseModel):
     title: str = Field("Hội thoại mới", max_length=120)
-    target_bai: int = Field(20, ge=16, le=29)
+    target_bai: int = Field(20, ge=0, le=34)
     scope_all: bool = False
     lesson_thread_id: Optional[str] = None
     assignment_id: Optional[int] = None
+    material_ids: List[str] = Field(default_factory=list, max_length=12)
+    source_mode: Literal["pdf_only", "hybrid", "sgk_only"] = "hybrid"
+
+
+class UpdateChatThreadBody(BaseModel):
+    title: Optional[str] = Field(None, min_length=1, max_length=120)
+    target_bai: Optional[int] = Field(None, ge=0, le=34)
+    scope_all: Optional[bool] = None
+    material_ids: Optional[List[str]] = Field(None, max_length=12)
+    source_mode: Optional[Literal["pdf_only", "hybrid", "sgk_only"]] = None
+
+
+class ClassProfileBody(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    grade: str = Field("10", max_length=20)
+    basic_ratio: float = Field(0.3, ge=0.0, le=1.0)
+    standard_ratio: float = Field(0.5, ge=0.0, le=1.0)
+    advanced_ratio: float = Field(0.2, ge=0.0, le=1.0)
+    lab_constraints: str = Field("", max_length=300)
+    notes: str = Field("", max_length=500)
+    is_default: bool = False
+
+
+class ClassProfilePatchBody(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    grade: Optional[str] = Field(None, max_length=20)
+    basic_ratio: Optional[float] = Field(None, ge=0.0, le=1.0)
+    standard_ratio: Optional[float] = Field(None, ge=0.0, le=1.0)
+    advanced_ratio: Optional[float] = Field(None, ge=0.0, le=1.0)
+    lab_constraints: Optional[str] = Field(None, max_length=300)
+    notes: Optional[str] = Field(None, max_length=500)
+    is_default: Optional[bool] = None
 
 
 # ---------------------------------------------------------------------------
@@ -211,6 +255,9 @@ def _node_summary(node: str, upd: dict, values: dict) -> dict:
             "n_worksheets": len(plan.worksheets) if plan else 0,
             "revision": iteration > 0,
         }
+    if node == "classroom_simulator":
+        personas = [_dump(p) for p in (upd.get("persona_feedback") or [])]
+        return {"n_personas": len(personas), "personas": personas}
     if node == "critic":
         return (upd.get("trace") or [{}])[-1]
     if node == "export":
@@ -221,11 +268,12 @@ def _node_summary(node: str, upd: dict, values: dict) -> dict:
 def _final_payload(thread_id: str, values: dict) -> dict:
     plan: Optional[LessonPlan5512] = values.get("draft_plan")
     req: LessonRequest = values["request"]
+    should_verify = plan is not None and req.lesson_mode == "programming" and 16 <= req.target_bai <= 29
     return {
         "thread_id": thread_id,
         "plan": _dump(plan),
         "critic_report": _dump(values.get("critic_report")),
-        "verification": verify_plan(plan, req.target_bai) if plan else [],
+        "verification": verify_plan(plan, req.target_bai) if should_verify else [],
         "iterations": values.get("iteration", 0),
     }
 
@@ -247,11 +295,23 @@ def _validate_start_request(req: LessonRequest) -> LessonRequest:
     if abs(total - 1.0) > RATIO_TOLERANCE:
         raise HTTPException(422, f"Tổng tỉ lệ 3 nhóm phải = 100% (hiện {total:.0%})")
 
+    if req.lesson_mode == "programming" and not req.custom_material_ids and not (16 <= req.target_bai <= 29):
+        raise HTTPException(422, "Chế độ lập trình (Chủ đề F) yêu cầu chọn Bài 16–29.")
+    if req.lesson_mode == "general" and not req.custom_material_ids and not req.topic_name.strip() and not req.target_bai:
+        raise HTTPException(422, "Chế độ Tổng quát / PDF cần nhập tên chủ đề hoặc chọn ít nhất 1 tài liệu PDF.")
+
     target_minutes = 90 if req.scope_mode == "90m_full" else 45
     topic_name = req.topic_name.strip()
     if not topic_name:
-        lesson_info = SyllabusRules.load().lesson(req.target_bai)
-        topic_name = lesson_info["title"] if lesson_info else ""
+        if 16 <= req.target_bai <= 29:
+            lesson_info = SyllabusRules.load().lesson(req.target_bai)
+            topic_name = lesson_info["title"] if lesson_info else ""
+        elif req.custom_material_ids:
+            detail = PDF_SERVICE.get_material_detail(req.custom_material_ids[0])
+            if detail and detail.get("material"):
+                topic_name = str(detail["material"].get("title") or "")
+        if not topic_name and req.target_bai:
+            topic_name = f"Bài {req.target_bai}"
 
     return req.model_copy(update={"target_minutes": target_minutes, "topic_name": topic_name})
 
@@ -601,6 +661,8 @@ def create_chat_thread(body: CreateChatThreadBody, request: Request) -> dict:
         lesson_thread_id=body.lesson_thread_id,
         assignment_id=body.assignment_id,
         owner_teacher_id=tid_owner,
+        material_ids=body.material_ids,
+        source_mode=body.source_mode,
     )
 
 
@@ -614,6 +676,24 @@ def get_chat_thread(chat_thread_id: str, request: Request) -> dict:
     return thread
 
 
+@app.patch("/api/chat/threads/{chat_thread_id}")
+def update_chat_thread(chat_thread_id: str, body: UpdateChatThreadBody, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid_owner = teacher["id"] if teacher else None
+    updated = CLASSROOM_STORE.update_chat_thread(
+        chat_thread_id,
+        title=body.title,
+        target_bai=body.target_bai,
+        scope_all=body.scope_all,
+        material_ids=body.material_ids,
+        source_mode=body.source_mode,
+        owner_teacher_id=tid_owner,
+    )
+    if not updated:
+        raise HTTPException(404, "Không tìm thấy đoạn hội thoại")
+    return updated
+
+
 @app.delete("/api/chat/threads/{chat_thread_id}")
 def delete_chat_thread(chat_thread_id: str, request: Request) -> dict:
     teacher = _auth_teacher(request)
@@ -623,28 +703,26 @@ def delete_chat_thread(chat_thread_id: str, request: Request) -> dict:
     return {"deleted": True, "id": chat_thread_id}
 
 
-@app.post("/api/chat")
-def chat(body: ChatBody, http_request: Request):
-    """Trợ lý chat đa năng: hỏi đáp SGK/16–29, giải thích/sửa giáo án, sinh bài tập & trắc nghiệm, phân tích lớp."""
+def _prepare_chat_context(body: ChatBody, http_request: Request) -> dict:
     teacher = _auth_teacher(http_request)
     tid_owner = teacher["id"] if teacher else None
-    bai, request, plan, critic_report, chunks = body.target_bai, None, None, None, []
+    bai, request_obj, plan, critic_report, chunks = body.target_bai, None, None, None, []
     cfg = thread_config(body.thread_id) if body.thread_id else None
     in_graph = False
     blocked_edit = ""
 
     if body.thread_id == MOCK_THREAD:
-        bai = bai or 20
+        bai = bai if bai is not None else 20
         blocked_edit = "Phiên demo (mock) không sửa được giáo án. Hãy chạy một phiên thật rồi yêu cầu sửa."
         cached = _find_cached_export(MOCK_THREAD)
         if cached:
-            request, plan = cached
+            request_obj, plan = cached
     elif body.thread_id:
         snap = GRAPH.get_state(cfg) if _check_thread_owner(body.thread_id, tid_owner) else None
         if snap and snap.values:
             in_graph = True
-            request = snap.values["request"]
-            bai = request.target_bai
+            request_obj = snap.values["request"]
+            bai = request_obj.target_bai
             if not snap.next and snap.values.get("draft_plan") is not None:
                 plan = snap.values["draft_plan"]
                 critic_report = snap.values.get("critic_report")
@@ -654,19 +732,19 @@ def chat(body: ChatBody, http_request: Request):
         else:
             saved = CLASSROOM_STORE.get_teacher_lesson(body.thread_id, teacher_id=tid_owner)
             if saved and saved.get("plan"):
-                request = LessonRequest.model_validate(saved["request"])
+                request_obj = LessonRequest.model_validate(saved["request"])
                 plan = LessonPlan5512.model_validate(saved["plan"])
                 if saved.get("critic_report"):
                     try:
                         critic_report = CriticReport.model_validate(saved["critic_report"])
                     except Exception:
                         critic_report = None
-                bai = request.target_bai
+                bai = request_obj.target_bai
             else:
                 cached = _find_cached_export(body.thread_id)
                 if cached:
-                    request, plan = cached
-                    bai = request.target_bai
+                    request_obj, plan = cached
+                    bai = request_obj.target_bai
                     blocked_edit = "Phiên demo phát lại từ cache không sửa được trực tiếp. Hãy chạy một phiên thật để sửa."
                 else:
                     raise HTTPException(404, "Không tìm thấy thread_id")
@@ -683,83 +761,131 @@ def chat(body: ChatBody, http_request: Request):
         if analytics_snapshot and bai is None:
             bai = analytics_snapshot["assignment"]["target_bai"]
 
-    if bai is None:
-        raise HTTPException(422, "Cần target_bai (16–29), thread_id hoặc assignment_id")
+    material_ids = [str(m).strip() for m in (body.material_ids or []) if str(m).strip()]
+    source_mode = body.source_mode or "hybrid"
+    if not material_ids and request_obj is not None and getattr(request_obj, "custom_material_ids", None) and source_mode != "sgk_only":
+        material_ids = list(request_obj.custom_material_ids)
 
-    # Tải lịch sử từ SQLite nếu client gắn `chat_thread_id` và không truyền `history`
     chat_tid = body.chat_thread_id
     history = [t.model_dump() for t in body.history]
+    existing_thread = None
     if chat_tid:
         existing_thread = CLASSROOM_STORE.get_chat_thread(chat_tid, include_messages=True, owner_teacher_id=tid_owner)
-        if not existing_thread:
-            chat_tid = CLASSROOM_STORE.create_chat_thread(
-                target_bai=bai,
-                scope_all=body.scope_all,
-                lesson_thread_id=body.thread_id,
-                assignment_id=body.assignment_id,
-                owner_teacher_id=tid_owner,
-            )["id"]
-        elif not history:
-            history = [
-                {"role": m["role"], "content": m["content"]}
-                for m in (existing_thread.get("messages") or [])[-12:]
-            ]
+        if existing_thread:
+            if not material_ids and source_mode != "sgk_only" and "material_ids" not in body.model_fields_set:
+                material_ids = list(existing_thread.get("material_ids") or [])
+            if "source_mode" not in body.model_fields_set and existing_thread.get("source_mode"):
+                source_mode = existing_thread["source_mode"]
+            if not history:
+                history = [
+                    {"role": m["role"], "content": m["content"]}
+                    for m in (existing_thread.get("messages") or [])[-12:]
+                ]
 
-    # Chặn sửa trên phiên mock / đang chờ duyệt HITL
+    if bai is None:
+        msg_lower = body.message.strip().lower()
+        if material_ids or body.command in ("summarize_pdf", "schedule_event", "general") or msg_lower.startswith(("/tomtat", "/datlich")):
+            bai = 0
+        else:
+            raise HTTPException(422, "Cần target_bai (0–34), material_ids, thread_id hoặc assignment_id")
+
+    if chat_tid and not existing_thread:
+        chat_tid = CLASSROOM_STORE.create_chat_thread(
+            target_bai=bai,
+            scope_all=body.scope_all,
+            lesson_thread_id=body.thread_id,
+            assignment_id=body.assignment_id,
+            owner_teacher_id=tid_owner,
+            material_ids=material_ids,
+            source_mode=source_mode,
+        )["id"]
+
+    teacher_classes = CLASSROOM_STORE.list_classes(tid_owner) if tid_owner is not None else []
+    has_pdf = bool(material_ids) and source_mode != "sgk_only"
     predicted_rule = body.command or classify_intent_rules(
         body.message,
         has_plan=plan is not None,
         has_assignment=analytics_snapshot is not None,
+        has_pdf=has_pdf,
     )
-    if blocked_edit and predicted_rule == "edit":
-        out = {
-            "intent": "edit",
-            "answer": blocked_edit,
-            "mode": CHATBOT.mode,
-            "ok": False,
-            "citations": [],
-            "changes": [],
-            "plan": None,
-            "critic_report": None,
-            "verification": [],
-            "generated_worksheets": [],
-            "generated_quiz": None,
-            "analytics": None,
-            "scope_bai": bai,
-            "thread_id": body.thread_id,
-            "chat_thread_id": chat_tid,
-            "target_bai": bai,
-        }
-        if chat_tid:
-            CLASSROOM_STORE.append_chat_message(chat_tid, role="user", content=body.message, intent="edit", update_title_if_default=True)
-            CLASSROOM_STORE.append_chat_message(chat_tid, role="assistant", content=blocked_edit, intent="edit", payload={"ok": False, "mode": CHATBOT.mode})
-        return out
 
-    effective_plan_for_edit = None if blocked_edit and predicted_rule == "edit" else plan
-    reply = CHATBOT.respond(
-        body.message,
-        bai,
-        history,
-        request if effective_plan_for_edit is not None else None,
-        effective_plan_for_edit,
-        chunks,
-        critic_report=critic_report,
-        scope_all=body.scope_all,
-        analytics_snapshot=analytics_snapshot,
-        command=body.command,
-    )
-    if reply.intent == "edit" and reply.plan is not None and not blocked_edit:
-        if in_graph and cfg is not None:
-            GRAPH.update_state(cfg, {"draft_plan": reply.plan, "critic_report": reply.critic_report}, as_node="export")
-        if tid_owner is not None and body.thread_id and request is not None:
+    return {
+        "tid_owner": tid_owner,
+        "bai": bai,
+        "request_obj": request_obj,
+        "plan": plan,
+        "critic_report": critic_report,
+        "chunks": chunks,
+        "cfg": cfg,
+        "in_graph": in_graph,
+        "blocked_edit": blocked_edit,
+        "analytics_snapshot": analytics_snapshot,
+        "material_ids": material_ids,
+        "source_mode": source_mode,
+        "chat_tid": chat_tid,
+        "history": history,
+        "teacher_classes": teacher_classes,
+        "predicted_rule": predicted_rule,
+    }
+
+
+def _blocked_edit_payload(ctx: dict, body: ChatBody) -> dict:
+    out = {
+        "intent": "edit",
+        "answer": ctx["blocked_edit"],
+        "mode": CHATBOT.mode,
+        "ok": False,
+        "citations": [],
+        "changes": [],
+        "plan": None,
+        "critic_report": None,
+        "verification": [],
+        "generated_worksheets": [],
+        "generated_quiz": None,
+        "analytics": None,
+        "schedule_draft": None,
+        "source_mode": ctx["source_mode"],
+        "material_ids": ctx["material_ids"],
+        "scope_bai": ctx["bai"],
+        "thread_id": body.thread_id,
+        "chat_thread_id": ctx["chat_tid"],
+        "target_bai": ctx["bai"],
+    }
+    if ctx["chat_tid"]:
+        CLASSROOM_STORE.append_chat_message(
+            ctx["chat_tid"],
+            role="user",
+            content=body.message,
+            intent="edit",
+            update_title_if_default=True,
+            material_ids=ctx["material_ids"],
+            source_mode=ctx["source_mode"],
+        )
+        CLASSROOM_STORE.append_chat_message(
+            ctx["chat_tid"],
+            role="assistant",
+            content=ctx["blocked_edit"],
+            intent="edit",
+            payload={"ok": False, "mode": CHATBOT.mode, "source_mode": ctx["source_mode"], "material_ids": ctx["material_ids"]},
+        )
+    return out
+
+
+def _finalize_chat_reply(ctx: dict, body: ChatBody, reply) -> dict:
+    request_obj = ctx["request_obj"]
+    if reply.intent == "edit" and reply.plan is not None and not ctx["blocked_edit"]:
+        if ctx["in_graph"] and ctx["cfg"] is not None:
+            GRAPH.update_state(ctx["cfg"], {"draft_plan": reply.plan, "critic_report": reply.critic_report}, as_node="export")
+        if ctx["tid_owner"] is not None and body.thread_id and request_obj is not None:
             try:
+                can_verify = request_obj.lesson_mode == "programming" and 16 <= request_obj.target_bai <= 29
                 CLASSROOM_STORE.save_teacher_lesson(
                     thread_id=body.thread_id,
-                    teacher_id=tid_owner,
-                    request_dict=_dump(request),
+                    teacher_id=ctx["tid_owner"],
+                    request_dict=_dump(request_obj),
                     plan_dict=_dump(reply.plan),
                     critic_dict=_dump(reply.critic_report),
-                    verification_list=verify_plan(reply.plan, request.target_bai),
+                    verification_list=verify_plan(reply.plan, request_obj.target_bai) if can_verify else [],
                     iterations=1,
                 )
             except Exception:
@@ -768,23 +894,25 @@ def chat(body: ChatBody, http_request: Request):
     result_dict = {
         **reply.to_dict(),
         "thread_id": body.thread_id,
-        "chat_thread_id": chat_tid,
-        "target_bai": bai,
+        "chat_thread_id": ctx["chat_tid"],
+        "target_bai": ctx["bai"],
     }
-    if chat_tid:
+    if ctx["chat_tid"]:
         CLASSROOM_STORE.append_chat_message(
-            chat_tid,
+            ctx["chat_tid"],
             role="user",
             content=body.message,
             intent=reply.intent,
             update_title_if_default=True,
-            target_bai=bai,
+            target_bai=ctx["bai"],
             scope_all=body.scope_all,
             lesson_thread_id=body.thread_id,
             assignment_id=body.assignment_id,
+            material_ids=ctx["material_ids"],
+            source_mode=ctx["source_mode"],
         )
         CLASSROOM_STORE.append_chat_message(
-            chat_tid,
+            ctx["chat_tid"],
             role="assistant",
             content=reply.answer,
             intent=reply.intent,
@@ -797,10 +925,103 @@ def chat(body: ChatBody, http_request: Request):
                 "generated_worksheets": reply.generated_worksheets,
                 "generated_quiz": reply.generated_quiz,
                 "analytics": reply.analytics,
+                "schedule_draft": reply.schedule_draft,
+                "source_mode": reply.source_mode,
+                "material_ids": reply.material_ids,
                 "scope_bai": reply.scope_bai,
             },
         )
     return result_dict
+
+
+@app.post("/api/chat")
+def chat(body: ChatBody, http_request: Request):
+    """Trợ lý chat đa năng: hỏi đáp PDF + SGK, tóm tắt PDF, sinh bài tập/trắc nghiệm, giải thích/sửa giáo án, đặt lịch."""
+    ctx = _prepare_chat_context(body, http_request)
+    if ctx["blocked_edit"] and ctx["predicted_rule"] == "edit":
+        return _blocked_edit_payload(ctx, body)
+
+    effective_plan = None if ctx["blocked_edit"] and ctx["predicted_rule"] == "edit" else ctx["plan"]
+    reply = CHATBOT.respond(
+        body.message,
+        ctx["bai"],
+        ctx["history"],
+        ctx["request_obj"] if effective_plan is not None else None,
+        effective_plan,
+        ctx["chunks"],
+        critic_report=ctx["critic_report"],
+        scope_all=body.scope_all,
+        analytics_snapshot=ctx["analytics_snapshot"],
+        command=body.command,
+        material_ids=ctx["material_ids"],
+        source_mode=ctx["source_mode"],
+        pdf_service=PDF_SERVICE,
+        teacher_id=ctx["tid_owner"],
+        teacher_classes=ctx["teacher_classes"],
+    )
+    return _finalize_chat_reply(ctx, body, reply)
+
+
+@app.post("/api/chat/stream")
+def chat_stream(body: ChatBody, http_request: Request) -> StreamingResponse:
+    """SSE streaming cho Trợ lý AI: phát lần lượt meta → delta* → final → done."""
+    ctx = _prepare_chat_context(body, http_request)
+
+    def _gen() -> Iterator[str]:
+        if ctx["blocked_edit"] and ctx["predicted_rule"] == "edit":
+            out = _blocked_edit_payload(ctx, body)
+            yield sse("meta", {
+                "intent": "edit",
+                "mode": CHATBOT.mode,
+                "citations": [],
+                "source_mode": ctx["source_mode"],
+                "material_ids": ctx["material_ids"],
+                "thread_id": body.thread_id,
+                "chat_thread_id": ctx["chat_tid"],
+                "target_bai": ctx["bai"],
+            })
+            yield sse("delta", {"text": ctx["blocked_edit"]})
+            yield sse("final", out)
+            yield sse("done", {"ok": False})
+            return
+
+        effective_plan = None if ctx["blocked_edit"] and ctx["predicted_rule"] == "edit" else ctx["plan"]
+        try:
+            for ev_name, payload in CHATBOT.respond_stream(
+                body.message,
+                ctx["bai"],
+                ctx["history"],
+                ctx["request_obj"] if effective_plan is not None else None,
+                effective_plan,
+                ctx["chunks"],
+                critic_report=ctx["critic_report"],
+                scope_all=body.scope_all,
+                analytics_snapshot=ctx["analytics_snapshot"],
+                command=body.command,
+                material_ids=ctx["material_ids"],
+                source_mode=ctx["source_mode"],
+                pdf_service=PDF_SERVICE,
+                teacher_id=ctx["tid_owner"],
+                teacher_classes=ctx["teacher_classes"],
+                stream_tokens=True,
+            ):
+                if ev_name == "meta":
+                    yield sse("meta", {
+                        **(payload or {}),
+                        "thread_id": body.thread_id,
+                        "chat_thread_id": ctx["chat_tid"],
+                        "target_bai": ctx["bai"],
+                    })
+                elif ev_name == "delta":
+                    yield sse("delta", payload)
+                elif ev_name == "final":
+                    result_dict = _finalize_chat_reply(ctx, body, payload)
+                    yield sse("final", result_dict)
+                    yield sse("done", {"ok": bool(payload.ok)})
+        except Exception as exc:
+            yield sse("error", {"message": str(exc)})
+
+    return _stream_response(_gen())
 
 
 @app.get("/api/lesson/{thread_id}")
@@ -813,14 +1034,16 @@ def get_lesson(thread_id: str, request: Request) -> dict:
             values = snap.values
             status = "waiting_hitl" if "human_review" in snap.next else ("running" if snap.next else "done")
             plan = values.get("draft_plan")
+            req_obj = values["request"]
+            can_verify = plan and status == "done" and req_obj.lesson_mode == "programming" and 16 <= req_obj.target_bai <= 29
             return {
                 "status": status,
-                "request": _dump(values.get("request")),
+                "request": _dump(req_obj),
                 "outline": _dump(values.get("outline")),
                 "plan": _dump(plan),
                 "critic_report": _dump(values.get("critic_report")),
                 "iteration": values.get("iteration", 0),
-                "verification": verify_plan(plan, values["request"].target_bai) if plan and status == "done" else [],
+                "verification": verify_plan(plan, req_obj.target_bai) if can_verify else [],
             }
     saved = CLASSROOM_STORE.get_teacher_lesson(thread_id, teacher_id=tid_owner)
     if saved:
@@ -836,24 +1059,324 @@ def get_lesson(thread_id: str, request: Request) -> dict:
     raise HTTPException(404, "Không tìm thấy thread_id")
 
 
+def _format_lesson_markdown(req: LessonRequest, plan: LessonPlan5512, critic_report: Optional[CriticReport]) -> str:
+    lines: list[str] = []
+    title = f"Bài {req.target_bai} – {req.topic_name}" if req.target_bai else (req.topic_name or "Kế hoạch bài dạy")
+    lines.append(f"# KẾ HOẠCH BÀI DẠY: {title}")
+    lines.append(f"- Chế độ: `{req.scope_mode}` ({req.target_minutes} phút) · Phân hoá: {req.basic_ratio:.0%}/{req.standard_ratio:.0%}/{req.advanced_ratio:.0%}")
+    if req.class_profile_name:
+        lines.append(f"- Hồ sơ lớp: {req.class_profile_name}")
+    lines.append("\n## I. Mục tiêu")
+    lines.append(f"- **Kiến thức:** {plan.knowledge_goals}")
+    lines.append(f"- **Năng lực chung:** {plan.general_competencies}")
+    lines.append(f"- **Năng lực Tin học:** {plan.cs_competencies}")
+    lines.append(f"- **Phẩm chất:** {plan.qualities}")
+    lines.append("\n## II. Thiết bị dạy học và học liệu\n" + plan.teaching_materials)
+    lines.append("\n## III. Tiến trình dạy học")
+    for idx, act in enumerate(plan.activities, start=1):
+        bloom_txt = f" · Bloom: {', '.join(act.bloom_levels)}" if act.bloom_levels else ""
+        lines.append(f"\n### Hoạt động {idx}: {act.activity_name} ({act.duration_minutes} phút{bloom_txt})")
+        lines.append(f"- **Mục tiêu:** {act.goal}")
+        lines.append(f"- **Nội dung:**\n{act.content}")
+        lines.append(f"- **Sản phẩm:** {act.expected_product}")
+        if act.differentiation_notes:
+            lines.append(f"- **Phân hoá tại lớp:** {act.differentiation_notes}")
+    if critic_report and critic_report.bloom_metrics:
+        bm = critic_report.bloom_metrics
+        lines.append("\n## IV. Phân tích thang tư duy Bloom")
+        lines.append(
+            f"- Alignment: {bm.bloom_alignment:.0%} · Coverage: {bm.bloom_coverage:.0%} · "
+            f"Progression: {bm.bloom_progression:.0%} · Verb Consistency: {bm.bloom_verb_consistency:.0%}"
+        )
+    lines.append("\n## V. Phiếu học tập phân hoá")
+    for idx, ws in enumerate(plan.worksheets, start=1):
+        lines.append(f"\n### Phiếu {idx} – {ws.tier} ({ws.bloom_level})")
+        lines.append(ws.prompt_text)
+        if ws.starter_code.strip():
+            lines.append(f"```python\n{ws.starter_code.strip()}\n```")
+    return "\n".join(lines)
+
+
 @app.get("/api/lesson/{thread_id}/export")
-def export(thread_id: str, request: Request) -> Response:
+def export(
+    thread_id: str,
+    request: Request,
+    format: Literal["docx", "pdf", "md", "json"] = Query("docx"),
+) -> Response:
     from src.utils.docx_exporter import export_lesson_docx
+    from src.utils.pdf_exporter import export_lesson_pdf
 
     teacher = _auth_teacher(request)
     tid_owner = teacher["id"] if teacher else None
-    resolved = _resolve_plan_for_thread(thread_id, teacher_id=tid_owner)
+    resolved = _resolve_plan_bundle(thread_id, teacher_id=tid_owner)
     if not resolved:
         raise HTTPException(404, "Chưa có giáo án để xuất")
-    req, plan = resolved
+    req, plan, critic_rep = resolved
+    verif = verify_plan(plan, req.target_bai) if (req.lesson_mode == "programming" and 16 <= req.target_bai <= 29) else []
+    stem = f"KHBD_Bai{req.target_bai}_{req.scope_mode}" if req.target_bai else f"KHBD_PDF_{req.scope_mode}"
 
-    docx_bytes = export_lesson_docx(req, plan, verify_plan(plan, req.target_bai))
-    fname = f"KHBD_Bai{req.target_bai}_{req.scope_mode}.docx"
+    if format == "json":
+        raw = json.dumps(
+            {
+                "request": _dump(req),
+                "plan": _dump(plan),
+                "critic_report": _dump(critic_rep),
+                "verification": verif,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ).encode("utf-8")
+        return Response(
+            raw,
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.json"'},
+        )
+    if format == "md":
+        md_bytes = _format_lesson_markdown(req, plan, critic_rep).encode("utf-8")
+        return Response(
+            md_bytes,
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.md"'},
+        )
+
+    school = (teacher.get("organization") or "") if teacher else ""
+    t_name = (teacher.get("full_name") or "") if teacher else ""
+    dept = (teacher.get("department") or "Tin học") if teacher else "Tin học"
+    if format == "pdf":
+        pdf_bytes = export_lesson_pdf(
+            req,
+            plan,
+            verif,
+            school=school,
+            teacher=t_name,
+            critic_report=critic_rep,
+            department=dept,
+        )
+        return Response(
+            pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
+        )
+
+    docx_bytes = export_lesson_docx(
+        req,
+        plan,
+        verif,
+        school=school,
+        teacher=t_name,
+        critic_report=critic_rep,
+        department=dept,
+    )
     return Response(
         docx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+        headers={"Content-Disposition": f'attachment; filename="{stem}.docx"'},
     )
+
+
+# ---------------------------------------------------------------------------
+# Hồ sơ phân hoá lớp mẫu (Class Profiles), Kiểm tra trùng bài & Học liệu PDF
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/lessons/check-existing")
+def check_existing_lessons(
+    request: Request,
+    bai: int = Query(..., ge=0, le=34),
+    profile: str = "",
+    mode: str = "",
+) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    return CLASSROOM_STORE.check_existing_lessons(
+        teacher_id=tid,
+        bai_so=bai,
+        class_profile_name=profile,
+        scope_mode=mode,
+    )
+
+
+@app.get("/api/profiles")
+def list_profiles(request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    return {"items": CLASSROOM_STORE.list_class_profiles(owner_teacher_id=tid)}
+
+
+@app.post("/api/profiles", status_code=201)
+def create_profile(body: ClassProfileBody, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    total = body.basic_ratio + body.standard_ratio + body.advanced_ratio
+    if abs(total - 1.0) > RATIO_TOLERANCE:
+        raise HTTPException(422, f"Tổng tỉ lệ 3 nhóm phải bằng 100% (hiện tại {total:.0%}).")
+    try:
+        return CLASSROOM_STORE.create_class_profile(body.model_dump(), owner_teacher_id=tid)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.patch("/api/profiles/{profile_id}")
+def update_profile(profile_id: str, body: ClassProfilePatchBody, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    payload = body.model_dump(exclude_none=True)
+    if any(k in payload for k in ("basic_ratio", "standard_ratio", "advanced_ratio")):
+        cur = CLASSROOM_STORE.get_class_profile(profile_id, owner_teacher_id=tid)
+        if not cur:
+            raise HTTPException(404, "Không tìm thấy hồ sơ lớp học.")
+        total = (
+            payload.get("basic_ratio", cur["basic_ratio"])
+            + payload.get("standard_ratio", cur["standard_ratio"])
+            + payload.get("advanced_ratio", cur["advanced_ratio"])
+        )
+        if abs(total - 1.0) > RATIO_TOLERANCE:
+            raise HTTPException(422, f"Tổng tỉ lệ 3 nhóm phải bằng 100% (hiện tại {total:.0%}).")
+    try:
+        updated = CLASSROOM_STORE.update_class_profile(profile_id, payload, owner_teacher_id=tid)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    if not updated:
+        raise HTTPException(404, "Không tìm thấy hồ sơ lớp học.")
+    return updated
+
+
+@app.delete("/api/profiles/{profile_id}")
+def delete_profile(profile_id: str, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    if not CLASSROOM_STORE.delete_class_profile(profile_id, owner_teacher_id=tid):
+        raise HTTPException(404, "Không tìm thấy hồ sơ lớp học để xóa.")
+    return {"deleted": True, "id": profile_id}
+
+
+def _parse_multipart_stdlib(content_type: str, body: bytes) -> tuple[bytes, str, dict[str, str]]:
+    """Fallback stdlib parser for multipart/form-data when python-multipart is unavailable."""
+    raw_msg = b"Content-Type: " + content_type.encode("latin-1", "ignore") + b"\r\nMIME-Version: 1.0\r\n\r\n" + body
+    msg = BytesParser(policy=email_policy_default).parsebytes(raw_msg)
+    file_bytes = b""
+    filename = "upload.pdf"
+    fields: dict[str, str] = {}
+    if msg.is_multipart():
+        for part in msg.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            fname = part.get_filename()
+            payload = part.get_payload(decode=True) or b""
+            if fname is not None or name == "file":
+                file_bytes = payload
+                if fname:
+                    filename = fname
+            elif name:
+                fields[str(name)] = payload.decode("utf-8", "replace").strip()
+    return file_bytes, filename, fields
+
+
+@app.get("/api/materials")
+def list_materials(request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    return {"items": PDF_SERVICE.list_materials(teacher_id=tid)}
+
+
+@app.get("/api/materials/lesson/{bai}")
+def inspect_lesson_material(bai: int, request: Request) -> dict:
+    _auth_teacher(request)
+    if not (16 <= bai <= 29):
+        raise HTTPException(400, "Kho chuẩn hóa sẵn hỗ trợ Bài 16–29.")
+    return PDF_SERVICE.inspect_lesson_corpus(bai)
+
+
+@app.get("/api/materials/{material_id}")
+def get_material_detail(material_id: str, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    detail = PDF_SERVICE.get_material_detail(material_id, teacher_id=tid)
+    if not detail:
+        raise HTTPException(404, "Không tìm thấy tài liệu PDF đã tải lên.")
+    return detail
+
+
+@app.post("/api/materials/upload", status_code=201)
+async def upload_material_pdf(request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    ct = (request.headers.get("content-type") or "").lower()
+
+    file_bytes = b""
+    filename = "upload.pdf"
+    title = ""
+    category = "Tài liệu giáo viên"
+    lesson_mode = "general"
+
+    if "application/json" in ct:
+        body = await request.json()
+        filename = str(body.get("filename") or "upload.pdf")
+        title = str(body.get("title") or "")
+        category = str(body.get("category") or "Tài liệu giáo viên")
+        lesson_mode = str(body.get("lesson_mode") or "general")
+        b64 = str(body.get("content_base64") or "")
+        if "," in b64 and b64.startswith("data:"):
+            b64 = b64.split(",", 1)[1]
+        try:
+            file_bytes = base64.b64decode(b64)
+        except Exception as exc:
+            raise HTTPException(400, f"Dữ liệu PDF base64 không hợp lệ: {exc}") from exc
+    elif "multipart/form-data" in ct:
+        if _HAS_MULTIPART:
+            form = await request.form()
+            up = form.get("file")
+            if up is None or not hasattr(up, "read"):
+                raise HTTPException(400, "Thiếu trường file PDF trong form.")
+            file_bytes = await up.read()
+            filename = getattr(up, "filename", None) or "upload.pdf"
+            title = str(form.get("title") or "")
+            category = str(form.get("category") or "Tài liệu giáo viên")
+            lesson_mode = str(form.get("lesson_mode") or "general")
+        else:
+            raw_body = await request.body()
+            file_bytes, filename, fields = _parse_multipart_stdlib(request.headers.get("content-type", ""), raw_body)
+            title = fields.get("title", "")
+            category = fields.get("category", "Tài liệu giáo viên")
+            lesson_mode = fields.get("lesson_mode", "general")
+    else:
+        raise HTTPException(400, "Cần gửi file PDF dạng multipart/form-data hoặc JSON base64.")
+
+    if len(file_bytes) > 25 * 1024 * 1024:
+        raise HTTPException(413, "File PDF vượt quá giới hạn 25 MB.")
+
+    try:
+        summary = PDF_SERVICE.ingest_uploaded_pdf(
+            file_bytes,
+            filename=filename,
+            title=title,
+            category=category,
+            lesson_mode=lesson_mode,
+            owner_teacher_id=tid,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return summary.model_dump()
+
+
+@app.delete("/api/materials/{material_id}")
+def delete_material(material_id: str, request: Request) -> dict:
+    teacher = _auth_teacher(request)
+    tid = teacher["id"] if teacher else None
+    if not PDF_SERVICE.delete_material(material_id, teacher_id=tid):
+        raise HTTPException(404, "Không tìm thấy tài liệu tải lên để xóa.")
+    return {"deleted": True, "id": material_id}
+
+
+@app.get("/api/uploads/figures/{material_id}/{filename}")
+def get_uploaded_figure(material_id: str, filename: str, request: Request) -> FileResponse:
+    _auth_teacher(request)
+    if not re.match(r"^mat_[a-f0-9]+$", material_id) or not re.match(r"^[A-Za-z0-9._-]+\.png$", filename):
+        raise HTTPException(400, "Đường dẫn hình ảnh không hợp lệ.")
+    target = (PDF_SERVICE.figures_dir / material_id / filename).resolve()
+    base = PDF_SERVICE.figures_dir.resolve()
+    if base not in target.parents or not target.is_file():
+        raise HTTPException(404, "Không tìm thấy hình minh họa.")
+    return FileResponse(str(target), media_type="image/png")
 
 
 @app.get("/api/demo/stream")
@@ -880,18 +1403,38 @@ async def demo_stream(speed: float = 1.0, scenario: str = "") -> StreamingRespon
     return _stream_response(gen())
 
 
+def _resolve_plan_bundle(
+    thread_id: str,
+    teacher_id: Optional[int] = None,
+) -> Optional[Tuple[LessonRequest, LessonPlan5512, Optional[CriticReport]]]:
+    if _check_thread_owner(thread_id, teacher_id):
+        values = GRAPH.get_state(thread_config(thread_id)).values
+        if values and values.get("draft_plan"):
+            rep = values.get("critic_report")
+            if isinstance(rep, dict):
+                rep = CriticReport.model_validate(rep)
+            return values["request"], values["draft_plan"], rep
+    saved = CLASSROOM_STORE.get_teacher_lesson(thread_id, teacher_id=teacher_id)
+    if saved and saved.get("plan"):
+        rep_raw = saved.get("critic_report")
+        rep = CriticReport.model_validate(rep_raw) if isinstance(rep_raw, dict) and rep_raw else None
+        return (
+            LessonRequest.model_validate(saved["request"]),
+            LessonPlan5512.model_validate(saved["plan"]),
+            rep,
+        )
+    cached = _find_cached_export(thread_id)
+    if cached:
+        return cached[0], cached[1], None
+    return None
+
+
 def _resolve_plan_for_thread(
     thread_id: str,
     teacher_id: Optional[int] = None,
 ) -> Optional[Tuple[LessonRequest, LessonPlan5512]]:
-    if _check_thread_owner(thread_id, teacher_id):
-        values = GRAPH.get_state(thread_config(thread_id)).values
-        if values and values.get("draft_plan"):
-            return values["request"], values["draft_plan"]
-    saved = CLASSROOM_STORE.get_teacher_lesson(thread_id, teacher_id=teacher_id)
-    if saved and saved.get("plan"):
-        return LessonRequest.model_validate(saved["request"]), LessonPlan5512.model_validate(saved["plan"])
-    return _find_cached_export(thread_id)
+    bundle = _resolve_plan_bundle(thread_id, teacher_id=teacher_id)
+    return (bundle[0], bundle[1]) if bundle else None
 
 
 CLASSROOM_ROUTER, CLASSROOM_STORE, CLASSROOM_GRADER = build_classroom_router(
@@ -926,7 +1469,7 @@ if FRONTEND.exists():
 
 
 # ---------------------------------------------------------------------------
-# CLI ghi cache demo offline (TV5)
+# CLI ghi cache demo offline
 # ---------------------------------------------------------------------------
 
 

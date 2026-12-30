@@ -26,11 +26,12 @@ services:
       DEFAULT_TEACHER_PASS: ${DEFAULT_TEACHER_PASS:-admin123}
       DEFAULT_TEACHER_NAME: ${DEFAULT_TEACHER_NAME:-Giảng viên quản trị}
       TEACHER_INVITE_CODE: ${TEACHER_INVITE_CODE:-GIAOVIEN2026}
-      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
       STUDENT_PORTAL_URL: ${STUDENT_PORTAL_URL:-}
     volumes:
       - ./frontend:/app/frontend:ro
       - ./data/runtime:/app/data/runtime
+      - ./data/uploads:/app/data/uploads
       - ./eval/results:/app/eval/results
       - ./tests/mocks/demo_cache:/app/tests/mocks/demo_cache
 

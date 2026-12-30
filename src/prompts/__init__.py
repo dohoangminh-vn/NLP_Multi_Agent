@@ -1,4 +1,4 @@
-"""System/user prompt của các agent (TV3). Mỗi prompt là 1 file .md để GV/nhóm sư phạm sửa không cần đụng code."""
+"""Tiện ích nạp prompt dạng Markdown cho các tác tử soạn giáo án và chatbot."""
 
 from functools import lru_cache
 from pathlib import Path

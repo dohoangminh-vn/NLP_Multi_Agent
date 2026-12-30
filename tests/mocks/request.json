@@ -7,5 +7,9 @@
  "standard_ratio": 0.5,
  "advanced_ratio": 0.25,
  "lab_constraints": "Phòng máy 40 máy",
- "bypass_hitl": true
+ "bypass_hitl": true,
+ "lesson_mode": "programming",
+ "enable_simulation": true,
+ "custom_material_ids": [],
+ "class_profile_name": ""
 }

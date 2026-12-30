@@ -5,7 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
-from qdrant_client import QdrantClient, models
+try:
+    from qdrant_client import QdrantClient, models
+except ImportError:  # pragma: no cover - optional when only BM25 is used
+    QdrantClient = None  # type: ignore[assignment]
+    models = None  # type: ignore[assignment]
 
 from src.rag.exceptions import IndexBuildError
 from src.rag.models import DocumentChunk
