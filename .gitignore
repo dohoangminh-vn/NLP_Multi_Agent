@@ -28,6 +28,9 @@ mlruns/
 data/indexes/*
 !data/indexes/.gitkeep
 
+# Presentation slides (binary files kept locally / shared via Drive)
+slides/
+
 # OS & Office temp lock files
 .DS_Store
 Thumbs.db

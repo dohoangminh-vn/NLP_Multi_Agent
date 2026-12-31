@@ -99,7 +99,6 @@ NLP_Multi_Agent/
 │   ├── mocks/                      # Dữ liệu giả lập và bản ghi demo offline
 │   └── rag/                        # Kiểm thử tầng tìm kiếm Hybrid RAG
 ├── scripts/                        # Kiểm tra tĩnh giao diện và an toàn repo
-├── slides/                         # Slide thuyết trình dự án
 ├── Dockerfile                      # Đóng gói môi trường ứng dụng Docker
 ├── docker-compose.yml              # Chạy local và public (Cloudflare Tunnel)
 ├── docker-compose.prod.yml         # Vận hành production từ GHCR
