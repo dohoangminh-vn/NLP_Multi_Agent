@@ -61,25 +61,52 @@ uvicorn src.api.main:app --reload --port 8000
 ## Cấu trúc thư mục
 
 ```text
-.
-├── src/
-│   ├── agents/          # Các tác tử xử lý: truy xuất học liệu, phân tích lớp, lập khung,
-│   │                    # soạn chi tiết, mô phỏng học sinh, kiểm định Critic và Chatbot
-│   ├── api/             # FastAPI endpoints (SSE streaming, xác thực, lớp học, xuất file)
-│   ├── classroom/       # Lưu trữ SQLite, quản lý tài khoản GV/SV, lịch dạy và chấm bài
-│   ├── graph/           # Luồng phối hợp LangGraph có bước duyệt khung và vòng lặp tự sửa
-│   ├── prompts/         # Hệ thống prompt tiếng Việt và ngân hàng phiếu học tập mẫu
-│   ├── rag/             # Xử lý PDF tải lên, sửa lỗi font SGK và tìm kiếm Hybrid RAG
-│   ├── tools/           # Kiểm định cú pháp AST 3 tầng, Code Sandbox và đo thang Bloom
-│   ├── utils/           # Kết nối LLM đa nhà cung cấp và bộ xuất file Word / PDF chuẩn 5512
-│   └── schemas.py       # Mô hình dữ liệu Pydantic dùng chung toàn hệ thống
-├── frontend/            # Giao diện web Giảng viên (index.html) và Cổng Sinh viên (student.html)
-├── data/                # Kho học liệu SGK/SBT/CT 2018 đã chuẩn hoá, quy tắc cú pháp & YCCĐ
-├── eval/                # Bộ benchmark đánh giá chất lượng truy hồi và thực nghiệm Ablation
-├── tests/               # Hệ thống kiểm thử tự động (unit, integration, tải 60 sinh viên)
-├── scripts/             # Kịch bản kiểm tra tĩnh giao diện và an toàn kho mã (CI)
-├── docs/                # Hướng dẫn sử dụng chi tiết, sơ đồ kiến trúc và giáo án mẫu
-└── slides/              # Slide thuyết trình dự án
+NLP_Multi_Agent/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                  # Tự động kiểm tra lint, bảo mật và pytest
+│       └── cd.yml                  # Đóng gói và đẩy Docker image lên GHCR
+├── src/                            # Mã nguồn Backend (FastAPI + LangGraph)
+│   ├── agents/                     # Tác tử soạn bài, mô phỏng, Critic, AI chat
+│   ├── api/                        # Các endpoint REST và SSE streaming
+│   ├── classroom/                  # SQLite, tài khoản, lớp học, lịch dạy, chấm bài
+│   ├── graph/                      # Luồng LangGraph (duyệt khung và tự sửa)
+│   ├── prompts/                    # Bộ prompt tiếng Việt và phiếu mẫu
+│   ├── rag/                        # Xử lý PDF và tìm kiếm Hybrid RAG
+│   ├── tools/                      # AST Guard, Code Sandbox và đo thang Bloom
+│   ├── utils/                      # Kết nối LLM và xuất Word / PDF chuẩn 5512
+│   └── schemas.py                  # Mô hình dữ liệu Pydantic dùng chung
+├── frontend/                       # Giao diện Web (Giảng viên và Sinh viên)
+│   ├── index.html                  # Trang làm việc của Giảng viên
+│   ├── student.html                # Cổng làm bài trực tuyến của Sinh viên
+│   ├── styles.css                  # Bảng kiểu trang Giảng viên
+│   ├── student.css                 # Bảng kiểu Cổng Sinh viên
+│   └── *.js                        # Logic soạn bài, chat AI, lịch dạy, lớp học
+├── data/                           # Học liệu chuẩn hoá và quy tắc chương trình
+│   ├── raw_pdfs/                   # PDF gốc (SGK, SBT Tin 10, CT 2018)
+│   ├── processed/                  # Dữ liệu tách đoạn, hình ảnh và chỉ mục
+│   ├── review/                     # Bản đối chiếu học liệu
+│   ├── ct2018_lesson_mapping.json  # Ánh xạ bài học với CT GDPT 2018
+│   ├── syllabus_rules.json         # Quy ước cú pháp Python (Bài 16–29)
+│   └── yccd_taxonomy.json          # Yêu cầu cần đạt và năng lực (NLa–NLe)
+├── docs/                           # Tài liệu dự án và giáo án mẫu
+│   ├── HUONG_DAN_SU_DUNG.md        # Hướng dẫn cài đặt và sử dụng
+│   ├── KIEN_TRUC_HE_THONG.md       # Sơ đồ kiến trúc và luồng dữ liệu
+│   ├── assets/                     # Hình ảnh minh hoạ hệ thống
+│   └── samples/                    # Giáo án mẫu (.docx)
+├── eval/                           # Đánh giá truy hồi và thực nghiệm Ablation
+├── tests/                          # Kiểm thử tự động (unit, API, tải 60 SV)
+│   ├── mocks/                      # Dữ liệu giả lập và bản ghi demo offline
+│   └── rag/                        # Kiểm thử tầng tìm kiếm Hybrid RAG
+├── scripts/                        # Kiểm tra tĩnh giao diện và an toàn repo
+├── slides/                         # Slide thuyết trình dự án
+├── Dockerfile                      # Đóng gói môi trường ứng dụng Docker
+├── docker-compose.yml              # Chạy local và public (Cloudflare Tunnel)
+├── docker-compose.prod.yml         # Vận hành production từ GHCR
+├── pyproject.toml                  # Cấu hình Python, pytest và Ruff
+├── requirements.txt                # Danh sách thư viện phụ thuộc
+├── .env.example                    # Mẫu cấu hình biến môi trường
+└── README.md                       # Tài liệu tổng quan dự án
 ```
 
 ---

@@ -338,28 +338,31 @@ classDiagram
 
 ---
 
-## **5. Kiến trúc Cấu trúc Thư mục & Phân tầng Module**
+## **5. Cấu trúc Thư mục & Phân tầng Module**
 
 ```text
-.
-├── .github/workflows/ci.yml       # Kiểm thử tự động (Lint, Bảo mật, Pytest) trên mỗi PR
-├── data/
-│   ├── raw_pdfs/                  # Học liệu PDF gốc (CT GDPT 2018, SGK, SBT Tin học 10)
-│   ├── processed/                 # Kho đoạn trích đã chuẩn hoá và chỉ mục tìm kiếm
-│   ├── yccd_taxonomy.json         # Chuẩn hoá Yêu cầu cần đạt & năng lực theo Bài 16–29
-│   └── syllabus_rules.json        # Quy ước cú pháp Python 3 tầng mở khoá theo từng bài
-├── src/
-│   ├── schemas.py                 # Mô hình dữ liệu Pydantic dùng chung
-│   ├── rag/                       # Xử lý tài liệu PDF tải lên, sửa font SGK & Hybrid Search
-│   ├── tools/                     # Kiểm định cú pháp AST Guard, Code Sandbox & Thang Bloom
-│   ├── prompts/                   # Hệ thống prompt tiếng Việt và ngân hàng phiếu mẫu
-│   ├── agents/                    # Các tác tử soạn bài, mô phỏng học sinh, Critic & Chatbot
-│   ├── classroom/                 # Lưu trữ SQLite, xác thực, quản lý lớp, lịch dạy & chấm bài
-│   ├── graph/workflow.py          # Đồ thị điều phối LangGraph & Checkpointer duyệt khung
-│   ├── utils/                     # Kết nối LLM và bộ xuất file Word / PDF chuẩn 5512
-│   └── api/                       # FastAPI endpoints (SSE streaming, lớp học, xác thực)
-├── frontend/                      # Giao diện web Giảng viên và Cổng Sinh viên
-├── eval/                          # Bộ đánh giá chất lượng truy hồi & thực nghiệm Ablation
-├── tests/                         # Bộ kiểm thử tự động toàn diện
-└── docker-compose.yml             # Cấu hình đóng gói Docker & Cloudflare Tunnel
+NLP_Multi_Agent/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                  # Tự động kiểm tra lint, bảo mật và pytest
+│       └── cd.yml                  # Đóng gói và đẩy Docker image lên GHCR
+├── src/                            # Mã nguồn Backend (FastAPI + LangGraph)
+│   ├── agents/                     # Tác tử soạn bài, mô phỏng, Critic, AI chat
+│   ├── api/                        # Các endpoint REST và SSE streaming
+│   ├── classroom/                  # SQLite, tài khoản, lớp học, lịch dạy, chấm bài
+│   ├── graph/                      # Luồng LangGraph (duyệt khung và tự sửa)
+│   ├── prompts/                    # Bộ prompt tiếng Việt và phiếu mẫu
+│   ├── rag/                        # Xử lý PDF và tìm kiếm Hybrid RAG
+│   ├── tools/                      # AST Guard, Code Sandbox và đo thang Bloom
+│   ├── utils/                      # Kết nối LLM và xuất Word / PDF chuẩn 5512
+│   └── schemas.py                  # Mô hình dữ liệu Pydantic dùng chung
+├── frontend/                       # Giao diện Web (Giảng viên và Sinh viên)
+├── data/                           # Học liệu chuẩn hoá (SGK, SBT, CT 2018, YCCĐ)
+├── docs/                           # Hướng dẫn sử dụng, kiến trúc và giáo án mẫu
+├── eval/                           # Đánh giá truy hồi và thực nghiệm Ablation
+├── tests/                          # Kiểm thử tự động (unit, API, tải 60 SV)
+├── scripts/                        # Kiểm tra tĩnh giao diện và an toàn repo
+├── Dockerfile                      # Đóng gói môi trường ứng dụng Docker
+├── docker-compose.yml              # Chạy local và public (Cloudflare Tunnel)
+└── README.md                       # Tài liệu tổng quan dự án
 ```
