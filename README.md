@@ -1,123 +1,142 @@
-# EduPlan AI — Multi-Agent Thiết Kế Hoạt Động Giảng Dạy Phân Hóa (Tin học 10)
+# Trợ lý Soạn Giáo án & Quản lý Lớp học Tin học 10
 
-Hệ thống **Multi-Agent (LangGraph)** hỗ trợ giáo viên thiết kế **Kế hoạch bài dạy** bám sát đề cương, giáo trình (SGK/SBT Tin học 10 – Kết nối tri thức, **Chương trình GDPT 2018**) và tối ưu theo **trình độ phân hóa của lớp học** kèm bộ **4 chỉ số thang tư duy Bloom định lượng**, **mô phỏng 3 Student Personas**, **xử lý PDF đa phương thức** và **kiểm định AST 3 tầng + Python Sandbox**.
+Ứng dụng web hỗ trợ giảng viên Tin học THPT soạn kế hoạch bài dạy chuẩn **Công văn 5512**, kiểm định bài tập lập trình Python tự động, quản lý lớp học – bài tập trực tuyến cho học sinh và trò chuyện với Trợ lý AI trên cả học liệu SGK lẫn tài liệu PDF riêng.
 
-> **Kiến trúc EduPlan AI v2 (Lean Multi-Agent Workspace):** Tập trung 100% vào bài toán NLP Multi-Agent hỗ trợ giáo viên thiết kế kế hoạch bài dạy và hoạt động giảng dạy phân hóa (đã tinh gọn khỏi các phân hệ LMS ngoài phạm vi như Auth, Quản lý tài khoản SV, Chấm bài nộp SV, Lịch tháng và Cổng sinh viên). Bản CLI siêu gọn cũ được lưu đối chiếu tại `archive/core_minimal.py`.
+**Trải nghiệm trực tuyến:**
+- **Cổng Giảng viên:** https://gv.uetfaceaccess.id.vn/
+- **Cổng Sinh viên:** https://sv.uetfaceaccess.id.vn/
 
 ---
 
-## 1. Kiến trúc Multi-Agent (7 Node + HITL + Reflection Loop)
+## Tính năng chính
+
+- **Soạn giáo án chuẩn Công văn 5512 (SGK & Tài liệu PDF):**
+  - Chế độ **Lập trình Python** (Bài 16–29, bộ *Tin học 10 – Kết nối tri thức*) kèm trích dẫn chính xác đến từng trang sách (SGK, SBT, Chương trình GDPT 2018).
+  - Chế độ **Tài liệu PDF / Tổng quát**: tải trực tiếp file PDF của giảng viên để trích xuất văn bản, bảng biểu, hình minh hoạ và sinh giáo án 45 hoặc 90 phút.
+  - Hỗ trợ lưu **Hồ sơ phân hoá lớp học** (Cơ bản / Đạt chuẩn / Nâng cao), bước **Duyệt khung hoạt động** trước khi sinh chi tiết, và tải xuống 4 định dạng: **PDF (`.pdf`)**, **Word (`.docx`)**, **Markdown (`.md`)**, **JSON (`.json`)**.
+- **Kiểm định tự động & Mô phỏng sư phạm:**
+  - **AST Guard + Code Sandbox:** đảm bảo code lời giải trong phiếu học tập không dùng cú pháp vượt bài học và chạy đúng 100% bộ test.
+  - **Đo lường Thang tư duy Bloom (6 bậc) & Mô phỏng 3 nhóm học sinh:** đánh giá độ khớp mục tiêu, độ tăng tiến tư duy và dự báo điểm nghẽn của học sinh trước khi lên lớp.
+- **Trợ lý AI đa năng (Streaming thời gian thực):**
+  - Trò chuyện tự nhiên, đính kèm trực tiếp tài liệu PDF trong khung chat (`Chỉ PDF` / `PDF + SGK` / `Chỉ SGK`).
+  - Hỗ trợ các lệnh nhanh: `/tomtat` (tóm tắt PDF), `/tracnghiem` (tạo câu hỏi từ PDF/SGK), `/sinhbaitap` (sinh bài tập code kèm kiểm định để giao lớp), `/giaithich` & `/suagiaoan` (phân tích và chỉnh sửa giáo án), `/phantichlop` (thống kê lỗi bài nộp), `/datlich` (tạo thẻ xác nhận sự kiện vào lịch giảng dạy).
+- **Quản lý Lớp học, Lịch giảng dạy & Cổng Sinh viên:**
+  - Tài khoản riêng cho từng giảng viên, lịch sử giáo án lưu bền vững trên SQLite, bảng lịch giảng dạy trực quan theo tháng.
+  - Nhập danh sách sinh viên từ CSV, giao đợt bài tập với số lượng bài tuỳ chỉnh theo từng mức độ, và chấm code Python trực tuyến tại **Cổng Sinh viên** (`/student.html`).
+
+---
+
+## Khởi chạy nhanh
+
+### Cách 1: Chạy bằng Docker (Khuyên dùng)
+
+```bash
+cp .env.example .env
+# Mở file .env và điền GOOGLE_API_KEY (hoặc để trống LLM_MODEL nếu muốn chạy thử offline)
+
+docker compose up -d --build
+```
+
+- **Trang Giảng viên:** `http://localhost:8000` (tài khoản mặc định: `admin` / `admin123`)
+- **Cổng Sinh viên:** `http://localhost:8000/student.html`
+- **Triển khai ra tên miền riêng qua Cloudflare Tunnel:** điền `CLOUDFLARE_TUNNEL_TOKEN` vào `.env` rồi chạy:
+  ```bash
+  docker compose --profile public up -d --build
+  ```
+
+### Cách 2: Chạy trực tiếp bằng Python (3.11+)
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux:      source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn src.api.main:app --reload --port 8000
+```
+
+---
+
+## Cấu trúc thư mục
 
 ```text
-                ┌─► 1. Multimodal Retriever (SGK + Hình + PDF tải lên) ─┐
-START ──────────┤                                                       ├──► 3. Outline Planner
-                └─► 2. Class & Bloom Profiler (Vector Bloom + Phút) ────┘          │
-                                                                                   ▼
-                                                                     4. HITL – Giáo viên duyệt khung
-                                                                        (tên HĐ, phút, bậc Bloom)
-                                                                                   │
-                                                                                   ▼
-                                            ┌───────────────────► 5. Detail & Activity Designer
-                                            │                       (4 bước B1–B4, ảnh SGK, 3 phiếu + Rubric)
-                                            │                                      │
-                                            │                                      ▼
-                                            │                     6. Classroom Persona Simulator
-                                            │                       (mô phỏng 3 Student Personas: Cơ bản/Chuẩn/Nâng cao)
-                                            │                                      │
-                                            │                                      ▼
-                                            │                     7. Neuro-Symbolic Critic
-                                            │                       (4 chỉ số Bloom + YCCĐ + AST 3 tầng + Sandbox
-                                            │                        + kiểm chứng chéo Test Oracle)
-                                            │                                      │
-                                            └─────── Chưa đạt & iter < 3 ──────────┤
-                                                                                   ▼ Đạt hoặc iter == 3
-                                                                     8. Export (DOCX/MD/JSON + SQLite v1/v2)
-                                                                                   ▼
-                                                                                  END
-```
-
-### Bộ 4 chỉ số thang tư duy Bloom (`src/tools/bloom_metrics.py`)
-
-Ánh xạ 6 bậc **Bloom** (*Nhớ – Hiểu – Vận dụng – Phân tích – Đánh giá – Sáng tạo*) ↔ 4 mức **GDPT 2018** (*Nhận biết – Thông hiểu – Vận dụng – Vận dụng cao*):
-
-1. **Target Distribution (`target_distribution`)**: Vector xác suất mục tiêu trên 6 bậc Bloom suy trực tiếp từ tỉ lệ phân hóa lớp (`Cơ bản / Đạt chuẩn / Nâng cao`) và chế độ tiết học (`45m_theory`, `45m_practice`, `90m_full`).
-2. **Bloom Alignment (`bloom_alignment`)**: `1 - sqrt(JSD_2(actual || target))` đo độ khớp giữa phân bố thực tế trong giáo án và mục tiêu phân hóa của lớp.
-3. **Bloom Coverage (`bloom_coverage`)**: Tỉ lệ bao phủ các bậc Bloom bắt buộc theo Yêu cầu cần đạt (YCCĐ) của bài học.
-4. **Bloom Progression & Verb Consistency**: Kiểm định tính tăng tiến nhận thức (`HĐ1 → HĐ4` và `Cơ bản < Đạt chuẩn < Nâng cao`) và đối soát động từ hành động tiếng Việt (chống *"Bloom washing"* — gắn nhãn bậc cao nhưng đề chỉ ghi nhớ/điền khuyết).
-
----
-
-## 2. Cơ sở học thuật & pháp lý
-
-- **Tham chiếu học thuật:** Taxonomy *Teaching Assistance Agents* (§3: *Curriculum Design* + *Classroom Simulation* + *Multi-Agent Feedback/Critique*) từ **Chu et al., *"LLM Agents for Education: Advances and Applications"*, arXiv:2503.11733v2 (EMNLP 2025 Findings)**.
-- **Hiệu lực chương trình (kiểm chứng tháng 12/2026):** **Thông tư 32/2018/TT-BGDĐT** (Chương trình GDPT 2018) **vẫn còn hiệu lực** đối với môn Tin học 10 (các sửa đổi một phần như TT 20/2021, TT 13/2022, TT 17/2025/TT-BGDĐT không bãi bỏ khung Tin học).
-
----
-
-## 3. Tính năng chính trên Web UI (Modern Education SaaS)
-
-6 màn hình gọn nhẹ (`frontend/`, font `Be Vietnam Pro`, Sidebar thu gọn `248px → 72px`, Toast/Modal thay banner cố định, responsive desktop/tablet/mobile):
-
-1. **Tổng quan (AI-First):** Khung nhập yêu cầu nhanh + 4 chip gợi ý tự điền vào màn *Soạn giáo án*; 4 thẻ KPI thực từ SQLite; lưới *Kế hoạch bài dạy gần đây* và *Tác vụ AI gần đây*.
-2. **Soạn giáo án:** Chọn nguồn SGK Bài 16–29 **hoặc** PDF giáo viên tải lên; Donut phân hóa 3 tầng; kiểm tra trùng bài để hỏi tạo **phiên bản v2**; **Live Trace SSE 7 node**; **HITL** chỉnh tên/phút/bậc Bloom; 5 tab kết quả gồm **Phân tích Bloom & YCCĐ** (biểu đồ cột ghép SVG + 3 thẻ Persona) và **3 Phiếu học tập** có công tắc **Xem trước góc nhìn học sinh / Chế độ giáo viên**.
-3. **Lịch sử giáo án:** Trang độc lập có tìm kiếm, lọc bài/trạng thái/ngày, nhãn phiên bản (`v1, v2…`), mở lại, xuất `.docx` và xóa có xác nhận.
-4. **Kho học liệu & Xử lý PDF:** Drag & Drop tải lên PDF bất kỳ (tự phát hiện lỗi mã font *mojibake*, tách đoạn văn bản/bảng, trích ảnh PNG `≥ 120×80px`, tạo BM25 Index local) + **PDF & SGK Inspector** (xem trực tiếp Text chunks, ảnh SGK, YCCĐ và phạm vi AST mở khóa từng bài).
-5. **Hồ sơ lớp học:** Quản lý bộ nhớ cấu hình phân hóa từng lớp kèm biểu đồ xem trước phân bố Bloom mục tiêu 6 bậc.
-6. **Trợ lý AI & Trung tâm Hướng dẫn:** Copilot ngữ cảnh (`/hoidap`, `/giaithich`, `/suagiaoan`, `/sinhbaitap`, `/tracnghiem` kèm rubric), hiển thị rõ `Offline Mode` vs `LLM Online`, cùng nút `?` mở hướng dẫn nhanh theo từng trang.
-
----
-
-## 4. Cài đặt & Chạy nhanh
-
-Yêu cầu **Python 3.10+**.
-
-```powershell
-# 1. Cài đặt thư viện trong môi trường ảo
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-# 2. Cấu hình môi trường (tùy chọn)
-copy .env.example .env
-# Để trống LLM_MODEL để chạy Offline Mode (Deterministic, $0 API cost).
-# Hoặc điền LLM_PROVIDER=google_genai / groq + API key để chạy LLM online.
-
-# 3. Khởi chạy Web UI + FastAPI
-.\.venv\Scripts\python.exe -m uvicorn src.api.main:app --port 8000
-# Mở http://127.0.0.1:8000
-```
-
-### Chạy bằng Docker (Tùy chọn / Deploy)
-
-> Lưu ý: Không bắt buộc cài Docker để chạy cục bộ trên máy cá nhân. Khi đóng gói bằng Docker (Linux container), tiến trình Python chạy dưới user non-root `appuser`, `code_sandbox.py` được bật thêm giới hạn `RLIMIT_AS` + `RLIMIT_CPU` của Linux và sử dụng `init: true` để thu dọn tiến trình con sạch sẽ.
-
-```powershell
-# Chạy cục bộ (mặc định Offline Mode — Deterministic, $0 API cost nếu để trống LLM_MODEL trong .env)
-docker compose up -d --build
-# Mở http://127.0.0.1:8000
-
-# Tùy chọn: truyền thêm gói provider ngoài (vd: langchain-ollama)
-# $env:EXTRA_PACKAGES="langchain-ollama"
-# docker compose up -d --build
-
-# Chạy bản production (image build sẵn + read-only rootfs) kèm Cloudflare Tunnel
-docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public up -d
-```
-
-- **Dữ liệu bền vững (Named Volumes):** `workspace_data` gắn tại `/app/data/runtime` (lưu `workspace.sqlite` và `CHECKPOINT_DB` nếu bật) và `upload_data` gắn tại `/app/data/uploads` (PDF và hình trích xuất).
-- **Bảo mật & phiên HITL:** Chạy mặc định `--workers 1` để phiên LangGraph HITL (`MemorySaver`) luôn nhất quán; cấu hình `CHECKPOINT_DB=/app/data/runtime/checkpoints.sqlite` nếu cần giữ trạng thái HITL qua lần khởi động lại container.
-
-### Chạy bộ kiểm thử tự động (100% Offline, `$0` chi phí)
-
-```powershell
-$env:LLM_MODEL=""
-.\.venv\Scripts\python.exe -m pytest tests/ -q
+NLP_Multi_Agent/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                  # Tự động kiểm tra lint, bảo mật và pytest
+│       └── cd.yml                  # Đóng gói và đẩy Docker image lên GHCR
+├── src/                            # Mã nguồn Backend (FastAPI + LangGraph)
+│   ├── agents/                     # Tác tử soạn bài, mô phỏng, Critic, AI chat
+│   ├── api/                        # Các endpoint REST và SSE streaming
+│   ├── classroom/                  # SQLite, tài khoản, lớp học, lịch dạy, chấm bài
+│   ├── graph/                      # Luồng LangGraph (duyệt khung và tự sửa)
+│   ├── prompts/                    # Bộ prompt tiếng Việt và phiếu mẫu
+│   ├── rag/                        # Xử lý PDF và tìm kiếm Hybrid RAG
+│   ├── tools/                      # AST Guard, Code Sandbox và đo thang Bloom
+│   ├── utils/                      # Kết nối LLM và xuất Word / PDF chuẩn 5512
+│   └── schemas.py                  # Mô hình dữ liệu Pydantic dùng chung
+├── frontend/                       # Giao diện Web (Giảng viên và Sinh viên)
+│   ├── index.html                  # Trang làm việc của Giảng viên
+│   ├── student.html                # Cổng làm bài trực tuyến của Sinh viên
+│   ├── styles.css                  # Bảng kiểu trang Giảng viên
+│   ├── student.css                 # Bảng kiểu Cổng Sinh viên
+│   └── *.js                        # Logic soạn bài, chat AI, lịch dạy, lớp học
+├── data/                           # Học liệu chuẩn hoá và quy tắc chương trình
+│   ├── raw_pdfs/                   # PDF gốc (SGK, SBT Tin 10, CT 2018)
+│   ├── processed/                  # Dữ liệu tách đoạn, hình ảnh và chỉ mục
+│   ├── review/                     # Bản đối chiếu học liệu
+│   ├── ct2018_lesson_mapping.json  # Ánh xạ bài học với CT GDPT 2018
+│   ├── syllabus_rules.json         # Quy ước cú pháp Python (Bài 16–29)
+│   └── yccd_taxonomy.json          # Yêu cầu cần đạt và năng lực (NLa–NLe)
+├── docs/                           # Tài liệu dự án và giáo án mẫu
+│   ├── HUONG_DAN_SU_DUNG.md        # Hướng dẫn cài đặt và sử dụng
+│   ├── KIEN_TRUC_HE_THONG.md       # Sơ đồ kiến trúc và luồng dữ liệu
+│   ├── assets/                     # Hình ảnh minh hoạ hệ thống
+│   └── samples/                    # Giáo án mẫu (.docx)
+├── eval/                           # Đánh giá truy hồi và thực nghiệm Ablation
+├── tests/                          # Kiểm thử tự động (unit, API, tải 60 SV)
+│   ├── mocks/                      # Dữ liệu giả lập và bản ghi demo offline
+│   └── rag/                        # Kiểm thử tầng tìm kiếm Hybrid RAG
+├── scripts/                        # Kiểm tra tĩnh giao diện và an toàn repo
+├── Dockerfile                      # Đóng gói môi trường ứng dụng Docker
+├── docker-compose.yml              # Chạy local và public (Cloudflare Tunnel)
+├── docker-compose.prod.yml         # Vận hành production từ GHCR
+├── pyproject.toml                  # Cấu hình Python, pytest và Ruff
+├── requirements.txt                # Danh sách thư viện phụ thuộc
+├── .env.example                    # Mẫu cấu hình biến môi trường
+└── README.md                       # Tài liệu tổng quan dự án
 ```
 
 ---
 
-## 5. Phạm vi dữ liệu & Thực nghiệm đối chứng
+## Tóm tắt kết quả đánh giá
 
-- **Phạm vi kiểm định sâu:** Chủ đề F – Lập trình Python (**Bài 16–29** SGK Tin học 10 KNTT) có đủ `data/yccd_taxonomy.json`, `data/syllabus_rules.json` (AST 3 tầng), `data/review/lesson_enrichment.json`, `data/processed/chunks_grouped.jsonl`, `data/processed/figure_chunks.jsonl` và 10 ảnh sơ đồ SGK.
-- **Mở rộng tổng quát qua Upload PDF:** Các bài khác trong `books/sgk-tin-hoc-10-kntt.pdf` hoặc đề cương PDF bất kỳ chạy ở chế độ `lesson_mode="general"` (tự bỏ qua AST Python/Sandbox, giữ nguyên cấu trúc 4 hoạt động, 4 chỉ số Bloom và trích dẫn nguồn).
-- **Thực nghiệm đối chứng (`eval/`):** Đã mở rộng `eval/baselines.py` & `eval/run_benchmark.py` để hỗ trợ cấu hình **`B5`** (thêm `Classroom Persona Simulator`) và tính tự động 4 chỉ số Bloom (`$0` chi phí). Kết quả thực nghiệm online `B1–B4` đã kiểm chứng trước đó vẫn được giữ nguyên tại `eval/results/ablation_table.md`:
-  - `B4` (AST + Sandbox + Critic) đạt **Out-of-Scope = 0.0%**, **Code Pass = 97.6%**, **Faithfulness = 0.929**, **Citation Precision = 0.982** (chi phí `$0.4261` cho 28 ca).
-  - Do ngân sách hiện tại có hạn, lần cập nhật này **không chạy lại benchmark online B1–B5**; toàn bộ nâng cấp mới được kiểm chứng qua unit/integration test offline và E2E trình duyệt.
+### 1. Chất lượng truy hồi học liệu (60 truy vấn chuẩn: SGK + SBT + CT 2018)
+
+| Cấu hình truy hồi (860 đoạn học liệu) | Recall@5 | Hit@5 | MRR | Tỉ lệ lọt bài chưa học |
+|---|---:|---:|---:|---:|
+| BM25 cơ bản | 0.904 | 0.967 | 0.900 | 0% |
+| Dense Neural (`multilingual-e5-small`) | 0.896 | 0.950 | 0.885 | 0% |
+| Hybrid Neural (`pyvi` BM25 + `e5-small` RRF) | 0.926 | 0.983 | 0.906 | 0% |
+| **Hybrid Neural + Cross-Encoder (`bge-reranker-v2-m3`)** | **0.957** | **1.000** | **0.911** | **0%** |
+
+### 2. Thực nghiệm Ablation trên 28 kịch bản soạn giáo án
+
+| Cấu hình | Mô tả | Faithfulness | Citation Precision | YCCĐ Coverage | Vi phạm phạm vi | Code chạy đạt | Thời gian TB |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **B1** | 1 lượt LLM, không tra cứu học liệu | 0.420 | 0.143 | 0.946 | 7.1% | 91.7% | 8.8s |
+| **B2** | 1 lượt LLM + Hybrid RAG | 0.787 | 0.857 | 0.889 | 9.3% | 81.0% | 11.4s |
+| **B3** | Multi-Agent + RAG + LLM Critic (không AST/Sandbox) | 0.866 | 0.964 | 1.000 | 1.2% | 96.4% | 19.9s |
+| **B4** | **Hệ thống đầy đủ (Multi-Agent + AST Guard + Sandbox)** | **0.929** | **0.982** | **1.000** | **0.0%** | **97.6%** | **24.6s** |
+
+Chi tiết biểu đồ và nhật ký thực nghiệm nằm trong thư mục [eval/results/](eval/results/).
+
+---
+
+## Kiểm thử & Tài liệu bổ sung
+
+- **Chạy kiểm tra giao diện & an toàn repo:** `python scripts/ci_frontend_check.py`
+- **Chạy bộ kiểm thử tự động:** `pytest -q`
+- **Hướng dẫn sử dụng chi tiết:** [docs/HUONG_DAN_SU_DUNG.md](docs/HUONG_DAN_SU_DUNG.md)
+- **Kiến trúc hệ thống & sơ đồ luồng dữ liệu:** [docs/KIEN_TRUC_HE_THONG.md](docs/KIEN_TRUC_HE_THONG.md)

@@ -2,62 +2,54 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
       args:
-        # Optional extras (e.g. "langchain-ollama langchain-openai")
-        EXTRA_PACKAGES: ${EXTRA_PACKAGES:-}
+        LLM_EXTRAS: ${LLM_EXTRAS:-langchain-google-genai langchain-groq langchain-ollama}
     ports:
       - "${PORT:-8000}:8000"
     restart: unless-stopped
-    init: true
-    security_opt:
-      - no-new-privileges:true
     environment:
-      # Leave LLM_MODEL empty for offline deterministic mode ($0 API cost).
-      LLM_PROVIDER: ${LLM_PROVIDER:-google_genai}
+      # Để trống LLM_MODEL → chế độ offline. VD: LLM_PROVIDER=google_genai, LLM_MODEL=gemini-2.0-flash
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-}
       LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
       LLM_RATE_LIMIT_RETRIES: ${LLM_RATE_LIMIT_RETRIES:-3}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
-      WORKSPACE_DB: /app/data/runtime/workspace.sqlite
-      CHECKPOINT_DB: ${CHECKPOINT_DB:-}
+      RAG_CORPUS: ${RAG_CORPUS:-tv2}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      CLASSROOM_DB: ${CLASSROOM_DB:-/app/data/runtime/classroom.sqlite}
+      GRADER_WORKERS: ${GRADER_WORKERS:-4}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-1}
+      DEFAULT_TEACHER_USER: ${DEFAULT_TEACHER_USER:-admin}
+      DEFAULT_TEACHER_PASS: ${DEFAULT_TEACHER_PASS:-admin123}
+      DEFAULT_TEACHER_NAME: ${DEFAULT_TEACHER_NAME:-Giảng viên quản trị}
+      TEACHER_INVITE_CODE: ${TEACHER_INVITE_CODE:-GIAOVIEN2026}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
+      STUDENT_PORTAL_URL: ${STUDENT_PORTAL_URL:-}
     volumes:
-      - workspace_data:/app/data/runtime
-      - upload_data:/app/data/uploads
-      # Uncomment if you want to mount the full local textbook PDF into the container:
-      # - ./books:/app/books:ro
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
-        ]
-      interval: 30s
-      timeout: 5s
-      start_period: 15s
-      retries: 3
+      - ./frontend:/app/frontend:ro
+      - ./data/runtime:/app/data/runtime
+      - ./data/uploads:/app/data/uploads
+      - ./eval/results:/app/eval/results
+      - ./tests/mocks/demo_cache:/app/tests/mocks/demo_cache
 
-  # Optional Cloudflare Tunnel (HTTPS public exposure):
-  # Set CLOUDFLARE_TUNNEL_TOKEN in .env, then run:
-  # docker compose --profile public up -d --build
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    profiles: ["eval"]
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri /mlruns
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlruns
+
+  # Cloudflare Tunnel (miễn phí 100%, tự động HTTPS).
+  # Khởi chạy: docker compose --profile public up -d --build
   tunnel:
     image: cloudflare/cloudflared:latest
     profiles: ["public"]
     restart: unless-stopped
-    environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
-    command: tunnel --no-autoupdate run
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Thiếu CLOUDFLARE_TUNNEL_TOKEN trong file .env}
     depends_on:
-      app:
-        condition: service_healthy
-
-volumes:
-  workspace_data:
-  upload_data:
+      - app

@@ -21,16 +21,17 @@ venv/
 *.local_bak
 data/runtime/
 data/uploads/
+data/.secret_key
 mlruns/
 
 # Generated indexes & temporary artifacts
 data/indexes/*
 !data/indexes/.gitkeep
 
-# Local textbook PDFs & shortcuts
-books/
-*.lnk
+# Presentation slides (binary files kept locally / shared via Drive)
+slides/
 
-# OS
+# OS & Office temp lock files
 .DS_Store
 Thumbs.db
+~$*

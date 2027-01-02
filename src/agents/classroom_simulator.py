@@ -98,7 +98,9 @@ def _offline_simulate(request: LessonRequest, plan: LessonPlan5512) -> list[Pers
         parsed = parse_bloom_labels(ws_adv.bloom_level)
         max_a = max((bloom_index(x) for x in parsed), default=0)
         if max_a < 3:
-            a_bottlenecks.append(f"Mức Bloom '{ws_adv.bloom_level}' chưa tạo đủ thử thách Phân tích/Đánh giá/Sáng tạo.")
+            a_bottlenecks.append(
+                f"Mức Bloom '{ws_adv.bloom_level}' chưa tạo đủ thử thách Phân tích/Đánh giá/Sáng tạo."
+            )
             a_diff = "too_easy"
         if request.lesson_mode == "programming" and not any(tc.is_edge_case for tc in ws_adv.test_cases):
             a_bottlenecks.append("Chưa có trường hợp biên (edge case) để thử thách tư duy kiểm thử.")

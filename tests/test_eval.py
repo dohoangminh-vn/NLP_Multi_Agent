@@ -76,8 +76,8 @@ def code_violation_plan():
 
 @pytest.fixture
 def bench(tmp_path, monkeypatch):
-    monkeypatch.setattr("src.rag.ingest.load_yccd", lambda _bai, path=None: [])
-    monkeypatch.setattr("eval.run_benchmark.load_yccd", lambda _bai, path=None: [])
+    monkeypatch.setattr("src.rag.ingest.YCCD_PATH", tmp_path / "none.json")
+    monkeypatch.setattr("src.rag.ingest.SGK_OBJECTIVES_PATH", tmp_path / "none2.json")
     dataset = [{"case_id": "B20_DT_45mTH", "request": load("request_bai20.json")}]
     chunks = [SourceCitation.model_validate(c) for c in load("chunks_bai20.json")]
     retriever = FunctionRetriever(lambda req: chunks)

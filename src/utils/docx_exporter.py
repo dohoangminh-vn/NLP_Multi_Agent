@@ -1,6 +1,6 @@
 """Xuất Kế hoạch bài dạy ra Word (.docx) theo Phụ lục IV – Công văn 5512/BGDĐT-GDTrH.
 
-UC-05 / TV3 nhiệm vụ 4. Dùng `python-docx`.
+Sử dụng thư viện `python-docx`.
 
 Bố cục:
     Trường / Tổ / Họ và tên GV  →  KẾ HOẠCH BÀI DẠY  →  Tên bài, Môn/Lớp, Thời gian
@@ -644,7 +644,7 @@ def _write_worksheets(doc, plan: LessonPlan5512) -> None:
         if ws.starter_code.strip():
             par = _new_par(doc)
             par.paragraph_format.keep_with_next = True
-            _add_run(par, "Starter Code:", bold=True)
+            _add_run(par, "Chương trình khung:", bold=True)
             _add_code_block(doc, ws.starter_code)
 
 

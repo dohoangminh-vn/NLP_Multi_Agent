@@ -5,10 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip("pypdfium2")
-pytest.importorskip("qdrant_client")
-
 from src.rag.config import RAGConfig
 from src.rag.exceptions import FigureManifestError
 from src.rag.figures.__main__ import main as figures_cli_main

@@ -14,7 +14,11 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
-from PIL import Image
+
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - optional in lightweight venv
+    Image = None
 
 from src.tools.ast_guard import ROOT
 
@@ -281,12 +285,13 @@ class FigureBlockRenderer:
             return False
 
         target_width_cm = max_width_cm
-        try:
-            with Image.open(resolved) as img:
-                natural_cm = (img.width / 300.0) * 2.54
-                target_width_cm = min(max_width_cm, max(min(5.0, max_width_cm), natural_cm))
-        except Exception:
-            target_width_cm = max_width_cm
+        if Image is not None:
+            try:
+                with Image.open(resolved) as img:
+                    natural_cm = (img.width / 300.0) * 2.54
+                    target_width_cm = min(max_width_cm, max(min(5.0, max_width_cm), natural_cm))
+            except Exception:
+                target_width_cm = max_width_cm
 
         img_par = self._new_par(container, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=Pt(2))
         img_par.paragraph_format.space_before = Pt(3)

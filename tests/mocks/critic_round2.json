@@ -8,7 +8,36 @@
   "yccd_coverage": 0.0,
   "differentiation_score": 1.0,
   "total_minutes_checked": 45,
-  "revision_instructions": ""
+  "revision_instructions": "",
+  "bloom_metrics": {
+   "target_distribution": {
+    "Nhớ": 0.1166,
+    "Hiểu": 0.2032,
+    "Vận dụng": 0.4034,
+    "Phân tích": 0.1865,
+    "Đánh giá": 0.0377,
+    "Sáng tạo": 0.0526
+   },
+   "actual_distribution": {
+    "Nhớ": 0.0816,
+    "Hiểu": 0.2552,
+    "Vận dụng": 0.4074,
+    "Phân tích": 0.1626,
+    "Đánh giá": 0.0,
+    "Sáng tạo": 0.0932
+   },
+   "bloom_coverage": 1.0,
+   "bloom_alignment": 0.8328,
+   "bloom_progression": 1.0,
+   "bloom_verb_consistency": 1.0,
+   "issues": []
+  },
+  "persona_feedback": [],
+  "tt32_competencies_covered": [
+   "NLc",
+   "NLd"
+  ],
+  "oracle_warnings": []
  },
  "iteration": 2
 }

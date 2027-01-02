@@ -20,6 +20,7 @@ from __future__ import annotations
 import ast
 import builtins
 import json
+import re
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
@@ -71,11 +72,14 @@ def canonical_tier(tier: str) -> Optional[str]:
 
 
 def worksheet_label(tier: str, index: Optional[int] = None) -> str:
-    t = strip_accents(tier).lower()
+    raw = (tier or "").strip()
+    t = strip_accents(raw).lower()
+    suffix_match = re.search(r"(?:\s+|#)(\d+)\s*$", raw)
+    suffix = f" {suffix_match.group(1)}" if suffix_match else ""
     for key, label in _TIER_LABELS.items():
         if key in t:
-            return label
-    return f"Phiếu {tier}".strip() if tier else f"Phiếu #{(index or 0) + 1}"
+            return f"{label}{suffix}"
+    return f"Phiếu {raw}".strip() if raw else f"Phiếu #{(index or 0) + 1}"
 
 
 # ----------------------------------------------------------------------------

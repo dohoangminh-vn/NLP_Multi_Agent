@@ -15,7 +15,7 @@ from src.rag.config import RAGConfig
 from src.rag.corpus_audit import CorpusManifest
 from src.rag.exceptions import IndexBuildError
 from src.rag.figures.chunk_builder import load_figure_chunks
-from src.rag.indexing import PersistentBM25Repository
+from src.rag.indexing import PersistentBM25Repository, QdrantVectorRepository
 from src.rag.interfaces import (
     BM25IndexRepository,
     DocumentChunker,
@@ -185,10 +185,7 @@ def create_pipeline(config: RAGConfig, *, dry_run: bool = False) -> IngestionPip
 
 
 def load_yccd(bai: int, path: Path | str | None = None) -> list[dict[str, object]]:
-    """Return YCCD items as {code, text, keywords} dicts for workflow agents.
-
-    Compatibility adapter over TaxonomyRepository for TV1/TV3/TV4 consumers.
-    """
+    """Trả về danh sách Yêu cầu cần đạt (code, text, keywords) của bài học."""
     cfg = RAGConfig()
     taxonomy_path = Path(path) if path is not None else cfg.taxonomy_file
     if not taxonomy_path.is_file():

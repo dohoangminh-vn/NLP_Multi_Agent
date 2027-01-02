@@ -8,7 +8,10 @@ import json
 import re
 from pathlib import Path
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - optional in lightweight venv
+    Image = None
 from pydantic import ValidationError
 
 from src.rag.config import RAGConfig

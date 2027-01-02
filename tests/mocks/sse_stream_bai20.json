@@ -34,23 +34,43 @@
      "profile": {
       "target_bai": 20,
       "scope_mode": "45m_practice",
+      "lesson_mode": "programming",
       "target_minutes": 45,
+      "class_profile_name": "",
       "activities": [
        {
         "activity": "Khởi động",
-        "minutes": 5
+        "minutes": 5,
+        "bloom_levels": [
+         "Nhớ",
+         "Hiểu"
+        ]
        },
        {
         "activity": "Hình thành kiến thức",
-        "minutes": 10
+        "minutes": 10,
+        "bloom_levels": [
+         "Hiểu",
+         "Vận dụng"
+        ]
        },
        {
         "activity": "Luyện tập",
-        "minutes": 20
+        "minutes": 20,
+        "bloom_levels": [
+         "Hiểu",
+         "Vận dụng",
+         "Phân tích"
+        ]
        },
        {
         "activity": "Vận dụng",
-        "minutes": 10
+        "minutes": 10,
+        "bloom_levels": [
+         "Vận dụng",
+         "Phân tích",
+         "Sáng tạo"
+        ]
        }
       ],
       "tiers": [
@@ -116,6 +136,25 @@
         ]
        }
       ],
+      "target_bloom_distribution": {
+       "Nhớ": 0.1166,
+       "Hiểu": 0.2032,
+       "Vận dụng": 0.4034,
+       "Phân tích": 0.1865,
+       "Đánh giá": 0.0377,
+       "Sáng tạo": 0.0526
+      },
+      "expected_yccd_blooms": [
+       "Nhớ",
+       "Hiểu",
+       "Vận dụng",
+       "Phân tích"
+      ],
+      "expected_competencies": [
+       "NLc",
+       "NLd"
+      ],
+      "bloom_guidance": "Trọng tâm Bloom của lớp: Vận dụng (40% · Vận dụng), Hiểu (20% · Thông hiểu), Phân tích (19% · Vận dụng cao).",
       "emphasis": "Lớp đại trà: cân bằng giữa làm mẫu và tự luyện tập.",
       "lab_notes": [],
       "general_competencies": [
@@ -187,7 +226,7 @@
       "activity_titles": [
        "Khởi động: Tình huống/bài toán gợi nhu cầu học câu lệnh lặp for",
        "Hình thành kiến thức: Tìm hiểu câu lệnh lặp for qua ví dụ SGK",
-       "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hoá",
+       "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hóa",
        "Vận dụng: Vận dụng câu lệnh lặp for giải bài toán thực tế"
       ],
       "activity_minutes": [
@@ -200,6 +239,43 @@
        "Cơ bản (Nhớ/Hiểu): đọc hiểu, trace và điền khuyết code về câu lệnh lặp for",
        "Đạt chuẩn (Vận dụng): tự viết chương trình chuẩn SGK dùng câu lệnh lặp for",
        "Nâng cao (Phân tích/Sáng tạo): xử lí trường hợp biên / sửa lỗi lôgic với câu lệnh lặp for"
+      ],
+      "activity_bloom_levels": [
+       [
+        "Nhớ",
+        "Hiểu"
+       ],
+       [
+        "Hiểu",
+        "Vận dụng"
+       ],
+       [
+        "Hiểu",
+        "Vận dụng",
+        "Phân tích"
+       ],
+       [
+        "Vận dụng",
+        "Phân tích",
+        "Sáng tạo"
+       ]
+      ],
+      "activity_yccd_ids": [
+       [
+        "F10.B20.YC1"
+       ],
+       [
+        "F10.B20.YC1",
+        "F10.B20.YC2"
+       ],
+       [
+        "F10.B20.YC1",
+        "F10.B20.YC2"
+       ],
+       [
+        "F10.B20.YC1",
+        "F10.B20.YC2"
+       ]
       ],
       "is_approved": false
      }
@@ -216,7 +292,7 @@
      "activity_titles": [
       "Khởi động: Tình huống/bài toán gợi nhu cầu học câu lệnh lặp for",
       "Hình thành kiến thức: Tìm hiểu câu lệnh lặp for qua ví dụ SGK",
-      "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hoá",
+      "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hóa",
       "Vận dụng: Vận dụng câu lệnh lặp for giải bài toán thực tế"
      ],
      "activity_minutes": [
@@ -230,29 +306,86 @@
       "Đạt chuẩn (Vận dụng): tự viết chương trình chuẩn SGK dùng câu lệnh lặp for",
       "Nâng cao (Phân tích/Sáng tạo): xử lí trường hợp biên / sửa lỗi lôgic với câu lệnh lặp for"
      ],
+     "activity_bloom_levels": [
+      [
+       "Nhớ",
+       "Hiểu"
+      ],
+      [
+       "Hiểu",
+       "Vận dụng"
+      ],
+      [
+       "Hiểu",
+       "Vận dụng",
+       "Phân tích"
+      ],
+      [
+       "Vận dụng",
+       "Phân tích",
+       "Sáng tạo"
+      ]
+     ],
+     "activity_yccd_ids": [
+      [
+       "F10.B20.YC1"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ]
+     ],
      "is_approved": false
     },
     "target_minutes": 45,
     "profile": {
      "target_bai": 20,
      "scope_mode": "45m_practice",
+     "lesson_mode": "programming",
      "target_minutes": 45,
+     "class_profile_name": "",
      "activities": [
       {
        "activity": "Khởi động",
-       "minutes": 5
+       "minutes": 5,
+       "bloom_levels": [
+        "Nhớ",
+        "Hiểu"
+       ]
       },
       {
        "activity": "Hình thành kiến thức",
-       "minutes": 10
+       "minutes": 10,
+       "bloom_levels": [
+        "Hiểu",
+        "Vận dụng"
+       ]
       },
       {
        "activity": "Luyện tập",
-       "minutes": 20
+       "minutes": 20,
+       "bloom_levels": [
+        "Hiểu",
+        "Vận dụng",
+        "Phân tích"
+       ]
       },
       {
        "activity": "Vận dụng",
-       "minutes": 10
+       "minutes": 10,
+       "bloom_levels": [
+        "Vận dụng",
+        "Phân tích",
+        "Sáng tạo"
+       ]
       }
      ],
      "tiers": [
@@ -318,6 +451,25 @@
        ]
       }
      ],
+     "target_bloom_distribution": {
+      "Nhớ": 0.1166,
+      "Hiểu": 0.2032,
+      "Vận dụng": 0.4034,
+      "Phân tích": 0.1865,
+      "Đánh giá": 0.0377,
+      "Sáng tạo": 0.0526
+     },
+     "expected_yccd_blooms": [
+      "Nhớ",
+      "Hiểu",
+      "Vận dụng",
+      "Phân tích"
+     ],
+     "expected_competencies": [
+      "NLc",
+      "NLd"
+     ],
+     "bloom_guidance": "Trọng tâm Bloom của lớp: Vận dụng (40% · Vận dụng), Hiểu (20% · Thông hiểu), Phân tích (19% · Vận dụng cao).",
      "emphasis": "Lớp đại trà: cân bằng giữa làm mẫu và tự luyện tập.",
      "lab_notes": [],
      "general_competencies": [
@@ -342,7 +494,7 @@
      "activity_titles": [
       "Khởi động: Tình huống/bài toán gợi nhu cầu học câu lệnh lặp for",
       "Hình thành kiến thức: Tìm hiểu câu lệnh lặp for qua ví dụ SGK",
-      "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hoá",
+      "Luyện tập: Luyện tập câu lệnh lặp for với 3 phiếu phân hóa",
       "Vận dụng: Vận dụng câu lệnh lặp for giải bài toán thực tế"
      ],
      "activity_minutes": [
@@ -355,6 +507,43 @@
       "Cơ bản (Nhớ/Hiểu): đọc hiểu, trace và điền khuyết code về câu lệnh lặp for",
       "Đạt chuẩn (Vận dụng): tự viết chương trình chuẩn SGK dùng câu lệnh lặp for",
       "Nâng cao (Phân tích/Sáng tạo): xử lí trường hợp biên / sửa lỗi lôgic với câu lệnh lặp for"
+     ],
+     "activity_bloom_levels": [
+      [
+       "Nhớ",
+       "Hiểu"
+      ],
+      [
+       "Hiểu",
+       "Vận dụng"
+      ],
+      [
+       "Hiểu",
+       "Vận dụng",
+       "Phân tích"
+      ],
+      [
+       "Vận dụng",
+       "Phân tích",
+       "Sáng tạo"
+      ]
+     ],
+     "activity_yccd_ids": [
+      [
+       "F10.B20.YC1"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ],
+      [
+       "F10.B20.YC1",
+       "F10.B20.YC2"
+      ]
      ],
      "is_approved": true
     }
@@ -415,15 +604,26 @@
      "citation_precision": 0.8333,
      "yccd_coverage": 0.0,
      "differentiation": 1.0,
-     "total_minutes": 50
+     "total_minutes": 50,
+     "bloom_alignment": 0.8335,
+     "bloom_coverage": 1.0,
+     "bloom_progression": 1.0,
+     "bloom_verb_consistency": 1.0
     },
+    "oracle_warnings": [
+     "[Phiếu Cơ bản] Test #1: code chạy không lỗi runtime; expected='15' nhưng Sandbox trả về actual='10'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai.",
+     "[Phiếu Cơ bản] Test #2: code chạy không lỗi runtime; expected='1' nhưng Sandbox trả về actual='0'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai."
+    ],
     "gate_failures": [
      "AST: 3 vi phạm phạm vi cú pháp",
      "Sandbox: 5 test lỗi",
      "Thời lượng 50/45 phút",
      "1 trích dẫn vượt bài"
     ],
-    "warnings": [],
+    "warnings": [
+     "[Phiếu Cơ bản] Test #1: code chạy không lỗi runtime; expected='15' nhưng Sandbox trả về actual='10'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai.",
+     "[Phiếu Cơ bản] Test #2: code chạy không lỗi runtime; expected='1' nhưng Sandbox trả về actual='0'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai."
+    ],
     "iteration": 1
    },
    "delay_ms": 800
@@ -455,15 +655,26 @@
       "citation_precision": 0.8333,
       "yccd_coverage": 0.0,
       "differentiation": 1.0,
-      "total_minutes": 50
+      "total_minutes": 50,
+      "bloom_alignment": 0.8335,
+      "bloom_coverage": 1.0,
+      "bloom_progression": 1.0,
+      "bloom_verb_consistency": 1.0
      },
+     "oracle_warnings": [
+      "[Phiếu Cơ bản] Test #1: code chạy không lỗi runtime; expected='15' nhưng Sandbox trả về actual='10'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai.",
+      "[Phiếu Cơ bản] Test #2: code chạy không lỗi runtime; expected='1' nhưng Sandbox trả về actual='0'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai."
+     ],
      "gate_failures": [
       "AST: 3 vi phạm phạm vi cú pháp",
       "Sandbox: 5 test lỗi",
       "Thời lượng 50/45 phút",
       "1 trích dẫn vượt bài"
      ],
-     "warnings": [],
+     "warnings": [
+      "[Phiếu Cơ bản] Test #1: code chạy không lỗi runtime; expected='15' nhưng Sandbox trả về actual='10'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai.",
+      "[Phiếu Cơ bản] Test #2: code chạy không lỗi runtime; expected='1' nhưng Sandbox trả về actual='0'. Cần kiểm chứng chéo xem thuật toán hay test oracle đếm tay bị sai."
+     ],
      "iteration": 1
     }
    },
@@ -513,8 +724,13 @@
      "citation_precision": 1.0,
      "yccd_coverage": 0.0,
      "differentiation": 1.0,
-     "total_minutes": 45
+     "total_minutes": 45,
+     "bloom_alignment": 0.8328,
+     "bloom_coverage": 1.0,
+     "bloom_progression": 1.0,
+     "bloom_verb_consistency": 1.0
     },
+    "oracle_warnings": [],
     "gate_failures": [],
     "warnings": [],
     "iteration": 2
@@ -538,8 +754,13 @@
       "citation_precision": 1.0,
       "yccd_coverage": 0.0,
       "differentiation": 1.0,
-      "total_minutes": 45
+      "total_minutes": 45,
+      "bloom_alignment": 0.8328,
+      "bloom_coverage": 1.0,
+      "bloom_progression": 1.0,
+      "bloom_verb_consistency": 1.0
      },
+     "oracle_warnings": [],
      "gate_failures": [],
      "warnings": [],
      "iteration": 2
@@ -587,7 +808,10 @@
          "page_number": 105,
          "quoted_text": "Lặp với số lần biết trước"
         }
-       ]
+       ],
+       "bloom_levels": [],
+       "yccd_ids": [],
+       "differentiation_notes": ""
       },
       {
        "activity_name": "Hình thành kiến thức",
@@ -614,7 +838,10 @@
          "page_number": 106,
          "quoted_text": "Lệnh range()"
         }
-       ]
+       ],
+       "bloom_levels": [],
+       "yccd_ids": [],
+       "differentiation_notes": ""
       },
       {
        "activity_name": "Luyện tập",
@@ -634,7 +861,10 @@
          "page_number": 107,
          "quoted_text": "Luyện tập"
         }
-       ]
+       ],
+       "bloom_levels": [],
+       "yccd_ids": [],
+       "differentiation_notes": ""
       },
       {
        "activity_name": "Vận dụng",
@@ -654,7 +884,10 @@
          "page_number": 107,
          "quoted_text": "Vận dụng"
         }
-       ]
+       ],
+       "bloom_levels": [],
+       "yccd_ids": [],
+       "differentiation_notes": ""
       }
      ],
      "worksheets": [
@@ -680,7 +913,10 @@
          "expected_stdout": "0",
          "is_edge_case": true
         }
-       ]
+       ],
+       "rubric": [],
+       "points": 0.0,
+       "hints": []
       },
       {
        "tier": "Đạt chuẩn",
@@ -704,7 +940,10 @@
          "expected_stdout": "1",
          "is_edge_case": true
         }
-       ]
+       ],
+       "rubric": [],
+       "points": 0.0,
+       "hints": []
       },
       {
        "tier": "Nâng cao",
@@ -728,7 +967,10 @@
          "expected_stdout": "-1",
          "is_edge_case": true
         }
-       ]
+       ],
+       "rubric": [],
+       "points": 0.0,
+       "hints": []
       }
      ]
     },
@@ -741,7 +983,36 @@
      "yccd_coverage": 0.0,
      "differentiation_score": 1.0,
      "total_minutes_checked": 45,
-     "revision_instructions": ""
+     "revision_instructions": "",
+     "bloom_metrics": {
+      "target_distribution": {
+       "Nhớ": 0.1166,
+       "Hiểu": 0.2032,
+       "Vận dụng": 0.4034,
+       "Phân tích": 0.1865,
+       "Đánh giá": 0.0377,
+       "Sáng tạo": 0.0526
+      },
+      "actual_distribution": {
+       "Nhớ": 0.0816,
+       "Hiểu": 0.2552,
+       "Vận dụng": 0.4074,
+       "Phân tích": 0.1626,
+       "Đánh giá": 0.0,
+       "Sáng tạo": 0.0932
+      },
+      "bloom_coverage": 1.0,
+      "bloom_alignment": 0.8328,
+      "bloom_progression": 1.0,
+      "bloom_verb_consistency": 1.0,
+      "issues": []
+     },
+     "persona_feedback": [],
+     "tt32_competencies_covered": [
+      "NLc",
+      "NLd"
+     ],
+     "oracle_warnings": []
     },
     "verification": [
      {

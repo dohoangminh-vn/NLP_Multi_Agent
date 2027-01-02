@@ -212,7 +212,6 @@ def check_verb_consistency(text: str, declared_levels: Sequence[str]) -> tuple[b
     min_declared = min(bloom_index(lvl) for lvl in declared)
     has_low_only_cue = any(cue in norm_txt for cue in _LOW_ORDER_ONLY_CUES)
 
-    # Check whether any declared level or adjacent level (tolerance ±1 for higher-order verbs) matches
     verb_hits = [
         bloom_index(lvl)
         for lvl in BLOOM_LEVELS

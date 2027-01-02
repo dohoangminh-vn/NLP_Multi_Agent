@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from src.rag.config import RAGConfig
 from src.rag.hybrid_search import CrossEncoderReranker, HybridSearchService
-from src.rag.indexing import PersistentBM25Repository
+from src.rag.indexing import PersistentBM25Repository, QdrantVectorRepository
 from src.rag.ingest import SentenceTransformerEmbeddingProvider
 from src.rag.models import DocumentChunk
 from src.rag.tokenizers import PyViVietnameseTokenizer

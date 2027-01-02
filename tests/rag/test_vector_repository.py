@@ -1,9 +1,5 @@
 """Qdrant persistence and curriculum filter tests."""
 
-import pytest
-
-pytest.importorskip("qdrant_client")
-
 from src.rag.indexing import QdrantVectorRepository
 from src.rag.interfaces import VectorIndexRepository
 

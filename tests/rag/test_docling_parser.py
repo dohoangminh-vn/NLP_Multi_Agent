@@ -95,7 +95,7 @@ def test_docling_parser_invalid_page_bounds(tmp_path: Path) -> None:
         parser.parse_document(pdf_path, start_page=5, end_page=2)
 
 
-def test_docling_parser_with_mock_docling(tmp_path: Path) -> None:
+def test_docling_parser_with_mock_docling() -> None:
     mock_doc = MagicMock()
     mock_doc.export_to_markdown.return_value = (
         "# BÀI 20: CÂU LỆNH LẶP FOR\n\n```python\nfor i in range(5):\n    print(i)\n```"
@@ -109,8 +109,7 @@ def test_docling_parser_with_mock_docling(tmp_path: Path) -> None:
     parser = DoclingDocumentParser(use_docling_native=True)
     parser._docling_converter = mock_converter
 
-    pdf_path = tmp_path / "sgk-tin-hoc-10-kntt.pdf"
-    _create_blank_pdf(pdf_path, num_pages=106)
+    pdf_path = PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf"
     pages = parser.parse_document(pdf_path, start_page=106, end_page=106)
 
     assert len(pages) == 1
@@ -154,10 +153,6 @@ def test_docling_parser_export_pages_to_processed(tmp_path: Path) -> None:
     assert meta["has_code_blocks"] is True
 
 
-@pytest.mark.skipif(
-    not (PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf").is_file(),
-    reason="Raw SGK PDF not tracked in git",
-)
 def test_real_sgk_smoke_parse_lesson_20(tmp_path: Path) -> None:
     """Smoke test running parser on real textbook PDF (Lesson 20: pages 106-107)."""
     pdf_path = PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf"

@@ -365,7 +365,7 @@ class _ChatbotSearchAdapter:
 
 
 class WorkflowRetrieverAdapter:
-    """Adapter bridging CurriculumRetriever to TV1 workflow.py and TV5 chatbot.py contracts."""
+    """Bộ chuyển đổi kết nối CurriculumRetriever với đồ thị LangGraph và Chatbot."""
 
     def __init__(
         self,
@@ -404,7 +404,9 @@ class WorkflowRetrieverAdapter:
         if custom_ids:
             from src.rag.pdf_service import PDFDocumentService
 
-            custom_hits = PDFDocumentService().search_custom_materials(custom_ids, query or "kiến thức trọng tâm", top_k=6)
+            custom_hits = PDFDocumentService().search_custom_materials(
+                custom_ids, query or "kiến thức trọng tâm", top_k=6
+            )
             if lesson_mode == "general" or not (16 <= target_bai <= 29):
                 self.last_meta = {
                     "rewrites": 0,
@@ -458,7 +460,7 @@ _SHARED_WORKFLOW_RETRIEVER: WorkflowRetrieverAdapter | None = None
 
 
 def build_benchmark_retriever() -> WorkflowRetrieverAdapter:
-    """Factory bridging TV1 workflow/chatbot/benchmark to TV2's CurriculumRetriever."""
+    """Khởi tạo bộ truy xuất học liệu dùng chung cho luồng soạn giáo án, chatbot và đánh giá."""
     global _SHARED_WORKFLOW_RETRIEVER
     if _SHARED_WORKFLOW_RETRIEVER is not None:
         return _SHARED_WORKFLOW_RETRIEVER

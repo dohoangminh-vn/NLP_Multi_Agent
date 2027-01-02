@@ -4,10 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
-pytest.importorskip("qdrant_client")
-
 from eval.evidence_completeness_eval import (
     evaluate_mode,
     render_markdown_report,

@@ -203,21 +203,19 @@ def _call_with_supported_kwargs(fn: Callable, **kwargs):
 
 class MultiAgentSystem:
     def __init__(self, name: str, llm: LLMClient, critic_config: CriticConfig, retriever: Optional[Retriever] = None,
-                 graph_factory: Optional[Callable] = None, critic_llm: Optional[LLMClient] = None,
-                 enable_simulation: bool = False):
+                 graph_factory: Optional[Callable] = None, critic_llm: Optional[LLMClient] = None):
         self.name = name
         self.llm = llm
         self.critic_llm = critic_llm or llm
         self.critic_config = critic_config
         self.retriever = retriever
         self.graph_factory = graph_factory
-        self.enable_simulation = enable_simulation
 
     def generate(self, request: LessonRequest) -> SystemOutput:
         critic = CriticAgent(llm=self.critic_llm, config=self.critic_config)
         factory = self.graph_factory or default_graph_factory()
         graph = _call_with_supported_kwargs(factory, llm=self.llm, critic_node=critic, retriever=self.retriever, checkpointer=None)
-        req = request.model_copy(update={"bypass_hitl": True, "enable_simulation": self.enable_simulation})
+        req = request.model_copy(update={"bypass_hitl": True})
         state = graph.invoke(
             {"request": req, "iteration": 0},
             config={"configurable": {"thread_id": f"bench-{uuid.uuid4().hex[:8]}"}, "recursion_limit": 50},
@@ -289,15 +287,12 @@ def build_systems(configs: Sequence[str], llm: LLMClient, retriever: Optional[Re
             if retriever is None:
                 raise ValueError("B2 cần retriever (--retriever).")
             systems[cfg] = SingleAgentRAG(llm, retriever)
-        elif cfg in ("B3", "B4", "B5"):
+        elif cfg in ("B3", "B4"):
             cc = CriticConfig.llm_only() if cfg == "B3" else CriticConfig.full()
-            if use_fallback_loop and cfg != "B5":
+            if use_fallback_loop:
                 systems[cfg] = ReflectionLoopSystem(cfg, llm, cc, retriever, critic_llm=critic_llm)
             else:
-                systems[cfg] = MultiAgentSystem(
-                    cfg, llm, cc, retriever, graph_factory, critic_llm=critic_llm,
-                    enable_simulation=(cfg == "B5"),
-                )
+                systems[cfg] = MultiAgentSystem(cfg, llm, cc, retriever, graph_factory, critic_llm=critic_llm)
         else:
             raise ValueError(f"Cấu hình không hợp lệ: {cfg}")
     return systems

@@ -1,43 +1,24 @@
-# Version control & local tooling
 .git
-.gitignore
-.github
 .venv
-venv
 **/__pycache__
-*.py[cod]
+*.pyc
 .pytest_cache
-.ruff_cache
-
-# Secrets & local environment
-.env
-.env.*
-!.env.example
-
-# Runtime state, local databases & uploads
+mlruns
+eval/results
+data/raw_pdfs/*_unicode.pdf
 data/*.sqlite
 data/*.sqlite-*
 data/runtime
 data/uploads
-data/raw_pdfs
-data/indexes
-*.log
-*.local_bak
-
-# Large local PDFs & non-runtime artifacts
-books
-archive
-mlruns
-eval
+data/.secret_key
+.env
+.env.*
+!.env.example
+.github
+docs
 slides
-lectures
-
-# Tests (only keep demo_cache used by /api/demo/*)
-tests/*
-!tests/mocks/
-tests/mocks/*
-!tests/mocks/demo_cache/
-
-# OS metadata
+tests
+*.log
 .DS_Store
 Thumbs.db
+~$*

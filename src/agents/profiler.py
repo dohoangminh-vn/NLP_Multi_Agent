@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 from typing import Dict, List
 
 from src.schemas import LessonRequest
@@ -91,6 +90,21 @@ def load_lesson_yccd_meta(bai_so: int) -> dict:
     return {"items": items, "bloom_levels": ordered_blooms, "competency_codes": comps}
 
 
+def load_yccd_items(bai_so: int) -> List[dict]:
+    """Đọc danh sách YCCĐ dạng {code, text, keywords} trực tiếp từ data/yccd_taxonomy.json (không phụ thuộc RAG nặng)."""
+    row = _load_taxonomy_lessons().get(int(bai_so))
+    if not row:
+        return []
+    return [
+        {
+            "code": str(item.get("yccd_id") or ""),
+            "text": str(item.get("description") or ""),
+            "keywords": list(item.get("keywords") or []),
+        }
+        for item in (row.get("yccd_items") or [])
+    ]
+
+
 def target_minutes_for(scope_mode: str) -> int:
     return 90 if scope_mode == "90m_full" else 45
 
@@ -98,7 +112,6 @@ def target_minutes_for(scope_mode: str) -> int:
 def allocate_minutes(request: LessonRequest) -> List[int]:
     minutes = list(BASE_MINUTES.get(request.scope_mode, BASE_MINUTES["45m_theory"]))
     shift = 3 if request.target_minutes >= 90 else 2
-    # Lớp nhiều HS cần hỗ trợ: thêm thời gian hình thành kiến thức; lớp khá giỏi: thêm thời gian vận dụng
     if request.basic_ratio >= 0.45 and minutes[3] - shift >= 5:
         minutes[1] += shift
         minutes[3] -= shift
@@ -106,7 +119,7 @@ def allocate_minutes(request: LessonRequest) -> List[int]:
         minutes[1] -= shift
         minutes[3] += shift
     diff = request.target_minutes - sum(minutes)
-    minutes[2] += diff  # luôn khớp tổng
+    minutes[2] += diff
     return minutes
 
 

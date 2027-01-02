@@ -13,28 +13,23 @@ def test_python_version_supported() -> None:
 
 
 def test_core_packages_importable() -> None:
-    """Verify core dependencies required for EduPlan AI v2 are importable."""
-    for pkg in ("pydantic", "pytest", "pypdf", "fastapi", "langgraph", "langchain", "rank_bm25"):
+    """Verify core dependencies required for RAG harness are importable."""
+    for pkg in ("pydantic", "pytest", "pypdf", "qdrant_client"):
         module = importlib.import_module(pkg)
         assert module is not None
 
 
 def test_rag_workspace_structure() -> None:
-    """Verify required committed v2 corpus directories and files exist."""
+    """Verify required directories and textbook PDF exist at expected paths."""
     required_dirs = [
+        PROJECT_ROOT / "data" / "raw_pdfs",
         PROJECT_ROOT / "data" / "processed",
-        PROJECT_ROOT / "data" / "processed" / "figures",
+        PROJECT_ROOT / "data" / "indexes",
         PROJECT_ROOT / "src" / "rag",
         PROJECT_ROOT / "tests" / "rag",
     ]
     for directory in required_dirs:
         assert directory.is_dir(), f"Missing required directory: {directory}"
 
-    required_files = [
-        PROJECT_ROOT / "data" / "processed" / "chunks_grouped.jsonl",
-        PROJECT_ROOT / "data" / "processed" / "figure_chunks.jsonl",
-        PROJECT_ROOT / "data" / "yccd_taxonomy.json",
-        PROJECT_ROOT / "data" / "syllabus_rules.json",
-    ]
-    for path in required_files:
-        assert path.is_file(), f"Missing required corpus file: {path}"
+    sgk_pdf = PROJECT_ROOT / "data" / "raw_pdfs" / "sgk-tin-hoc-10-kntt.pdf"
+    assert sgk_pdf.is_file(), f"Missing textbook PDF at {sgk_pdf}"

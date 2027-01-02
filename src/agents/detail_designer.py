@@ -1,11 +1,13 @@
-"""Detail & Worksheet Designer (TV3) – sinh chi tiết CV 5512 + 3 phiếu + Revision Mode.
+"""Detail & Worksheet Designer – sinh giáo án chi tiết chuẩn CV 5512, 3 phiếu phân hoá và tự sửa lỗi.
 
 * Có LLM: prompt `src/prompts/designer_*.md` + few-shot từ `src/prompts/worksheet_bank.json`.
   Revision Mode: gửi bản nháp trước + `critic_report.revision_instructions`, chỉ sửa phần lỗi.
 * Không có LLM (chế độ offline/demo): dựng giáo án tất định từ khung đã duyệt, chunk SGK đã truy hồi
   và ngân hàng phiếu đã kiểm định. KHÔNG dùng chế độ này để báo cáo số liệu benchmark.
 
-Bất biến sau mọi lần sinh: số phút từng hoạt động = khung GV đã duyệt (HITL là quyết định của GV).
+Bất biến sau mọi lần sinh:
+- Số phút từng hoạt động = khung GV đã duyệt (HITL là quyết định của GV).
+- Với chế độ lập trình, `starter_code` được làm sạch qua `sanitize_worksheet_item` để không lộ lời giải.
 """
 
 from __future__ import annotations
@@ -15,9 +17,8 @@ from functools import lru_cache
 
 from src.agents.activity_enricher import ActivityEnrichmentBuilder
 from src.agents.pedagogy_enrichment import JsonPedagogicalEnrichmentRepository
-from src.agents.profiler import ACTIVITIES, build_profile, load_lesson_yccd_meta
+from src.agents.profiler import ACTIVITIES, build_profile, load_lesson_yccd_meta, load_yccd_items
 from src.prompts import load_prompt
-from src.rag.ingest import load_yccd
 from src.rag.interfaces import PedagogicalEnrichmentProvider
 from src.schemas import (
     Activity5512,
@@ -25,7 +26,6 @@ from src.schemas import (
     LessonPlan5512,
     LessonRequest,
     SourceCitation,
-    TestCase,
     WorksheetItem,
 )
 from src.tools.ast_guard import ROOT, _get, canonical_tier, scope_summary
@@ -45,7 +45,7 @@ PLAN_SKELETON = {
     }],
     "worksheets": [{
         "tier": "Cơ bản | Đạt chuẩn | Nâng cao", "bloom_level": "Nhớ/Hiểu | Vận dụng | Phân tích/Sáng tạo",
-        "points": 2.0, "rubric": ["Tiêu chí 1", "Tiêu chí 2"], "hints": ["Gợi ý bước 1"],
+        "points": 3.0, "rubric": ["Tiêu chí 1", "Tiêu chí 2"], "hints": ["Gợi ý bước 1"],
         "prompt_text": "...", "starter_code": "...", "solution_code": "...",
         "test_cases": [{"stdin_data": "...", "expected_stdout": "...", "is_edge_case": False}],
     }],
@@ -188,7 +188,6 @@ def _clean_excerpt(text: str, max_chars: int = 800) -> str:
     if len(raw) <= max_chars:
         return raw
     cut = raw[:max_chars]
-    # If truncation landed inside an unclosed ``` fence, cut before that fence
     if cut.count("```") % 2 == 1:
         fence_pos = cut.rfind("```")
         if fence_pos > 0:
@@ -211,9 +210,7 @@ def _is_sbt_answer_chunk(c: SourceCitation) -> bool:
 
 
 def assign_citations(chunks: list[SourceCitation]) -> dict[str, list[SourceCitation]]:
-    """Chia chunk truy hồi cho 4 hoạt động theo tên mục (SGK: "SAU BÀI NÀY EM SẼ", "1. LỆNH FOR",
-    "Hoạt động 1…", "Ví dụ…", "THỰC HÀNH", "LUYỆN TẬP", "VẬN DỤNG"; SBT: "Bài tập 20.1"...).
-    Hoạt động nào chưa có nguồn thì lấy chunk còn lại để luôn có trích dẫn."""
+    """Chia chunk truy hồi cho 4 hoạt động theo tên mục. Hoạt động nào chưa có nguồn thì lấy chunk còn lại."""
     def title(c):
         return (c.section_title or "").strip().upper()
 
@@ -246,7 +243,7 @@ def assign_citations(chunks: list[SourceCitation]) -> dict[str, list[SourceCitat
         and not _is_sbt_answer_chunk(c),
         4,
     )
-    for name in ACTIVITIES:  # bảo đảm mỗi hoạt động có ít nhất 1 nguồn
+    for name in ACTIVITIES:
         if not groups[name]:
             take(name, lambda c: not _is_sbt_answer_chunk(c), 1)
         if not groups[name]:
@@ -258,7 +255,7 @@ class DetailDesigner:
     def __init__(
         self,
         llm: LLMClient | None = None,
-        yccd_loader=load_yccd,
+        yccd_loader=load_yccd_items,
         max_json_retries: int = 1,
         enrichment_provider: PedagogicalEnrichmentProvider | None = None,
     ):
@@ -274,8 +271,11 @@ class DetailDesigner:
         is_prog = req.lesson_mode == "programming" and 16 <= req.target_bai <= 29
         yccd = self.yccd_loader(req.target_bai) if is_prog else []
         bank = bank_worksheets(req.target_bai) if is_prog else []
-        fewshot = json.dumps([{"tier": w.tier, "bloom_level": w.bloom_level, "prompt_text": w.prompt_text} for w in bank],
-                             ensure_ascii=False, indent=1) if bank else "(không có)"
+        fewshot = json.dumps(
+            [{"tier": w.tier, "bloom_level": w.bloom_level, "prompt_text": w.prompt_text} for w in bank],
+            ensure_ascii=False,
+            indent=1,
+        ) if bank else "(không có)"
         ol = outline or LessonOutline()
         outline_lines = []
         for idx, (t, m) in enumerate(zip(ol.activity_titles, ol.activity_minutes, strict=False)):
@@ -285,7 +285,11 @@ class DetailDesigner:
         outline_txt = "\n".join(outline_lines)
         outline_txt += "\nMục tiêu 3 phiếu: " + "; ".join(ol.worksheet_goals)
         enrichment = self.enrichment_provider.get_enrichment(req.target_bai) if is_prog else None
-        scope_txt = scope_summary(req.target_bai) if is_prog else "Chế độ bài học tổng quát (không ép buộc code Python; ưu tiên hoạt động và phiếu phân hóa theo tài liệu nguồn)."
+        scope_txt = (
+            scope_summary(req.target_bai)
+            if is_prog
+            else "Chế độ bài học tổng quát (không ép buộc code Python; ưu tiên hoạt động và phiếu phân hóa theo tài liệu nguồn)."
+        )
         return load_prompt("designer_user").format(
             bai=req.target_bai, topic=req.topic_name, scope_mode=req.scope_mode, minutes=req.target_minutes,
             ratios=f"{req.basic_ratio:.0%}/{req.standard_ratio:.0%}/{req.advanced_ratio:.0%}",
@@ -322,12 +326,18 @@ class DetailDesigner:
             return self.offline_plan(req, outline, profile, chunks)
         user = self.build_prompt(req, outline, profile, chunks)
         if previous is not None and revision:
-            user += "\n\n" + load_prompt("designer_revision").format(previous=previous.model_dump_json(), iteration=iteration, instructions=revision)
+            user += "\n\n" + load_prompt("designer_revision").format(
+                previous=previous.model_dump_json(), iteration=iteration, instructions=revision
+            )
         plan = self._ask(user)
         if plan is None:
             return previous  # giữ bản hợp lệ gần nhất
         plan = enforce_outline(plan, outline)
         plan.worksheets = [_enrich_worksheet_defaults(w, req.lesson_mode) for w in plan.worksheets]
+        if req.lesson_mode == "programming" and plan.worksheets:
+            from src.classroom.exercise_pool import sanitize_worksheet_item
+
+            plan.worksheets = [sanitize_worksheet_item(w, run_sandbox_check=True) for w in plan.worksheets]
         if req.lesson_mode == "programming" and 16 <= req.target_bai <= 29:
             enrichment = self.enrichment_provider.get_enrichment(req.target_bai)
             return self._enricher.merge_missing_components(
@@ -380,10 +390,12 @@ class DetailDesigner:
                 duration_minutes=int(minutes),
                 goal=title.split(":", 1)[-1].strip(),
                 content=content,
-                expected_product={"Khởi động": "Câu trả lời của HS cho tình huống mở đầu",
-                                  "Hình thành kiến thức": "HS nêu được cú pháp, giải thích và chạy thử ví dụ SGK" if is_prog else "HS trình bày, phân biệt và tóm tắt được ý chính từ tài liệu",
-                                  "Luyện tập": "Bài làm hoàn chỉnh của HS trên 3 Phiếu học tập phân hóa (Cơ bản – Đạt chuẩn – Nâng cao)",
-                                  "Vận dụng": "Chương trình giải bài toán vận dụng, kiểm thử biên và đề xuất cải tiến" if is_prog else "Sản phẩm phân tích, đánh giá và đề xuất giải pháp thực tế"}.get(name, "Sản phẩm học tập của HS"),
+                expected_product={
+                    "Khởi động": "Câu trả lời của HS cho tình huống mở đầu",
+                    "Hình thành kiến thức": "HS nêu được cú pháp, giải thích và chạy thử ví dụ SGK" if is_prog else "HS trình bày, phân biệt và tóm tắt được ý chính từ tài liệu",
+                    "Luyện tập": "Bài làm hoàn chỉnh của HS trên 3 Phiếu học tập phân hóa (Cơ bản – Đạt chuẩn – Nâng cao)",
+                    "Vận dụng": "Chương trình giải bài toán vận dụng, kiểm thử biên và đề xuất cải tiến" if is_prog else "Sản phẩm phân tích, đánh giá và đề xuất giải pháp thực tế",
+                }.get(name, "Sản phẩm học tập của HS"),
                 step1_transfer=f"GV giao nhiệm vụ: {title}. {emphasis if name == 'Hình thành kiến thức' else ''}".strip(),
                 step2_execute="HS làm việc cá nhân/cặp đôi; GV quan sát, hỗ trợ nhóm Cơ bản bằng gợi ý." if name == "Luyện tập"
                 else "HS thực hiện nhiệm vụ theo hướng dẫn trong học liệu; GV theo dõi, gợi ý.",

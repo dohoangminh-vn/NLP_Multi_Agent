@@ -9,9 +9,8 @@ from __future__ import annotations
 import json
 from typing import List, Optional
 
-from src.agents.profiler import ACTIVITIES, build_profile
+from src.agents.profiler import ACTIVITIES, build_profile, load_yccd_items
 from src.prompts import load_prompt
-from src.rag.ingest import load_yccd
 from src.schemas import LessonOutline, LessonRequest
 from src.tools.ast_guard import SyllabusRules, _get
 from src.tools.bloom_metrics import default_activity_blooms, parse_bloom_labels
@@ -33,17 +32,20 @@ def deterministic_outline(
 ) -> LessonOutline:
     rules = rules or SyllabusRules.load()
     lesson = rules.lesson(request.target_bai) or {}
-    topic = request.topic_name or lesson.get("title", f"Bài {request.target_bai}" if request.target_bai else "Chủ đề tài liệu tải lên")
+    topic = request.topic_name or lesson.get(
+        "title",
+        f"Bài {request.target_bai}" if request.target_bai else "Chủ đề tài liệu tải lên",
+    )
     minutes = [a["minutes"] for a in profile["activities"]]
     act_blooms = [
-        list(a.get("bloom_levels") or default_activity_blooms(a["activity"], request.basic_ratio, request.advanced_ratio))
+        list(
+            a.get("bloom_levels")
+            or default_activity_blooms(a["activity"], request.basic_ratio, request.advanced_ratio)
+        )
         for a in profile["activities"]
     ]
     yccd_codes = [y["code"] for y in yccd if y.get("code")]
-    act_yccd = [
-        yccd_codes[:1] if i == 0 else yccd_codes
-        for i in range(len(ACTIVITIES))
-    ]
+    act_yccd = [yccd_codes[:1] if i == 0 else yccd_codes for i in range(len(ACTIVITIES))]
     goals_txt = "; ".join(y["text"].rstrip(". ") for y in yccd[:3]) or lesson.get("summary", topic)
     prefix = f"Bài {request.target_bai} – {topic}" if request.target_bai else topic
     if request.lesson_mode == "general":
@@ -70,7 +72,7 @@ def deterministic_outline(
 
 
 class OutlinePlanner:
-    def __init__(self, llm: Optional[LLMClient] = None, yccd_loader=load_yccd):
+    def __init__(self, llm: Optional[LLMClient] = None, yccd_loader=load_yccd_items):
         self.llm = llm
         self.yccd_loader = yccd_loader
         self.rules = SyllabusRules.load()
@@ -101,12 +103,17 @@ class OutlinePlanner:
                 ensure_ascii=False,
             ),
             yccd="\n".join(f"- {y['code']}: {y['text']}" for y in yccd) or "(chưa có)",
-            context="\n".join(f"- tr.{_get(c, 'page_number')}: {str(_get(c, 'quoted_text', ''))[:200]}" for c in list(chunks)[:6]),
+            context="\n".join(
+                f"- tr.{_get(c, 'page_number')}: {str(_get(c, 'quoted_text', ''))[:200]}"
+                for c in list(chunks)[:6]
+            ),
             skeleton=base.model_dump_json(),
         )
         try:
             data = extract_json(self.llm.complete(load_prompt("outline_system"), prompt).text) or {}
-            out = LessonOutline.model_validate({**base.model_dump(), **{k: v for k, v in data.items() if k in LessonOutline.model_fields}})
+            out = LessonOutline.model_validate(
+                {**base.model_dump(), **{k: v for k, v in data.items() if k in LessonOutline.model_fields}}
+            )
         except Exception:
             return base
         if len(out.activity_titles) != 4 or len(out.activity_minutes) != 4 or sum(out.activity_minutes) != request.target_minutes:

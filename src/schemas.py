@@ -12,7 +12,12 @@ BloomLevel = Literal["Nhớ", "Hiểu", "Vận dụng", "Phân tích", "Đánh g
 
 
 class LessonRequest(BaseModel):
-    target_bai: int = Field(..., ge=0, le=34, description="Bài SGK Tin học 10 KNTT (16–29 lập trình; 0–34 cho học liệu tổng quát)")
+    target_bai: int = Field(
+        ...,
+        ge=0,
+        le=34,
+        description="Bài SGK Tin học 10 KNTT (16–29 lập trình; 0–34 cho học liệu tổng quát)",
+    )
     topic_name: str = ""
     scope_mode: ScopeMode = "45m_theory"
     target_minutes: int = Field(45, description="45 hoặc 90")
@@ -30,7 +35,9 @@ class LessonRequest(BaseModel):
     def _validate_scope(self) -> LessonRequest:
         if self.lesson_mode == "programming" and not self.custom_material_ids:
             if not (16 <= self.target_bai <= 29):
-                raise ValueError("Chế độ lập trình (SGK Tin học 10 Chủ đề F) yêu cầu target_bai từ 16 đến 29.")
+                raise ValueError(
+                    "Chế độ lập trình (SGK Tin học 10 Chủ đề F) yêu cầu target_bai từ 16 đến 29."
+                )
         return self
 
 

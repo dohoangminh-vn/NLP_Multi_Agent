@@ -2,12 +2,15 @@
 
     START ─┬─ retriever ─┐
            └─ profiler ──┴─► outline_planner ─► (bypass_hitl?) ─┬─► detail_designer ◄──┐
-                                               └─► human_review ┘        │           │ chưa đạt &
-                                                  (interrupt_before)      ▼           │ iteration < 3
-                                                                       critic ───────┘
-                                                                         │ đạt / iteration == 3
-                                                                         ▼
-                                                                       export ─► END
+                                               └─► human_review ┘        │             │ chưa đạt &
+                                                  (interrupt_before)      ▼             │ iteration < 3
+                                                                 classroom_simulator    │
+                                                                          │             │
+                                                                          ▼             │
+                                                                       critic ──────────┘
+                                                                          │ đạt / iteration == 3
+                                                                          ▼
+                                                                        export ─► END
 
 HITL: đồ thị compile với `interrupt_before=["human_review"]`. API resume bằng
 `graph.update_state(config, {"outline": edited})` rồi `graph.invoke(None, config)` (xem `resume_with_outline`).
@@ -25,7 +28,15 @@ from src.agents.critic import CriticAgent
 from src.agents.detail_designer import DetailDesigner
 from src.agents.outline_planner import OutlinePlanner
 from src.agents.profiler import ClassProfiler
-from src.schemas import BloomMetrics, CriticReport, LessonOutline, LessonPlan5512, LessonRequest, PersonaFeedback, SourceCitation
+from src.schemas import (
+    BloomMetrics,
+    CriticReport,
+    LessonOutline,
+    LessonPlan5512,
+    LessonRequest,
+    PersonaFeedback,
+    SourceCitation,
+)
 from src.tools.ast_guard import _get
 
 MAX_ITERATIONS = 3
@@ -117,10 +128,18 @@ def _route_after_designer(state) -> str:
     return "classroom_simulator" if _get(req, "enable_simulation", True) else "critic"
 
 
-def build_graph(llm=None, critic_node: Optional[Callable] = None, retriever: Any = None, checkpointer: Any = "memory",
-                designer: Optional[Callable] = None, outline_planner: Optional[Callable] = None,
-                profiler: Optional[Callable] = None, simulator: Optional[Callable] = None,
-                max_iterations: int = MAX_ITERATIONS, hitl: bool = True):
+def build_graph(
+    llm=None,
+    critic_node: Optional[Callable] = None,
+    retriever: Any = None,
+    checkpointer: Any = "memory",
+    designer: Optional[Callable] = None,
+    outline_planner: Optional[Callable] = None,
+    profiler: Optional[Callable] = None,
+    simulator: Optional[Callable] = None,
+    max_iterations: int = MAX_ITERATIONS,
+    hitl: bool = True,
+):
     """Build & compile LangGraph workflow (7 node + HITL + 3 Student Personas simulator + Reflection Loop)."""
     g = StateGraph(GraphState)
     g.add_node("retriever", _wrap_retriever(retriever))
@@ -135,23 +154,51 @@ def build_graph(llm=None, critic_node: Optional[Callable] = None, retriever: Any
     g.add_edge(START, "retriever")
     g.add_edge(START, "profiler")
     g.add_edge(["retriever", "profiler"], "outline_planner")
-    g.add_conditional_edges("outline_planner", _route_after_outline, {"human_review": "human_review", "detail_designer": "detail_designer"})
+    g.add_conditional_edges(
+        "outline_planner",
+        _route_after_outline,
+        {"human_review": "human_review", "detail_designer": "detail_designer"},
+    )
     g.add_edge("human_review", "detail_designer")
-    g.add_conditional_edges("detail_designer", _route_after_designer, {"classroom_simulator": "classroom_simulator", "critic": "critic"})
+    g.add_conditional_edges(
+        "detail_designer",
+        _route_after_designer,
+        {"classroom_simulator": "classroom_simulator", "critic": "critic"},
+    )
     g.add_edge("classroom_simulator", "critic")
-    g.add_conditional_edges("critic", _route_after_critic(max_iterations), {"export": "export", "detail_designer": "detail_designer"})
+    g.add_conditional_edges(
+        "critic",
+        _route_after_critic(max_iterations),
+        {"export": "export", "detail_designer": "detail_designer"},
+    )
     g.add_edge("export", END)
 
     if checkpointer == "memory":
         from langgraph.checkpoint.memory import MemorySaver
 
         checkpointer = MemorySaver(serde=make_serde())
-    return g.compile(checkpointer=checkpointer, interrupt_before=["human_review"] if (hitl and checkpointer is not None) else None)
+    return g.compile(
+        checkpointer=checkpointer,
+        interrupt_before=["human_review"] if (hitl and checkpointer is not None) else None,
+    )
 
 
-SCHEMA_TYPES = [("src.schemas", n) for n in ("LessonRequest", "SourceCitation", "LessonOutline", "Activity5512",
-                                                "TestCase", "WorksheetItem", "LessonPlan5512", "BloomMetrics",
-                                                "PersonaFeedback", "CriticReport", "AgentState")]
+SCHEMA_TYPES = [
+    ("src.schemas", n)
+    for n in (
+        "LessonRequest",
+        "SourceCitation",
+        "LessonOutline",
+        "Activity5512",
+        "TestCase",
+        "WorksheetItem",
+        "LessonPlan5512",
+        "BloomMetrics",
+        "PersonaFeedback",
+        "CriticReport",
+        "AgentState",
+    )
+]
 
 
 def make_serde():

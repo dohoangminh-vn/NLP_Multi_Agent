@@ -113,7 +113,7 @@ def test_offline_content_edit_needs_llm(offline_bot, req, plan):
 @pytest.mark.parametrize("bai,question", [(20, "Hàm def dùng thế nào?"), (19, "Danh sách append"), (22, "xâu kí tự split")])
 def test_qa_never_leaks_future_lessons(offline_bot, bai, question):
     r = offline_bot.answer_question(question, bai)
-    assert r.intent == "qa"
+    assert r.intent == "qa" and r.citations
     assert all(c["bai_so"] <= bai for c in r.citations)
 
 
@@ -224,24 +224,29 @@ def test_api_chat_edit_persists_and_exports(client):
     import docx
 
     tid = _start(client)
-    r = client.post("/api/chat", json={"message": "tăng Luyện tập lên 25 phút", "lesson_id": tid}).json()
+    r = client.post("/api/chat", json={"message": "tăng Luyện tập lên 25 phút", "thread_id": tid}).json()
     assert r["intent"] == "edit" and r["ok"] and r["plan"]["activities"][2]["duration_minutes"] == 25
     state = client.get(f"/api/lesson/{tid}").json()
     assert [a["duration_minutes"] for a in state["plan"]["activities"]] == [4, 8, 25, 8]
     text = "\n".join(p.text for p in docx.Document(io.BytesIO(client.get(f"/api/lesson/{tid}/export").content)).paragraphs)
     assert "(25 phút)" in text
-    r2 = client.post("/api/chat", json={"message": "tăng Luyện tập lên 44 phút", "lesson_id": tid}).json()
+    # yêu cầu bất khả thi: giáo án giữ nguyên
+    r2 = client.post("/api/chat", json={"message": "tăng Luyện tập lên 44 phút", "thread_id": tid}).json()
     assert not r2["ok"] and r2["plan"] is None
     assert client.get(f"/api/lesson/{tid}").json()["plan"]["activities"][2]["duration_minutes"] == 25
 
 
 def test_api_chat_blocks_edits_when_no_plan(client):
+    r = client.post("/api/chat", json={"message": "tăng Luyện tập lên 25 phút", "thread_id": "mock-bai20"}).json()
+    assert not r["ok"] and "demo" in r["answer"]
     tid = _start(client, bypass=False)  # đang chờ duyệt khung
-    r = client.post("/api/chat", json={"message": "tăng Luyện tập lên 25 phút", "lesson_id": tid}).json()
-    assert r["intent"] == "qa" or not r["ok"]
-    assert client.post("/api/chat", json={"message": "range là gì?", "lesson_id": tid}).json()["intent"] == "qa"
+    r = client.post("/api/chat", json={"message": "tăng Luyện tập lên 25 phút", "thread_id": tid}).json()
+    assert not r["ok"] and "chưa sinh xong" in r["answer"]
+    assert client.post("/api/chat", json={"message": "range là gì?", "thread_id": tid}).json()["intent"] == "qa"
 
 
 def test_api_chat_validation(client):
+    assert client.post("/api/chat", json={"message": "hi"}).status_code == 422
+    assert client.post("/api/chat", json={"message": "hi", "target_bai": 40}).status_code == 422
     assert client.post("/api/chat", json={"message": "", "target_bai": 20}).status_code == 422
-    assert client.post("/api/chat", json={"message": "hi", "target_bai": 20}).status_code == 200
+    assert client.post("/api/chat", json={"message": "hi", "thread_id": "khongco"}).status_code == 404

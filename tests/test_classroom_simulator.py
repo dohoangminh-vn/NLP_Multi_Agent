@@ -38,7 +38,6 @@ def test_critic_test_oracle_cross_check_warning():
     profile = build_profile(req)
     outline = OutlinePlanner(None).plan(req, profile, [])
     plan = DetailDesigner(None).offline_plan(req, outline, profile, [])
-    # Inject a valid program with a WRONG expected_stdout oracle
     plan.worksheets[2] = WorksheetItem(
         tier="Nâng cao",
         bloom_level="Phân tích",
