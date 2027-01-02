@@ -128,7 +128,7 @@ jobs:
 
       - name: Lưu trữ báo cáo JUnit XML
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-junit-report
           path: pytest-report.xml
