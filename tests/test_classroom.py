@@ -309,3 +309,45 @@ def test_load_60_concurrent_students(classroom_app):
     # Cả 60 sinh viên nộp đồng thời phải hoàn tất gọn mà không có bất kỳ lỗi lock/timeout nào
     assert metrics["students"] == 60
     assert metrics["elapsed_total_s"] < 20.0, f"Quá chậm cho 60 SV: {json.dumps(metrics)}"
+
+
+def test_delete_assignment_cascades_and_evicts_cache(classroom_app):
+    client = TestClient(classroom_app)
+
+    r_create = client.post(
+        "/api/assignments",
+        json={
+            "title": "Đợt bài tập sẽ xoá",
+            "class_name": "10A1",
+            "target_bai": 20,
+            "worksheets": [w.model_dump() for w in _sample_worksheets()],
+        },
+    )
+    assert r_create.status_code == 200
+    created = r_create.json()
+    aid = created["id"]
+    code = created["code"]
+
+    # Gửi 1 bài nộp để kiểm tra ON DELETE CASCADE
+    r_sub = client.post(
+        f"/api/student/assignments/{code}/submit",
+        json={
+            "student_code": "SV01",
+            "student_name": "Nguyễn An",
+            "worksheet_index": 0,
+            "code": "n = int(input())\ns = 0\nfor i in range(1, n + 1):\n    s = s + i\nprint(s)\n",
+        },
+    )
+    assert r_sub.status_code == 200
+
+    # Nạp cache công khai rồi xoá đợt bài tập
+    assert client.get(f"/api/student/assignments/{code}").status_code == 200
+    r_del = client.delete(f"/api/assignments/{aid}")
+    assert r_del.status_code == 200
+    assert r_del.json() == {"deleted": True, "id": aid}
+
+    # Sau khi xoá: dashboard, mã công khai và danh sách đều không còn đợt bài này
+    assert client.get(f"/api/assignments/{aid}").status_code == 404
+    assert client.get(f"/api/student/assignments/{code}").status_code == 404
+    assert all(it["id"] != aid for it in client.get("/api/assignments").json()["items"])
+

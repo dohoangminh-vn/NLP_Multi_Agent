@@ -652,6 +652,22 @@ class ClassroomStore:
             self._invalidate_cache(current["code"])
         return self.get_assignment_by_id(assignment_id)
 
+    def delete_assignment(
+        self,
+        assignment_id: int,
+        *,
+        owner_teacher_id: Optional[int] = None,
+    ) -> bool:
+        """Xoá hoàn toàn một đợt bài tập (tự động xoá bài nộp, tiến độ & thắc mắc liên quan)."""
+        current = self.get_assignment_by_id(assignment_id, owner_teacher_id=owner_teacher_id)
+        if not current:
+            return False
+        with self._write_lock, self._connect() as conn:
+            conn.execute("UPDATE chat_threads SET assignment_id = NULL WHERE assignment_id = ?", (int(assignment_id),))
+            cur = conn.execute("DELETE FROM assignments WHERE id = ?", (int(assignment_id),))
+        self._invalidate_cache(current["code"])
+        return cur.rowcount > 0
+
     # ------------------------------------------------------------------
     # Ghi nhận Chạy thử (Run) & Nộp bài (Submit)
     # ------------------------------------------------------------------

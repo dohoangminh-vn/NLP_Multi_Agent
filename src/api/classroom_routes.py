@@ -209,6 +209,14 @@ def build_classroom_router(
             raise HTTPException(404, "Không tìm thấy đợt bài tập")
         return updated
 
+    @router.delete("/api/assignments/{assignment_id}")
+    def delete_assignment(assignment_id: int, request: Request) -> dict:
+        tid = _teacher_id(request)
+        _check_assignment_owner(assignment_id, tid)
+        if not cls_store.delete_assignment(assignment_id, owner_teacher_id=tid):
+            raise HTTPException(404, "Không tìm thấy đợt bài tập")
+        return {"deleted": True, "id": assignment_id}
+
     @router.get("/api/assignments/{assignment_id}/export.csv")
     def export_assignment_csv(assignment_id: int, request: Request) -> Response:
         tid = _teacher_id(request)

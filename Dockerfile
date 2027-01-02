@@ -7,10 +7,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# 0. Cài font Unicode tiếng Việt (DejaVu Sans) phục vụ xuất giáo án PDF
+# 0. Cài LibreOffice Writer (headless) + bộ font tương thích 1:1 Times New Roman / Consolas để xuất PDF giống hệt bản Word (.docx)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends fonts-dejavu-core \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends \
+        libreoffice-writer-nogui \
+        fonts-liberation \
+        fonts-dejavu-core \
+        fontconfig \
+    && rm -rf /var/lib/apt/lists/* \
+    && printf '%s\n' \
+        '<?xml version="1.0"?>' \
+        '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' \
+        '<fontconfig>' \
+        '  <alias><family>Times New Roman</family><prefer><family>Liberation Serif</family></prefer></alias>' \
+        '  <alias><family>Consolas</family><prefer><family>DejaVu Sans Mono</family></prefer></alias>' \
+        '</fontconfig>' > /etc/fonts/local.conf \
+    && fc-cache -f
 
 # 1. Cài đặt thư viện lõi + các gói kết nối LLM (đặt LLM_EXTRAS="" nếu chỉ cần build offline nhẹ)
 ARG LLM_EXTRAS="langchain-google-genai langchain-groq langchain-ollama"

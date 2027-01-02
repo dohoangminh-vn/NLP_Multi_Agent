@@ -1403,6 +1403,33 @@
       window.location.href = '/api/assignments/' + encodeURIComponent(cls.selectedId) + '/export.csv';
     });
 
+    if ($('cls-delete-assign-btn')) {
+      $('cls-delete-assign-btn').addEventListener('click', async () => {
+        if (!cls.selectedId || !cls.dashboard) return;
+        const a = cls.dashboard.assignment;
+        const label = (a && a.title ? '"' + a.title + '"' : 'này') + (a && a.code ? ' (' + a.code + ')' : '');
+        const msg = 'Bạn có chắc chắn muốn xoá đợt bài tập ' + label + ' cùng toàn bộ bài nộp và điểm số của đợt này không?';
+        const ok = typeof window.confirmDeleteDialog === 'function'
+          ? await window.confirmDeleteDialog(msg, 'Xoá đợt bài tập?')
+          : window.confirm(msg);
+        if (!ok) return;
+        const btn = $('cls-delete-assign-btn');
+        if (btn) btn.disabled = true;
+        try {
+          await clsFetch('/api/assignments/' + encodeURIComponent(cls.selectedId), { method: 'DELETE' });
+          cls.selectedId = null;
+          cls.dashboard = null;
+          $('cls-detail-wrap').hidden = true;
+          clsNotify('info', 'Đã xoá đợt bài tập', label + '.');
+          await loadAssignmentsList(true);
+        } catch (err) {
+          clsNotify('error', 'Không xoá được đợt bài tập:', err.message);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+
     document.querySelectorAll('#cls-subtabs [data-cls-tab]').forEach((btn) => {
       btn.addEventListener('click', () => selectSubtab(btn.getAttribute('data-cls-tab')));
     });

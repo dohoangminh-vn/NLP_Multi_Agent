@@ -29,7 +29,7 @@ import uuid
 from email.parser import BytesParser
 from email.policy import default as email_policy_default
 from pathlib import Path
-from typing import Any, AsyncIterator, Iterator, List, Literal, Optional, Tuple
+from typing import Any, AsyncIterator, Iterator, List, Literal, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -1059,41 +1059,122 @@ def get_lesson(thread_id: str, request: Request) -> dict:
     raise HTTPException(404, "Không tìm thấy thread_id")
 
 
-def _format_lesson_markdown(req: LessonRequest, plan: LessonPlan5512, critic_report: Optional[CriticReport]) -> str:
+def _format_lesson_markdown(
+    req: LessonRequest,
+    plan: LessonPlan5512,
+    critic_report: Optional[CriticReport],
+    verification: Sequence[dict] = (),
+    *,
+    school: str = "",
+    teacher: str = "",
+    department: str = "Tin học",
+) -> str:
+    """Xuất Markdown đầy đủ cấu trúc Công văn 5512 đồng bộ với bản Word (.docx)."""
+    from src.utils.docx_exporter import SCOPE_LABELS
+
     lines: list[str] = []
     title = f"Bài {req.target_bai} – {req.topic_name}" if req.target_bai else (req.topic_name or "Kế hoạch bài dạy")
+    scope_desc, _ = SCOPE_LABELS.get(req.scope_mode, (req.scope_mode, req.target_minutes))
+
+    if school or department or teacher:
+        header_parts = []
+        if school:
+            header_parts.append(f"**Trường:** {school}")
+        if department:
+            header_parts.append(f"**Tổ chuyên môn:** {department}")
+        if teacher:
+            header_parts.append(f"**Họ và tên giáo viên:** {teacher}")
+        lines.append(" · ".join(header_parts))
+        lines.append("")
+
     lines.append(f"# KẾ HOẠCH BÀI DẠY: {title}")
-    lines.append(f"- Chế độ: `{req.scope_mode}` ({req.target_minutes} phút) · Phân hoá: {req.basic_ratio:.0%}/{req.standard_ratio:.0%}/{req.advanced_ratio:.0%}")
-    if req.class_profile_name:
-        lines.append(f"- Hồ sơ lớp: {req.class_profile_name}")
-    lines.append("\n## I. Mục tiêu")
-    lines.append(f"- **Kiến thức:** {plan.knowledge_goals}")
-    lines.append(f"- **Năng lực chung:** {plan.general_competencies}")
-    lines.append(f"- **Năng lực Tin học:** {plan.cs_competencies}")
-    lines.append(f"- **Phẩm chất:** {plan.qualities}")
-    lines.append("\n## II. Thiết bị dạy học và học liệu\n" + plan.teaching_materials)
-    lines.append("\n## III. Tiến trình dạy học")
+    lines.append(f"- **Môn học:** Tin học · **Lớp:** 10 · **Thời gian thực hiện:** {scope_desc} ({req.target_minutes} phút)")
+    lines.append(
+        f"- **Phân hoá lớp học:** Cơ bản {req.basic_ratio:.0%} / Đạt chuẩn {req.standard_ratio:.0%} / Nâng cao {req.advanced_ratio:.0%}"
+        + (f" · **Hồ sơ lớp:** {req.class_profile_name}" if req.class_profile_name else "")
+    )
+
+    lines.append("\n## I. MỤC TIÊU")
+    lines.append(f"1. **Kiến thức:**\n{plan.knowledge_goals}")
+    lines.append(f"2. **Năng lực chung:**\n{plan.general_competencies}")
+    lines.append(f"3. **Năng lực Tin học:**\n{plan.cs_competencies}")
+    lines.append(f"4. **Phẩm chất:**\n{plan.qualities}")
+
+    lines.append("\n## II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU\n" + plan.teaching_materials)
+
+    lines.append("\n## III. TIẾN TRÌNH DẠY HỌC")
     for idx, act in enumerate(plan.activities, start=1):
         bloom_txt = f" · Bloom: {', '.join(act.bloom_levels)}" if act.bloom_levels else ""
         lines.append(f"\n### Hoạt động {idx}: {act.activity_name} ({act.duration_minutes} phút{bloom_txt})")
-        lines.append(f"- **Mục tiêu:** {act.goal}")
-        lines.append(f"- **Nội dung:**\n{act.content}")
-        lines.append(f"- **Sản phẩm:** {act.expected_product}")
+        lines.append(f"- **a) Mục tiêu:** {act.goal}")
+        lines.append(f"- **b) Nội dung:**\n{act.content}")
+        lines.append(f"- **c) Sản phẩm:** {act.expected_product}")
+        lines.append("- **d) Tổ chức thực hiện:**\n")
+        steps = [
+            ("Bước 1. Chuyển giao nhiệm vụ", act.step1_transfer),
+            ("Bước 2. Thực hiện nhiệm vụ", act.step2_execute),
+            ("Bước 3. Báo cáo, thảo luận", act.step3_report),
+            ("Bước 4. Kết luận, nhận định", act.step4_conclude),
+        ]
+        if any(s[1].strip() for s in steps):
+            lines.append("| Hoạt động của GV – HS | Dự kiến sản phẩm |")
+            lines.append("| --- | --- |")
+            prod_flat = " ".join((act.expected_product or "").split()).replace("|", "\\|")
+            for s_idx, (s_lbl, s_body) in enumerate(steps):
+                if not s_body.strip():
+                    continue
+                body_flat = " ".join(s_body.split()).replace("|", "\\|")
+                lines.append(f"| **{s_lbl}:** {body_flat} | {prod_flat if s_idx == 0 else ''} |")
         if act.differentiation_notes:
-            lines.append(f"- **Phân hoá tại lớp:** {act.differentiation_notes}")
-    if critic_report and critic_report.bloom_metrics:
-        bm = critic_report.bloom_metrics
-        lines.append("\n## IV. Phân tích thang tư duy Bloom")
-        lines.append(
-            f"- Alignment: {bm.bloom_alignment:.0%} · Coverage: {bm.bloom_coverage:.0%} · "
-            f"Progression: {bm.bloom_progression:.0%} · Verb Consistency: {bm.bloom_verb_consistency:.0%}"
-        )
-    lines.append("\n## V. Phiếu học tập phân hoá")
-    for idx, ws in enumerate(plan.worksheets, start=1):
-        lines.append(f"\n### Phiếu {idx} – {ws.tier} ({ws.bloom_level})")
-        lines.append(ws.prompt_text)
-        if ws.starter_code.strip():
-            lines.append(f"```python\n{ws.starter_code.strip()}\n```")
+            lines.append(f"\n- **Phân hoá tại lớp:** {act.differentiation_notes}")
+        if act.citations:
+            cits_str = "; ".join(
+                (f"{c.doc_name}, tr.{c.page_number}" if not c.bai_so else f"{c.doc_name} (Bài {c.bai_so}, tr.{c.page_number})")
+                for c in act.citations
+            )
+            lines.append(f"- **Nguồn trích dẫn:** {cits_str}")
+
+    if critic_report and (critic_report.bloom_metrics or critic_report.persona_feedback):
+        lines.append("\n## IV. Phân tích thang tư duy Bloom & Mô phỏng lớp học")
+        if critic_report.bloom_metrics:
+            bm = critic_report.bloom_metrics
+            lines.append(
+                f"- **Khớp mục tiêu (Alignment):** {bm.bloom_alignment:.0%} · **Bao phủ (Coverage):** {bm.bloom_coverage:.0%} · "
+                f"**Tăng tiến (Progression):** {bm.bloom_progression:.0%} · **Động từ (Verb Consistency):** {bm.bloom_verb_consistency:.0%}"
+            )
+        if critic_report.persona_feedback:
+            diff_map = {"too_easy": "Hơi dễ", "appropriate": "Vừa sức", "too_hard": "Hơi khó"}
+            for pf in critic_report.persona_feedback:
+                note = pf.suggested_scaffolding or pf.persona_summary
+                lines.append(f"- **Nhóm {pf.tier}** ({diff_map.get(pf.perceived_difficulty, pf.perceived_difficulty)}): {note}")
+
+    if plan.worksheets:
+        lines.append("\n## PHỤ LỤC – PHIẾU HỌC TẬP PHÂN HOÁ (DÀNH CHO HỌC SINH)")
+        for idx, ws in enumerate(plan.worksheets, start=1):
+            lines.append(f"\n### Phiếu {idx} – Mức {ws.tier} ({ws.bloom_level})")
+            lines.append(ws.prompt_text)
+            if ws.starter_code.strip():
+                lines.append(f"\n```python\n{ws.starter_code.strip()}\n```")
+
+        lines.append("\n## ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM (DÀNH CHO GIÁO VIÊN)")
+        verif_by_idx = {i: v for i, v in enumerate(verification or ())}
+        for idx, ws in enumerate(plan.worksheets, start=1):
+            lines.append(f"\n### Đáp án Phiếu {idx} – {ws.tier}")
+            if ws.solution_code.strip():
+                lines.append(f"```python\n{ws.solution_code.strip()}\n```")
+            if ws.test_cases:
+                lines.append("\n| # | Đầu vào (stdin) | Kết quả mong đợi (stdout) | Ghi chú |")
+                lines.append("| --- | --- | --- | --- |")
+                for tc_i, tc in enumerate(ws.test_cases, start=1):
+                    in_s = " ".join(tc.stdin_data.splitlines()).replace("|", "\\|")
+                    out_s = " ".join(tc.expected_stdout.splitlines()).replace("|", "\\|")
+                    kind = "Trường hợp biên" if tc.is_edge_case else "Chuẩn"
+                    lines.append(f"| {tc_i} | `{in_s}` | `{out_s}` | {kind} |")
+            v = verif_by_idx.get(idx - 1)
+            if v:
+                ast_lbl = "Đạt" if v.get("ast_pass") else "Lỗi"
+                lines.append(f"- **Kiểm định tự động:** AST `{ast_lbl}` · Sandbox `{v.get('n_passed', 0)}/{v.get('total', 0)}` test.")
+
     return "\n".join(lines)
 
 
@@ -1115,6 +1196,10 @@ def export(
     verif = verify_plan(plan, req.target_bai) if (req.lesson_mode == "programming" and 16 <= req.target_bai <= 29) else []
     stem = f"KHBD_Bai{req.target_bai}_{req.scope_mode}" if req.target_bai else f"KHBD_PDF_{req.scope_mode}"
 
+    school = (teacher.get("organization") or "") if teacher else ""
+    t_name = (teacher.get("full_name") or "") if teacher else ""
+    dept = (teacher.get("department") or "Tin học") if teacher else "Tin học"
+
     if format == "json":
         raw = json.dumps(
             {
@@ -1132,30 +1217,19 @@ def export(
             headers={"Content-Disposition": f'attachment; filename="{stem}.json"'},
         )
     if format == "md":
-        md_bytes = _format_lesson_markdown(req, plan, critic_rep).encode("utf-8")
+        md_bytes = _format_lesson_markdown(
+            req,
+            plan,
+            critic_rep,
+            verif,
+            school=school,
+            teacher=t_name,
+            department=dept,
+        ).encode("utf-8")
         return Response(
             md_bytes,
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{stem}.md"'},
-        )
-
-    school = (teacher.get("organization") or "") if teacher else ""
-    t_name = (teacher.get("full_name") or "") if teacher else ""
-    dept = (teacher.get("department") or "Tin học") if teacher else "Tin học"
-    if format == "pdf":
-        pdf_bytes = export_lesson_pdf(
-            req,
-            plan,
-            verif,
-            school=school,
-            teacher=t_name,
-            critic_report=critic_rep,
-            department=dept,
-        )
-        return Response(
-            pdf_bytes,
-            media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
         )
 
     docx_bytes = export_lesson_docx(
@@ -1167,6 +1241,23 @@ def export(
         critic_report=critic_rep,
         department=dept,
     )
+    if format == "pdf":
+        pdf_bytes = export_lesson_pdf(
+            req,
+            plan,
+            verif,
+            school=school,
+            teacher=t_name,
+            critic_report=critic_rep,
+            department=dept,
+            docx_bytes=docx_bytes,
+        )
+        return Response(
+            pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
+        )
+
     return Response(
         docx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",

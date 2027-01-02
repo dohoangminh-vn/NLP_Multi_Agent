@@ -1,31 +1,117 @@
-"""Xuất Kế hoạch bài dạy (Công văn 5512) sang PDF chuẩn A4 hỗ trợ tiếng Việt Unicode."""
+"""Xuất Kế hoạch bài dạy (Công văn 5512) sang PDF chuẩn A4 giống 1:1 bản Word (.docx).
+
+Cơ chế chính:
+  1. Dựng chính xác file `.docx` từ `export_lesson_docx()` (đầy đủ đầu trang, bảng 2 cột 4 bước,
+     hình minh hoạ, Phụ lục Phiếu học tập tách trang, Đáp án & kết quả kiểm định).
+  2. Chuyển đổi trực tiếp `.docx` → `.pdf` bằng LibreOffice Writer (headless) với hồ sơ tạm cô lập
+     cho từng lượt xuất để hỗ trợ nhiều giảng viên tải đồng thời.
+  3. Dự phòng (`fpdf2`): chỉ dùng khi chạy trên máy local chưa cài LibreOffice.
+"""
 from __future__ import annotations
 
+import logging
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Optional, Sequence
 
 from src.schemas import CriticReport, LessonPlan5512, LessonRequest
 
-# Danh sách font TrueType hỗ trợ đầy đủ tiếng Việt trên Linux (Docker) và Windows
+logger = logging.getLogger(__name__)
+
+# Danh sách font TrueType hỗ trợ tiếng Việt cho chế độ dự phòng fpdf2
 _FONT_CANDIDATES: list[tuple[str, str]] = [
+    (
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+    ),
     (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     ),
     (
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "C:/Windows/Fonts/times.ttf",
+        "C:/Windows/Fonts/timesbd.ttf",
     ),
     (
         "C:/Windows/Fonts/arial.ttf",
         "C:/Windows/Fonts/arialbd.ttf",
     ),
-    (
-        "C:/Windows/Fonts/segoeui.ttf",
-        "C:/Windows/Fonts/segoeuib.ttf",
-    ),
 ]
+
+_WINDOWS_SOFFICE_CANDIDATES = (
+    Path("C:/Program Files/LibreOffice/program/soffice.exe"),
+    Path("C:/Program Files (x86)/LibreOffice/program/soffice.exe"),
+)
+
+
+def find_soffice_executable() -> Optional[str]:
+    """Tìm đường dẫn thực thi LibreOffice (`soffice` / `libreoffice`) nếu máy đã cài."""
+    for name in ("soffice", "libreoffice"):
+        found = shutil.which(name)
+        if found:
+            return found
+    for win_path in _WINDOWS_SOFFICE_CANDIDATES:
+        if win_path.is_file():
+            return str(win_path)
+    return None
+
+
+def convert_docx_bytes_to_pdf(docx_bytes: bytes, *, timeout_s: int = 45) -> Optional[bytes]:
+    """Chuyển trực tiếp bytes `.docx` sang `.pdf` 1:1 bằng LibreOffice headless.
+
+    Trả về `bytes` PDF nếu thành công, hoặc `None` nếu máy chưa cài LibreOffice.
+    """
+    soffice = find_soffice_executable()
+    if not soffice or not docx_bytes:
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="khbd_pdf_") as tmp_str:
+        tmp_dir = Path(tmp_str)
+        profile_dir = tmp_dir / "lo_profile"
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        in_docx = tmp_dir / "lesson.docx"
+        in_docx.write_bytes(docx_bytes)
+
+        profile_uri = profile_dir.resolve().as_uri()
+        cmd = [
+            soffice,
+            "--headless",
+            "--nologo",
+            "--nofirststartwizard",
+            "--norestore",
+            f"-env:UserInstallation={profile_uri}",
+            "--convert-to",
+            "pdf:writer_pdf_Export",
+            "--outdir",
+            str(tmp_dir),
+            str(in_docx),
+        ]
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            logger.warning("LibreOffice chuyển PDF thất bại: %s", exc)
+            return None
+
+        out_pdf = tmp_dir / "lesson.pdf"
+        if proc.returncode == 0 and out_pdf.is_file():
+            data = out_pdf.read_bytes()
+            if data.startswith(b"%PDF"):
+                return data
+        logger.warning(
+            "LibreOffice trả mã %s khi xuất PDF: %s",
+            proc.returncode,
+            (proc.stderr or proc.stdout or "").strip()[:300],
+        )
+        return None
 
 
 def _find_unicode_fonts() -> tuple[Optional[str], Optional[str]]:
@@ -37,9 +123,7 @@ def _find_unicode_fonts() -> tuple[Optional[str], Optional[str]]:
 
 def _clean_text(text: str, *, unicode_ok: bool) -> str:
     raw = str(text or "").replace("\r\n", "\n").replace("\r", "\n").replace("\t", "    ")
-    # Loại bỏ ký tự điều khiển không in được trừ \n
     raw = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", raw)
-    # Chèn điểm ngắt cho chuỗi quá dài không có khoảng trắng (URL/chuỗi liền)
     raw = re.sub(r"(\S{60})(?=\S)", r"\1 ", raw)
     if not unicode_ok:
         return raw.encode("latin-1", "replace").decode("latin-1")
@@ -53,7 +137,7 @@ def _strip_markdown_inline(text: str) -> str:
     return s.strip()
 
 
-def export_lesson_pdf(
+def _export_lesson_pdf_fallback(
     req: LessonRequest,
     plan: LessonPlan5512,
     verification: Sequence[dict] = (),
@@ -63,11 +147,11 @@ def export_lesson_pdf(
     critic_report: Optional[CriticReport] = None,
     department: str = "Tin học",
 ) -> bytes:
-    """Render kế hoạch bài dạy 5512 sang bytes PDF (A4, font tiếng Việt sắc nét)."""
+    """Bộ xuất PDF dự phòng bằng fpdf2 khi chạy local không có LibreOffice."""
     try:
         from fpdf import FPDF
     except ImportError as exc:  # pragma: no cover
-        raise RuntimeError("Thiếu thư viện fpdf2 để xuất PDF. Hãy cài `pip install fpdf2`.") from exc
+        raise RuntimeError("Thiếu LibreOffice và fpdf2 để xuất PDF.") from exc
 
     reg_font, bold_font = _find_unicode_fonts()
     use_unicode = reg_font is not None
@@ -116,12 +200,11 @@ def export_lesson_pdf(
         pdf.multi_cell(content_w, 5.4, _txt(body), new_x="LMARGIN", new_y="NEXT")
         pdf.ln(1.5)
 
-    # 1. Đầu trang hành chính
     meta_top_parts: list[str] = []
     if school:
         meta_top_parts.append(f"Trường: {school}")
     if department:
-        meta_top_parts.append(f"Tổ/Bộ môn: {department}")
+        meta_top_parts.append(f"Tổ: {department}")
     if teacher:
         meta_top_parts.append(f"Giáo viên: {teacher}")
     if meta_top_parts:
@@ -134,94 +217,51 @@ def export_lesson_pdf(
     pdf.set_font(font_family, "B", 14.5)
     pdf.set_text_color(15, 23, 42)
     pdf.multi_cell(content_w, 7.5, _txt(f"KẾ HOẠCH BÀI DẠY: {title}"), new_x="LMARGIN", new_y="NEXT")
-
-    sub_parts = [
-        f"Chế độ: {'Tài liệu PDF / Tổng quát' if req.lesson_mode == 'general' else 'SGK Tin học 10 (KNTT)'}",
-        f"Thời lượng: {req.target_minutes} phút",
-        f"Phân hoá: {req.basic_ratio:.0%}/{req.standard_ratio:.0%}/{req.advanced_ratio:.0%}",
-    ]
-    if req.class_profile_name:
-        sub_parts.append(f"Hồ sơ lớp: {req.class_profile_name}")
-    pdf.set_font(font_family, "", 9.2)
-    pdf.set_text_color(71, 85, 105)
-    pdf.multi_cell(content_w, 5.2, _txt(" · ".join(sub_parts)), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
 
-    # I. Mục tiêu
-    _heading("I. MỤC TIÊU BÀI HỌC")
+    _heading("I. MỤC TIÊU")
     _kv("1. Kiến thức:", plan.knowledge_goals)
     _kv("2. Năng lực chung:", plan.general_competencies)
     _kv("3. Năng lực Tin học:", plan.cs_competencies)
     _kv("4. Phẩm chất:", plan.qualities)
 
-    # II. Thiết bị dạy học
     _heading("II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU")
     pdf.set_font(font_family, "", 9.6)
     pdf.set_text_color(51, 65, 85)
-    pdf.multi_cell(content_w, 5.4, _txt(plan.teaching_materials or "Máy tính, máy chiếu, học liệu SGK/PDF."), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(content_w, 5.4, _txt(plan.teaching_materials or ""), new_x="LMARGIN", new_y="NEXT")
 
-    # III. Tiến trình dạy học
     _heading("III. TIẾN TRÌNH DẠY HỌC")
     for idx, act in enumerate(plan.activities, start=1):
-        bloom_txt = f" · Bloom: {', '.join(act.bloom_levels)}" if act.bloom_levels else ""
         pdf.set_font(font_family, "B", 10.2)
-        pdf.set_text_color(3, 105, 161)
+        pdf.set_text_color(15, 23, 42)
         pdf.multi_cell(
             content_w,
             6,
-            _txt(f"Hoạt động {idx}: {act.activity_name} ({act.duration_minutes} phút{bloom_txt})"),
+            _txt(f"Hoạt động {idx}: {act.activity_name} ({act.duration_minutes} phút)"),
             new_x="LMARGIN",
             new_y="NEXT",
         )
         _kv("a) Mục tiêu:", act.goal)
-        _kv("b) Nội dung & Tổ chức thực hiện:", act.content)
-        _kv("c) Sản phẩm dự kiến:", act.expected_product)
-        if act.differentiation_notes:
-            _kv("d) Phân hoá tại lớp:", act.differentiation_notes)
+        _kv("b) Nội dung:", act.content)
+        _kv("c) Sản phẩm:", act.expected_product)
+        steps = [
+            ("Bước 1. Chuyển giao nhiệm vụ:", act.step1_transfer),
+            ("Bước 2. Thực hiện nhiệm vụ:", act.step2_execute),
+            ("Bước 3. Báo cáo, thảo luận:", act.step3_report),
+            ("Bước 4. Kết luận, nhận định:", act.step4_conclude),
+        ]
+        if any(s[1].strip() for s in steps):
+            _kv("d) Tổ chức thực hiện:", "\n".join(f"{lbl} {val}" for lbl, val in steps if val.strip()))
         pdf.ln(1)
 
-    # IV. Phân tích Bloom & Mô phỏng (nếu có)
-    if critic_report and (critic_report.bloom_metrics or critic_report.persona_feedback):
-        _heading("IV. PHÂN TÍCH THANG TƯ DUY BLOOM & MÔ PHỎNG LỚP HỌC")
-        bm = critic_report.bloom_metrics
-        if bm:
-            summary_bm = (
-                f"Khớp mục tiêu (Alignment): {bm.bloom_alignment:.0%}  ·  "
-                f"Bao phủ (Coverage): {bm.bloom_coverage:.0%}  ·  "
-                f"Tăng tiến (Progression): {bm.bloom_progression:.0%}  ·  "
-                f"Động từ (Verb Consistency): {bm.bloom_verb_consistency:.0%}"
-            )
-            pdf.set_font(font_family, "", 9.5)
-            pdf.set_text_color(51, 65, 85)
-            pdf.multi_cell(content_w, 5.5, _txt(summary_bm), new_x="LMARGIN", new_y="NEXT")
-            pdf.ln(1.5)
-        for pf in critic_report.persona_feedback or []:
-            diff_map = {"too_easy": "Hơi dễ", "appropriate": "Vừa sức", "too_hard": "Hơi khó"}
-            note = pf.suggested_scaffolding or pf.persona_summary or ""
-            _kv(f"- Nhóm {pf.tier} ({diff_map.get(pf.perceived_difficulty, pf.perceived_difficulty)}):", note)
-
-    # V. Phiếu học tập phân hoá
     if plan.worksheets:
-        _heading("V. PHIẾU HỌC TẬP PHÂN HOÁ")
+        _heading("PHỤ LỤC – PHIẾU HỌC TẬP PHÂN HOÁ")
         for idx, ws in enumerate(plan.worksheets, start=1):
-            pdf.set_font(font_family, "B", 10.2)
-            pdf.set_text_color(15, 23, 42)
-            pdf.multi_cell(
-                content_w,
-                6,
-                _txt(f"Phiếu {idx} – Mức {ws.tier} ({ws.bloom_level})"),
-                new_x="LMARGIN",
-                new_y="NEXT",
-            )
-            pdf.set_font(font_family, "", 9.5)
-            pdf.set_text_color(51, 65, 85)
-            pdf.multi_cell(content_w, 5.4, _txt(ws.prompt_text), new_x="LMARGIN", new_y="NEXT")
+            _kv(f"Phiếu {idx} – {ws.tier} ({ws.bloom_level}):", ws.prompt_text)
             if ws.starter_code.strip():
-                pdf.ln(1)
                 pdf.set_fill_color(244, 247, 250)
                 pdf.set_draw_color(219, 229, 238)
                 pdf.set_font(font_family, "", 8.8)
-                pdf.set_text_color(30, 41, 59)
                 pdf.multi_cell(
                     content_w,
                     4.8,
@@ -231,7 +271,47 @@ def export_lesson_pdf(
                     new_x="LMARGIN",
                     new_y="NEXT",
                 )
-            pdf.ln(2.5)
+                pdf.ln(2)
 
-    out = pdf.output()
-    return bytes(out)
+    return bytes(pdf.output())
+
+
+def export_lesson_pdf(
+    req: LessonRequest,
+    plan: LessonPlan5512,
+    verification: Sequence[dict] = (),
+    *,
+    school: str = "",
+    teacher: str = "",
+    critic_report: Optional[CriticReport] = None,
+    department: str = "Tin học",
+    docx_bytes: Optional[bytes] = None,
+) -> bytes:
+    """Xuất PDF giống 1:1 bản Word (.docx) chuẩn Công văn 5512."""
+    from src.utils.docx_exporter import export_lesson_docx
+
+    raw_docx = docx_bytes
+    if raw_docx is None:
+        raw_docx = export_lesson_docx(
+            req,
+            plan,
+            verification,
+            school=school,
+            teacher=teacher,
+            critic_report=critic_report,
+            department=department,
+        )
+
+    converted = convert_docx_bytes_to_pdf(raw_docx)
+    if converted is not None:
+        return converted
+
+    return _export_lesson_pdf_fallback(
+        req,
+        plan,
+        verification,
+        school=school,
+        teacher=teacher,
+        critic_report=critic_report,
+        department=department,
+    )
